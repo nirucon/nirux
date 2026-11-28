@@ -32,6 +32,8 @@ nirux status                     # what is installed and active
 
 The bar's update indicator (the `niruxupdate` module) tells you when a newer core
 release exists; `updates` counts the system packages that can be upgraded.
+The extra [NIRUSTORE](12-extras.md#nirustore-updates-and-app-store) shows all of
+it in one window (`nirustore --updates`) and runs the same commands for you.
 
 **What's new.** After an update that installs a new NIRUX version, the first
 graphical login shows one notice, *NIRUX X.Y.Z: what's new*, with the highlights

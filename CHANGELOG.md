@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.395 (2026-11-28)
+
+- New extra **nirustore** 0.1.0: updates and app store in one retro window
+  (system packages, NIRUX, the extras and Flatpak; search as you type).
+  `nirux extras install nirustore`, then `nirustore`.
+- nirux-audio 0.6.0: twenty plugins. New are NIRUDRONE (generative drones),
+  NIRUDIST (eleven distortion circuits) and NIRULOFI (lo-fi media); NIRUBEAT
+  gets three heavy industrial and goth kits; about 150 new presets and
+  smoother filters across the suite.
+
 ## 0.12.394 (2026-11-28)
 
 - nirux-audio 0.5.1: CLAP hosts setting many parameters at once while

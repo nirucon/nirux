@@ -25,9 +25,10 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirusid](#nirusid-sid-music-player) | 0.1.1 | SID music player with HVSC lengths and STIL, raster bars and a chip view; the default player for .sid files | alpha |
 | [nirusys](#nirusys-system-monitor) | 0.1.0 | Retro system monitor: CPU, memory, disks, network, GPU, sensors, battery, processes and system panels with phosphor graphs, 24-hour history and alerts; full window, desktop widget or mini strip | alpha |
 | [nirusettings](#nirusettings-settings) | 0.2.1 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
+| [nirustore](#nirustore-updates-and-app-store) | 0.1.0 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
-| [nirux-audio](#nirux-audio-audio-plugins) | 0.5.1 | NIRUX AUDIO: seventeen audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, vocal chain, pitch correction, NAM amp modeler, gate, mastering, mix assistant, dark effects, a synthesizer, a sampler, a drum machine and a tuner | alpha |
+| [nirux-audio](#nirux-audio-audio-plugins) | 0.6.0 | NIRUX AUDIO: twenty audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, mastering, mix assistant, dark effects, a synthesizer, a drone generator, a sampler, a drum machine and a tuner | alpha |
 
 ### Install, update and remove
 
@@ -611,6 +612,18 @@ Arrows move, Left/Right or +/- change a value, Space toggles, Return edits, `r` 
 
 Full documentation: [github.com/nirucon/nirusettings](https://github.com/nirucon/nirusettings).
 
+## NIRUSTORE: updates and app store
+
+Every update and every extra in one keyboard-driven window, in the theme colours. **Updates** lists what can be updated: system packages (marked SECURITY, KERNEL, PHASED or KEPT BACK), a new NIRUX release with the components it changes, the extras and Flatpak apps, with sizes and one UPDATE ALL. **Store** searches the extras, the distribution's packages and Flatpak as you type. **Installed** and **History** show what you have and what was done. Status: alpha.
+
+    nirux extras install nirustore
+    nirustore               # or: nirustore --updates | store | installed | history
+    nirustore --check       # in a terminal; exits 10 when updates are waiting
+
+It opens at once from the last known state and checks again in the background. Every plan shows its commands before `Return` runs them: updates go through `nirux update-reboot --no-power --yes`, `nirux update`, `nirux extras install` and the package manager, never around them. When sudo asks, a masked line takes the password and gives it only to sudo. `t` runs the same plan in your terminal instead, `c` shows release notes, `u` updates everything, and after a run `r` offers `nirux rollback`. NIRUSTORE never runs as root.
+
+Full documentation: [github.com/nirucon/nirustore](https://github.com/nirucon/nirustore).
+
 ## NIRUX: the game
 
 NIRUX is an original shooter in the Commodore 64 style: a 320x200 picture in the 16 C64 colours with raster bars, parallax and explosions, and 15 original songs from its own three-voice SID-style synthesiser. The campaign has eight sectors in three kinds of play, about 30 to 60 minutes to beat: side-scrolling space (The Outer Rim, The Shipyards, The Gauntlet), isometric flight where up and down change your altitude (Glass Dunes, Ice Pylons) and on foot with eight-way fire and grenades (Iron Jungle, Burning City). Sector 8, The NIRUX Core, goes through all three before the final boss, and an ending with credits follows. Every sector has a mid-boss and a boss. Status: alpha.
@@ -663,7 +676,7 @@ Full documentation: [github.com/nirucon/nirux-ii](https://github.com/nirucon/nir
 
 ## NIRUX AUDIO: audio plugins
 
-Audio plugins for REAPER and every other Linux DAW, in one package. They are native CLAP, VST3 and LV2 (NIRUNAM, NIRUSYNTH, NIRUBEAT, NIRUTUNE, NIRUMIX, NIRUSAMPLE, NIRUSPACE and NIRUGATE: CLAP and VST3), light on the CPU, and share one editor with the NIRUX look: a retro LCD preset display, A/B, your own presets and VU meters, in the colours of the current NIRUX theme (or Omarchy theme). They are made for dark, heavy music (doom, death, dark ambient, death industrial, ritual percussion) and work just as well on ordinary tracks and mixes. Status: alpha.
+Audio plugins for REAPER and every other Linux DAW, in one package. They are native CLAP, VST3 and LV2 (NIRUNAM, NIRUSYNTH, NIRUBEAT, NIRUTUNE, NIRUMIX, NIRUSAMPLE, NIRUSPACE, NIRUGATE and NIRUDRONE: CLAP and VST3), light on the CPU, and share one editor with the NIRUX look: a retro LCD preset display, A/B, your own presets and VU meters, in the colours of the current NIRUX theme (or Omarchy theme). They are made for dark, heavy music (doom, death, dark ambient, death industrial, ritual percussion) and work just as well on ordinary tracks and mixes. Status: alpha.
 
     nirux extras install nirux-audio   # builds the plugins on this computer (installs cargo if missing)
     nirux-audio list                   # the installed plugins and their formats
@@ -690,10 +703,13 @@ The plugins go to `~/.clap`, `~/.vst3` and `~/.lv2`, the folders every Linux DAW
 | NIRUSAMPLE | Instrument: sampler and granular engine for field recordings, objects, metal and voices (classic, granular with freeze and stretch, slice), with a waveform editor |
 | NIRUSPACE | Convolution reverb for your own impulse responses (or six built-in spaces), with CAPTURE to record a space with a speaker and a microphone |
 | NIRUGATE | Gate, transient shaper and ducker with a sidechain input (track channels 3/4) and a tempo-synced pump |
-| NIRUTUNER | Strobe tuner for guitar and bass with 21 tunings and a mute |
+| NIRUTUNER | Strobe tuner for guitar and bass with 25 tunings and a mute |
+| NIRUDRONE | Instrument: generative drones from one key or a chord, four evolving layers, events and its own space, repeatable with a Seed |
+| NIRUDIST | Eleven oversampled distortion circuits from overdrive and the Swedish chainsaw to octave fuzz, industrial and crush; put it before NIRUNAM |
+| NIRULOFI | Lo-fi media and devices: sampler, broken media, vinyl, shellac, radio, shortwave, codec, film, VHS and small speakers |
 
 - **The editor:** drag a knob up or down (Shift for fine steps), scroll, double click for the default, right click to type a value. Click the LCD for the presets, SAVE for your own; A/B compares two settings. The gear menu sets the size (100 to 200 %), a fixed NIRUX theme instead of the desktop's, and the reel animation.
-- **Instruments:** put NIRUSYNTH, NIRUSAMPLE or NIRUBEAT on a track and send it MIDI. NIRUBEAT's sequencer plays when the DAW plays. Separate outputs in REAPER: set a voice's OUT, give the track 16 channels, then right-click the track > Build multichannel routing for output of selected tracks. Drum note names: in the MIDI editor, File > Note names > Load note names from file > NIRUBEAT (installed into REAPER's MIDINoteNames folder), then View > Mode: Named notes.
+- **Instruments:** put NIRUSYNTH, NIRUDRONE, NIRUSAMPLE or NIRUBEAT on a track and send it MIDI. NIRUBEAT's sequencer plays when the DAW plays. Separate outputs in REAPER: set a voice's OUT, give the track 16 channels, then right-click the track > Build multichannel routing for output of selected tracks. Drum note names: in the MIDI editor, File > Note names > Load note names from file > NIRUBEAT (installed into REAPER's MIDINoteNames folder), then View > Mode: Named notes.
 - **Help:** rest the mouse on any control and the LCD says what it does.
 - **NIRUMIX and AI:** ASK AI is optional. Put your key in `~/.config/nirux-audio/ai.toml` (provider anthropic, openai, deepseek or openai-compatible; the plugin writes `ai.example.toml` to start from). Only a text summary of the mix is sent, never audio, and only after you have seen it and pressed SEND.
 - **NIRUNAM and TONE3000:** download models and impulse responses from [tone3000.com](https://www.tone3000.com), then click the model or cabinet field in NIRUNAM: *Import files or a zip* adds a `.nam`, a `.wav` or a whole zip to the library, and the list picks one. The menu also opens tone3000.com and the library folder (`~/.local/share/nirux-audio/nam` and `.../ir`).
