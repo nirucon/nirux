@@ -18,7 +18,7 @@ nirusettings nirusettings 0.2.1 36d7d44adb88abc43e3e626437355b809f320f4c84d8e49b
 nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a294b2b477c
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
-nirux-audio nirux-audio 0.7.0 4fcfe47e7d539815ede69f352b1363d0c37668344fc2004659a9577a20435706
+nirux-audio nirux-audio 0.7.1 4312ec1f0059f5f52cff0e01319039df0af96a488de0f46432655834f0dfaa65
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of

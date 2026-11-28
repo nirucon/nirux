@@ -28,7 +28,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirustore](#nirustore-updates-and-app-store) | 0.1.0 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
-| [nirux-audio](#nirux-audio-audio-plugins) | 0.7.0 | NIRUX AUDIO: twenty-two audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, dark effects, a synthesizer, choirs and strings, a drone generator, a sampler, a drum machine and a tuner | alpha |
+| [nirux-audio](#nirux-audio-audio-plugins) | 0.7.1 | NIRUX AUDIO: twenty-two audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, dark effects, a synthesizer, choirs and strings, a drone generator, a sampler, a drum machine and a tuner | alpha |
 
 ### Install, update and remove
 
@@ -696,7 +696,7 @@ The plugins go to `~/.clap`, `~/.vst3` and `~/.lv2`, the folders every Linux DAW
 | NIRUNAM | Neural Amp Modeler (`.nam`) player with cabinet impulse responses and an amp-style EQ |
 | NIRUMASTER | Mastering chain: EQ (minimum or linear phase), multiband, glue, saturation, stereo with mono bass, true-peak limiter, dither, and BS.1770 loudness meters with targets and a level-matched compare; 16 presets |
 | NIRUDARK | Obscure dark effects in four slots (grain cloud, smear, abyss pitch, metal resonators, catacombs, rust, ritual voice, reverse swell, static, tremor) with Darkness and Mutate; 20 presets |
-| NIRUSYNTH | Instrument: a dark synthesizer with wavetables (incl. throat singing, bowed lyre, hurdy-gurdy, horns, tape choir, cathedral organ), FM, ladder/vowel/comb filters, a modulation matrix, drone hold and built-in effects; 65 presets |
+| NIRUSYNTH | Instrument: a dark synthesizer with wavetables (incl. throat singing, bowed lyre, hurdy-gurdy, horns, tape choir, cathedral organ), FM, ladder/vowel/comb filters, a modulation matrix, drone hold and built-in effects; 172 presets, among them gothic sounds, Satie and lofi pianos and Retro SID |
 | NIRUBEAT | Instrument: a ritual drum machine with 12 synthesised voices or your own WAVs, 8 patterns locked to the DAW's position, MIDI triggering and seven extra outputs; 22 kits from ritual and industrial to old school goth and lofi noir |
 | NIRUTUNE | Natural pitch correction: Live (key and scale or auto, amount, speed, humanize, vibrato, Natural/Tight/Hard) and Edit (capture a take, move and straighten notes in a piano roll, saved with the project) |
 | NIRUMIX | Mix assistant: put it last on each track; every instance shows all tracks' spectra, masking and balance against a genre profile, with one-click fixes, Unmask and optional AI advice |
@@ -706,7 +706,7 @@ The plugins go to `~/.clap`, `~/.vst3` and `~/.lv2`, the folders every Linux DAW
 | NIRUTUNER | Strobe tuner for guitar and bass with 25 tunings and a mute |
 | NIRUDRONE | Instrument: generative drones from one key or a chord, four evolving layers, events and its own space, repeatable with a Seed |
 | NIRUDIST | Eleven oversampled distortion circuits from overdrive and the Swedish chainsaw to octave fuzz, industrial and crush; put it before NIRUNAM |
-| NIRULOFI | Lo-fi media and devices: sampler, broken media, vinyl, shellac, radio, shortwave, codec, film, VHS and small speakers |
+| NIRULOFI | Lo-fi media and devices: sampler, broken media, vinyl, shellac, radio, shortwave, codec, film, VHS and small speakers; the medium's noise follows the input and fades out in silence (Noise Mode: Follow, or Always) |
 | NIRUCOMP | Compressor with Clean, FET, Opto, Tube and Smash characters, sidechain and parallel mix; 37 presets for drums, beats, vocals, bass and buses |
 | NIRUSOUNDSCAPES | Instrument: synthesized dark choirs, strings, brass and textures; 53 presets |
 

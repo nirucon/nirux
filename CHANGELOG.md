@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.397 (2026-11-28)
+
+- nirux-audio 0.7.1: NIRULOFI's noise bed follows the input by default
+  (Noise Mode: Follow) and fades out in silence; NIRUSYNTH has 23 new
+  presets (172): gothic sounds, Satie and lofi pianos and Retro SID.
+
 ## 0.12.396 (2026-11-28)
 
 - nirux-audio 0.7.0: twenty-two plugins. New are NIRUCOMP (compressor with
