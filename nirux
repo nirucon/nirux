@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.393
+VERSION=0.12.394
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3544,7 +3544,7 @@ nirusys nirusys 0.1.0 9566178199d5b839e6126d7ddfa371f88bcdd950f3019fdc19cf3f62ca
 nirusettings nirusettings 0.2.1 36d7d44adb88abc43e3e626437355b809f320f4c84d8e49b7e872eb04dfbac1d
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
-nirux-audio nirux-audio 0.5.0 9e14e66cfc8151d18514e581d3eee06b28d3aad1eb785f236c11c1d1310f731a
+nirux-audio nirux-audio 0.5.1 50ccb2a87fbdb419fc4db97731b1ae8a1eb7e2a087fcb1a94429d5d6b1efcef9
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of

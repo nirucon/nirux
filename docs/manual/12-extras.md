@@ -27,7 +27,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirusettings](#nirusettings-settings) | 0.2.1 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
-| [nirux-audio](#nirux-audio-audio-plugins) | 0.5.0 | NIRUX AUDIO: seventeen audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, vocal chain, pitch correction, NAM amp modeler, gate, mastering, mix assistant, dark effects, a synthesizer, a sampler, a drum machine and a tuner | alpha |
+| [nirux-audio](#nirux-audio-audio-plugins) | 0.5.1 | NIRUX AUDIO: seventeen audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, vocal chain, pitch correction, NAM amp modeler, gate, mastering, mix assistant, dark effects, a synthesizer, a sampler, a drum machine and a tuner | alpha |
 
 ### Install, update and remove
 

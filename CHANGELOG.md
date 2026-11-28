@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.394 (2026-11-28)
+
+- nirux-audio 0.5.1: CLAP hosts setting many parameters at once while
+  stopped no longer lose changes (NIRUBEAT, NIRUSYNTH); a new NIRUBEAT starts
+  on Init's beat. All 17 plugins pass clap-validator.
+
 ## 0.12.393 (2026-11-28)
 
 - nirux-audio 0.5.0: seventeen plugins. New are NIRUSAMPLE (sampler and
