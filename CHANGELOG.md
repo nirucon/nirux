@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.396 (2026-11-28)
+
+- nirux-audio 0.7.0: twenty-two plugins. New are NIRUCOMP (compressor with
+  five characters) and NIRUSOUNDSCAPES (dark choirs and strings). NIRUBEAT
+  kits are sounds only, with a PATTERNS view and four fat kits; NIRUSYNTH
+  has 149 presets.
+
 ## 0.12.395 (2026-11-28)
 
 - New extra **nirustore** 0.1.0: updates and app store in one retro window
