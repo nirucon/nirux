@@ -159,7 +159,7 @@ NIRUX colours kitty and fish from the active theme. On every theme change, at lo
 | `~/.config/nirux/theme/kitty.conf` | Included by NIRUX's kitty configuration; open kitty windows reload it at once |
 | `~/.config/nirux/theme/fish.fish` | Read by NIRUX's fish setup; open shells pick it up at the next prompt |
 
-Both files are generated: do not edit them. Noir, Nord, Satie and Carl Larsson have their own terminal palettes. Other themes get a dark or light base palette (chosen from how bright the background is) with the theme's own background, foreground, muted, border and focus colours. The same hook also updates the login screen picture, unless you chose one (see [The login screen picture](#the-login-screen-picture)). With the nirux-reapertheme extra it also rebuilds the NIRUX REAPER theme in the new colours (see [nirux-reapertheme](12-extras.md#nirux-reapertheme-reaper-theme)).
+Both files are generated: do not edit them. Noir, Nord, Satie and Carl Larsson have their own terminal palettes. Other themes get a dark or light base palette (chosen from how bright the background is) with the theme's own background, foreground, muted, border and focus colours. The same hook also updates the login screen picture, unless you chose one (see [The login screen picture](#the-login-screen-picture)). With the nirux-reapertheme extra it also rebuilds the NIRUX REAPER themes and REAPER's menu colours in the new colours (see [nirux-reapertheme](12-extras.md#nirux-reapertheme-reaper-theme)).
 
 ## Wallpapers
 

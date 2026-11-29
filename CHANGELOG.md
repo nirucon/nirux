@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.401 (2026-11-29)
+
+- nirux-reapertheme 0.2.0: a second theme, NIRUX Vintage, with backlit
+  cream VU-style meters; NIRUVU, a needle VU meter shown in the mixer strip
+  and chosen per channel with three REAPER actions; menus and dialogs in the
+  theme colours; scrollbars in the plugin style (the timeline scrollbar of
+  0.1.0 fell apart and is fixed); clearer items and MIDI notes; tidier
+  mixer FX slots and readable values on selected tracks.
+
 ## 0.12.400 (2026-11-29)
 
 - nirux-reapertheme 0.1.0 is a new extra: a REAPER theme drawn like the

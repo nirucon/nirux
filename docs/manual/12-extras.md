@@ -30,7 +30,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.8.0 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.1.0 | Installs and updates REAPER, SWS and ReaPack, and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
-| [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.1.0 | A REAPER theme drawn like the NIRUX AUDIO plugins (knobs, lamp buttons, LCD transport, retro pixel icons) in the colours of the NIRUX theme, rebuilt on every theme change; keeps an installed Reapertips layout | alpha |
+| [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.2.0 | REAPER themes drawn like the NIRUX AUDIO plugins in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (backlit cream meters), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
 
 ### Install, update and remove
 
@@ -742,16 +742,18 @@ Full documentation: [github.com/nirucon/reaper](https://github.com/nirucon/reape
 
 ## nirux-reapertheme: REAPER theme
 
-A REAPER theme in the NIRUX AUDIO style: the same knobs, lamp buttons, meters, LCD transport and 8x8 retro font as the plugins, in the colours of the active NIRUX theme (Noir, Nord, Satie, Carl Larsson or your own). Status: alpha.
+REAPER themes in the NIRUX AUDIO style: the same knobs, lamp buttons, meters, LCD transport and 8x8 retro font as the plugins, in the colours of the active NIRUX theme (Noir, Nord, Satie, Carl Larsson or your own). Status: alpha.
 
     nirux extras install nirux-reapertheme
-    nirux-reapertheme status            # the layout in use and the installed themes
-    nirux-reapertheme install --apply   # make NIRUX REAPER's theme (with REAPER closed; reaper.ini is backed up)
-    nirux-reapertheme build --theme all # NIRUX (Noir), (Nord), (Satie) and (Carl Larsson) as well
+    nirux-reapertheme status                      # layout, themes, NIRUVU and the menu colours
+    nirux-reapertheme apply                       # make NIRUX REAPER's theme (with REAPER closed; reaper.ini is backed up)
+    nirux-reapertheme apply --variant vintage     # or NIRUX Vintage
 
-- The theme is `NIRUX.ReaperThemeZip` in REAPER's ColorThemes (`~/.config/REAPER` and `~/.local/opt/reaper`). Choose it in REAPER under Options, Themes, or with `--apply`. Other themes are never changed.
+- **Two themes:** `NIRUX` and `NIRUX Vintage` in REAPER's ColorThemes (`~/.config/REAPER` and `~/.local/opt/reaper`). Vintage has backlit cream VU-style meters in the track panel and mixer; everything else is the same. Choose one under Options, Themes, or with `apply`. Other themes are never changed.
+- **NIRUVU**, a needle VU meter (JSFX, true VU ballistics, 0 VU at -18 dBFS by default, stereo or one needle, peak lamp), shown inside the mixer strip. Choose it per channel with the actions *NIRUX - Toggle NIRUVU on selected tracks*, *NIRUX - Add NIRUVU to all tracks* and *NIRUX - Remove NIRUVU from all tracks* (give the toggle a key). Uninstalling the extra removes NIRUVU, so projects that use it then show it as missing.
+- **Menus and dialogs** follow the theme colours through `libSwell-user.colortheme` in the REAPER folder, after a REAPER restart. A file of your own is backed up once (`.nirux-reapertheme.bak`) and put back on uninstall.
 - **Layout:** when the Reapertips theme is installed, its layout is kept, so everything stays where it was, only drawn in NIRUX style. This is built on your computer and never shared. Without Reapertips the NIRUX layout places things the same way.
-- On every theme change the theme hook rebuilds `NIRUX.ReaperThemeZip` in the new colours. REAPER shows them when it loads the theme again: restart REAPER, or run the action *NIRUX - Load NIRUX theme* (Scripts/NIRUX), which you can give a key.
+- On every theme change the theme hook rebuilds both themes in the new colours. REAPER shows them when it loads the theme again: restart REAPER, or run *NIRUX - Load NIRUX theme* (or *Load NIRUX Vintage theme*) from Scripts/NIRUX.
 
 Full documentation: [github.com/nirucon/nirux-reapertheme](https://github.com/nirucon/nirux-reapertheme).
 
