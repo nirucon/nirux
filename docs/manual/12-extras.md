@@ -24,11 +24,12 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirutoday](#nirutoday-today-at-a-glance) | 0.1.1 | Today at a glance in a teletext look: SMHI weather, Sveriges Radio news, VMA, electricity price, name day and calendar | alpha |
 | [nirusid](#nirusid-sid-music-player) | 0.1.1 | SID music player with HVSC lengths and STIL, raster bars and a chip view; the default player for .sid files | alpha |
 | [nirusys](#nirusys-system-monitor) | 0.1.0 | Retro system monitor: CPU, memory, disks, network, GPU, sensors, battery, processes and system panels with phosphor graphs, 24-hour history and alerts; full window, desktop widget or mini strip | alpha |
-| [nirusettings](#nirusettings-settings) | 0.2.1 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
+| [nirusettings](#nirusettings-settings) | 0.3.0 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
 | [nirustore](#nirustore-updates-and-app-store) | 0.1.0 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
-| [nirux-audio](#nirux-audio-audio-plugins) | 0.7.1 | NIRUX AUDIO: twenty-two audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, dark effects, a synthesizer, choirs and strings, a drone generator, a sampler, a drum machine and a tuner | alpha |
+| [nirux-audio](#nirux-audio-audio-plugins) | 0.8.0 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
+| [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.1.0 | Installs and updates REAPER, SWS and ReaPack, and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 
 ### Install, update and remove
 
@@ -596,7 +597,7 @@ Full documentation: [github.com/nirucon/nirusys](https://github.com/nirucon/niru
 
 ## NIRUSETTINGS: settings
 
-The settings of the NIRUX desktop in one keyboard-driven window, in the theme colours: Appearance (theme, fonts, wallpaper, colour overrides), Window manager (gaps, borders, layouts, scratchpad, picture in picture, programs, night light), Bar (modules and their order, edge, height, transparency, clock), Lock screen (layout, pause music), Screensaver (the idle and lock timers, scenes), Sound (event sounds), plus Key bindings, Extras and Updates. Status: alpha.
+The settings of the NIRUX desktop in one keyboard-driven window, in the theme colours: Appearance (theme, fonts, wallpaper, colour overrides), Window manager (gaps, borders, layouts, scratchpad, picture in picture, programs, night light), Bar (modules and their order, edge, height, transparency, clock), Lock screen (layout, pause music), Screensaver (the idle and lock timers, scenes), Sound (event sounds), Studio (automatic studio mode, what it changes while it is on, and the realtime status from reaper-suite with a button that tunes the computer), plus Key bindings, Extras and Updates. Status: alpha.
 
     nirux extras install nirusettings
     nirusettings            # or: nirusettings bar | lock | keys | extras | updates
@@ -676,7 +677,7 @@ Full documentation: [github.com/nirucon/nirux-ii](https://github.com/nirucon/nir
 
 ## NIRUX AUDIO: audio plugins
 
-Audio plugins for REAPER and every other Linux DAW, in one package. They are native CLAP, VST3 and LV2 (NIRUNAM, NIRUSYNTH, NIRUBEAT, NIRUTUNE, NIRUMIX, NIRUSAMPLE, NIRUSPACE, NIRUGATE, NIRUDRONE, NIRUCOMP and NIRUSOUNDSCAPES: CLAP and VST3), light on the CPU, and share one editor with the NIRUX look: a retro LCD preset display, A/B, your own presets and VU meters, in the colours of the current NIRUX theme (or Omarchy theme). They are made for dark, heavy music (doom, death, dark ambient, death industrial, ritual percussion) and work just as well on ordinary tracks and mixes. Status: alpha.
+Audio plugins for REAPER and every other Linux DAW, in one package. They are native CLAP, VST3 and LV2 (NIRUNAM, NIRUSYNTH, NIRUBEAT, NIRUTUNE, NIRUMIX, NIRUSAMPLE, NIRUSPACE, NIRUGATE, NIRUDRONE, NIRUCOMP, NIRUSOUNDSCAPES, NIRUMOOD and NIRUDRUMS: CLAP and VST3), light on the CPU, and share one editor with the NIRUX look: a retro LCD preset display, A/B, your own presets and VU meters, in the colours of the current NIRUX theme (or Omarchy theme). They are made for dark, heavy music (doom, death, dark ambient, death industrial, ritual percussion) and work just as well on ordinary tracks and mixes. Status: alpha.
 
     nirux extras install nirux-audio   # builds the plugins on this computer (installs cargo if missing)
     nirux-audio list                   # the installed plugins and their formats
@@ -691,12 +692,12 @@ The plugins go to `~/.clap`, `~/.vst3` and `~/.lv2`, the folders every Linux DAW
 | NIRUVERB | Reverb with seven spaces from Room to Cathedral, Cave and Abyss, decays up to 60 s, a pitch layer (octave down or up, fifth), Freeze, Ducking and Drive; 16 presets |
 | NIRUDELAY | Tape, Multi-head, BBD, Digital and Reverse echo, synced to the tempo, Feedback up to 120 %, Freeze, Ping-pong, Diffusion; 17 presets |
 | NIRUEQ | Low cut, a vintage low band (Boost and Atten), two bells, high shelf or bell, high cut, Character (Clean, Console, Tube, Tape), Mid/Side, Auto gain, a curve over a live analyser; 16 presets |
-| NIRUFX | Chorus, Ensemble, Flanger, Phaser, Vibrato, Tremolo, Rotary, Ring and Drift, synced to the tempo; 18 presets |
+| NIRUFX | Chorus, Ensemble, Flanger, Phaser, Vibrato, Tremolo, Rotary, Ring, Drift and Sweep (a tempo-locked auto-filter with steps, an input trigger and auto-wah), synced to the tempo; 44 presets |
 | NIRUVOC | Vocal chain: resonance suppressor, de-esser with a consonant tamer for hard S and T sounds, leveller for even takes, compressor, tone; 18 presets from Death Growl to Podcast Voice (22 ms latency, 12 ms in Low latency mode) |
 | NIRUNAM | Neural Amp Modeler (`.nam`) player with cabinet impulse responses and an amp-style EQ |
 | NIRUMASTER | Mastering chain: EQ (minimum or linear phase), multiband, glue, saturation, stereo with mono bass, true-peak limiter, dither, and BS.1770 loudness meters with targets and a level-matched compare; 16 presets |
 | NIRUDARK | Obscure dark effects in four slots (grain cloud, smear, abyss pitch, metal resonators, catacombs, rust, ritual voice, reverse swell, static, tremor) with Darkness and Mutate; 20 presets |
-| NIRUSYNTH | Instrument: a dark synthesizer with wavetables (incl. throat singing, bowed lyre, hurdy-gurdy, horns, tape choir, cathedral organ), FM, ladder/vowel/comb filters, a modulation matrix, drone hold and built-in effects; 172 presets, among them gothic sounds, Satie and lofi pianos and Retro SID |
+| NIRUSYNTH | Instrument: a dark synthesizer with wavetables (incl. throat singing, bowed lyre, hurdy-gurdy, horns, tape choir, cathedral organ), FM, ladder/vowel/comb filters, a modulation matrix, drone hold, a tempo-locked Sweep stage and built-in effects; 192 presets, among them gothic sounds, Satie and lofi pianos, Retro SID and Sweeps and Pulses |
 | NIRUBEAT | Instrument: a ritual drum machine with 12 synthesised voices or your own WAVs, 8 patterns locked to the DAW's position, MIDI triggering and seven extra outputs; 22 kits from ritual and industrial to old school goth and lofi noir |
 | NIRUTUNE | Natural pitch correction: Live (key and scale or auto, amount, speed, humanize, vibrato, Natural/Tight/Hard) and Edit (capture a take, move and straighten notes in a piano roll, saved with the project) |
 | NIRUMIX | Mix assistant: put it last on each track; every instance shows all tracks' spectra, masking and balance against a genre profile, with one-click fixes, Unmask and optional AI advice |
@@ -709,16 +710,34 @@ The plugins go to `~/.clap`, `~/.vst3` and `~/.lv2`, the folders every Linux DAW
 | NIRULOFI | Lo-fi media and devices: sampler, broken media, vinyl, shellac, radio, shortwave, codec, film, VHS and small speakers; the medium's noise follows the input and fades out in silence (Noise Mode: Follow, or Always) |
 | NIRUCOMP | Compressor with Clean, FET, Opto, Tube and Smash characters, sidechain and parallel mix; 37 presets for drums, beats, vocals, bass and buses |
 | NIRUSOUNDSCAPES | Instrument: synthesized dark choirs, strings, brass and textures; 53 presets |
+| NIRUMOOD | Instrument: a classic ladder-filter analog synthesizer (three oscillators, mixer overdrive, Mono, Legato, Paraphonic or Poly, arpeggiator, tempo-locked SWEEP); 93 presets |
+| NIRUSTRIP | Vintage console channel strip: eight desk models with their preamps, transformers, EQ curves and compressors, Channel, Group and Bus modes; 42 presets |
+| NIRUDRUMS | Instrument: sampled acoustic drums from DrumGizmo, SFZ, Hydrogen and WAV/FLAC kits, streamed from disk, a humanizing drummer and 15 stereo outputs; REAPER scripts build the tracks |
 
 - **The editor:** drag a knob up or down (Shift for fine steps), scroll, double click for the default, right click to type a value. Click the LCD for the presets, SAVE for your own; A/B compares two settings. The gear menu sets the size (100 to 200 %), a fixed NIRUX theme instead of the desktop's, and the reel animation.
-- **Instruments:** put NIRUSYNTH, NIRUSOUNDSCAPES, NIRUDRONE, NIRUSAMPLE or NIRUBEAT on a track and send it MIDI. Choosing a NIRUBEAT kit changes only the sounds; its PATTERNS view loads grooves (the kits', nine genre packs, your own) and its sequencer plays them when the DAW plays. Separate outputs in REAPER: set a voice's OUT, give the track 16 channels, then right-click the track > Build multichannel routing for output of selected tracks. Drum note names: in the MIDI editor, File > Note names > Load note names from file > NIRUBEAT (installed into REAPER's MIDINoteNames folder), then View > Mode: Named notes.
+- **Instruments:** put NIRUSYNTH, NIRUMOOD, NIRUSOUNDSCAPES, NIRUDRONE, NIRUSAMPLE, NIRUBEAT or NIRUDRUMS on a track and send it MIDI. Choosing a NIRUBEAT kit changes only the sounds; its PATTERNS view loads grooves (the kits', nine genre packs, your own) and its sequencer plays them when the DAW plays. Separate outputs in REAPER: set a voice's OUT, give the track 16 channels, then right-click the track > Build multichannel routing for output of selected tracks. Drum note names: in the MIDI editor, File > Note names > Load note names from file > NIRUBEAT (installed into REAPER's MIDINoteNames folder), then View > Mode: Named notes.
 - **Help:** rest the mouse on any control and the LCD says what it does.
+- **Presets:** large banks open by category. Search (or type `/`), Favorites (the star in the LCD), Recent and Tags (Bass, Pad, Sweep, Doom, Goth and more) find sounds across categories; the arrows step within the list you browsed (Shift for every preset).
+- **NIRUDRUMS in REAPER:** select its track and run the action *NIRUDRUMS - Build multichannel tracks* (Actions > New action > Load ReaScript, from `Scripts/NIRUX` in REAPER's resource folder) for one named track per output; *NIRUDRUMS - Humanize selected MIDI items* bakes the drummer's timing into the notes. Superior Drummer and EZdrummer libraries are closed formats and cannot be loaded; DrumGizmo kits are the closest free alternative.
 - **NIRUMIX and AI:** ASK AI is optional. Put your key in `~/.config/nirux-audio/ai.toml` (provider anthropic, openai, deepseek or openai-compatible; the plugin writes `ai.example.toml` to start from). Only a text summary of the mix is sent, never audio, and only after you have seen it and pressed SEND.
 - **NIRUNAM and TONE3000:** download models and impulse responses from [tone3000.com](https://www.tone3000.com), then click the model or cabinet field in NIRUNAM: *Import files or a zip* adds a `.nam`, a `.wav` or a whole zip to the library, and the list picks one. The menu also opens tone3000.com and the library folder (`~/.local/share/nirux-audio/nam` and `.../ir`).
 - Your presets are in `~/.local/share/nirux-audio/presets/`, the editor settings (shared by every plugin) in `~/.config/nirux-audio/config.toml`. `nirux extras uninstall nirux-audio --purge` also removes your presets and libraries.
-- Studio mode (chapter 10) goes well with it: `niructl studio on` before a recording session.
+- Studio mode (chapter 10) turns on by itself when REAPER opens; reaper-suite (below) gives REAPER and PipeWire realtime priority.
 
 Full documentation: [github.com/nirucon/nirux-audio](https://github.com/nirucon/nirux-audio).
+
+## reaper-suite: REAPER and realtime audio
+
+Installs REAPER, the SWS extension and ReaPack and keeps them up to date on Arch (packages), Debian and Void (the official tarballs in `~/.local/opt/reaper`), with backups of the REAPER configuration, machine profiles, a plugin collection and Windows plugins through yabridge. It also owns the one-time system tuning that realtime audio needs, for studio mode to build on (see [Studio mode](10-sound-notifications-studio.md#realtime-audio-reaper-suite)). Status: beta.
+
+    nirux extras install reaper-suite
+    reaper-suite                    # the status screen and its actions
+    reaper-suite --tune-status      # realtime: what is in place and what is missing
+    reaper-suite --tune             # apply the tuning (asks for the password)
+
+On a computer that has REAPER, reaper-suite or NIRUX AUDIO, `nirux update` and `nirux extras update` run `reaper-suite --tune --yes` once per tuning version (never the bootloader options), and bring a reaper-suite older than the pin to the pinned release first. Log out and in once after the first tuning.
+
+Full documentation: [github.com/nirucon/reaper](https://github.com/nirucon/reaper).
 
 ## Other suite tools
 

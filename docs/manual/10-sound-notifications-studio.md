@@ -404,12 +404,15 @@ How it behaves:
 
 ## Studio mode
 
-Studio mode is one switch for recording sessions with a DAW. While it is on:
+Studio mode makes the desktop ready for recording with a DAW, and only while you need it: it turns on when REAPER (or another DAW) opens and off when the last DAW window closes, and everything it changed is put back afterwards. While it is on:
 
 - the screen saver, idle lock and display-off wait;
 - Do Not Disturb is on (no popups, no notification sounds);
 - the compositor (picom) of this display is stopped;
-- the power profile is set to `performance`.
+- the power profile is `performance` on the charger (on battery it is left alone unless you choose otherwise);
+- PipeWire's buffer is forced to 256 frames (about 5 ms at 48 kHz), so live playing and monitoring feel immediate.
+
+Nothing of this runs when no DAW is open: the computer keeps its usual screen lock, notifications, compositor, power profile and PipeWire's larger, battery-friendly buffer.
 
 ```sh
 niructl studio on
@@ -419,32 +422,67 @@ niructl studio status           # what studio mode changed, and any notes
 niructl studio toggle --quiet   # print only the first line ("studio on")
 ```
 
-Turning it off puts back exactly what it changed, in reverse order, and leaves alone anything you changed in the meantime: if DND was already on, or you picked another power profile while recording, that stays. The mode belongs to the running X session (it is stored on the root window, not in a file), so it never outlives a logout; the session turns it off on logout.
+Turning it off puts back exactly what it changed, in reverse order, and leaves alone anything you changed in the meantime: if DND was already on, or you picked another power profile or PipeWire buffer while recording, that stays. The mode belongs to the running X session (it is stored on the root window, not in a file), so it never outlives a logout; the session turns it off on logout, and the screen saver and lock are always back after it.
 
-There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's `mode` module shows *studio* while it is on.
+There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's `mode` module shows *studio* while it is on.
 
-Configure it in the `[studio]` table of `~/.config/niruwm/config.toml`. Every key is optional:
+### Automatic studio mode
+
+With `auto_enable = true` (the default from NIRUWM 0.38), studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off a few seconds after the last one closes, also when the DAW crashes. If you turned it on by hand, closing the DAW leaves it on. To keep studio mode manual only, set this in `~/.config/niruwm/config.toml` and run `niructl reload` (or use NIRUSETTINGS):
+
+```toml
+[studio]
+auto_enable = false
+```
+
+### Settings
+
+Configure it in the `[studio]` table of `~/.config/niruwm/config.toml`, or on NIRUSETTINGS' Studio page. Every key is optional:
 
 ```toml
 [studio]
 idle = true                    # pause screen saver, lock and display-off
 dnd = true                     # Do Not Disturb
 compositor = true              # stop picom while on, start it again after
-power_profile = "performance"  # "" or "keep" leaves the profile alone
-auto_enable = false            # turn on when a DAW window appears
+power_profile = "performance"  # on the charger (or a desktop); "keep" leaves it alone
+power_profile_battery = "keep" # on battery; a profile name to choose one
+pipewire_quantum = 256         # PipeWire buffer in frames while on; 0 keeps it
+pipewire_rate = 0              # force a sample rate (48000, 44100...); 0 keeps it
+auto_enable = true             # turn on when a DAW window appears
 daw_classes = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor",
                "Renoise", "LMMS", "Zrythm"]  # DAW windows (WM_CLASS, any case)
 daw_opaque = true              # DAW and plugin windows opaque, without shadow
 ```
 
-With `auto_enable = true`, studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off when the last one closes. If you turned it on by hand, closing the DAW leaves it on. To have REAPER turn studio mode on by itself, add this to `~/.config/niruwm/config.toml` and run `niructl reload` (or log out and in):
+`pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. REAPER in JACK mode still asks for its own buffer size (Options > Preferences > Audio > Device); with ALSA, REAPER's own buffer setting is what counts. Without `pw-metadata`, `status` notes that the buffer was skipped.
 
-```toml
-[studio]
-auto_enable = true
+Studio mode needs NIRUWM 0.20 or newer in the running session (0.38 for the PipeWire buffer and the battery profile); after an update, log out and in once. The power profile step needs power-profiles-daemon; without it, `status` notes that the profile was skipped.
+
+### Realtime audio (reaper-suite)
+
+Studio mode handles the session. What has to be set up once, as root, comes from [reaper-suite](12-extras.md#reaper-suite-reaper-and-realtime-audio), the REAPER installer: realtime scheduling for the `audio` group (`/etc/security/limits.d/99-reaper-suite.conf`, rtprio 95 and unlimited locked memory; on Arch also the `realtime` group of `realtime-privileges`), rtkit, a PipeWire profile with the usual sample rates, `vm.swappiness = 10`, a udev rule that keeps USB audio interfaces awake (no autosuspend), and a CPU governor service only where no power profile daemon exists. None of it costs anything while you are not recording.
+
+On a computer with REAPER, reaper-suite or NIRUX AUDIO, `nirux update` and `nirux extras update` run `reaper-suite --tune --yes` once for every new version of the tuning, with the password the update already has. It never touches the bootloader, a tuning that fails is reported and tried again with the next update, and the update itself never fails because of it. The nightly update holds no password, so it leaves the tuning for the next update in a terminal. `NIRUX_STUDIO_TUNE=0 nirux update` skips it.
+
+Check it:
+
+```sh
+reaper-suite --tune-status          # realtime now, groups, limits, kernel, PipeWire, USB audio
+reaper-suite --tune                 # apply it by hand (asks for the password)
+reaper-suite --tune --yes --kernel  # also threadirqs and preempt=full (a restart applies them)
+ulimit -r                           # 95 in a session with realtime; 0 without
 ```
 
-Studio mode needs NIRUWM 0.20 or newer in the running session; after an update, log out and in once. The power profile step needs power-profiles-daemon; without it, `status` notes that the profile was skipped.
+NIRUSETTINGS shows the same on its Studio page, with a button that runs `reaper-suite --tune` in a terminal. After the first tuning, log out and in once: the limits and the group apply at login, and PipeWire then starts with realtime priority. The kernel options `threadirqs` and `preempt=full` are only added when you ask (`--kernel`, or yes in the terminal) and need a restart.
+
+| | Arch | Debian 13 | Void |
+|---|---|---|---|
+| Realtime group | `realtime` and `audio` | `audio` | `audio` |
+| Limits applied by | pam_limits (`system-auth`) | pam_limits (`login`, included by greetd) | pam_limits (`system-auth`, through `system-login`) |
+| Fallback | rtkit | rtkit | rtkit |
+| CPU while recording | power-profiles-daemon `performance` (studio mode) | the same | the same; without power-profiles-daemon a runit service sets `performance` while REAPER runs |
+
+To turn it all off: `auto_enable = false` (or studio mode off) stops the session part; the persistent part stays until you remove reaper-suite's files (its README lists them).
 
 ### REAPER and other DAWs
 
@@ -496,7 +534,8 @@ The bar's `powerprofile` module shows the active profile; right-click selects th
 On a laptop the profile changes by itself: `power-saver` on battery, `balanced` on the
 charger. It is applied at login and whenever the charger is plugged in or out. Choosing a
 profile yourself (`niructl powerprofile set`, the bar or the launcher) holds until the next
-plug or unplug. Studio mode wins while it is on, and when it ends the profile for the
+plug or unplug. Studio mode wins while it is on (on battery it leaves the profile alone
+unless `[studio] power_profile_battery` names one), and when it ends the profile for the
 current power source comes back. Desktops (no battery of their own) are left alone.
 
 ```toml

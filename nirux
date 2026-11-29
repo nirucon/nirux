@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.397
+VERSION=0.12.398
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3591,11 +3591,12 @@ niruprodrive niruprodrive 0.1.6 b541754b2355e3c693a6d243a0b16d68e1d0e97185ae67ad
 nirutoday nirutoday 0.1.1 04e795ef4e4098fd7f6eb6fe6fa3c723cd2f928449c5c6880fd504369989560f
 nirusid nirusid 0.1.1 437b1b257dcfcdfe2ea64ffd96c8cca8b17d340114ef9ee19a0845139b92b940
 nirusys nirusys 0.1.0 9566178199d5b839e6126d7ddfa371f88bcdd950f3019fdc19cf3f62ca53af78
-nirusettings nirusettings 0.2.1 36d7d44adb88abc43e3e626437355b809f320f4c84d8e49b7e872eb04dfbac1d
+nirusettings nirusettings 0.3.0 dc5d5611056c227cc288792e8a9bddb294db27d9e185cab782b899799a846ea4
 nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a294b2b477c
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
-nirux-audio nirux-audio 0.7.1 4312ec1f0059f5f52cff0e01319039df0af96a488de0f46432655834f0dfaa65
+nirux-audio nirux-audio 0.8.0 5fccf212594431f2d3daab68218198b267e3f06c45ab033b4d71cf79f03bb024
+reaper-suite reaper 1.1.0 0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of
@@ -3824,6 +3825,7 @@ extras_update() {
     installed=$(extras_installed_version "$name" 2>/dev/null || :)
     if [ "$installed" = "$pinned" ]; then say "$name $installed is current"; else extras_install_one "$name"; fi
   done < "$EXTRAS_SELECTED"
+  studio_tune
 }
 extras_command() {
   action=${1:-list}
@@ -4088,6 +4090,103 @@ update_power_command() {
   fi
 }
 
+# Realtime audio for the computers that record. reaper-suite owns the
+# persistent tuning (realtime group, limits, rtkit, the PipeWire profile,
+# swappiness, USB audio kept awake, the CPU governor where no power profile
+# daemon exists); NIRUWM's studio mode owns the session while a DAW is open.
+# On a computer with REAPER, reaper-suite or NIRUX AUDIO, `nirux update` and
+# `nirux extras update` run `reaper-suite --tune --yes` once per tuning
+# version, with the password NIRUX already holds (through askpass, never in an
+# argument or the environment). It never touches the bootloader (`--yes`
+# without `--kernel`), and a tuning that fails is reported and tried again
+# with the next update; it never fails the update. NIRUX_STUDIO_TUNE=0 turns
+# it off.
+STUDIO_TUNE_MARK=$STATE/studio-tuning
+studio_tune_bin() {
+  if [ -x "$HOME/.local/bin/reaper-suite" ]; then say "$HOME/.local/bin/reaper-suite"
+  else command -v reaper-suite 2>/dev/null
+  fi
+}
+# REAPER (package, Cockos' /opt install or reaper-suite's tarball) or NIRUX AUDIO.
+studio_tune_daw_present() {
+  command -v reaper >/dev/null 2>&1 && return 0
+  for st_dir in "$HOME/.local/opt/reaper" /opt/REAPER; do
+    [ -d "$st_dir" ] && return 0
+  done
+  extras_selected nirux-audio
+}
+# The tuning version an installed reaper-suite offers; empty when it is too
+# old to have `--tune-status` (1.0.0) or its answer cannot be read.
+studio_tune_version() {
+  "$1" --tune-status --json 2>/dev/null |
+    python3 -c 'import json, sys; print(int(json.load(sys.stdin)["tuning_version"]))' 2>/dev/null
+}
+studio_tune() {
+  [ "${NIRUX_STUDIO_TUNE:-1}" != 0 ] || return 0
+  st_bin=$(studio_tune_bin || :)
+  if [ -z "$st_bin" ]; then
+    if studio_tune_daw_present; then
+      say 'REAPER tuning: reaper-suite is not installed; nirux extras install reaper-suite tunes this computer for realtime audio.'
+    fi
+    return 0
+  fi
+  command -v python3 >/dev/null 2>&1 || { say 'REAPER tuning: skipped (python3 is missing)'; return 0; }
+  st_want=$(studio_tune_version "$st_bin" || :)
+  if [ -z "$st_want" ]; then
+    # reaper-suite 1.0.0 has no unattended tuning. Bring it to the pinned
+    # release when NIRUX pins a newer one; a failure only leaves it as it is.
+    st_pin=$(extras_row reaper-suite 2>/dev/null | awk '{print $3}')
+    st_have=$(extras_installed_version reaper-suite 2>/dev/null || :)
+    if [ -n "$st_pin" ] && [ "$st_have" != "$st_pin" ] && [ "${NIRUX_AUTO:-0}" != 1 ]; then
+      say "REAPER tuning: updating reaper-suite ${st_have:-?} to $st_pin first."
+      # shellcheck disable=SC2034 # read by sudo_secret_forget inside die
+      if ! ( SUDO_SECRET_BORROWED=1; extras_install_one reaper-suite ); then
+        say 'REAPER tuning: reaper-suite could not be updated; skipped this time.'
+        return 0
+      fi
+      st_bin=$(studio_tune_bin || :)
+      st_want=$(studio_tune_version "$st_bin" || :)
+    fi
+    if [ -z "$st_want" ]; then
+      say "REAPER tuning: reaper-suite ${st_have:-} is too old for unattended tuning; run nirux extras install reaper-suite."
+      return 0
+    fi
+  fi
+  st_done=$(cat "$STUDIO_TUNE_MARK" 2>/dev/null || :)
+  [ "$st_done" != "$st_want" ] || return 0
+  if [ "${NIRUX_AUTO:-0}" = 1 ]; then
+    # The nightly update holds no password; the next update in a terminal
+    # (or NIRUSETTINGS' Studio page) applies it.
+    say "REAPER tuning $st_want: waits for nirux update in a terminal."
+    return 0
+  fi
+  say "REAPER tuning $st_want: realtime group, limits, rtkit, PipeWire profile, USB audio (reaper-suite --tune --yes; the bootloader is left alone)..."
+  st_log=$(mktemp "${TMPDIR:-/tmp}/nirux-tune.XXXXXX") || { say 'REAPER tuning: no temporary file; skipped'; return 0; }
+  st_rc=0
+  if [ "$(id -u)" != 0 ] && [ -n "${SUDO_SECRET_FILE:-}" ] && [ -f "$SUDO_SECRET_FILE" ]; then
+    st_helper=$(mktemp "${TMPDIR:-/tmp}/.nirux-askpass.XXXXXX") || { rm -f "$st_log"; return 0; }
+    chmod 700 "$st_helper" 2>/dev/null || :
+    printf '#!/bin/sh\ncat "%s"\n' "$SUDO_SECRET_FILE" > "$st_helper" || :
+    SUDO_ASKPASS=$st_helper "$st_bin" --tune --yes < /dev/null > "$st_log" 2>&1 || st_rc=$?
+    rm -f "$st_helper"
+  else
+    # No held password: reaper-suite uses only a sudo credential that is
+    # already there (`sudo -n`) and checks it once.
+    env -u SUDO_ASKPASS "$st_bin" --tune --yes < /dev/null > "$st_log" 2>&1 || st_rc=$?
+  fi
+  sed 's/^/  /' "$st_log" || :
+  rm -f "$st_log"
+  if [ "$st_rc" = 0 ]; then
+    if mkdir -p "$STATE" && printf '%s\n' "$st_want" > "$STUDIO_TUNE_MARK"; then
+      say "REAPER tuning $st_want: done."
+    else
+      say "REAPER tuning $st_want: done (the marker could not be written; it runs again next time)."
+    fi
+  else
+    say "REAPER tuning $st_want did not finish (exit $st_rc); NIRUX tries again with the next update, or run reaper-suite --tune."
+  fi
+  return 0
+}
 status() {
   say "browser addon: $(browser_addon_policy)"
   if browser_path >/dev/null 2>&1; then say "Helium: $(browser_path)"; else say 'Helium: not installed'; fi
@@ -5642,6 +5741,7 @@ apply_target_release() {
   apply_to_running_session 'Applied through the target installer.'
   refresh_running_theme
   tailscale_setup
+  studio_tune
 }
 # Re-apply the active theme after a wallpaper set becomes available. The
 # installer may run from a real session (update/manual download), where the
@@ -8887,6 +8987,7 @@ install_or_update() {
   apply_to_running_session 'Updated.'
   refresh_running_theme
   tailscale_setup
+  studio_tune
 }
 # nirux fleet: see and update the NIRUX machines on this Tailscale network.
 # Hosts come from `tailscale status --json` (Linux peers) or from [fleet] in

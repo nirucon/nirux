@@ -374,4 +374,5 @@ install_or_update() {
   apply_to_running_session 'Updated.'
   refresh_running_theme
   tailscale_setup
+  studio_tune
 }

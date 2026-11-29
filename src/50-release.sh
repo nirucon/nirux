@@ -261,6 +261,7 @@ apply_target_release() {
   apply_to_running_session 'Applied through the target installer.'
   refresh_running_theme
   tailscale_setup
+  studio_tune
 }
 # Re-apply the active theme after a wallpaper set becomes available. The
 # installer may run from a real session (update/manual download), where the

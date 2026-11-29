@@ -625,6 +625,8 @@ nirux extras update    # update the selected extras to the versions this release
 
 See [Extras](12-extras.md).
 
+On a computer that records (REAPER, reaper-suite or NIRUX AUDIO), both `nirux update` and `nirux extras update` end with the REAPER tuning step: `reaper-suite --tune --yes`, once per tuning version, with the password the update already holds. It never touches the bootloader and never fails the update; the nightly update leaves it for the next update in a terminal. See [Realtime audio](10-sound-notifications-studio.md#realtime-audio-reaper-suite).
+
 ## Uninstall
 
 ```sh

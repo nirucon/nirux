@@ -2,6 +2,28 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.398 (2026-11-29)
+
+- Studio mode for DAW work (NIRUWM 0.38.0): it turns on by itself while
+  REAPER or another DAW is open and off when it closes, sets a small
+  PipeWire buffer (256) while on, the performance profile on mains (the
+  battery profile is kept), and puts everything back afterwards. DAW
+  windows are opaque without shadows or fades, plugin windows stay where
+  the DAW puts them and in their order, and dialogs are centred over their
+  owner.
+- picom: DAW windows are excluded from shadows and fades; a NIRUX-written
+  picom.conf is migrated once (with a backup), edited files are left alone.
+- reaper-suite 1.1.0 is a new extra: REAPER, SWS and ReaPack, and realtime
+  tuning for Arch, Debian and Void (groups, limits, rtkit, USB audio awake,
+  swappiness, a PipeWire profile). `nirux update` runs its tuning once per
+  tuning version on computers with REAPER or NIRUX AUDIO; the bootloader is
+  never touched (kernel options only with `reaper-suite --tune --kernel`).
+- NIRUSETTINGS 0.3.0: a Studio section with the automatic mode, what it
+  does, the PipeWire buffer and a realtime status with a Tune button.
+- nirux-audio 0.8.0: NIRUMOOD, NIRUSTRIP and NIRUDRUMS (twenty-five
+  plugins), tempo sweeps in NIRUSYNTH and NIRUFX, and a preset browser with
+  search, favorites, recent and tags.
+
 ## 0.12.397 (2026-11-28)
 
 - nirux-audio 0.7.1: NIRULOFI's noise bed follows the input by default
