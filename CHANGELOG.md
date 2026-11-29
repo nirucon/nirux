@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.400 (2026-11-29)
+
+- nirux-reapertheme 0.1.0 is a new extra: a REAPER theme drawn like the
+  NIRUX AUDIO plugins (knobs, lamp buttons, meters, LCD transport, retro
+  pixel icons) in the colours of the NIRUX theme. With Reapertips installed
+  its layout is kept; otherwise the NIRUX layout places things the same way.
+  `nirux extras install nirux-reapertheme`.
+- The theme hook rebuilds the NIRUX REAPER theme in the background on every
+  theme change, at login and after an update, when the extra is installed.
+
 ## 0.12.399 (2026-11-29)
 
 - The reaper-suite extra downloads: its repository is public and the pin

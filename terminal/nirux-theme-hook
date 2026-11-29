@@ -175,3 +175,9 @@ login_sync() {
   rm -f "$stage"
 }
 login_sync
+
+# The NIRUX REAPER theme (the nirux-reapertheme extra) is rebuilt in the new
+# colours in the background; REAPER shows it the next time it loads the theme.
+if [ -x "$HOME/.local/bin/nirux-reapertheme" ]; then
+  ( nice -n 10 "$HOME/.local/bin/nirux-reapertheme" install --theme current --quiet >/dev/null 2>&1 & ) || :
+fi
