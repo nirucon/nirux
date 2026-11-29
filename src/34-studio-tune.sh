@@ -96,8 +96,8 @@ studio_tune() {
   return 0
 }
 # REAPER studio defaults (reaper-suite 1.2.0 and later): no looping of new
-# MIDI and imported items, timestamped backups and auto-save, recordings as
-# 24-bit WAV in the project's Media folder, and NIRUX Auto Color (tracks
+# MIDI and imported items, timestamped backups and auto-save, projects in
+# ~/Music/Reaper-projects with Audio, Renders and Backups, 24-bit WAV, and NIRUX Auto Color (tracks
 # coloured by name prefix, "D: Kick"). reaper-suite writes them once per
 # defaults version, only while REAPER is closed and with a backup, and never
 # again once applied, so later changes by the user stay. No password is
@@ -125,7 +125,7 @@ studio_defaults() {
     0)
       sed 's/^/  /' "$sd_log" || :
       if mkdir -p "$STATE" && printf '%s\n' "$sd_want" > "$STUDIO_DEFAULTS_MARK"; then
-        say "REAPER defaults $sd_want: done (no loop on new items, backups, 24-bit WAV in Media, NIRUX Auto Color)."
+        say "REAPER defaults $sd_want: done (project folders in ~/Music/Reaper-projects, no loop on new items, backups, 24-bit WAV, NIRUX Auto Color)."
       else
         say "REAPER defaults $sd_want: done (the marker could not be written; it runs again next time)."
       fi ;;

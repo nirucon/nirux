@@ -29,7 +29,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.8.0 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
-| [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.2.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
+| [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.3.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.2.0 | REAPER themes drawn like the NIRUX AUDIO plugins in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (backlit cream meters), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
 
 ### Install, update and remove
@@ -736,7 +736,7 @@ Installs REAPER, the SWS extension and ReaPack and keeps them up to date on Arch
     reaper-suite --tune-status      # realtime: what is in place and what is missing
     reaper-suite --tune             # apply the tuning (asks for the password)
 
-On a computer that has REAPER, reaper-suite or NIRUX AUDIO, `nirux update` and `nirux extras update` run `reaper-suite --tune --yes` once per tuning version (never the bootloader options), and bring a reaper-suite older than the pin to the pinned release first. Log out and in once after the first tuning. They also run `reaper-suite --defaults --yes` once per defaults version: no looping of new items, backups and auto-save, 24-bit WAV in a Media folder, and NIRUX Auto Color (see [REAPER defaults](10-sound-notifications-studio.md#reaper-defaults-and-nirux-auto-color)).
+On a computer that has REAPER, reaper-suite or NIRUX AUDIO, `nirux update` and `nirux extras update` run `reaper-suite --tune --yes` once per tuning version (never the bootloader options), and bring a reaper-suite older than the pin to the pinned release first. Log out and in once after the first tuning. They also run `reaper-suite --defaults --yes` once per defaults version: no looping of new items, projects in `~/Music/Reaper-projects` with Audio, Renders and Backups folders, 24-bit WAV, and NIRUX Auto Color (see [REAPER defaults](10-sound-notifications-studio.md#reaper-defaults-and-nirux-auto-color)).
 
 Full documentation: [github.com/nirucon/reaper](https://github.com/nirucon/reaper).
 

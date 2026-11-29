@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.403 (2026-11-29)
+
+- reaper-suite 1.3.0 fixes a serious bug in 1.2.0: on a REAPER whose
+  reaper.ini names its main section `[reaper]` (the portable install on
+  Debian and Void), the defaults added a second section and REAPER then
+  lost its settings. 1.3.0 matches the section in any case and refuses any
+  edit that would remove a line or add a section. Its defaults version 2
+  also sets the project layout: projects in `~/Music/Reaper-projects`, one
+  folder per project with Audio, Renders and Backups, peaks in `_Peaks`,
+  unsaved recordings in `_Unsaved`.
+
 ## 0.12.402 (2026-11-29)
 
 - reaper-suite 1.2.0: REAPER defaults for recording and NIRUX Auto Color.

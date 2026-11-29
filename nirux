@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.402
+VERSION=0.12.403
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3596,7 +3596,7 @@ nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
 nirux-audio nirux-audio 0.8.0 5fccf212594431f2d3daab68218198b267e3f06c45ab033b4d71cf79f03bb024
-reaper-suite reaper 1.2.0 9492295c81bce3f67defd9dc7fb20af0f179a2633450e36184efaaf3f50dbf96
+reaper-suite reaper 1.3.0 c64449dfc5cbb4141f7f1b52e5c9e9a6dcf7004e596a4d73346b74ea692b26a6
 nirux-reapertheme nirux-reapertheme 0.2.0 88361beb0cb560ae1132ca0e2ce4e2742f4fe4c638904b5febe7da3ce9c420ef
 EOF
 }
@@ -4190,8 +4190,8 @@ studio_tune() {
   return 0
 }
 # REAPER studio defaults (reaper-suite 1.2.0 and later): no looping of new
-# MIDI and imported items, timestamped backups and auto-save, recordings as
-# 24-bit WAV in the project's Media folder, and NIRUX Auto Color (tracks
+# MIDI and imported items, timestamped backups and auto-save, projects in
+# ~/Music/Reaper-projects with Audio, Renders and Backups, 24-bit WAV, and NIRUX Auto Color (tracks
 # coloured by name prefix, "D: Kick"). reaper-suite writes them once per
 # defaults version, only while REAPER is closed and with a backup, and never
 # again once applied, so later changes by the user stay. No password is
@@ -4219,7 +4219,7 @@ studio_defaults() {
     0)
       sed 's/^/  /' "$sd_log" || :
       if mkdir -p "$STATE" && printf '%s\n' "$sd_want" > "$STUDIO_DEFAULTS_MARK"; then
-        say "REAPER defaults $sd_want: done (no loop on new items, backups, 24-bit WAV in Media, NIRUX Auto Color)."
+        say "REAPER defaults $sd_want: done (project folders in ~/Music/Reaper-projects, no loop on new items, backups, 24-bit WAV, NIRUX Auto Color)."
       else
         say "REAPER defaults $sd_want: done (the marker could not be written; it runs again next time)."
       fi ;;
