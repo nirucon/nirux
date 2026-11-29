@@ -2913,7 +2913,56 @@ shadow = true;
 shadow-radius = 12;
 shadow-opacity = 0.35;
 EOF
+  printf '%s\n' "$PICOM_DAW_LINES" >> "$picom_conf"
   say "Created $picom_conf"
+}
+
+# NIRUX 0.12.398: several plugin windows over REAPER flickered under picom:
+# each unfocused one was drawn at 94 % with a shadow while it redrew 30 to 60
+# times a second. NIRUWM 0.38 draws DAW windows opaque and marks them
+# _NIRUWM_DAW; picom.conf leaves out their shadow and fading. A picom.conf
+# that is exactly the one NIRUX wrote gets these lines once, with a copy
+# kept; any other file is the user's and only gets a hint.
+PICOM_DAW_LINES='# DAW windows (REAPER, its plugin and FX windows, mixer and dialogs) have no
+# shadow and no fading. NIRUWM marks them and draws them opaque; the classes
+# are [studio] daw_classes in ~/.config/niruwm/config.toml.
+shadow-exclude = [ "_NIRUWM_DAW = 1" ];
+fade-exclude = [ "_NIRUWM_DAW = 1" ];'
+migrate_picom_daw() {
+  mpd_conf=${XDG_CONFIG_HOME:-$HOME/.config}/picom.conf
+  mpd_marker=$STATE/picom-daw-0.12.398
+  [ -f "$mpd_conf" ] && [ ! -L "$mpd_conf" ] || return 0
+  [ ! -e "$mpd_marker" ] || return 0
+  mkdir -p "$STATE" 2>/dev/null || return 0
+  # The file NIRUX wrote before 0.12.398 (and what migrate_picom_backend
+  # leaves of the older xrender one), byte for byte.
+  mpd_old='# NIRUX default compositor. Edit or remove this file freely.
+backend = "glx";
+vsync = true;
+inactive-opacity = 0.94;
+active-opacity = 1.0;
+shadow = true;
+shadow-radius = 12;
+shadow-opacity = 0.35;'
+  if ! printf '%s\n' "$mpd_old" | cmp -s - "$mpd_conf"; then
+    # A second shadow-exclude line would make picom refuse the whole file,
+    # so the hint names the list that is already there.
+    if grep -q '_NIRUWM_DAW' "$mpd_conf"; then
+      :
+    elif grep -q '^[[:space:]]*shadow-exclude' "$mpd_conf"; then
+      say "Your picom.conf has your own changes and was left alone. For DAW windows (REAPER) without shadows, add \"_NIRUWM_DAW = 1\", to the shadow-exclude list in $mpd_conf."
+    else
+      say "Your picom.conf has your own changes and was left alone. For DAW windows (REAPER) without shadows, add this line to $mpd_conf: shadow-exclude = [ \"_NIRUWM_DAW = 1\" ];"
+    fi
+    : > "$mpd_marker"
+    return 0
+  fi
+  cp -p "$mpd_conf" "$mpd_conf.bak-0.12.398" || return 0
+  mpd_tmp=$(mktemp "$mpd_conf.nirux.XXXXXX") || return 0
+  { cat "$mpd_conf" && printf '%s\n' "$PICOM_DAW_LINES"; } > "$mpd_tmp" &&
+    chmod "$(stat -c %a "$mpd_conf")" "$mpd_tmp" && mv -f "$mpd_tmp" "$mpd_conf" || { rm -f "$mpd_tmp"; return 0; }
+  : > "$mpd_marker"
+  say "DAW windows (REAPER and its plugin windows) have no compositor shadow now; the previous picom.conf is $mpd_conf.bak-0.12.398. It applies at the next login."
 }
 
 # NIRUX 0.12.278: the compositor draws on the graphics card. xrender drew
@@ -2946,6 +2995,7 @@ migrate_picom_backend() {
 install_config() {
   install_picom_config
   migrate_picom_backend
+  migrate_picom_daw
   cfg_example="$WORK/download/nirux/config.example.toml"
   [ -f "$cfg_example" ] || { say 'config example missing; user configuration unchanged'; return 0; }
   mkdir -p "$STATE"

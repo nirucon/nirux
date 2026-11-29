@@ -64,4 +64,56 @@ rm -f "$MARKER"; old_default; printf 'vsync = false;\n' >> "$CONF"; cp "$CONF" "
 migrate_picom_backend >/dev/null
 cmp -s "$CONF" "$TEST/vs" || fail 'a file with its own vsync choice was changed'
 echo 'OK   own files and own vsync choices are left alone'
+
+# NIRUX 0.12.398: DAW windows (marked _NIRUWM_DAW by NIRUWM) have no shadow
+# and no fading. A new file has the lines; NIRUX's own previous file gets
+# them once, with a copy; every other file is the user's and is left alone.
+DAWMARK=$STATE/picom-daw-0.12.398
+daw_lines() { grep -c '_NIRUWM_DAW = 1' "$CONF" || :; }
+rm -f "$CONF"; PATH=$TEST/bin:$PATH install_picom_config >/dev/null
+grep -qx 'shadow-exclude = \[ "_NIRUWM_DAW = 1" \];' "$CONF" || fail 'new file has no DAW shadow-exclude'
+grep -qx 'fade-exclude = \[ "_NIRUWM_DAW = 1" \];' "$CONF" || fail 'new file has no DAW fade-exclude'
+cp "$CONF" "$TEST/daw-new"; rm -f "$DAWMARK"; migrate_picom_daw >/dev/null
+cmp -s "$CONF" "$TEST/daw-new" || fail 'the DAW migration changed a new file'
+[ ! -e "$CONF.bak-0.12.398" ] || fail 'a copy was made of a new file'
+echo 'OK   a new picom.conf leaves DAW windows without shadow and fading'
+
+# The old xrender default goes through both migrations in one update.
+rm -f "$MARKER" "$DAWMARK"; old_default; chmod 640 "$CONF"; cp "$CONF" "$TEST/xr"
+migrate_picom_backend >/dev/null; cp "$CONF" "$TEST/glx"; migrate_picom_daw >/dev/null
+cmp -s "$CONF.bak-0.12.398" "$TEST/glx" || fail 'no exact copy of the previous default'
+cmp -s "$CONF" "$TEST/daw-new" || fail 'the migrated default differs from a new one'
+[ "$(stat -c %a "$CONF")" = 640 ] || fail 'the file mode changed'
+[ -e "$DAWMARK" ] || fail 'no DAW marker'
+migrate_picom_daw >/dev/null; rm -f "$DAWMARK"; migrate_picom_daw >/dev/null
+[ "$(daw_lines)" = 2 ] || fail 'the DAW lines were added twice'
+echo 'OK   NIRUX'"'"'s previous default gets the DAW lines once, with a copy'
+
+# A NIRUX file the user changed, or the user's own file: untouched, a hint.
+rm -f "$CONF.bak-0.12.398"
+for own in edited own steam; do
+  rm -f "$DAWMARK"
+  case $own in
+    edited) cp "$TEST/glx" "$CONF"; printf 'shadow-radius = 20;\n' >> "$CONF" ;;
+    own) printf 'backend = "glx";\nshadow = false;\n' > "$CONF" ;;
+    steam) cp "$TEST/glx" "$CONF"; printf 'shadow-exclude = [\n  "class_g = '"'"'Steam'"'"'"\n];\n' >> "$CONF" ;;
+  esac
+  cp "$CONF" "$TEST/before-$own"
+  out=$(migrate_picom_daw 2>&1)
+  cmp -s "$CONF" "$TEST/before-$own" || fail "a $own picom.conf was changed"
+  [ ! -e "$CONF.bak-0.12.398" ] || fail "a copy was made of a $own file"
+  printf '%s' "$out" | grep -q '_NIRUWM_DAW' || fail "no hint for a $own file"
+  # A file with its own shadow-exclude list must not be told to add a
+  # second one: picom refuses a file with a setting twice.
+  if [ "$own" = steam ]; then
+    printf '%s' "$out" | grep -q 'to the shadow-exclude list' || fail 'the hint asks for a second shadow-exclude'
+  fi
+  [ -z "$(migrate_picom_daw 2>&1)" ] || fail "the hint for a $own file came twice"
+done
+# A symbolic link is never followed.
+rm -f "$DAWMARK" "$CONF"; cp "$TEST/glx" "$TEST/target"; ln -s "$TEST/target" "$CONF"
+migrate_picom_daw >/dev/null
+cmp -s "$TEST/target" "$TEST/glx" || fail 'a linked picom.conf was changed'
+rm -f "$CONF"
+echo 'OK   own and edited files and links are left alone, with one hint'
 echo 'PASS picom backend'

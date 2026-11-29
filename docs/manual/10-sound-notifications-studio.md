@@ -432,12 +432,35 @@ dnd = true                     # Do Not Disturb
 compositor = true              # stop picom while on, start it again after
 power_profile = "performance"  # "" or "keep" leaves the profile alone
 auto_enable = false            # turn on when a DAW window appears
-daw_classes = ["REAPER"]       # what counts as a DAW window (WM_CLASS, any case)
+daw_classes = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor",
+               "Renoise", "LMMS", "Zrythm"]  # DAW windows (WM_CLASS, any case)
+daw_opaque = true              # DAW and plugin windows opaque, without shadow
 ```
 
-With `auto_enable = true`, studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off when the last one closes. If you turned it on by hand, closing the DAW leaves it on.
+With `auto_enable = true`, studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off when the last one closes. If you turned it on by hand, closing the DAW leaves it on. To have REAPER turn studio mode on by itself, add this to `~/.config/niruwm/config.toml` and run `niructl reload` (or log out and in):
+
+```toml
+[studio]
+auto_enable = true
+```
 
 Studio mode needs NIRUWM 0.20 or newer in the running session; after an update, log out and in once. The power profile step needs power-profiles-daemon; without it, `status` notes that the profile was skipped.
+
+### REAPER and other DAWs
+
+NIRUWM treats a DAW's windows with care, whether studio mode is on or off. REAPER opens every FX and plugin window, the mixer, the MIDI editor and its dialogs as windows of its own; NIRUWM knows they belong to REAPER's main window, and:
+
+- REAPER's main window tiles like any window. Float it with `Super+Shift+Space`, make it fullscreen with `Super+Shift+E`, or use the monocle layout (`Super+M`) if you want it to fill the screen.
+- FX and plugin windows, the mixer and dialogs always float above REAPER, exactly where REAPER puts them. REAPER remembers where you left each FX window, and NIRUWM never moves them; only a message box that names no place opens centred over REAPER.
+- A plugin window you open gets the keyboard; when you close it, the keyboard goes back to REAPER's main window. While a modal dialog is open, pointing at REAPER or one of its other windows gives the keyboard to that dialog, so the two never fight over the focus.
+- The plugin window you bring to the front stays in front, also when other windows open or close.
+- They go along when you move REAPER to another workspace or screen, and stay above REAPER when it is fullscreen (in every layout).
+- A plugin's own text field (such as the LCD entry of the NIRUX audio plugins) keeps the keyboard while the pointer moves within the plugin window.
+- They are drawn fully opaque and without shadow or fading by the compositor. Unfocused windows are otherwise drawn at 94 % with a shadow, and several translucent plugin windows that redraw 30 to 60 times a second over a busy DAW flickered.
+
+The classes in `daw_classes` decide which programs count (REAPER, Bitwig Studio, Ardour, Carla, Qtractor, Renoise, LMMS and Zrythm unless you set the list); every window that belongs to one of them counts too. `daw_opaque = false` leaves their look to picom's settings, and a `[[rules]]` entry with an `opacity` for the class wins. For no compositor at all while recording, use studio mode (`compositor = true` stops picom while it is on).
+
+NIRUWM marks these windows `_NIRUWM_DAW`, and NIRUX's `~/.config/picom.conf` leaves out their shadow and fading with `shadow-exclude = [ "_NIRUWM_DAW = 1" ];` and `fade-exclude = [ "_NIRUWM_DAW = 1" ];`. A picom.conf that NIRUX wrote and you never changed gets these lines once with an update (from NIRUX 0.12.398; the old file is kept as `picom.conf.bak-0.12.398`). A file you changed yourself is left alone, and the update tells you what to add for the shadows: `"_NIRUWM_DAW = 1",` in the `shadow-exclude` list you already have (picom refuses a file that sets `shadow-exclude` twice), or the line above when there is none. The windows are opaque either way. picom reads its file at login, so log out and in once after the update. Needs NIRUWM 0.38.0 or newer.
 
 For plugins, the `nirux-audio` extra installs the NIRUX audio plugins (CLAP, VST3 and LV2): tape, reverb, delay, EQ, modulation, a vocal chain, a NAM amp modeler, mastering, dark effects, a synthesizer, choirs and strings, a compressor, a drone generator, a sampler, a drum machine, convolution, distortion, lo-fi, a gate, a tuner, pitch correction and a mix assistant; see [12-extras.md](12-extras.md#nirux-audio-audio-plugins).
 

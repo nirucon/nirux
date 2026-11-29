@@ -106,6 +106,8 @@ In `[[keys]]` the actions are `focus_next`, `focus_prev`, `rotate_next` and `rot
 
 A floating window keeps its own size and position above the tiled ones. Dialogs float by themselves, and so do the NIRU settings windows (NIRU Theme Selector, NIRU Wallpaper).
 
+A dialog or tool window opens where its program puts it, always above the window it belongs to; one that leaves its place to the window manager opens centred over that window. The floating window you bring to the front stays in front when other windows open or close. Moving a window to another workspace or screen takes its dialogs and tool windows along. REAPER and other DAWs, with their plugin windows, are described in [10-sound-notifications-studio.md](10-sound-notifications-studio.md#reaper-and-other-daws).
+
 | Keys | Action |
 |---|---|
 | `Super+Shift+Space` | Floating on or off for the focused window |

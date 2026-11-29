@@ -471,7 +471,8 @@ not set `font_size`/`font_path`. Per-component overrides remain in
 The session starts picom when installed. `niructl compositor status|on|off|toggle`
 controls it and Super+Shift+P exposes the same toggle under Appearance. Inactive
 window transparency and shadows live in `~/.config/picom.conf`; NIRUX does not
-rewrite an existing file. A conservative starting point is:
+rewrite a file you changed (only its own unchanged default, once, with a
+copy). A conservative starting point is:
 
 ```ini
 inactive-opacity = 0.94;
@@ -479,7 +480,14 @@ active-opacity = 1.0;
 shadow = true;
 shadow-radius = 12;
 shadow-opacity = 0.35;
+shadow-exclude = [ "_NIRUWM_DAW = 1" ];
+fade-exclude = [ "_NIRUWM_DAW = 1" ];
 ```
+
+NIRUWM draws DAW windows (REAPER and its plugin windows, `[studio]
+daw_classes`) opaque and marks them `_NIRUWM_DAW`; the two `exclude` lines
+leave out their shadow and fading, so plugin windows over REAPER do not
+flicker.
 
 ### Screenshots
 
