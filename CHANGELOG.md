@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.405 (2026-11-29)
+
+- nirux-audio 0.9.0: NIRUSAMPLE becomes a sample studio. It records from
+  the track input, the desktop or a single application (PipeWire), loads
+  WAV, FLAC, MP3, Ogg and AIFF, edits with zoom, zero-crossing snap,
+  undo and loop tools, repairs noise, hum and clicks, prints 35 effects
+  into a new sample and keeps a sample library of 24-bit WAV files with
+  categories, tags, root note and tempo.
+
 ## 0.12.404 (2026-11-29)
 
 - New extra: nirux-iii 0.1.0, NIRUX III - Chambers of Doom. The third

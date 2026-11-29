@@ -19,7 +19,7 @@ nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
 nirux-iii nirux-iii 0.1.0 aa02ba35004c50d0d014ca29dcae4c34fe1eeba8548ae79d5aadb239b7ce6a5f
-nirux-audio nirux-audio 0.8.0 5fccf212594431f2d3daab68218198b267e3f06c45ab033b4d71cf79f03bb024
+nirux-audio nirux-audio 0.9.0 14965de0a0320a64d0fd8801834f63897f12f8ab234e63a215d674589ff872e0
 reaper-suite reaper 1.3.0 c64449dfc5cbb4141f7f1b52e5c9e9a6dcf7004e596a4d73346b74ea692b26a6
 nirux-reapertheme nirux-reapertheme 0.2.0 88361beb0cb560ae1132ca0e2ce4e2742f4fe4c638904b5febe7da3ce9c420ef
 EOF
