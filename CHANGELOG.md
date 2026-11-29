@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.402 (2026-11-29)
+
+- reaper-suite 1.2.0: REAPER defaults for recording and NIRUX Auto Color.
+  `nirux update` and `nirux extras update` run `reaper-suite --defaults
+  --yes` once per defaults version, while REAPER is closed: new MIDI and
+  imported items are not looped, timestamped backups and auto-save every
+  5 minutes, recordings as 24-bit WAV in the project's Media folder, and
+  tracks coloured by name prefix ("D: Kick" gold, S purple, B brown, G red,
+  V blue, P straw, K green, FX grey). A setting changed afterwards is never
+  written again. NIRUX_STUDIO_DEFAULTS=0 skips it.
+
 ## 0.12.401 (2026-11-29)
 
 - nirux-reapertheme 0.2.0: a second theme, NIRUX Vintage, with backlit

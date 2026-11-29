@@ -484,6 +484,20 @@ NIRUSETTINGS shows the same on its Studio page, with a button that runs `reaper-
 
 To turn it all off: `auto_enable = false` (or studio mode off) stops the session part; the persistent part stays until you remove reaper-suite's files (its README lists them).
 
+### REAPER defaults and NIRUX Auto Color
+
+reaper-suite 1.2.0 also sets a few REAPER defaults for recording, and NIRUX applies them on every computer with reaper-suite: `nirux update` and `nirux extras update` run `reaper-suite --defaults --yes` once per defaults version. It needs no password and only writes while REAPER is closed; if REAPER is open, the next update does it. `reaper.ini` is backed up first, only the named settings change, and a setting you change afterwards is never written again. `NIRUX_STUDIO_DEFAULTS=0 nirux update` skips it.
+
+- New MIDI items and imported audio are not looped, so dragging an item's edge makes it longer with empty space (Alt-drag still stretches).
+- Timestamped `.rpp-bak` backups, and auto-save every 5 minutes to timestamped files in the project's `AutoSaves` folder.
+- New projects record into a `Media` folder next to the project, as 24-bit WAV.
+- **NIRUX Auto Color** colours tracks by the first letter of the name followed by `:`, a space or `-`: `D: Kick`, `D Tom` and `D-hihat` are drums. D gold, P straw yellow, S purple, B brown, G red, V blue, K green, F or FX slate grey. Tracks in a group get shades of the same colour, a track inside a folder such as `D: Drums` takes the folder's colour, and a colour you set by hand is never changed. The rules are in `Scripts/NIRUX/nirux-autocolor.ini` in the REAPER folder; the actions *NIRUX - Auto Color (toggle)* and *NIRUX - Recolour all tracks now* turn it off and on and recolour everything. SWS Auto Color for tracks is turned off so the two do not compete; SWS colours for markers and regions keep working.
+
+```sh
+reaper-suite --defaults-status      # applied version, what is pending, Auto Color, SWS
+reaper-suite --defaults             # show the changes and apply them by hand
+```
+
 ### REAPER and other DAWs
 
 NIRUWM treats a DAW's windows with care, whether studio mode is on or off. REAPER opens every FX and plugin window, the mixer, the MIDI editor and its dialogs as windows of its own; NIRUWM knows they belong to REAPER's main window, and:

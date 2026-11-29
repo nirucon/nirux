@@ -95,3 +95,46 @@ studio_tune() {
   fi
   return 0
 }
+# REAPER studio defaults (reaper-suite 1.2.0 and later): no looping of new
+# MIDI and imported items, timestamped backups and auto-save, recordings as
+# 24-bit WAV in the project's Media folder, and NIRUX Auto Color (tracks
+# coloured by name prefix, "D: Kick"). reaper-suite writes them once per
+# defaults version, only while REAPER is closed and with a backup, and never
+# again once applied, so later changes by the user stay. No password is
+# needed. Exit 75 (REAPER open) and 76 (REAPER never started) wait for the
+# next update. NIRUX_STUDIO_DEFAULTS=0 turns it off.
+STUDIO_DEFAULTS_MARK=$STATE/studio-defaults
+studio_defaults_version() {
+  "$1" --defaults-status --json 2>/dev/null |
+    python3 -c 'import json, sys; print(int(json.load(sys.stdin)["defaults_version"]))' 2>/dev/null
+}
+studio_defaults() {
+  [ "${NIRUX_STUDIO_DEFAULTS:-1}" != 0 ] || return 0
+  sd_bin=$(studio_tune_bin || :)
+  [ -n "$sd_bin" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  sd_want=$(studio_defaults_version "$sd_bin" || :)
+  # An older reaper-suite has no defaults; `nirux extras update` brings it to the pin.
+  [ -n "$sd_want" ] || return 0
+  sd_done=$(cat "$STUDIO_DEFAULTS_MARK" 2>/dev/null || :)
+  [ "$sd_done" != "$sd_want" ] || return 0
+  sd_log=$(mktemp "${TMPDIR:-/tmp}/nirux-defaults.XXXXXX") || return 0
+  sd_rc=0
+  "$sd_bin" --defaults --yes < /dev/null > "$sd_log" 2>&1 || sd_rc=$?
+  case $sd_rc in
+    0)
+      sed 's/^/  /' "$sd_log" || :
+      if mkdir -p "$STATE" && printf '%s\n' "$sd_want" > "$STUDIO_DEFAULTS_MARK"; then
+        say "REAPER defaults $sd_want: done (no loop on new items, backups, 24-bit WAV in Media, NIRUX Auto Color)."
+      else
+        say "REAPER defaults $sd_want: done (the marker could not be written; it runs again next time)."
+      fi ;;
+    75) say "REAPER defaults $sd_want: REAPER is open; they are written with the next update while REAPER is closed." ;;
+    76) say "REAPER defaults $sd_want: REAPER has not been started yet; they are written with the next update." ;;
+    *)
+      sed 's/^/  /' "$sd_log" || :
+      say "REAPER defaults $sd_want did not finish (exit $sd_rc); NIRUX tries again with the next update, or run reaper-suite --defaults." ;;
+  esac
+  rm -f "$sd_log"
+  return 0
+}

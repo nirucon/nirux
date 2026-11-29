@@ -375,4 +375,5 @@ install_or_update() {
   refresh_running_theme
   tailscale_setup
   studio_tune
+  studio_defaults
 }

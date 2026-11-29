@@ -19,7 +19,7 @@ nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
 nirux-audio nirux-audio 0.8.0 5fccf212594431f2d3daab68218198b267e3f06c45ab033b4d71cf79f03bb024
-reaper-suite reaper 1.1.0 0dde2e3204928878103ffe7b7c6a35c11024061d12fee8de82f871a0a1a62069
+reaper-suite reaper 1.2.0 9492295c81bce3f67defd9dc7fb20af0f179a2633450e36184efaaf3f50dbf96
 nirux-reapertheme nirux-reapertheme 0.2.0 88361beb0cb560ae1132ca0e2ce4e2742f4fe4c638904b5febe7da3ce9c420ef
 EOF
 }
@@ -250,6 +250,7 @@ extras_update() {
     if [ "$installed" = "$pinned" ]; then say "$name $installed is current"; else extras_install_one "$name"; fi
   done < "$EXTRAS_SELECTED"
   studio_tune
+  studio_defaults
 }
 extras_command() {
   action=${1:-list}
