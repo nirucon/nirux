@@ -28,6 +28,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirustore](#nirustore-updates-and-app-store) | 0.1.0 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
+| [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.0 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.8.0 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.3.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.2.0 | REAPER themes drawn like the NIRUX AUDIO plugins in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (backlit cream meters), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
@@ -675,6 +676,29 @@ The second NIRUX game, and the story goes on: NULL fled into the Undercroft, whe
 - Settings are in `~/.config/nirux-ii/config.toml`, progress and scores in `~/.local/share/nirux-ii/save.toml`.
 
 Full documentation: [github.com/nirucon/nirux-ii](https://github.com/nirucon/nirux-ii).
+
+## NIRUX III: Chambers of Doom
+
+The third NIRUX game. When NULL vanished, ECHO was torn into shards that fell into Deep Storage, under the Undercroft, and the Static seeps into the void she left. NIRUX digs down through ten chambers, each larger than the one before, from one screen to about ten. Dig through dirt, collect the bits the chamber asks for, and take ECHO's shard at the exit before the time runs out. Dead blocks fall and roll, orphans explode, daemons leave bits, the Static spreads, and later chambers bring darkness with only the visor's light, pipes, cron bells and forks. The same C64 style and SID-style synthesiser as the first two games. Status: alpha.
+
+    nirux extras install nirux-iii  # builds it on this computer (installs cargo if missing)
+    nirux-iii                       # fullscreen; --windowed, --chamber N, --demo
+    nirux-iii --play FILE           # play a chamber file
+    nirux-iii --edit [FILE]         # open the chamber editor
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move and dig | arrows or WASD | left stick or D-pad |
+| Take or dig in place (hold with a direction) | Ctrl, X or Space | A / B / square |
+| Pause (restart costs a life) | Esc or P | Start |
+| Fullscreen, mute | F11, M | |
+
+- **The scarf is your life:** every life lost burns a piece of it. Never stand under a falling block.
+- **Easy, Normal and Hard** change the bits needed, the time and how fast the creatures move. Chamber select starts any chamber you have reached, and there is a high score table.
+- **The chamber editor** (Chamber editor in the main menu) makes new chambers from 12x8 to 100x60 or copies of the built-in ones. Arrows or the mouse move the cursor, fire or left click paints, right click clears, Tab, Shift or the wheel picks the next tile, 1 to 0 pick tiles directly and U undoes. F1 help, F2 save, F3 properties, F4 check, F5 try it out, F6 zoom, Esc the editor menu. Chambers are saved as text files in `~/.local/share/nirux-iii/chambers/` and played from **Your chambers** in the main menu. The format is described in the README.
+- Settings are in `~/.config/nirux-iii/config.toml`, progress and scores in `~/.local/share/nirux-iii/save.toml`. `uninstall.sh --purge` also removes your saved chambers.
+
+Full documentation: [github.com/nirucon/nirux-iii](https://github.com/nirucon/nirux-iii).
 
 ## NIRUX AUDIO: audio plugins
 

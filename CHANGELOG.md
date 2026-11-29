@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.404 (2026-11-29)
+
+- New extra: nirux-iii 0.1.0, NIRUX III - Chambers of Doom. The third
+  NIRUX game, a C64-style digging and falling-block puzzle game in ten
+  chambers that grow from one screen to about ten, with the story of
+  ECHO's shards, twelve new songs and a chamber editor for your own
+  chambers. `nirux extras install nirux-iii`.
+
 ## 0.12.403 (2026-11-29)
 
 - reaper-suite 1.3.0 fixes a serious bug in 1.2.0: on a REAPER whose
