@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.399 (2026-11-29)
+
+- The reaper-suite extra downloads: its repository is public and the pin
+  has the right checksum, so `nirux update` runs the realtime tuning that
+  0.12.398 had to skip.
+
 ## 0.12.398 (2026-11-29)
 
 - Studio mode for DAW work (NIRUWM 0.38.0): it turns on by itself while

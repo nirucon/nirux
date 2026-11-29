@@ -19,7 +19,7 @@ nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a
 nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
 nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
 nirux-audio nirux-audio 0.8.0 5fccf212594431f2d3daab68218198b267e3f06c45ab033b4d71cf79f03bb024
-reaper-suite reaper 1.1.0 0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5
+reaper-suite reaper 1.1.0 0dde2e3204928878103ffe7b7c6a35c11024061d12fee8de82f871a0a1a62069
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of
