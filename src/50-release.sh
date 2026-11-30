@@ -245,6 +245,7 @@ apply_target_release() {
   enable_services
   install_touchpad_rule
   install_battery_rule
+  install_keyboard_rule
   install_void_udev_replay
   say 'Activating the new program generation...'
   wn_previous=$(installed_version)

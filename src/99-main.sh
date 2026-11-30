@@ -38,6 +38,7 @@ main() {
     repair-session) [ "$#" = 1 ] || die 'repair-session takes no arguments'; repair_session ;;
     repair-wallpaper) [ "$#" = 1 ] || die 'repair-wallpaper takes no arguments'; repair_wallpaper ;;
     sounds) shift; sounds_command "$@" ;;
+    keyboard) shift; keyboard_command "$@" ;;
     browser-addon)
       [ "$#" = 2 ] || die 'usage: nirux browser-addon bonjourr|none|status'
       case "$2" in

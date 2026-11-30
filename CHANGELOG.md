@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.411 (2026-11-30)
+
+- Keyboard lighting: a QMK keyboard with VIA, such as a Keychron, follows
+  NIRUX. It shows the theme accent while you work and changes with the
+  theme. It breathes slowly during the screensaver, goes dark while the
+  screen is locked, is dim and still in studio mode and plays a rainbow
+  wave while a NIRUX game runs. A keyboard that is plugged in, or a
+  computer that wakes, gets the look within a second or two. Only the
+  theme look is saved in the keyboard, and only when it changed.
+  `nirux keyboard` shows the keyboards and has `theme`, `off`, `set`,
+  `mode` and `effects`; `~/.config/nirux/keyboard.toml` tunes the looks or
+  turns it off. `nirux update` installs a udev rule that gives the person
+  at the computer access to the keyboard's VIA interface only. Manual
+  chapter 10.
+
 ## 0.12.410 (2026-11-30)
 
 - New extra: nirux-iv 0.1.0, NIRUX IV - The Firewall. The fourth NIRUX

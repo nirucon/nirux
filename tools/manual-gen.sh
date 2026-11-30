@@ -45,6 +45,7 @@ die() { printf 'manual-gen: %s\n' "$*" >&2; exit 1; }
 CONFIG_FILES='nirux config.example.toml ~/.config/niruwm/config.toml niruwm,nirubar,niruidle,niructl
 nirux appearance.example.toml ~/.config/niruwm/appearance.toml the_whole_suite
 nirux sounds.example.toml ~/.config/nirux/sounds.toml nirux,nirunotify
+nirux keyboard.example.toml ~/.config/nirux/keyboard.toml nirux
 nirux displays.example.toml ~/.config/niruwm/displays.toml niruwm,niructl,nirudisplay
 nirubar weather.example.toml ~/.config/nirubar/config.toml nirubar
 nirulauncher config.example.toml ~/.config/nirulauncher/config.toml nirulauncher

@@ -76,16 +76,17 @@ These are not generated from an example file. The chapters describe them.
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.12.410 and its components, with every
+The example configuration files of NIRUX 0.12.411 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.410 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.410 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.410 `sounds.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.410 `displays.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.411 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.411 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.411 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.411 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.411 `displays.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.35.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.23.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.9.0 `config.example.toml` |
@@ -1359,6 +1360,95 @@ network-up = true
 [sounds.apps]
 thunderbird = "mail"
 signal = "chat"
+```
+
+</details>
+
+### ~/.config/nirux/keyboard.toml
+
+| Section | Key | Example value | Meaning |
+|---|---|---|---|
+| `[keyboard]` | `enabled` | `true` | false: NIRUX never touches the keyboard lighting. |
+| `[keyboard]` | `follow_modes` | `true` | false: only the theme look, no screensaver, lock, studio or game looks. |
+| `[keyboard]` | `games` | `["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]` | Programs that count as a game (process names). |
+| `[keyboard.theme]` | `color` | `"theme"` | "theme" (the theme accent), a hex colour "RRGGBB", or "keep". |
+| `[keyboard.theme]` | `effect` | `"solid"` | solid, breathing, another effect (nirux keyboard effects lists them), or a number. |
+| `[keyboard.theme]` | `brightness` | `180` | 0 to 255. |
+| `[keyboard.theme]` | `speed` | `64` | 0 to 255: how fast an effect moves. |
+| `[keyboard.screensaver]` | `effect` | `"breathing"` | While the screensaver runs: slow breathing in the accent. |
+| `[keyboard.screensaver]` | `brightness` | `160` | A little dimmer than while you work. |
+| `[keyboard.screensaver]` | `speed` | `40` | Slow. |
+| `[keyboard.lock]` | `brightness` | `0` | While the screen is locked: dark. |
+| `[keyboard.studio]` | `effect` | `"solid"` | While studio mode is on (a DAW is open): still. |
+| `[keyboard.studio]` | `brightness` | `40` | Dim, so it does not distract. |
+| `[keyboard.game]` | `effect` | `"cycle-left-right"` | While a NIRUX game runs: a rainbow wave across the keys. |
+| `[keyboard.game]` | `brightness` | `255` | Full brightness. |
+| `[keyboard.game]` | `speed` | `150` | Lively. |
+
+<details><summary>The annotated example file (keyboard.example.toml)</summary>
+
+```toml
+# NIRUX keyboard lighting.
+# Location: ~/.config/nirux/keyboard.toml (XDG respected). Read by nirux.
+#
+# The lighting of a QMK/VIA keyboard (Keychron and others) follows NIRUX: the
+# theme accent while you work, and its own look while the screensaver runs,
+# the screen is locked, studio mode is on or a NIRUX game is running. Nothing
+# here is needed: without this file NIRUX uses the values shown.
+#
+# Changes take effect within two seconds. Check with: nirux keyboard status
+#
+# Only the theme look is saved in the keyboard, and only when it changed, so
+# the keyboard keeps it when you plug it into another computer. The other
+# looks are never saved.
+[keyboard]
+# false: NIRUX never touches the keyboard lighting.
+enabled = true
+# false: only the theme look, no screensaver, lock, studio or game looks.
+follow_modes = true
+# Programs that count as a game (process names).
+games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+
+# Every look has the same four keys. A look leaves out what it shares with
+# [keyboard.theme] and takes it from there. A keyboard that is not a Keychron
+# has only off and solid by name; give other effects by number (VIA shows them).
+
+# While you work.
+[keyboard.theme]
+# "theme" (the theme accent), a hex colour "RRGGBB", or "keep".
+color = "theme"
+# solid, breathing, another effect (nirux keyboard effects lists them), or a number.
+effect = "solid"
+# 0 to 255.
+brightness = 180
+# 0 to 255: how fast an effect moves.
+speed = 64
+
+[keyboard.screensaver]
+# While the screensaver runs: slow breathing in the accent.
+effect = "breathing"
+# A little dimmer than while you work.
+brightness = 160
+# Slow.
+speed = 40
+
+[keyboard.lock]
+# While the screen is locked: dark. A low value, such as 12, is a faint glow.
+brightness = 0
+
+[keyboard.studio]
+# While studio mode is on (a DAW is open): still.
+effect = "solid"
+# Dim, so it does not distract.
+brightness = 40
+
+[keyboard.game]
+# While a NIRUX game runs: a rainbow wave across the keys.
+effect = "cycle-left-right"
+# Full brightness.
+brightness = 255
+# Lively.
+speed = 150
 ```
 
 </details>

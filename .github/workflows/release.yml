@@ -21,7 +21,7 @@ jobs:
           sh -n nirux
           sh -n terminal/nirux-theme-hook
           for script in tests/*.sh; do sh -n "$script"; done
-          shellcheck -S warning -s sh nirux tests/integration.sh tests/display-manager.sh tests/runtime-state.sh tests/config-smoke.sh tests/startx-smoke.sh tests/release-smoke.sh tests/browser-smoke.sh tests/manual.sh tests/checkup.sh tests/autoupdate.sh checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep tools/manual-gen.sh terminal/nirux-theme-hook
+          shellcheck -S warning -s sh nirux tests/integration.sh tests/display-manager.sh tests/runtime-state.sh tests/config-smoke.sh tests/startx-smoke.sh tests/release-smoke.sh tests/browser-smoke.sh tests/manual.sh tests/checkup.sh tests/autoupdate.sh tests/keyboard.sh checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep tools/manual-gen.sh terminal/nirux-theme-hook
       - run: python3 tests/terminal-theme.py
       - run: sh tests/integration.sh
       - name: Manual is current (generated sections, commands, links)

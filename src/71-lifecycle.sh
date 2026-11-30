@@ -366,6 +366,7 @@ install_or_update() {
   enable_services
   install_touchpad_rule
   install_battery_rule
+  install_keyboard_rule
   install_void_udev_replay
   activate
   webapps_apply "$WEBAPPS_EFFECTIVE" "$WEBAPPS_NEXTCLOUD"

@@ -1,6 +1,6 @@
 # Sound, notifications and studio mode
 
-This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, focus and presentation mode, and studio mode for recording. Bluetooth and power profiles are at the end.
+This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, focus and presentation mode, and studio mode for recording. Bluetooth, power profiles, the battery, hibernation and the keyboard lighting are at the end.
 
 ## Change the volume
 
@@ -611,6 +611,76 @@ hibernate_after_minutes = 120   # 0 keeps plain sleep
 - The swap file is its own (on btrfs in a subvolume of its own, so no snapshot takes it in). Swap that was there before is left alone.
 - Every kernel in the boot menu, recovery entries too, reads a saved image back before it starts, so a sleeping session cannot be lost by choosing another kernel.
 - `nirux hibernate off` and `nirux uninstall` put everything back.
+
+## Keyboard lighting
+
+Since NIRUX 0.12.411 the lighting of a QMK keyboard with VIA, such as a Keychron, follows NIRUX. While you work it shows the theme accent; it changes with the theme. The screensaver, the lock, studio mode and the NIRUX games each have their own look, and the theme look comes back when they end. NIRUX only sets the lighting: it never changes the keymap.
+
+| When | Look (defaults) |
+|---|---|
+| You work | The theme accent, solid, brightness 180 |
+| The screensaver runs | Slow breathing in the accent |
+| The screen is locked | Dark |
+| Studio mode is on (a DAW is open) | The accent, solid and dim (40) |
+| A NIRUX game runs | A rainbow wave across the keys |
+
+If several apply, the lock wins, then the screensaver, studio mode and a game.
+
+### How it works
+
+- The keyboard is found by its VIA interface (USB raw HID, usage page 0xFF60). Any number of keyboards can be connected, through a cable or a wireless receiver.
+- Plug a keyboard in, or wake the computer, and it takes the current look within a second or two. You can move one keyboard between your NIRUX computers: each puts its own theme on it.
+- Only the theme look is saved in the keyboard, and only when it changed (a new theme, or a keyboard that comes from another computer). The other looks are never saved, so the keyboard's memory is not worn by every screensaver, and a keyboard plugged into a computer without NIRUX shows the last theme.
+- The accent is the theme's focus colour, or `accent` or `focus` in `appearance.toml`. LEDs make pale colours look white, so NIRUX makes the accent more saturated on the keyboard, and a grey accent (Niru Noir, The Norns) becomes the NIRUX amber, as in NIRUX AUDIO.
+- A session helper does the following. The theme hook starts it at login and restarts it after an update. It is `nirux keyboard watch`, a process named `nirux-keyboard` with its log in `~/.local/state/nirux/keyboard.log`. It hears new keyboards from udev, studio mode from NIRUWM and a wake-up from the clock. While a keyboard is connected, it looks for the screensaver, the locker and the games every two seconds.
+- `nirux install` and `nirux update` install a udev rule, `/etc/udev/rules.d/70-nirux-keyboard.rules`. It lets the person at the computer use the VIA interface of a keyboard, and nothing else: not the interface that carries the key presses. This works on Debian, Arch and Void (logind or elogind, systemd-udevd or eudev). Your own group is the fallback. A keyboard that is already plugged in when the rule arrives gets access at once.
+
+### Commands
+
+```sh
+nirux keyboard                  # status: keyboards, VIA version, values, mode, watcher
+nirux keyboard --json           # the same as JSON
+nirux keyboard theme            # put the theme look on now (and save it if it changed)
+nirux keyboard off              # dark until `nirux keyboard theme`
+nirux keyboard set --color ff6600 --effect breathing --brightness 120 --speed 40
+nirux keyboard set --color theme --save   # --save keeps it in the keyboard
+nirux keyboard mode screensaver # show one look now: normal, screensaver, lock, studio, game
+nirux keyboard effects          # the effects of each keyboard, by name and number
+```
+
+`set` and `mode` last until the next change of mode or theme. `off` lasts until `nirux keyboard theme`, also after a restart. The keyboard keeps the theme look it has saved, so it lights up again on another computer.
+
+### keyboard.toml
+
+`~/.config/nirux/keyboard.toml` changes the looks or turns the feature off. It is optional: without it NIRUX uses the values in the table above. A change takes effect within two seconds. Every key is in the [configuration reference](14-configuration-reference.md#configniruxkeyboardtoml).
+
+```toml
+[keyboard]
+enabled = true          # false: NIRUX never touches the keyboard lighting
+follow_modes = true     # false: only the theme look
+games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+
+[keyboard.theme]
+color = "theme"         # the accent, a hex colour, or "keep"
+effect = "solid"
+brightness = 180        # 0 to 255
+speed = 64
+
+[keyboard.lock]
+brightness = 12         # a faint glow instead of dark
+```
+
+The looks are `[keyboard.theme]`, `[keyboard.screensaver]`, `[keyboard.lock]`, `[keyboard.studio]` and `[keyboard.game]`. A look takes what it leaves out from `[keyboard.theme]`.
+
+### Keyboards and effects
+
+- **Keychron** keyboards with RGB (K, Q, V and C series, the Ultra 8K boards too) have 25 effects by name: `nirux keyboard effects` lists them. The NIRUX looks use `solid`, `breathing` and `cycle-left-right`.
+- **Other QMK keyboards** number their effects by what their firmware has. NIRUX knows only `off` and `solid` by name there and uses solid for the other looks. Give an effect by its number (VIA shows them), for example `effect = 3`.
+- A keyboard with `rgblight` instead of `rgb_matrix` gets the colour and brightness. One with a single-colour `backlight` gets the brightness. A VIA keyboard without lighting is shown in the status and left alone.
+- **Wireless:** the Keychron Ultra-Link 8K receiver has the same VIA interface and gets the same access. While the keyboard is on its cable, the receiver does not answer and the status says so. NIRUX asks the receiver again when the cable goes, so a keyboard that answers through its receiver in 2.4 GHz mode gets the look the same way. This was not tested with the keyboard in 2.4 GHz mode. Bluetooth does not carry VIA.
+- Per-key colours (Keychron Launcher) are not used: standard VIA cannot set them, and the theme look replaces a per-key effect.
+
+If the status says there is no access, run `nirux update` once to install the rule, or unplug the keyboard and plug it in again.
 
 ## See also
 
