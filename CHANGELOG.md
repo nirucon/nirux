@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.408 (2026-11-30)
+
+- nirux-reapertheme 0.2.1: the start of each bar is now the strongest
+  grid line in REAPER's arrange view and MIDI editor, then the beats, then
+  the lines in between (they were the other way round).
+
 ## 0.12.407 (2026-11-30)
 
 - nirux-audio 0.11.0: a file browser in every plugin that loads files,

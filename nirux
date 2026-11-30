@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.407
+VERSION=0.12.408
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3598,7 +3598,7 @@ nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd
 nirux-iii nirux-iii 0.1.0 aa02ba35004c50d0d014ca29dcae4c34fe1eeba8548ae79d5aadb239b7ce6a5f
 nirux-audio nirux-audio 0.11.0 5ffe701b783022b58499daf84be9cb5730000c461fa2e8948a8d61dab9c35ca2
 reaper-suite reaper 1.3.0 c64449dfc5cbb4141f7f1b52e5c9e9a6dcf7004e596a4d73346b74ea692b26a6
-nirux-reapertheme nirux-reapertheme 0.2.0 88361beb0cb560ae1132ca0e2ce4e2742f4fe4c638904b5febe7da3ce9c420ef
+nirux-reapertheme nirux-reapertheme 0.2.1 8fb1861db7a45ccbbbec29f7c041808bcbe3ec5bf9fb65ff9b0128a92ecb8091
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of
