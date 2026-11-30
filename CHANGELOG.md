@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.407 (2026-11-30)
+
+- nirux-audio 0.11.0: a file browser in every plugin that loads files,
+  with your own places (shared in `~/.config/nirux-audio/places.toml`),
+  folders, a path bar, filter, search in subfolders, favourites, recent
+  files, sound lengths and rates, preview on one click and loading in
+  place.
+
 ## 0.12.406 (2026-11-30)
 
 - nirux-audio 0.10.0: sample kits. NIRUBEAT kits can carry a WAV per
