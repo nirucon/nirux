@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.409 (2026-11-30)
+
+- nirux-reapertheme 0.3.0: a third REAPER theme, NIRUX Studio. Flat and
+  modern in the colours of the NIRUX theme: matte surfaces, thin lines,
+  line icons, slim gradient meters, accent-filled buttons and the track
+  colour as a stripe. The theme hook rebuilds all three themes.
+
 ## 0.12.408 (2026-11-30)
 
 - nirux-reapertheme 0.2.1: the start of each bar is now the strongest
