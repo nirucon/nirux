@@ -29,6 +29,7 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
 | [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.0 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
+| [nirux-iv](#nirux-iv-the-firewall) | 0.1.0 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.11.0 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.3.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.3.0 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) and NIRUX Studio (flat and modern), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
@@ -699,6 +700,27 @@ The third NIRUX game. When NULL vanished, ECHO was torn into shards that fell in
 - Settings are in `~/.config/nirux-iii/config.toml`, progress and scores in `~/.local/share/nirux-iii/save.toml`. `uninstall.sh --purge` also removes your saved chambers.
 
 Full documentation: [github.com/nirucon/nirux-iii](https://github.com/nirucon/nirux-iii).
+
+## NIRUX IV: The Firewall
+
+The fourth NIRUX game. The Static builds walls of noise at the edge of the world and besieges the Firewall. ECHO is whole again and fights at NIRUX's side: the ball is ECHO's signal, the paddle is NIRUX's shield, and losing the signal burns a piece of the scarf. Five zones (The Outer Rim, Glass Dunes, The Undercroft, Deep Storage, The Edge) of seven walls each, every zone ending with a guardian; the last one is the Static itself. Bricks that crack, regrow, split, explode, mirror, bend the signal or open portals; dark walls, cron bells, wind and walls that sink. Weapons now and then (visor beam, charged pulse, homing bits, the Reaper's scythe), power-ups (Fork, Echo hold, Wide, Slow, Pierce, Heavy, Magnet, Shield floor, Scarf) and daemons to avoid (Shrink, Reverse, Fast, Fog). The same C64 style and SID-style synthesiser as the earlier games. Status: alpha.
+
+    nirux extras install nirux-iv   # builds it on this computer (installs cargo if missing)
+    nirux-iv                        # fullscreen; --windowed, --zone N, --wall N, --guardian N, --demo
+
+| Action | Mouse | Keyboard | Gamepad |
+|---|---|---|---|
+| Steer the shield | move | arrows or A and D | left stick or D-pad |
+| Let ECHO go | left or right button | Space, Ctrl, X, Z, J or K | A, B, X or Y |
+| Fire a weapon (hold to charge a pulse) | right (or left) button | Space or Ctrl | A, B, X or Y |
+| Pause | | Esc or P | Start |
+| Fullscreen, mute | | F11, M | |
+
+- **The mouse is the way to play:** while a wall is played the game holds the pointer and reads only its movement (XInput2 raw motion, else it warps the pointer back); pausing or a menu lets it go. Options sets the mouse sensitivity (1 to 10).
+- Easy, Normal and Hard, zone select of the zones you reached, continue from the zone's first wall, combos and a high score table. Beating an earlier NIRUX game on the same computer gives an extra piece of scarf.
+- Settings are in `~/.config/nirux-iv/`, progress and scores in `~/.local/share/nirux-iv/`.
+
+Full documentation: [github.com/nirucon/nirux-iv](https://github.com/nirucon/nirux-iv).
 
 ## NIRUX AUDIO: audio plugins
 

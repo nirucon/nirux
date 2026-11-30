@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.410 (2026-11-30)
+
+- New extra: nirux-iv 0.1.0, NIRUX IV - The Firewall. The fourth NIRUX
+  game, an original C64-style paddle and ball game: five zones of seven
+  walls with a guardian each, weapons, power-ups and daemons, twelve new
+  songs. `nirux extras install nirux-iv`.
+
 ## 0.12.409 (2026-11-30)
 
 - nirux-reapertheme 0.3.0: a third REAPER theme, NIRUX Studio. Flat and
