@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.406 (2026-11-30)
+
+- nirux-audio 0.10.0: sample kits. NIRUBEAT kits can carry a WAV per
+  voice; `nirux-audio kits` makes NIRUBEAT kits and NIRUDRUMS SFZ kits from
+  every machine folder in `~/Music/Drum-machines`, and MAKE KIT FROM FOLDER
+  does one from inside NIRUBEAT. Voices step through variants of their
+  kind, file lists preview on one click, and NIRUSAMPLE has PLAY/STOP and
+  LOOP on every page. Editors upload only what changed, through MIT-SHM.
+
 ## 0.12.405 (2026-11-29)
 
 - nirux-audio 0.9.0: NIRUSAMPLE becomes a sample studio. It records from
