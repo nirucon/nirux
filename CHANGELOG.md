@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.415 (2026-12-02)
+
+- nirux-audio 0.14.0: NIRUMASTERLAB is easy to master with. A quick start
+  (songs, style, how loud, where you release, MASTER ALBUM), a suggested
+  preset from your mixes, reference matching, a Ready to release bar with
+  FIX buttons, simpler tabs (MORE and PRO for the rest), one-click
+  deliverable bundles, before and after at equal loudness, a mix input
+  check, drag and drop, listening simulation and a smooth timeline
+  playhead.
+- reaper-suite 1.5.0: the REAPER action "NIRUX - Send to MASTERLAB"
+  renders the regions as premasters and opens them in NIRUMASTERLAB
+  (restart REAPER once to see it).
+
 ## 0.12.414 (2026-12-01)
 
 - nirux-audio 0.13.0: NIRUMASTERLAB becomes a complete mastering suite. A
