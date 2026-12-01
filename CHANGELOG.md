@@ -22,6 +22,9 @@ Earlier releases are described in their release notes and commit messages.
   `nirux keyboard status` shows the light and why, and `nirux keyboard
   mode` previews the new looks and flashes. Manual chapter 10.
 
+- reaper-suite 1.4.0: the NIRUX status lamp script in REAPER, which
+  drives the recording lamp.
+
 ## 0.12.411 (2026-11-30)
 
 - Keyboard lighting: a QMK keyboard with VIA, such as a Keychron, follows
