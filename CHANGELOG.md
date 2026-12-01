@@ -2,6 +2,26 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.412 (2026-12-01)
+
+- Keyboard lighting: four status lights on a Keychron keyboard. They run
+  only while a Keychron (USB vendor 0x3434) is connected; another QMK/VIA
+  keyboard follows the theme as before, and without a Keychron nothing new
+  runs. REAPER recording lights the keys solid red, an armed track gives a
+  dim slow red breathing (with reaper-suite 1.4.0, which starts a small
+  status script in REAPER; a REAPER that exits or crashes turns it off).
+  A critical notification gives a short pulse in the accent and a VMA
+  alert from NIRUTODAY three red and white flashes, read from the session
+  bus without delaying notifications, at most one pulse every 10 seconds;
+  while recording or locked only a VMA flashes. Muting the microphone gives
+  a short red flash and a dull red glow while it stays muted (`pactl
+  subscribe`). A camera in use gives a calm magenta glow (inotify on
+  /dev/video*). The order is flash, lock, recording, armed, mic, camera,
+  screensaver, studio, game, theme. Nothing of this is saved in the
+  keyboard. Each light has a switch and a look in `keyboard.toml`;
+  `nirux keyboard status` shows the light and why, and `nirux keyboard
+  mode` previews the new looks and flashes. Manual chapter 10.
+
 ## 0.12.411 (2026-11-30)
 
 - Keyboard lighting: a QMK keyboard with VIA, such as a Keychron, follows

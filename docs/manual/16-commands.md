@@ -87,11 +87,12 @@ Options of `install` and `update`:
 | `nirux extras update` | Update the selected extras to their pins |
 | `nirux extras select NAME`, `unselect NAME` | Remember an extra for updates, or forget it |
 | `nirux extras uninstall NAME... [--purge]` | Run the extra's own uninstaller; `--purge` also removes its data |
-| `nirux keyboard [status] [--json]` | Keyboard lighting: the QMK/VIA keyboards, their values, the mode and the watcher (chapter 10) |
+| `nirux keyboard [status] [--json]` | Keyboard lighting: the QMK/VIA keyboards, their values, the mode, the status light of a Keychron and why, and the watcher (chapter 10) |
 | `nirux keyboard theme` | Put the theme look on every keyboard now, saved in the keyboard when it changed |
 | `nirux keyboard off` | Keyboard lighting dark until `nirux keyboard theme` |
 | `nirux keyboard set [--color HEX\|theme] [--effect NAME\|N] [--brightness N] [--speed N] [--save]` | Set the lighting by hand; `--save` keeps it in the keyboard |
 | `nirux keyboard mode normal\|screensaver\|lock\|studio\|game` | Show one look now, without saving it |
+| `nirux keyboard mode recording\|armed\|mic\|camera\|critical\|vma` | Show a status look, or play a flash once, on a Keychron |
 | `nirux keyboard effects [--json]` | The effects of each keyboard, by name and number |
 | `nirux sounds [status [--json]]` | Event sounds: on or off, per category and event |
 | `nirux sounds list` | Every event and its category |

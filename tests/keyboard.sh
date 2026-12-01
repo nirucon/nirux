@@ -5,6 +5,10 @@
 # single flash write, hot-plug, a silent wireless receiver, a keyboard without
 # lighting, and the udev rule. The keyboards are fakes: a pseudo-terminal in
 # raw mode stands in for /dev/hidrawN and a small responder answers like QMK.
+# The Keychron status lights (0.12.412): a fake REAPER state file and process,
+# a fake `pactl subscribe`, notifications from a fake `dbus-monitor --binary`,
+# a fake camera open, their priorities and rate limits, and a VIA keyboard
+# that is not a Keychron, which must ignore all four.
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)
@@ -15,7 +19,11 @@ cleanup() {
   rm -rf "$T"
 }
 trap cleanup EXIT HUP INT TERM
-fail() { printf 'FAIL: %s\n' "$1" >&2; [ ! -f "$T/watch.log" ] || sed 's/^/  watch: /' "$T/watch.log" >&2; exit 1; }
+fail() {
+  printf 'FAIL: %s\n' "$1" >&2
+  for f in watch watch2; do [ ! -f "$T/$f.log" ] || sed "s/^/  $f: /" "$T/$f.log" >&2; done
+  exit 1
+}
 command -v python3 >/dev/null 2>&1 || { echo 'SKIP: python3 is missing'; exit 0; }
 
 export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" NIRUX_KB_SYSFS="$T/sys" NIRUX_KB_DEV="$T/dev"
@@ -30,6 +38,57 @@ SAVED=$HOME/.local/state/nirux/keyboard-saved.json
 # The Python program, for the unit checks.
 sed -n "/<<'NIRUX_KEYBOARD_PY'$/,/^NIRUX_KEYBOARD_PY$/p" "$SOURCE/nirux" | sed '1d;$d' > "$T/kb.py"
 [ -s "$T/kb.py" ] || fail 'the keyboard program is in nirux'
+
+# A D-Bus Notify call as dbus-monitor --binary writes it (little endian).
+cat > "$T/dbusmsg.py" <<'PY'
+import struct, sys
+class W:
+    def __init__(self):
+        self.b = bytearray()
+    def pad(self, n):
+        while len(self.b) % n:
+            self.b.append(0)
+    def u(self, v):
+        self.pad(4); self.b += struct.pack('<I', v)
+    def i(self, v):
+        self.pad(4); self.b += struct.pack('<i', v)
+    def y(self, v):
+        self.b.append(v)
+    def s(self, t):
+        t = t.encode(); self.u(len(t)); self.b += t + b'\0'
+    def g(self, t):
+        t = t.encode(); self.y(len(t)); self.b += t + b'\0'
+def message(app, summary, urgency):
+    body = W()
+    body.s(app); body.u(0); body.s(''); body.s(summary); body.s('body\nline')
+    body.u(0)
+    body.u(0); at = len(body.b) - 4; body.pad(8); start = len(body.b)
+    if urgency is not None:
+        body.pad(8); body.s('urgency'); body.g('y'); body.y(urgency)
+    body.pad(8); body.s('desktop-entry'); body.g('s'); body.s('x')
+    struct.pack_into('<I', body.b, at, len(body.b) - start)
+    body.i(-1)
+    f = W()
+    f.b += b'l\x01\x00\x01'; f.u(len(body.b)); f.u(7); f.u(0)
+    fstart = len(f.b)
+    for code, sig, val in ((1, 'o', '/org/freedesktop/Notifications'),
+                           (2, 's', 'org.freedesktop.Notifications'),
+                           (3, 's', 'Notify'), (8, 'g', 'susssasa{sv}i')):
+        f.pad(8); f.y(code); f.g(sig)
+        if sig == 'g':
+            f.g(val)
+        else:
+            f.s(val)
+    struct.pack_into('<I', f.b, 12, len(f.b) - fstart)
+    f.pad(8)
+    return bytes(f.b) + bytes(body.b)
+if __name__ == '__main__':
+    out = b''
+    for spec in sys.argv[1:]:
+        app, summary, urgency = spec.split('|')
+        out += message(app, summary, None if urgency == '-' else int(urgency))
+    sys.stdout.buffer.write(out)
+PY
 
 # 1. Units: the descriptor test, HSV, the accent, effect names, config.
 python3 -I - "$T/kb.py" "$SOURCE/keyboard.example.toml" <<'PY' || fail 'unit checks'
@@ -98,6 +157,95 @@ assert kb.mode_from({'nirux-ii'}, False, c) == 'game'
 assert kb.mode_from(set(), False, c) == 'normal'
 assert kb.studio_from('_NIRUWM_STUDIO(UTF8_STRING) = "on"')
 assert not kb.studio_from('_NIRUWM_STUDIO(UTF8_STRING) = "off"')
+# Status lights: the lock, then recording, armed, mic, camera, then the modes.
+st = {'recording': 'r', 'armed': 'a', 'mic': 'm', 'camera': 'c'}
+assert kb.light_from('lock', st, c) == 'lock'
+assert kb.light_from('screensaver', st, c) == 'recording'
+assert kb.light_from('studio', {'armed': 'a', 'mic': 'm', 'camera': 'c'}, c) == 'armed'
+assert kb.light_from('game', {'mic': 'm', 'camera': 'c'}, c) == 'mic'
+assert kb.light_from('screensaver', {'camera': 'c'}, c) == 'camera'
+assert kb.light_from('studio', {}, c) == 'studio'
+assert kb.light_from('normal', {'camera': None}, c) == 'normal'
+assert kb.PRIORITY[:7] == ('flash', 'lock', 'recording', 'armed', 'mic', 'camera', 'screensaver')
+assert kb.flash_allowed('vma', 'recording') and kb.flash_allowed('vma', 'lock')
+assert not kb.flash_allowed('critical', 'recording') and not kb.flash_allowed('mic', 'lock')
+assert kb.flash_allowed('critical', 'armed') and kb.flash_allowed('critical', 'screensaver')
+frames = kb.flash_frames('vma', c)
+assert len(frames) == 6 and [f[0]['color'] for f in frames] == ['ff0000', 'ffffff'] * 3, frames
+assert sum(t for _, t in frames) < 2.5
+pulse = kb.flash_frames('critical', c)
+assert pulse[0][0]['color'] == 'theme' and max(f[0]['brightness'] for f in pulse) == 255
+assert sum(t for _, t in pulse) < 1.0
+assert kb.flash_frames('mic', c)[0][0]['brightness'] == 255
+# Switches: mic_glow off keeps the flash but not the glow.
+with open(os.path.join(cfgdir, 'keyboard.toml'), 'w') as fh:
+    fh.write('[keyboard]\nmic_glow = false\ncamera_lamp = false\nflash_gap = 1\nrecording_lamp = 3\n'
+             '[keyboard.camera]\ncolor = "00ff00"\n')
+c2 = kb.Config()
+assert not c2.lamp('mic') and c2.lamp('mic-flash') and not c2.lamp('camera') and c2.lamp('recording')
+assert c2.flash_gap == 10 and any('flash_gap' in p for p in c2.problems), c2.problems
+assert any('recording_lamp must be true or false' in p for p in c2.problems), c2.problems
+assert c2.looks['camera']['color'] == '00ff00' and c2.looks['camera']['brightness'] == 70
+assert kb.light_from('normal', {'mic': 'm', 'camera': 'c'}, c2) == 'normal'
+os.unlink(os.path.join(cfgdir, 'keyboard.toml'))
+# Notifications: VMA from NIRUTODAY, other critical ones, the rest nothing.
+assert kb.flash_kind('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2) == 'vma'
+assert kb.flash_kind('NIRUTODAY', 'SMHI: Storm', 2) == 'critical'
+assert kb.flash_kind('Battery', 'Low', 2) == 'critical'
+assert kb.flash_kind('NIRUTODAY', 'VMA \u00b7 x', 1) is None
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
+import dbusmsg
+blob = dbusmsg.message('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2) + dbusmsg.message('App', 'Hi', None)
+msgs, rest = kb.dbus_split(blob[:-3])
+assert len(msgs) == 1 and len(rest) == len(blob) - 3 - len(dbusmsg.message('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2))
+msgs, rest = kb.dbus_split(blob)
+assert rest == b'' and [kb.notify_call(*m) for m in msgs] == [('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2), ('App', 'Hi', 1)]
+try:
+    kb.dbus_split(b'garbage that is not d-bus')
+    raise AssertionError('garbage is refused')
+except kb.DBusError:
+    pass
+# Do not disturb: asked on NIRUNOTIFY's socket; critical_ignore_dnd lets them through.
+import socket, threading
+sock_path = os.path.join(os.environ['XDG_RUNTIME_DIR'], 'nirunotify-%d.sock' % os.getuid())
+srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+srv.bind(sock_path)
+srv.listen(4)
+def serve():
+    for _ in range(2):
+        conn, _a = srv.accept()
+        conn.recv(64)
+        conn.sendall(b'dnd on\n')
+        conn.close()
+threading.Thread(target=serve, daemon=True).start()
+assert kb.notify_dnd()
+os.makedirs(os.path.join(os.environ['HOME'], '.config', 'nirunotify'), exist_ok=True)
+with open(os.path.join(os.environ['HOME'], '.config', 'nirunotify', 'config.toml'), 'w') as fh:
+    fh.write('critical_ignore_dnd = true\n')
+assert not kb.notify_dnd()
+srv.close()
+os.unlink(sock_path)
+assert not kb.notify_dnd()
+# The REAPER state: only with a live REAPER process of ours.
+proc = os.environ['NIRUX_KB_PROC']
+state = kb.reaper_state_path()
+assert state == os.path.join(os.environ['XDG_RUNTIME_DIR'], 'nirux-reaper-%d.state' % os.getuid())
+with open(state, 'w') as fh:
+    fh.write('recording 777\n')
+assert kb.reaper_state() == (None, 777), 'no such process: off'
+os.makedirs(os.path.join(proc, '777'))
+with open(os.path.join(proc, '777', 'comm'), 'w') as fh:
+    fh.write('reaper\n')
+assert kb.reaper_state() == ('recording', 777)
+with open(os.path.join(proc, '777', 'comm'), 'w') as fh:
+    fh.write('bash\n')
+assert kb.reaper_state() == (None, 777), 'a reused pid is not REAPER'
+with open(state, 'w') as fh:
+    fh.write('garbage\n')
+assert kb.reaper_state() == (None, None)
+os.unlink(state)
+import shutil as _sh
+_sh.rmtree(os.path.join(proc, '777'))
 PY
 
 # A fake keyboard: MODE is keychron (rgb_matrix on channel 3), silent (a
@@ -374,4 +522,155 @@ chmod 000 "$T/dev/hidraw21" 2>/dev/null || :
 if [ "$(id -u)" != 0 ] && [ ! -r "$(readlink -f "$T/dev/hidraw21")" ]; then
   kb status | grep -q 'run nirux update once' || fail 'status explains the missing rule'
 fi
+# 13. The Keychron status lights.
+unplug hidraw21
+unplug hidraw20
+unplug hidraw16
+unplug hidraw12
+UIDN=$(id -u)
+mkdir -p "$T/bin" "$T/sys/devices/cam0" "$T/sys/class/video4linux/video0" "$T/sys/class/video4linux/video1"
+printf '0\n' > "$T/sys/class/video4linux/video0/index"
+printf '1\n' > "$T/sys/class/video4linux/video1/index"
+ln -s "$T/sys/devices/cam0" "$T/sys/class/video4linux/video0/device"
+ln -s "$T/sys/devices/cam0" "$T/sys/class/video4linux/video1/device"
+: > "$T/dev/video0"
+: > "$T/dev/video1"
+mkfifo "$T/udev2.fifo" "$T/pactl.fifo" "$T/dbus.fifo"
+exec 5<>"$T/udev2.fifo" 6<>"$T/dbus.fifo" 7<>"$T/pactl.fifo"
+printf 'Mute: no\n' > "$T/mute"
+{
+  printf '#!/bin/sh\necho "$*" >> "%s/pactl.calls"\n' "$T"
+  printf 'case $1 in\n  subscribe) exec cat "%s/pactl.fifo" ;;\n  get-source-mute) cat "%s/mute" ;;\nesac\n' "$T" "$T"
+} > "$T/bin/pactl"
+printf '#!/bin/sh\necho "$*" >> "%s/dbus.calls"\nexec cat "%s/dbus.fifo"\n' "$T" "$T" > "$T/bin/dbus-monitor"
+chmod 755 "$T/bin/pactl" "$T/bin/dbus-monitor"
+reaper_state() { printf '%s %s\n' "$1" "$2" > "$T/run/rs.tmp" && mv "$T/run/rs.tmp" "$T/run/nirux-reaper-$UIDN.state"; }
+camera() { # PID COMM NODE: a process holding a camera node, then an open for inotify
+  mkdir -p "$T/proc/$1/fd"; printf '%s\n' "$2" > "$T/proc/$1/comm"
+  ln -sf "$T/dev/$3" "$T/proc/$1/fd/3"; : < "$T/dev/$3"
+}
+note() { python3 "$T/dbusmsg.py" "$@" >&6; }
+count() { grep -c "$1" "$T/watch2.log" || :; }
+look() { state "$1" "d['ram']['effect'], d['ram']['hue'], d['ram']['sat'], d['ram']['brightness']"; }
+kbt() { PATH="$T/bin:$PATH" sh "$SOURCE/nirux" keyboard "$@"; }
+
+# A VIA keyboard that is not a Keychron, with lighting: none of the four.
+fake_device hidraw31 keychron feed 0002 'Example VIA Board'
+proc 4400 reaper
+reaper_state recording 4400
+camera 4300 cheese video0
+PATH="$T/bin:$PATH" DBUS_SESSION_BUS_ADDRESS="unix:path=$T/fake-bus" NIRUX_KB_MONITOR="cat $T/udev2.fifo" \
+  sh "$SOURCE/nirux" keyboard watch 2>"$T/watch2.log" &
+WATCH_PID=$!
+wait_for 'the other keyboard gets the theme' hidraw31 "d['ram']['effect'], d['ram']['brightness']" '(1, 180)'
+sleep 1
+[ "$(look hidraw31)" = '(1, 5, 219, 180)' ] || fail "a non-Keychron ignores the status lights: $(look hidraw31)"
+[ ! -e "$T/pactl.calls" ] && [ ! -e "$T/dbus.calls" ] || fail 'no pactl or dbus-monitor without a Keychron'
+! grep -q 'status lights on' "$T/watch2.log" || fail 'no status lights without a Keychron'
+kbt status | grep -q 'only with a Keychron' || fail 'status: the lights need a Keychron'
+kbt mode recording | grep -q 'Keychron keyboards only' || fail 'mode recording on another keyboard'
+
+# A Keychron arrives: recording wins over the camera; the other keyboard stays.
+fake_device hidraw30 keychron 3434 0b10 'Keychron Keychron Q1'
+wait_for 'recording lamp' hidraw30 "d['ram']['effect'], d['ram']['hue'], d['ram']['sat'], d['ram']['brightness']" '(1, 0, 255, 255)'
+[ "$(state hidraw30 "d['saves']")" = 0 ] || fail 'the recording lamp is not saved'
+grep -q 'status lights on: REAPER, mic, notifications, camera' "$T/watch2.log" || fail 'status lights start with a Keychron'
+grep -q '^subscribe' "$T/pactl.calls" || fail 'pactl subscribe runs with a Keychron'
+grep -q -- "--binary type='method_call',interface='org.freedesktop.Notifications',member='Notify'" "$T/dbus.calls" ||
+  fail "dbus-monitor watches Notify: $(cat "$T/dbus.calls")"
+[ "$(look hidraw31)" = '(1, 5, 219, 180)' ] || fail 'the other keyboard keeps the theme while recording'
+out=$(kbt status --json)
+printf '%s' "$out" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+assert d["light"] == "recording" and "REAPER (pid 4400) is recording" in d["reason"], d
+assert d["status_lights"]["keychron"] is True and d["status_lights"]["switches"]["mic_glow"] is True
+' || fail "status shows the light: $out"
+kbt status | grep -q 'Light: recording (REAPER (pid 4400) is recording)' || fail 'status text'
+# The lock wins over recording; back again after it.
+proc 4401 nirulock
+wait_for 'lock over recording' hidraw30 "d['ram']['brightness']" 0
+rm -rf "$T/proc/4401"
+wait_for 'recording after the lock' hidraw30 "d['ram']['brightness']" 255
+# Armed: dim slow breathing red.
+reaper_state armed 4400
+wait_for 'armed' hidraw30 "d['ram']['effect'], d['ram']['hue'], d['ram']['brightness'], d['ram']['speed']" '(2, 0, 90, 24)'
+# REAPER crashes with "armed" in its file: the file does not keep it red.
+rm -rf "$T/proc/4400"
+wait_for 'camera after REAPER is gone' hidraw30 "d['ram']['effect'], d['ram']['hue'], d['ram']['brightness']" '(1, 213, 70)'
+# Mic muted: a flash, then the glow over the camera.
+printf 'Mute: yes\n' > "$T/mute"
+printf "Event 'change' on source #52\n" >&7
+wait_for 'mic glow' hidraw30 "d['ram']['hue'], d['ram']['brightness']" '(0, 45)'
+[ "$(count 'mic flash: the microphone was muted')" = 1 ] || fail 'muting flashes once'
+grep -qx "$(pad 00070301ff)" "$T/packets-hidraw30" || fail 'the mute flash is at full brightness'
+printf "Event 'change' on source #52\nEvent 'change' on source #52\n" >&7
+printf 'Mute: no\n' > "$T/mute"
+printf "Event 'change' on source #52\n" >&7
+wait_for 'unmuted: camera again' hidraw30 "d['ram']['hue'], d['ram']['brightness']" '(213, 70)'
+# The camera closes; a process holding only a metadata node does not count.
+rm -rf "$T/proc/4300"
+camera 4302 probe video1
+: < "$T/dev/video0"
+wait_for 'camera free' hidraw30 "d['ram']['effect'], d['ram']['hue'], d['ram']['brightness']" '(1, 5, 180)'
+grep -q 'camera free' "$T/watch2.log" || fail 'the camera is free'
+rm -rf "$T/proc/4302"
+# Notifications: a burst of critical ones gives one pulse; normal ones none.
+: > "$T/packets-hidraw30"
+note 'Battery|Low|2' 'Mail|New|1' 'Battery|Lower|2' 'App|Hi|-' 'Battery|Lowest|2'
+sleep 1.2
+wait_for 'pulse ends in the theme' hidraw30 "d['ram']['brightness']" 180
+[ "$(count 'critical flash: a critical notification from Battery')" = 1 ] || fail "one pulse for a burst: $(count 'critical flash:')"
+[ "$(count 'critical flash skipped')" = 2 ] || fail 'the rest of the burst is skipped'
+grep -qx "$(pad 00070301ff)" "$T/packets-hidraw30" || fail 'the pulse reaches full brightness'
+note 'Battery|Again|2'
+sleep 0.5
+[ "$(count 'critical flash skipped (rate limit)')" -ge 1 ] || fail 'flash_gap holds the next one back'
+[ "$(count 'critical flash:')" = 1 ] || fail 'no second pulse within flash_gap'
+! grep -q 'from Mail\|from App' "$T/watch2.log" || fail 'normal notifications never flash'
+# While recording only a VMA flashes: three times red and white.
+proc 4410 reaper
+reaper_state recording 4410
+wait_for 'recording again' hidraw30 "d['ram']['hue'], d['ram']['brightness']" '(0, 255)'
+: > "$T/packets-hidraw30"
+note 'NIRUTODAY|VMA · Uddevalla|2'
+sleep 0.4
+note 'Battery|Recording|2'
+sleep 2
+[ "$(count 'vma flash: a VMA alert')" = 1 ] || fail 'a VMA flashes while recording'
+grep -q 'critical flash \(held back (recording)\|skipped (another flash runs)\)' "$T/watch2.log" ||
+  fail 'a critical notification does not flash while recording'
+[ "$(grep -c "^$(pad 0007030400)" "$T/packets-hidraw30")" = 3 ] || fail 'three white flashes'
+[ "$(look hidraw30)" = '(1, 0, 255, 255)' ] || fail "the recording lamp returns after the VMA: $(look hidraw30)"
+# A VMA right after another is held back too (its own limit).
+note 'NIRUTODAY|VMA · Uddevalla|2'
+sleep 0.3
+[ "$(count 'vma flash skipped (rate limit)')" = 1 ] || fail 'a second VMA within 20 s is held back'
+# One save: the theme look, the first time it was shown (a keyboard new to
+# this computer). The status lights never write the flash.
+[ "$(state hidraw30 "d['saves']")" = 1 ] || fail 'the status lights never write the flash'
+[ "$(look hidraw31)" = '(1, 5, 219, 180)' ] || fail 'the other keyboard ignored all four'
+# REAPER exits cleanly: idle.
+reaper_state idle 4410
+wait_for 'idle' hidraw30 "d['ram']['brightness'], d['ram']['hue']" '(180, 5)'
+# The Keychron goes: the helpers stop.
+printf 'UDEV  [200.0] remove   /devices/x/hidraw/hidraw30 (hidraw)\n' >&5
+unplug hidraw30
+i=0
+while ! grep -q 'status lights off' "$T/watch2.log"; do
+  i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the status lights stop without a Keychron'; sleep 0.1
+done
+sleep 0.3
+! pgrep -f "cat $T/pactl.fifo" >/dev/null || fail 'pactl subscribe stops with the Keychron'
+! pgrep -f "cat $T/dbus.fifo" >/dev/null || fail 'dbus-monitor stops with the Keychron'
+kill "$WATCH_PID"
+i=0
+while kill -0 "$WATCH_PID" 2>/dev/null; do
+  i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the watcher stops'; sleep 0.1
+done
+WATCH_PID=
+[ ! -e "$T/run/nirux-keyboard-$UIDN.json" ] || fail 'the watcher removes its state file'
+rm -rf "$T/proc/4410"
+exec 5>&- 6>&- 7>&-
+
 echo 'keyboard: ok'

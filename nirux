@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.411
+VERSION=0.12.412
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -132,7 +132,7 @@ usage() {
   say "       nirux widevine [status|on|off]"
   say "       nirux extras [list|status|select NAME|unselect NAME|install [NAME...]|uninstall NAME... [--purge]|update]"
   say "       nirux sounds [status|list|on|off|toggle|test|app ...] (see docs/SOUNDS.md)"
-  say "       nirux keyboard [status|theme|off|set [--color HEX|theme] [--effect NAME] [--brightness N] [--speed N] [--save]|mode MODE|effects] [--json]"
+  say "       nirux keyboard [status|theme|off|set [--color HEX|theme] [--effect NAME] [--brightness N] [--speed N] [--save]|mode LOOK|effects] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"
   say "       nirux snapshot [--note TEXT] | snapshot list | restore [ID|latest] [--dry-run]"
@@ -8275,6 +8275,12 @@ demo_command() {
 #     the games among the user's processes every two seconds while a keyboard
 #     is there, and notices a wake-up from the clocks;
 #   - the commands below.
+# With a Keychron keyboard (USB vendor 0x3434) connected, four status lights
+# come on top (NIRUX 0.12.412): a recording lamp for REAPER (a state file the
+# reaper-suite startup script writes, watched with inotify), a short flash for
+# critical notifications and VMA alerts (`dbus-monitor` on the session bus,
+# read only), a mic lamp (`pactl subscribe`) and a camera "on air" glow
+# (inotify on /dev/video*). None of them runs without a Keychron.
 # The program is Python (python3 is a NIRUX package) kept in this file, so the
 # script stays one file.
 KEYBOARD_RULE=/etc/udev/rules.d/70-nirux-keyboard.rules
@@ -8347,7 +8353,9 @@ Channels: 3 rgb_matrix, 2 rgblight, 1 backlight. Values: 1 brightness,
 in the first byte for a channel it does not have.
 
 Only the theme look is ever saved, and only when it changed, so the flash
-is written once per theme change and not for every screensaver.
+is written once per theme change and not for every screensaver. The status
+lights of a Keychron (recording, notification flashes, mic, camera) are RAM
+only, like the modes.
 """
 import errno
 import fcntl
@@ -8355,7 +8363,10 @@ import json
 import os
 import select
 import shlex
+import shutil
 import signal
+import socket
+import struct
 import subprocess
 import sys
 import time
@@ -8407,6 +8418,15 @@ LOCKERS = {'nirulock', 'slock', 'i3lock', 'xsecurelock', 'xlock'}
 SAVERS = {'niruscreensaver'}
 GAMES = ['nirux-thegame', 'nirux-ii', 'nirux-iii', 'nirux-iv']
 MODES = ('normal', 'screensaver', 'lock', 'studio', 'game')
+# The status lights, only on a Keychron: persistent ones in priority order
+# (below the lock, above the screensaver) and the short flashes.
+KEYCHRON_VID = 0x3434
+STATUS = ('recording', 'armed', 'mic', 'camera')
+FLASHES = ('critical', 'vma')
+LOOKS = MODES + STATUS + FLASHES
+# Highest first. A flash is a short overlay over all of them.
+PRIORITY = ('flash', 'lock', 'recording', 'armed', 'mic', 'camera',
+            'screensaver', 'studio', 'game', 'normal')
 
 DEFAULTS = {
     'theme': {'color': 'theme', 'effect': 'solid', 'brightness': 180, 'speed': 64},
@@ -8414,8 +8434,20 @@ DEFAULTS = {
     'lock': {'brightness': 0},
     'studio': {'effect': 'solid', 'brightness': 40},
     'game': {'effect': 'cycle-left-right', 'brightness': 255, 'speed': 150},
+    'recording': {'color': 'ff0000', 'effect': 'solid', 'brightness': 255},
+    'armed': {'color': 'ff0000', 'effect': 'breathing', 'brightness': 90, 'speed': 24},
+    'mic': {'color': 'ff0000', 'effect': 'solid', 'brightness': 45},
+    'camera': {'color': 'ff00ff', 'effect': 'solid', 'brightness': 70},
+    'critical': {'color': 'theme', 'effect': 'solid', 'brightness': 255},
+    'vma': {'color': 'ff0000', 'effect': 'solid', 'brightness': 255},
 }
 LOOK_KEYS = ('color', 'effect', 'brightness', 'speed')
+# [keyboard] switches of the status lights, all on by default.
+SWITCHES = ('recording_lamp', 'notification_flash', 'mic_lamp', 'mic_glow', 'camera_lamp')
+FLASH_GAP = 10          # seconds between two critical notification flashes
+VMA_GAP = 20            # seconds between two VMA flashes
+MIC_GAP = 2             # seconds between two mute flashes
+CAMERA_SETTLE = 0.5     # a camera opened for less than this is a probe
 
 # The NIRUX themes and their focus colour (the same table as NIRUWM and the
 # NIRUX AUDIO kit). A grey accent gets the NIRUX amber, as in the plugins.
@@ -8600,14 +8632,26 @@ class Config:
         self.follow_modes = top.get('follow_modes', True) is not False
         games = top.get('games', GAMES)
         self.games = [str(g) for g in games] if isinstance(games, list) else list(GAMES)
+        self.switch = {}
+        for key in SWITCHES:
+            value = top.get(key, True)
+            if not isinstance(value, bool):
+                self.problems.append('%s must be true or false' % key)
+                value = True
+            self.switch[key] = value
+        gap = top.get('flash_gap', FLASH_GAP)
+        if isinstance(gap, bool) or not isinstance(gap, int) or not 2 <= gap <= 600:
+            self.problems.append('flash_gap must be 2 to 600 seconds')
+            gap = FLASH_GAP
+        self.flash_gap = gap
         for key in top:
-            if key not in ('enabled', 'follow_modes', 'games'):
+            if key not in ('enabled', 'follow_modes', 'games', 'flash_gap') + SWITCHES:
                 self.problems.append('unknown key %s' % key)
         self.looks = {}
         theme = dict(DEFAULTS['theme'])
         theme.update(self._section(data, 'keyboard.theme'))
         self.looks['normal'] = theme
-        for mode in ('screensaver', 'lock', 'studio', 'game'):
+        for mode in LOOKS[1:]:
             look = dict(theme)
             look.update(DEFAULTS[mode])
             look.update(self._section(data, 'keyboard.' + mode))
@@ -8615,6 +8659,20 @@ class Config:
         for section in data:
             if section not in ('', 'keyboard') and section[9:] not in DEFAULTS:
                 self.problems.append('unknown section [%s]' % section)
+
+    def lamp(self, light):
+        """Is the status light LIGHT (or a flash kind) switched on?"""
+        if light in ('recording', 'armed'):
+            return self.switch['recording_lamp']
+        if light == 'mic':
+            return self.switch['mic_lamp'] and self.switch['mic_glow']
+        if light == 'mic-flash':
+            return self.switch['mic_lamp']
+        if light == 'camera':
+            return self.switch['camera_lamp']
+        if light in FLASHES:
+            return self.switch['notification_flash']
+        return True
 
     def _section(self, data, name):
         out = {}
@@ -8694,6 +8752,11 @@ class Device:
         self.protocol = None
         self.channel = None
         self.kind = None
+        self.last = None    # the values last read or written
+
+    @property
+    def keychron(self):
+        return self.vid == KEYCHRON_VID
 
     @property
     def key(self):
@@ -8803,14 +8866,16 @@ class Device:
             out['speed'] = self.tx(CMD_GET, ch, V_SPEED)[3]
             color = self.tx(CMD_GET, ch, V_COLOR)
             out['hue'], out['saturation'] = color[3], color[4]
+        self.last = dict(out)
         return out
 
     def write(self, look, current=None):
         """Set the values of LOOK that differ; returns how many were sent."""
         if not self.channel:
             return 0
-        cur = self.read() if current is None else current
+        cur = dict(self.read() if current is None else current)
         ch, sent = self.channel, 0
+        self.last = None  # unknown until every value below is through
         if look.get('effect') is not None and cur.get('effect') != look['effect']:
             self.tx(CMD_SET, ch, V_EFFECT, look['effect'])
             sent += 1
@@ -8824,6 +8889,10 @@ class Device:
         if look.get('brightness') is not None and abs(cur.get('brightness', -9) - look['brightness']) > 2:
             self.tx(CMD_SET, ch, V_BRIGHTNESS, look['brightness'])
             sent += 1
+        for key in ('effect', 'hue', 'saturation', 'speed', 'brightness'):
+            if look.get(key) is not None:
+                cur[key] = look[key]
+        self.last = cur
         return sent
 
     def save(self):
@@ -8954,7 +9023,7 @@ def apply_theme(dev, cfg, accent, arrival=None):
         elif not need:
             # Our own mode look (a watcher restarted during the screensaver):
             # the flash still holds the theme.
-            own = any(same(arrival, resolve(dev, cfg.looks[m], accent)[0]) for m in MODES[1:])
+            own = any(same(arrival, resolve(dev, cfg.looks[m], accent)[0]) for m in LOOKS[1:])
             need = not own
     if need:
         dev.save()
@@ -9039,6 +9108,407 @@ def current_mode(cfg):
     return mode_from(running_names(watched_names(cfg)), studio_now(), cfg)
 
 
+# ── Status lights (Keychron only) ────────────────────────────────────────────
+def light_from(mode, status, cfg):
+    """The persistent light of a Keychron: the lock first, then the status
+    lights that are on and switched on (recording, armed, mic, camera), then
+    the mode (screensaver, studio, game, normal). STATUS maps a light to the
+    reason it is on, or to nothing."""
+    if mode == 'lock':
+        return 'lock'
+    for light in STATUS:
+        if status.get(light) and cfg.lamp(light):
+            return light
+    return mode
+
+
+def flash_allowed(kind, light):
+    """While recording or locked only a VMA flash shows."""
+    return kind == 'vma' or light not in ('recording', 'lock', 'off')
+
+
+def flash_frames(kind, cfg):
+    """A flash as [(look spec, seconds)]: a short pulse in the accent for a
+    critical notification, three red and white flashes for a VMA, and a short
+    red flash when the microphone is muted."""
+    if kind == 'critical':
+        look = cfg.looks['critical']
+        peak = look.get('brightness', 255)
+        steps = ((0.3, 0.06), (0.65, 0.06), (1.0, 0.25), (0.65, 0.06), (0.3, 0.06))
+        return [(dict(look, brightness=int(peak * f)), t) for f, t in steps]
+    if kind == 'vma':
+        red = cfg.looks['vma']
+        white = dict(red, color='ffffff')
+        return [(red, 0.3), (white, 0.3)] * 3
+    if kind == 'mic':
+        return [(dict(cfg.looks['mic'], effect='solid', brightness=255), 0.35)]
+    return []
+
+
+def proc_comm(pid):
+    """The command name of one of our own processes, or None."""
+    path = os.path.join(PROC, str(pid))
+    try:
+        if os.stat(path).st_uid != os.getuid():
+            return None
+        with open(os.path.join(path, 'comm'), encoding='utf-8', errors='replace') as fh:
+            return fh.read().strip()
+    except OSError:
+        return None
+
+
+def reaper_state_path():
+    """Where the NIRUX status lamp in REAPER (reaper-suite) writes its state."""
+    return os.path.join(RUNTIME, 'nirux-reaper-%d.state' % os.getuid())
+
+
+def reaper_state():
+    """('recording' or 'armed' or None, pid). A state whose REAPER is gone
+    (exited, crashed) counts as nothing, so a stale file never keeps the lamp
+    on."""
+    words = read_text(reaper_state_path()).split()
+    if len(words) != 2 or not words[1].isdigit():
+        return None, None
+    pid = int(words[1])
+    if words[0] not in ('recording', 'armed'):
+        return None, pid
+    comm = proc_comm(pid)
+    if not comm or not comm.lower().startswith('reaper'):
+        return None, pid
+    # A REAPER killed a moment ago can linger as a zombie.
+    stat = read_text(os.path.join(PROC, str(pid), 'stat'))
+    if stat.rpartition(')')[2].split()[:1] in (['Z'], ['X']):
+        return None, pid
+    return words[0], pid
+
+
+def tool(name):
+    return shutil.which(name, path=ENV.get('PATH') or os.defpath)
+
+
+def mic_muted(pactl):
+    """Is the default source muted? None when it cannot be told."""
+    if not pactl:
+        return None
+    try:
+        out = subprocess.run([pactl, 'get-source-mute', '@DEFAULT_SOURCE@'], capture_output=True,
+                             text=True, timeout=2, stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    out = out.strip().lower()
+    if not out.startswith('mute:'):
+        return None
+    return out.split(':', 1)[1].strip() in ('yes', 'true', '1')
+
+
+def video_nodes():
+    """The camera capture nodes (/dev/videoN), without the V4L metadata
+    nodes: a node with index 1 or more beside an index 0 node of the same
+    device (a UVC camera's second node carries only metadata)."""
+    try:
+        names = [n for n in os.listdir(DEV) if n.startswith('video') and n[5:].isdigit()]
+    except OSError:
+        return []
+    info = {}
+    for name in names:
+        base = os.path.join(SYS, 'class', 'video4linux', name)
+        index = read_text(os.path.join(base, 'index')).strip()
+        link = os.path.join(base, 'device')
+        info[name] = (index, os.path.realpath(link) if os.path.exists(link) else None)
+    out = []
+    for name, (index, parent) in info.items():
+        if index not in ('', '0') and parent and any(
+                o != name and p == parent and i == '0' for o, (i, p) in info.items()):
+            continue
+        out.append(os.path.join(DEV, name))
+    return sorted(out, key=lambda p: int(p.rsplit('video', 1)[1]))
+
+
+def camera_users(nodes):
+    """[(pid, command)] of our own processes that have a camera open. Other
+    users' processes cannot be seen (and are not yours)."""
+    targets = set(nodes)
+    if not targets:
+        return []
+    uid, me, found = os.getuid(), os.getpid(), []
+    try:
+        pids = os.listdir(PROC)
+    except OSError:
+        return found
+    for pid in pids:
+        if not pid.isdigit() or int(pid) == me:
+            continue
+        base = os.path.join(PROC, pid)
+        try:
+            if os.stat(base).st_uid != uid:
+                continue
+            fds = os.listdir(os.path.join(base, 'fd'))
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                if os.readlink(os.path.join(base, 'fd', fd)) in targets:
+                    found.append((int(pid), proc_comm(pid) or '?'))
+                    break
+            except OSError:
+                continue
+    return sorted(found)
+
+
+def notify_dnd():
+    """Is NIRUNOTIFY's do not disturb on, without critical notifications
+    breaking through it (critical_ignore_dnd)? Asked on its control socket."""
+    path = os.path.join(RUNTIME, 'nirunotify-%d.sock' % os.getuid())
+    if not os.path.exists(path):
+        return False
+    reply = b''
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.3)
+            sock.connect(path)
+            sock.sendall(b'dnd status\n')
+            while len(reply) < 256:
+                chunk = sock.recv(256)
+                if not chunk:
+                    break
+                reply += chunk
+    except OSError:
+        return False
+    if b'dnd on' not in reply:
+        return False
+    cfg = read_toml(os.path.join(CONFIG_HOME, 'nirunotify', 'config.toml')) or {'': {}}
+    return cfg[''].get('critical_ignore_dnd') is not True
+
+
+# ── inotify, through the C library (no module needed) ───────────────────────
+IN_CLOSE_WRITE, IN_CLOSE_NOWRITE, IN_OPEN, IN_MOVED_TO = 0x8, 0x10, 0x20, 0x80
+IN_CREATE, IN_DELETE, IN_IGNORED = 0x100, 0x200, 0x8000
+
+
+class Inotify:
+    def __init__(self):
+        import ctypes
+        import ctypes.util
+        self.libc = ctypes.CDLL(ctypes.util.find_library('c') or None, use_errno=True)
+        self.fd = self.libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+        if self.fd < 0:
+            raise OSError(ctypes.get_errno(), 'inotify_init1')
+
+    def add(self, path, mask):
+        wd = self.libc.inotify_add_watch(self.fd, os.fsencode(path), mask)
+        return wd if wd >= 0 else None
+
+    def remove(self, wd):
+        self.libc.inotify_rm_watch(self.fd, wd)
+
+    def read(self):
+        """[(wd, mask, name)] of what happened."""
+        out = []
+        while True:
+            try:
+                data = os.read(self.fd, 65536)
+            except (BlockingIOError, InterruptedError):
+                return out
+            if not data:
+                return out
+            i = 0
+            while i + 16 <= len(data):
+                wd, mask, _cookie, size = struct.unpack_from('iIII', data, i)
+                name = data[i + 16:i + 16 + size].split(b'\0', 1)[0].decode(errors='replace')
+                out.append((wd, mask, name))
+                i += 16 + size
+
+    def close(self):
+        try:
+            os.close(self.fd)
+        except OSError:
+            pass
+
+
+# ── D-Bus messages from `dbus-monitor --binary` ──────────────────────────────
+class DBusError(Exception):
+    pass
+
+
+_ALIGN = {'y': 1, 'g': 1, 'v': 1, 'n': 2, 'q': 2, 'b': 4, 'i': 4, 'u': 4, 'h': 4,
+          's': 4, 'o': 4, 'a': 4, 'x': 8, 't': 8, 'd': 8, '(': 8, '{': 8}
+_FIXED = {'n': ('h', 2), 'q': ('H', 2), 'b': ('I', 4), 'i': ('i', 4), 'u': ('I', 4),
+          'h': ('I', 4), 'x': ('q', 8), 't': ('Q', 8), 'd': ('d', 8)}
+
+
+def _type_end(sig, i):
+    """The index just after the single complete type at SIG[i]."""
+    if i >= len(sig):
+        raise DBusError('signature ends early')
+    c = sig[i]
+    if c == 'a':
+        return _type_end(sig, i + 1)
+    if c in '({':
+        close = ')' if c == '(' else '}'
+        j = i + 1
+        while j < len(sig) and sig[j] != close:
+            j = _type_end(sig, j)
+        if j >= len(sig):
+            raise DBusError('unbalanced signature')
+        return j + 1
+    if c not in _ALIGN:
+        raise DBusError('unknown type %r' % c)
+    return i + 1
+
+
+class _Unmarshal:
+    def __init__(self, data, little, pos=0):
+        self.d, self.p, self.e = data, pos, '<' if little else '>'
+
+    def align(self, n):
+        self.p = (self.p + n - 1) // n * n
+        if self.p > len(self.d):
+            raise DBusError('message too short')
+
+    def fixed(self, fmt, size):
+        self.align(size)
+        if self.p + size > len(self.d):
+            raise DBusError('message too short')
+        v = struct.unpack_from(self.e + fmt, self.d, self.p)[0]
+        self.p += size
+        return v
+
+    def text(self, size):
+        if self.p + size + 1 > len(self.d):
+            raise DBusError('message too short')
+        v = self.d[self.p:self.p + size].decode('utf-8', errors='replace')
+        self.p += size + 1
+        return v
+
+    def value(self, sig, i=0):
+        """(value, index after its type)."""
+        c = sig[i]
+        if c == 'y':
+            if self.p >= len(self.d):
+                raise DBusError('message too short')
+            self.p += 1
+            return self.d[self.p - 1], i + 1
+        if c in _FIXED:
+            fmt, size = _FIXED[c]
+            return self.fixed(fmt, size), i + 1
+        if c in 'so':
+            return self.text(self.fixed('I', 4)), i + 1
+        if c == 'g':
+            size, _ = self.value('y')
+            return self.text(size), i + 1
+        if c == 'v':
+            inner, _ = self.value('g')
+            if not inner or _type_end(inner, 0) != len(inner):
+                raise DBusError('bad variant')
+            return self.value(inner)[0], i + 1
+        if c == 'a':
+            size = self.fixed('I', 4)
+            end = _type_end(sig, i + 1)
+            self.align(_ALIGN[sig[i + 1]])
+            stop = self.p + size
+            if stop > len(self.d):
+                raise DBusError('array too long')
+            if sig[i + 1] == 'y':  # bytes (an icon): no loop over them
+                self.p = stop
+                return self.d[stop - size:stop], end
+            items = []
+            while self.p < stop:
+                items.append(self.value(sig, i + 1)[0])
+            return items, end
+        if c in '({':
+            self.align(8)
+            close = ')' if c == '(' else '}'
+            j, items = i + 1, []
+            while sig[j] != close:
+                v, j = self.value(sig, j)
+                items.append(v)
+            return tuple(items), j + 1
+        raise DBusError('unknown type %r' % c)
+
+
+def dbus_split(buf):
+    """Split whole messages off BUF: ([(header fields, body bytes, little)], rest)."""
+    out = []
+    while len(buf) >= 16:
+        if buf[0:1] not in (b'l', b'B'):
+            raise DBusError('not a D-Bus message stream')
+        little = buf[0:1] == b'l'
+        e = '<' if little else '>'
+        body_len = struct.unpack_from(e + 'I', buf, 4)[0]
+        fields_len = struct.unpack_from(e + 'I', buf, 12)[0]
+        head = (16 + fields_len + 7) // 8 * 8
+        total = head + body_len
+        if total > 64 * 1024 * 1024:
+            raise DBusError('message too large')
+        if len(buf) < total:
+            break
+        try:
+            fields = dict(_Unmarshal(buf[:head], little, 12).value('a(yv)')[0])
+        except (DBusError, IndexError, TypeError, ValueError):
+            fields = {}
+        out.append((buf[1], fields, buf[head:total], little))
+        buf = buf[total:]
+    return out, buf
+
+
+def notify_call(kind, fields, body, little):
+    """(app, summary, urgency) of an org.freedesktop.Notifications.Notify
+    call, or None for anything else."""
+    if kind != 1 or fields.get(3) != 'Notify' or fields.get(2) != 'org.freedesktop.Notifications':
+        return None
+    if fields.get(8) != 'susssasa{sv}i':
+        return None
+    try:
+        r = _Unmarshal(body, little)
+        app = r.value('s')[0]
+        r.value('u')
+        r.value('s')
+        summary = r.value('s')[0]
+        r.value('s')
+        r.value('as')
+        hints = dict(r.value('a{sv}')[0])
+    except (DBusError, IndexError, TypeError, ValueError):
+        return None
+    urgency = hints.get('urgency', 1)
+    return app, summary, urgency if isinstance(urgency, int) else 1
+
+
+def flash_kind(app, summary, urgency):
+    """'vma' for a VMA from NIRUTODAY (it fetches only your county's), 'critical'
+    for another critical notification, None for the rest."""
+    if urgency != 2:
+        return None
+    if app == 'NIRUTODAY' and summary.startswith('VMA'):
+        return 'vma'
+    return 'critical'
+
+
+class Bytes:
+    """A child's binary output, read without blocking."""
+    def __init__(self, proc):
+        self.proc, self.fd, self.buf = proc, proc.stdout.fileno(), b''
+
+    def read(self):
+        try:
+            chunk = os.read(self.fd, 65536)
+        except BlockingIOError:
+            return b''
+        return None if not chunk else chunk
+
+
+def watcher_state_path():
+    return os.path.join(RUNTIME, 'nirux-keyboard-%d.json' % os.getuid())
+
+
+def read_watcher_state():
+    try:
+        with open(watcher_state_path(), encoding='utf-8') as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 # ── Watcher lock ─────────────────────────────────────────────────────────────
 def watcher_pid():
     """The PID of the running watcher, or None."""
@@ -9119,10 +9589,25 @@ def cmd_status(args):
     paused = os.path.exists(PAUSED)
     pid = watcher_pid()
     devices = survey(cfg, accent)
+    keychron = any(dev.keychron and e['lighting'] for dev, e in devices)
+    light = reason = None
+    if keychron and cfg.enabled:
+        seen = read_watcher_state() if pid else None
+        if seen and seen.get('keychron') and seen.get('pid') == pid:
+            light, reason = seen.get('light'), seen.get('reason')
+        elif paused:
+            light, reason = 'off', MODE_REASONS['off']
+        else:
+            status = status_now(cfg)
+            light = light_from(mode, status, cfg)
+            reason = status.get(light) or MODE_REASONS.get(light, light)
     if '--json' in args:
         print(json.dumps({
             'enabled': cfg.enabled, 'follow_modes': cfg.follow_modes, 'off': paused,
-            'mode': mode, 'theme': name, 'accent': accent, 'hue': h, 'saturation': s,
+            'mode': mode, 'light': light, 'reason': reason,
+            'status_lights': {'keychron': keychron, 'switches': cfg.switch,
+                              'flash_gap': cfg.flash_gap},
+            'theme': name, 'accent': accent, 'hue': h, 'saturation': s,
             'watcher': {'running': bool(pid), 'pid': pid if pid and pid > 0 else None},
             'rule': {'installed': rule_installed(), 'path': RULE},
             'config': {'path': CONFIG, 'problems': cfg.problems},
@@ -9132,6 +9617,10 @@ def cmd_status(args):
         'on, following NIRUX' if cfg.enabled else 'disabled in %s' % CONFIG)
     print('Keyboard lighting: %s' % state)
     print('Mode: %s%s' % (mode, '' if cfg.follow_modes else ' (follow_modes = false)'))
+    if light:
+        print('Light: %s (%s)' % (light, reason))
+    elif cfg.enabled and not keychron:
+        print('Status lights: only with a Keychron keyboard (none connected)')
     print('Theme: %s, accent #%s, keyboard hue %d saturation %d' % (name, accent, h, s))
     print('Watcher: %s' % ('running (pid %d)' % pid if pid and pid > 0 else 'running' if pid else 'not running'))
     print('Rule: %s' % ('installed' if rule_installed() else 'missing (run nirux update)'))
@@ -9256,17 +9745,29 @@ def cmd_set(args):
 
 
 def cmd_mode(args):
-    if len(args) != 1 or args[0] not in MODES:
-        die('usage: nirux keyboard mode %s' % '|'.join(MODES), 2)
+    if len(args) != 1 or args[0] not in LOOKS:
+        die('usage: nirux keyboard mode %s' % '|'.join(LOOKS), 2)
     cfg = Config()
     _, accent = theme_accent()
+    name = args[0]
 
     def act(dev):
-        look, notes = resolve(dev, cfg.looks[args[0]], accent)
+        if name in STATUS + FLASHES and not dev.keychron:
+            say('%s: the %s light is for Keychron keyboards only' % (dev.label, name))
+            return
+        if name in FLASHES:
+            before = dev.read()
+            for spec, seconds in flash_frames(name, cfg):
+                dev.write(resolve(dev, spec, accent)[0], dev.last)
+                time.sleep(seconds)
+            dev.write(before)
+            say('%s: %s flash (shown once)' % (dev.label, name))
+            return
+        look, notes = resolve(dev, cfg.looks[name], accent)
         for note in notes:
             say('%s: %s' % (dev.label, note))
         dev.write(look)
-        say('%s: %s look (not saved)' % (dev.label, args[0]))
+        say('%s: %s look (not saved)' % (dev.label, name))
     each_device(act)
     return 0
 
@@ -9347,17 +9848,33 @@ class Lines:
         return [l.decode(errors='replace') for l in lines]
 
 
-def spawn(cmd):
+def spawn(cmd, binary=False, env=None):
     if not cmd:
         return None
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, close_fds=True)
+                                stdin=subprocess.DEVNULL, close_fds=True, env=env)
     except OSError as err:
         log('cannot start %s: %s' % (cmd[0], err))
         return None
     os.set_blocking(proc.stdout.fileno(), False)
-    return Lines(proc)
+    return Bytes(proc) if binary else Lines(proc)
+
+
+def stop_reader(reader):
+    if not reader:
+        return
+    try:
+        reader.proc.terminate()
+        reader.proc.wait(timeout=1)
+    except subprocess.TimeoutExpired:
+        reader.proc.kill()
+    except OSError:
+        pass
+    try:
+        reader.proc.stdout.close()
+    except OSError:
+        pass
 
 
 class Slot:
@@ -9368,6 +9885,299 @@ class Slot:
         self.arrival = None     # the values it showed when first seen
         self.retry = 0.0
         self.tries = 0
+
+
+def status_reasons(reaper, muted, cameras):
+    st = {}
+    state, pid = reaper
+    if state == 'recording':
+        st['recording'] = 'REAPER (pid %d) is recording' % pid
+    elif state == 'armed':
+        st['armed'] = 'REAPER (pid %d) has a track armed' % pid
+    if muted:
+        st['mic'] = 'the default microphone is muted'
+    if cameras:
+        st['camera'] = 'a camera is in use by %s' % ', '.join(
+            '%s (pid %d)' % (comm, pid) for pid, comm in cameras)
+    return st
+
+
+def status_now(cfg):
+    """The status lights as they are now, asked directly (for `status`)."""
+    reaper = reaper_state() if cfg.switch['recording_lamp'] else (None, None)
+    muted = mic_muted(tool('pactl')) if cfg.switch['mic_lamp'] else None
+    cameras = camera_users(video_nodes()) if cfg.switch['camera_lamp'] else []
+    return status_reasons(reaper, muted, cameras)
+
+
+MODE_REASONS = {'lock': 'the screen is locked', 'screensaver': 'the screensaver runs',
+                'studio': 'studio mode is on', 'game': 'a NIRUX game runs',
+                'normal': 'the theme look', 'off': 'nirux keyboard off'}
+
+
+def holds(pid, targets):
+    fd_dir = os.path.join(PROC, str(pid), 'fd')
+    try:
+        fds = os.listdir(fd_dir)
+    except OSError:
+        return False
+    for fd in fds:
+        try:
+            if os.readlink(os.path.join(fd_dir, fd)) in targets:
+                return True
+        except OSError:
+            continue
+    return False
+
+
+class Sensors:
+    """The inputs of the status lights. They run only while a Keychron is
+    connected and the keyboard lighting is on; without one, none of this
+    starts and nothing costs anything."""
+
+    def __init__(self, watcher):
+        self.w = watcher
+        self.running = None     # the switches they run with, or None
+        self.ino = None
+        self.wds = {}           # watch -> 'runtime', 'dev' or a camera node
+        self.reaper = (None, None)
+        self.pactl = None
+        self.mic = None         # `pactl subscribe`
+        self.mic_retry = 0.0
+        self.mic_due = None
+        self.mic_first = True
+        self.mic_event = False
+        self.muted = None
+        self.bus = None         # `dbus-monitor --binary`
+        self.bus_buf = b''
+        self.bus_retry = None
+        self.nodes = []
+        self.cam_due = None
+        self.cam_poll = False
+        self.cameras = []
+
+    def status(self):
+        """{light: why it is on} for the status lights that are on now."""
+        return status_reasons(self.reaper, self.muted, self.cameras)
+
+    def sync(self, want, cfg, now):
+        key = tuple(cfg.switch[k] for k in SWITCHES) if want else None
+        if key == self.running:
+            return
+        self.stop()
+        if key is not None:
+            self.start(cfg, now)
+            self.running = key
+
+    def start(self, cfg, now):
+        try:
+            self.ino = Inotify()
+        except (OSError, AttributeError) as err:
+            self.ino = None
+            log('no inotify (%s); the REAPER state and the cameras are looked at every %g s' % (err, TICK))
+        parts = []
+        if cfg.switch['recording_lamp']:
+            if self.ino:
+                wd = self.ino.add(RUNTIME, IN_CLOSE_WRITE | IN_MOVED_TO | IN_DELETE)
+                if wd is not None:
+                    self.wds[wd] = 'runtime'
+            self.reaper = reaper_state()
+            parts.append('REAPER')
+        if cfg.switch['mic_lamp']:
+            self.pactl = tool('pactl')
+            self.mic_retry = now
+            parts.append('mic' if self.pactl else 'mic (no pactl)')
+        if cfg.switch['notification_flash']:
+            self.bus_retry = now
+            parts.append('notifications')
+        if cfg.switch['camera_lamp']:
+            self.watch_cameras()
+            self.cam_due = now
+            parts.append('camera')
+        log('status lights on: %s' % (', '.join(parts) or 'all switched off'))
+
+    def stop(self):
+        if self.running is None:
+            return
+        stop_reader(self.mic)
+        stop_reader(self.bus)
+        if self.ino:
+            self.ino.close()
+        was = self.status()
+        self.__init__(self.w)
+        log('status lights off%s' % (' (%s)' % ', '.join(sorted(was)) if was else ''))
+
+    def watch_cameras(self):
+        for wd, what in list(self.wds.items()):
+            if what != 'runtime':
+                if self.ino:
+                    self.ino.remove(wd)
+                del self.wds[wd]
+        self.nodes = video_nodes()
+        self.cam_poll = self.ino is None
+        if not self.ino:
+            return
+        wd = self.ino.add(DEV, IN_CREATE | IN_DELETE)
+        if wd is not None:
+            self.wds[wd] = 'dev'
+        for node in self.nodes:
+            wd = self.ino.add(node, IN_OPEN | IN_CLOSE_WRITE | IN_CLOSE_NOWRITE)
+            if wd is None:
+                self.cam_poll = True  # no read access to watch it: look every tick
+            else:
+                self.wds[wd] = node
+
+    def fds(self):
+        return [r for r in (self.ino.fd if self.ino else None,
+                            self.mic.fd if self.mic else None,
+                            self.bus.fd if self.bus else None) if r is not None]
+
+    def deadlines(self):
+        out = [d for d in (self.mic_due, self.cam_due) if d is not None]
+        if self.running is not None:
+            if self.pactl and not self.mic:
+                out.append(self.mic_retry)
+            if self.bus_retry is not None and not self.bus:
+                out.append(self.bus_retry)
+        return out
+
+    def handle(self, ready, now):
+        """Read what is ready; True when a light may have changed."""
+        changed = False
+        if self.ino and self.ino.fd in ready:
+            rescan = camera = False
+            state_name = os.path.basename(reaper_state_path())
+            for wd, mask, name in self.ino.read():
+                what = self.wds.get(wd)
+                if what == 'runtime':
+                    if name == state_name:
+                        new = reaper_state()
+                        if new != self.reaper:
+                            self.reaper = new
+                            changed = True
+                elif what == 'dev':
+                    if name.startswith('video'):
+                        rescan = True
+                elif what:
+                    if mask & IN_IGNORED:
+                        self.wds.pop(wd, None)
+                    else:
+                        camera = True
+            if rescan:
+                self.watch_cameras()
+                camera = True
+            if camera and self.cam_due is None:
+                self.cam_due = now + CAMERA_SETTLE
+        if self.mic and self.mic.fd in ready:
+            lines = self.mic.read()
+            if lines is None:
+                stop_reader(self.mic)
+                self.mic = None
+                self.mic_retry = now + 5.0
+                log('pactl subscribe ended; starting it again in 5 s')
+            else:
+                due = False
+                for line in lines:
+                    if ' on source #' in line:
+                        self.mic_event = due = True
+                    elif ' on server' in line:
+                        due = True
+                if due and self.mic_due is None:
+                    self.mic_due = now + 0.1
+        if self.bus and self.bus.fd in ready:
+            chunk = self.bus.read()
+            if chunk is None:
+                stop_reader(self.bus)
+                self.bus, self.bus_buf = None, b''
+                self.bus_retry = now + 10.0
+                log('dbus-monitor ended; starting it again in 10 s')
+            elif chunk:
+                self.bus_buf += chunk
+                try:
+                    messages, self.bus_buf = dbus_split(self.bus_buf)
+                except DBusError as err:
+                    log('dbus-monitor: %s; starting it again' % err)
+                    stop_reader(self.bus)
+                    self.bus, self.bus_buf, messages = None, b'', []
+                    self.bus_retry = now + 1.0
+                for kind, fields, body, little in messages:
+                    call = notify_call(kind, fields, body, little)
+                    flash = flash_kind(*call) if call else None
+                    if flash == 'vma':
+                        self.w.flash_request('vma', 'a VMA alert')
+                    elif flash:
+                        self.w.flash_request('critical', 'a critical notification from %s' % (call[0] or 'an app'))
+        return changed
+
+    def bus_env(self):
+        env = dict(ENV)
+        if env.get('DBUS_SESSION_BUS_ADDRESS'):
+            return env
+        bus = os.path.join(RUNTIME, 'bus')
+        if os.path.exists(bus):
+            env['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + bus
+            return env
+        return None
+
+    def poll(self, now):
+        """Start what is due and ask what is due; True when a light may have changed."""
+        if self.running is None:
+            return False
+        changed = False
+        if self.pactl and not self.mic and now >= self.mic_retry:
+            self.mic = spawn([self.pactl, 'subscribe'])
+            if self.mic:
+                self.mic_due, self.mic_first = now, True
+            else:
+                self.mic_retry = now + 30.0
+        if self.bus_retry is not None and not self.bus and now >= self.bus_retry:
+            monitor, env = tool('dbus-monitor'), self.bus_env()
+            if not monitor or not env:
+                log('no %s: no notification flashes' % ('dbus-monitor' if not monitor else 'session bus'))
+                self.bus_retry = None
+            else:
+                self.bus = spawn([monitor, '--session', '--binary',
+                                  "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"],
+                                 binary=True, env=env)
+                self.bus_retry = None if self.bus else now + 30.0
+        if self.mic_due is not None and now >= self.mic_due:
+            self.mic_due = None
+            muted = mic_muted(self.pactl)
+            if muted is not None and muted != self.muted:
+                if muted and not self.mic_first and self.mic_event:
+                    self.w.flash_request('mic', 'the microphone was muted')
+                self.muted = muted
+                changed = True
+            self.mic_first = self.mic_event = False
+        if self.cam_due is not None and now >= self.cam_due:
+            self.cam_due = None
+            users = camera_users(self.nodes)
+            if users != self.cameras:
+                log('camera %s' % ('in use: %s' % ', '.join('%s (pid %d)' % (c, p) for p, c in users)
+                                   if users else 'free'))
+                self.cameras = users
+                changed = True
+        return changed
+
+    def tick(self, now):
+        """Every few seconds: is REAPER still there, is the camera still held."""
+        if self.running is None:
+            return False
+        changed = False
+        if self.w.cfg.switch['recording_lamp']:
+            new = reaper_state()
+            if new != self.reaper:
+                self.reaper = new
+                changed = True
+        if self.cam_poll:
+            if self.cam_due is None:
+                self.cam_due = now
+        elif self.cameras and self.cam_due is None:
+            # A close the inotify watch missed: check only the holders.
+            targets = set(self.nodes)
+            if not any(holds(pid, targets) for pid, _ in self.cameras):
+                self.cam_due = now
+        return changed
 
 
 class Watcher:
@@ -9385,6 +10195,12 @@ class Watcher:
         self.stop = False
         self.refresh = False
         self.mode = 'normal'
+        self.light, self.reason = 'normal', MODE_REASONS['normal']
+        self.flash = None
+        self.last_flash = {}
+        self.published = None
+        self.next_tick = 0.0
+        self.sensors = Sensors(self)
         self.paused = os.path.exists(PAUSED)
         self.clock = self._clock_gap()
         self.self_stamp = self._self_stamp()
@@ -9485,15 +10301,26 @@ class Watcher:
             return False
         slot.state = 'ok'
         slot.applied = None
-        log('%s: VIA %d, %s' % (dev.label, dev.protocol, dev.kind))
+        log('%s: VIA %d, %s%s' % (dev.label, dev.protocol, dev.kind,
+                                  ', status lights' if dev.keychron else ''))
         return True
+
+    def keychron(self):
+        return any(s.state == 'ok' and s.dev.keychron for s in self.slots.values())
 
     # Looks
     def target(self, slot):
         if self.paused:
             return 'off', OFF
-        look, _ = resolve(slot.dev, self.cfg.looks[self.mode], self.accent)
-        return self.mode, look
+        name = self.mode
+        if slot.dev.keychron:
+            if self.flash:
+                spec = self.flash['frames'][self.flash['i']][0]
+                look, _ = resolve(slot.dev, spec, self.accent)
+                return 'flash-%s-%d' % (self.flash['kind'], self.flash['i']), look
+            name = self.light
+        look, _ = resolve(slot.dev, self.cfg.looks[name], self.accent)
+        return name, look
 
     def apply(self, slot):
         dev = slot.dev
@@ -9506,6 +10333,8 @@ class Watcher:
                 sent, saved = apply_theme(dev, self.cfg, self.accent, slot.arrival)
                 slot.arrival = None
                 log('%s: theme look (%d changes%s)' % (dev.label, sent, ', saved' if saved else ''))
+            elif name.startswith('flash-'):
+                dev.write(look, dev.last)  # quick: the values are known
             else:
                 sent = dev.write(look)
                 log('%s: %s look (%d changes)' % (dev.label, name, sent))
@@ -9517,6 +10346,84 @@ class Watcher:
         except OSError:
             dev.close()
             self.slots.pop(dev.name, None)
+
+    def relight(self):
+        if not self.cfg.enabled or time.monotonic() < self.studio_wait:
+            return
+        for slot in list(self.slots.values()):
+            if slot.state == 'ok':
+                self.apply(slot)
+
+    def update_light(self):
+        status = self.sensors.status() if self.sensors.running is not None else {}
+        light = light_from(self.mode, status, self.cfg)
+        self.light = light
+        self.reason = status.get(light) or MODE_REASONS.get(light, light)
+        self.publish()
+
+    def publish(self):
+        """What the Keychron shows, for `nirux keyboard status`."""
+        light, reason = self.light, self.reason
+        if self.paused:
+            light, reason = 'off', MODE_REASONS['off']
+        if self.flash:
+            light, reason = 'flash', '%s flash: %s' % (self.flash['kind'], self.flash['why'])
+        data = {'light': light, 'reason': reason, 'mode': self.mode,
+                'keychron': self.sensors.running is not None,
+                'status': self.sensors.status(), 'pid': os.getpid()}
+        if data == self.published:
+            return
+        self.published = data
+        path = watcher_state_path()
+        try:
+            tmp = path + '.%d' % os.getpid()
+            with open(tmp, 'w', encoding='utf-8') as fh:
+                json.dump(data, fh, sort_keys=True)
+            os.replace(tmp, path)
+        except OSError:
+            pass
+
+    def flash_request(self, kind, why):
+        """Start a flash on the Keychron, unless held back or too soon."""
+        now = time.monotonic()
+        if not self.cfg.enabled or self.paused or self.sensors.running is None:
+            return
+        if not self.cfg.lamp('mic-flash' if kind == 'mic' else kind):
+            return
+        if not flash_allowed(kind, self.light):
+            log('%s flash held back (%s): %s' % (kind, self.light, why))
+            return
+        if kind == 'critical' and notify_dnd():
+            log('critical flash held back (do not disturb): %s' % why)
+            return
+        gap = {'vma': VMA_GAP, 'critical': self.cfg.flash_gap, 'mic': MIC_GAP}[kind]
+        last = [self.last_flash.get(kind)]
+        if kind == 'critical':
+            last.append(self.last_flash.get('vma'))
+        last = [t for t in last if t is not None]
+        if last and now - max(last) < gap:
+            log('%s flash skipped (rate limit): %s' % (kind, why))
+            return
+        if self.flash and (kind != 'vma' or self.flash['kind'] == 'vma'):
+            log('%s flash skipped (another flash runs): %s' % (kind, why))
+            return
+        frames = flash_frames(kind, self.cfg)
+        self.last_flash[kind] = now
+        self.flash = {'kind': kind, 'why': why, 'frames': frames, 'i': 0, 'next': now + frames[0][1]}
+        log('%s flash: %s' % (kind, why))
+        self.publish()
+        self.relight()
+
+    def step_flash(self, now):
+        if not self.flash or now < self.flash['next']:
+            return
+        self.flash['i'] += 1
+        if self.flash['i'] >= len(self.flash['frames']):
+            self.flash = None
+        else:
+            self.flash['next'] = now + self.flash['frames'][self.flash['i']][1]
+        self.publish()
+        self.relight()
 
     def reload(self):
         self.cfg = Config()
@@ -9555,21 +10462,28 @@ class Watcher:
         self.scan()
         reexec = False
         while not self.stop:
-            fds = [sig_r] + [r.fd for r in (monitor, xprop) if r]
+            sensor_fds = self.sensors.fds()
+            fds = [sig_r] + [r.fd for r in (monitor, xprop) if r] + sensor_fds
             now = time.monotonic()
-            due = [s.retry - now for s in self.slots.values()
-                   if s.state in ('new', 'silent', 'denied')]
-            wait = max(0.05, min([TICK] + due))
+            retries = [s.retry for s in self.slots.values()
+                       if s.state in ('new', 'silent', 'denied')]
+            deadlines = [self.next_tick] + retries + self.sensors.deadlines()
+            if self.flash:
+                deadlines.append(self.flash['next'])
+            wait = max(0.01, min(deadlines) - now)
             try:
                 ready = select.select(fds, [], [], wait)[0]
             except InterruptedError:
                 ready = []
+            heavy = False
             if sig_r in ready:
+                heavy = True
                 try:
                     os.read(sig_r, 64)
                 except OSError:
                     pass
             if monitor and monitor.fd in ready:
+                heavy = True
                 lines = monitor.read()
                 if lines is None:
                     log('udev monitor ended; polling instead')
@@ -9578,6 +10492,7 @@ class Watcher:
                     for line in lines:
                         self.udev_line(line)
             if xprop and xprop.fd in ready:
+                heavy = True
                 lines = xprop.read()
                 if lines is None:
                     log('the X display is gone; stopping')
@@ -9585,7 +10500,15 @@ class Watcher:
                 for line in lines:
                     self.studio = studio_from(line)
                     self.studio_wait = 0.0
-            self.tick()
+            now = time.monotonic()
+            changed = self.sensors.handle(ready, now) if any(fd in ready for fd in sensor_fds) else False
+            if heavy or now >= self.next_tick or any(r <= now for r in retries):
+                self.tick()
+                self.next_tick = time.monotonic() + TICK
+            elif self.sensors.poll(now) or changed:
+                self.update_light()
+                self.relight()
+            self.step_flash(time.monotonic())
             if self.refresh:
                 self.refresh = False
                 self.reload()
@@ -9593,18 +10516,20 @@ class Watcher:
                     reexec = True
                     break
         for reader in (monitor, xprop):
-            if reader:
-                try:
-                    reader.proc.terminate()
-                except OSError:
-                    pass
+            stop_reader(reader)
+        self.sensors.stop()
+        self.flash = None
+        try:
+            os.unlink(watcher_state_path())
+        except OSError:
+            pass
         if reexec and SELF:
             log('NIRUX was updated; restarting the watcher')
             for slot in self.slots.values():
                 slot.dev.close()
             os.execv(SELF, [SELF, 'keyboard', 'watch'])
         # Leave the keyboard in the theme look, never dark.
-        self.mode = 'normal'
+        self.mode = self.light = 'normal'
         for slot in list(self.slots.values()):
             if slot.state == 'ok' and self.cfg.enabled:
                 self.apply(slot)
@@ -9640,12 +10565,21 @@ class Watcher:
         new = config_stamp()
         if new != self.stamp:
             self.reload()
-        if not self.cfg.enabled or now < self.studio_wait:
+        if not self.cfg.enabled:
+            self.sensors.sync(False, self.cfg, now)
+            self.flash = None
+            return
+        if now < self.studio_wait:
             return
         usable = [s for s in list(self.slots.values()) if self.service(s, now)]
+        self.sensors.sync(not self.paused and self.keychron(), self.cfg, now)
         if not usable:
+            self.flash = None
             return
+        self.sensors.tick(now)
+        self.sensors.poll(now)
         self.mode = mode_from(running_names(watched_names(self.cfg)), self.studio, self.cfg)
+        self.update_light()
         for slot in usable:
             if slot.state == 'ok':
                 self.apply(slot)

@@ -76,17 +76,17 @@ These are not generated from an example file. The chapters describe them.
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.12.411 and its components, with every
+The example configuration files of NIRUX 0.12.412 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.411 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.411 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.411 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.411 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.411 `displays.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.412 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.412 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.412 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.412 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.412 `displays.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.35.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.23.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.9.0 `config.example.toml` |
@@ -1371,6 +1371,12 @@ signal = "chat"
 | `[keyboard]` | `enabled` | `true` | false: NIRUX never touches the keyboard lighting. |
 | `[keyboard]` | `follow_modes` | `true` | false: only the theme look, no screensaver, lock, studio or game looks. |
 | `[keyboard]` | `games` | `["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]` | Programs that count as a game (process names). |
+| `[keyboard]` | `recording_lamp` | `true` | A recording lamp while REAPER records or has a track armed (needs reaper-suite 1.4.0 or later; REAPER starts the lamp script itself). |
+| `[keyboard]` | `notification_flash` | `true` | A short pulse for critical notifications and three red and white flashes for a VMA alert from NIRUTODAY. |
+| `[keyboard]` | `flash_gap` | `10` | Seconds between two critical notification flashes (2 to 600), so a burst never strobes. |
+| `[keyboard]` | `mic_lamp` | `true` | A short red flash when the default microphone is muted. |
+| `[keyboard]` | `mic_glow` | `true` | And a dull red glow for as long as it stays muted. |
+| `[keyboard]` | `camera_lamp` | `true` | A calm magenta glow while a camera is in use. |
 | `[keyboard.theme]` | `color` | `"theme"` | "theme" (the theme accent), a hex colour "RRGGBB", or "keep". |
 | `[keyboard.theme]` | `effect` | `"solid"` | solid, breathing, another effect (nirux keyboard effects lists them), or a number. |
 | `[keyboard.theme]` | `brightness` | `180` | 0 to 255. |
@@ -1384,6 +1390,25 @@ signal = "chat"
 | `[keyboard.game]` | `effect` | `"cycle-left-right"` | While a NIRUX game runs: a rainbow wave across the keys. |
 | `[keyboard.game]` | `brightness` | `255` | Full brightness. |
 | `[keyboard.game]` | `speed` | `150` | Lively. |
+| `[keyboard.recording]` | `color` | `"ff0000"` | While REAPER records: red. |
+| `[keyboard.recording]` | `effect` | `"solid"` | Steady. |
+| `[keyboard.recording]` | `brightness` | `255` | Full brightness. |
+| `[keyboard.armed]` | `color` | `"ff0000"` | A track armed in REAPER, not recording: red. |
+| `[keyboard.armed]` | `effect` | `"breathing"` | Breathing. |
+| `[keyboard.armed]` | `brightness` | `90` | Dim. |
+| `[keyboard.armed]` | `speed` | `24` | Slow. |
+| `[keyboard.mic]` | `color` | `"ff0000"` | The microphone muted (after a short flash at full brightness): red. |
+| `[keyboard.mic]` | `effect` | `"solid"` | Steady. |
+| `[keyboard.mic]` | `brightness` | `45` | A dull glow. |
+| `[keyboard.camera]` | `color` | `"ff00ff"` | A camera in use ("on air"): magenta. |
+| `[keyboard.camera]` | `effect` | `"solid"` | Steady. |
+| `[keyboard.camera]` | `brightness` | `70` | A calm glow. |
+| `[keyboard.critical]` | `color` | `"theme"` | A critical notification: a short pulse in the theme accent. |
+| `[keyboard.critical]` | `effect` | `"solid"` | The pulse is steady light that rises and falls. |
+| `[keyboard.critical]` | `brightness` | `255` | The peak of the pulse. |
+| `[keyboard.vma]` | `color` | `"ff0000"` | A VMA alert: three flashes of this colour and white. |
+| `[keyboard.vma]` | `effect` | `"solid"` | Steady flashes. |
+| `[keyboard.vma]` | `brightness` | `255` | Full brightness. |
 
 <details><summary>The annotated example file (keyboard.example.toml)</summary>
 
@@ -1393,8 +1418,10 @@ signal = "chat"
 #
 # The lighting of a QMK/VIA keyboard (Keychron and others) follows NIRUX: the
 # theme accent while you work, and its own look while the screensaver runs,
-# the screen is locked, studio mode is on or a NIRUX game is running. Nothing
-# here is needed: without this file NIRUX uses the values shown.
+# the screen is locked, studio mode is on or a NIRUX game is running. A
+# Keychron also gets four status lights: recording in REAPER, a flash for
+# critical notifications and VMA alerts, a muted microphone and a camera in
+# use. Nothing here is needed: without this file NIRUX uses the values shown.
 #
 # Changes take effect within two seconds. Check with: nirux keyboard status
 #
@@ -1408,6 +1435,24 @@ enabled = true
 follow_modes = true
 # Programs that count as a game (process names).
 games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+
+# Status lights, only while a Keychron keyboard is connected (USB vendor
+# 0x3434). With another keyboard, or none, they do not run at all.
+# A recording lamp while REAPER records or has a track armed (needs
+# reaper-suite 1.4.0 or later; REAPER starts the lamp script itself).
+recording_lamp = true
+# A short pulse for critical notifications and three red and white flashes
+# for a VMA alert from NIRUTODAY. Normal notifications never flash.
+notification_flash = true
+# Seconds between two critical notification flashes (2 to 600), so a burst
+# never strobes. A VMA has its own limit and always gets through.
+flash_gap = 10
+# A short red flash when the default microphone is muted.
+mic_lamp = true
+# And a dull red glow for as long as it stays muted.
+mic_glow = true
+# A calm magenta glow while a camera is in use.
+camera_lamp = true
 
 # Every look has the same four keys. A look leaves out what it shares with
 # [keyboard.theme] and takes it from there. A keyboard that is not a Keychron
@@ -1449,6 +1494,59 @@ effect = "cycle-left-right"
 brightness = 255
 # Lively.
 speed = 150
+
+# The status lights, highest first: a flash, the lock, recording, armed,
+# mic muted, camera, then the screensaver, studio mode, a game and the theme.
+
+[keyboard.recording]
+# While REAPER records: red.
+color = "ff0000"
+# Steady.
+effect = "solid"
+# Full brightness.
+brightness = 255
+
+[keyboard.armed]
+# A track armed in REAPER, not recording: red.
+color = "ff0000"
+# Breathing.
+effect = "breathing"
+# Dim.
+brightness = 90
+# Slow.
+speed = 24
+
+[keyboard.mic]
+# The microphone muted (after a short flash at full brightness): red.
+color = "ff0000"
+# Steady.
+effect = "solid"
+# A dull glow.
+brightness = 45
+
+[keyboard.camera]
+# A camera in use ("on air"): magenta.
+color = "ff00ff"
+# Steady.
+effect = "solid"
+# A calm glow.
+brightness = 70
+
+[keyboard.critical]
+# A critical notification: a short pulse in the theme accent.
+color = "theme"
+# The pulse is steady light that rises and falls.
+effect = "solid"
+# The peak of the pulse.
+brightness = 255
+
+[keyboard.vma]
+# A VMA alert: three flashes of this colour and white.
+color = "ff0000"
+# Steady flashes.
+effect = "solid"
+# Full brightness.
+brightness = 255
 ```
 
 </details>

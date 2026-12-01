@@ -626,6 +626,43 @@ Since NIRUX 0.12.411 the lighting of a QMK keyboard with VIA, such as a Keychron
 
 If several apply, the lock wins, then the screensaver, studio mode and a game.
 
+### Status lights (Keychron)
+
+Since NIRUX 0.12.412 a Keychron keyboard also shows four status lights. They work only while a Keychron is connected (USB vendor 0x3434, by cable or through its receiver). With another QMK/VIA keyboard, or with no keyboard, none of this runs and it costs nothing; the other keyboard follows the theme and the modes as before. With a Keychron and another VIA keyboard connected at the same time, only the Keychron shows the status lights.
+
+| Light | When | Look (defaults) |
+|---|---|---|
+| Recording | REAPER records | Solid red, full brightness |
+| Armed | A track is armed in REAPER, and it does not record | Dim red, slow breathing |
+| Notification | A critical notification arrives | A short pulse in the theme accent |
+| VMA | A VMA alert for your county arrives from NIRUTODAY | Three red and white flashes |
+| Mic | You mute the default microphone | A short red flash, then a dull red glow while it stays muted |
+| Camera | Any of your programs has a camera open | A calm magenta glow |
+
+All lights, highest first:
+
+1. a flash (notification, VMA or mute),
+2. the lock,
+3. recording,
+4. armed,
+5. mic muted,
+6. camera,
+7. the screensaver,
+8. studio mode,
+9. a game,
+10. the theme.
+
+The lock stays above recording, so a locked computer stays dark. A flash is a short overlay: afterwards the light that applies comes back by itself. While REAPER records, and while the screen is locked, only a VMA flashes. Normal and low notifications never flash. Critical notifications pulse at most once every 10 seconds (`flash_gap`), so a burst never strobes; a VMA has its own limit of one every 20 seconds and always gets through, also while you record or the screen is locked. While NIRUNOTIFY's do not disturb is on, critical notifications do not pulse, unless `critical_ignore_dnd = true` in NIRUNOTIFY's configuration. A VMA flashes anyway. None of the status lights is ever saved in the keyboard.
+
+How each light knows:
+
+- **Recording and armed:** reaper-suite 1.4.0 and later installs a small script in REAPER, `Scripts/NIRUX/nirux_status.lua`. It starts with REAPER from the same block in `Scripts/__startup.lua` as NIRUX Auto Color. It looks at REAPER's play state and the armed tracks, and only when that changes writes one line, such as `recording 4242`, to `$XDG_RUNTIME_DIR/nirux-reaper-UID.state`. NIRUX notices the change at once (inotify). It also checks that this REAPER process still runs, so the lamp goes off when REAPER exits or crashes. A REAPER that was running when reaper-suite was updated gets the lamp at its next start. Nothing is written into your projects or `reaper.ini`.
+- **Notifications:** NIRUX listens on the session bus with `dbus-monitor` (read only), so notifications are never delayed and any program's notifications count. A VMA is a critical notification from NIRUTODAY whose title starts with "VMA". NIRUTODAY fetches only the VMA for the county in its settings, so these are the ones for your area.
+- **Mic:** `pactl subscribe` reports changes, and NIRUX asks whether the default source is muted. A new default source is followed. This works with PipeWire (pipewire-pulse) and PulseAudio. Without `pactl` there is no mic light.
+- **Camera:** NIRUX is told when a `/dev/video*` node is opened or closed (inotify). Half a second later it looks which of your programs still hold one, so a quick probe of the camera does not light up. The extra metadata node of a webcam is ignored. NIRUX itself never opens a camera. Programs of other users cannot be seen.
+
+`nirux keyboard status` shows the light that is on and why, for example `Light: recording (REAPER (pid 4242) is recording)`. Every light can be switched off in `keyboard.toml`, and every look can be changed there.
+
 ### How it works
 
 - The keyboard is found by its VIA interface (USB raw HID, usage page 0xFF60). Any number of keyboards can be connected, through a cable or a wireless receiver.
@@ -645,10 +682,12 @@ nirux keyboard off              # dark until `nirux keyboard theme`
 nirux keyboard set --color ff6600 --effect breathing --brightness 120 --speed 40
 nirux keyboard set --color theme --save   # --save keeps it in the keyboard
 nirux keyboard mode screensaver # show one look now: normal, screensaver, lock, studio, game
+nirux keyboard mode recording   # a status look (Keychron): recording, armed, mic, camera
+nirux keyboard mode vma         # play a flash once: critical or vma
 nirux keyboard effects          # the effects of each keyboard, by name and number
 ```
 
-`set` and `mode` last until the next change of mode or theme. `off` lasts until `nirux keyboard theme`, also after a restart. The keyboard keeps the theme look it has saved, so it lights up again on another computer.
+`set` and `mode` last until the next change of mode or theme. The status looks and flashes are shown on Keychron keyboards only. `off` lasts until `nirux keyboard theme`, also after a restart. The keyboard keeps the theme look it has saved, so it lights up again on another computer.
 
 ### keyboard.toml
 
@@ -671,6 +710,24 @@ brightness = 12         # a faint glow instead of dark
 ```
 
 The looks are `[keyboard.theme]`, `[keyboard.screensaver]`, `[keyboard.lock]`, `[keyboard.studio]` and `[keyboard.game]`. A look takes what it leaves out from `[keyboard.theme]`.
+
+The status lights of a Keychron have their own switches in `[keyboard]` and their own looks:
+
+```toml
+[keyboard]
+recording_lamp = true       # REAPER recording and armed
+notification_flash = true   # critical notifications and VMA
+flash_gap = 10              # seconds between two notification pulses (2 to 600)
+mic_lamp = true             # a flash when the microphone is muted
+mic_glow = true             # and a glow while it stays muted
+camera_lamp = true          # a camera in use
+
+[keyboard.camera]
+color = "00a0ff"            # blue instead of magenta
+brightness = 40
+```
+
+The status looks are `[keyboard.recording]`, `[keyboard.armed]`, `[keyboard.mic]`, `[keyboard.camera]`, `[keyboard.critical]` (the peak of the pulse) and `[keyboard.vma]` (the colour that alternates with white). `follow_modes = false` turns off the screensaver, lock, studio and game looks, not the status lights.
 
 ### Keyboards and effects
 
