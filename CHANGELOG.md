@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.414 (2026-12-01)
+
+- nirux-audio 0.13.0: NIRUMASTERLAB becomes a complete mastering suite. A
+  timeline with editing tools and CD markers, typing straight into fields
+  (any case, å, ä and ö, the clipboard), the window fills its tile, your
+  own presets, snapshots and templates, side B with the same mastering as
+  side A, a monitor section, tonal balance per style, CLAP and VST3 insert
+  slots, mix revisions with a watch folder, CD burning and verification
+  (cdrdao, cdparanoia), AAC and Opus, extended metadata, plant documents
+  as PDF, collect and save, and an error scan.
+
 ## 0.12.413 (2026-12-01)
 
 - nirux-audio 0.12.0: NIRUMASTERLAB, a mastering lab as an app
