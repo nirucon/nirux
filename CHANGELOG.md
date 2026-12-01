@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.413 (2026-12-01)
+
+- nirux-audio 0.12.0: NIRUMASTERLAB, a mastering lab as an app
+  (`nirumasterlab`, in the launcher) and a plugin. Albums with metadata,
+  eight macros and 49 presets for the dark and heavy styles and vintage
+  tape warmth, and deliverables for digital (WAV, FLAC, MP3), CD with DDP
+  images (write and read), vinyl and tape, each with checks and a report.
+  lame is installed for MP3 export. Also fixes NIRUMASTER's RESET and AUTO
+  GAIN buttons.
+
 ## 0.12.412 (2026-12-01)
 
 - Keyboard lighting: four status lights on a Keychron keyboard. They run
