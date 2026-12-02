@@ -117,15 +117,14 @@ echo 'OK   the nightly update records a changed theme file as pending'
 # 8. Without a password only the exact grant is used.
 (
   NIRUX_TEST_AS_ROOT=0
-  NIRULOGIN_THEME_STAGE=$TEST/stage.toml
   calls=$TEST/sudo.log
   id() { case "${1:-}" in -u) echo 1000 ;; *) command id "$@" ;; esac; }
   sudo() {
     printf '%s\n' "$*" >> "$calls"
     [ "$1" = -n ] || exit 97
     case "$*" in
-      "-n /usr/bin/install -m 644 -o root -g root $NIRULOGIN_THEME_STAGE $ROOT/etc/nirulogin/theme.toml")
-        command install -m 644 "$NIRULOGIN_THEME_STAGE" "$ROOT/etc/nirulogin/theme.toml" ;;
+      "-n /usr/bin/tee $ROOT/etc/nirulogin/theme.toml")
+        command tee "$ROOT/etc/nirulogin/theme.toml" ;;
       *) return 1 ;;
     esac
   }
@@ -133,7 +132,8 @@ echo 'OK   the nightly update records a changed theme file as pending'
   out=$(login_sync --no-password)
   printf '%s\n' "$out" | grep -q 'deck' || exit 2
   [ "$(wc -l < "$calls")" = 1 ] || exit 3
-  [ ! -e "$NIRULOGIN_THEME_STAGE" ] || exit 4
+  # Root never reads a staged file: nothing is left in /tmp for the grant.
+  [ ! -e /tmp/nirux-login-theme.toml ] || exit 4
   # Unchanged: no sudo at all.
   : > "$calls"
   login_sync --no-password >/dev/null
@@ -155,10 +155,11 @@ rule_user=alice
   install_login_wallpaper_rule
 ) >/dev/null
 rule=$ROOT/etc/sudoers.d/49-nirux-login-wallpaper
-grep -qx "alice ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root /tmp/nirux-login-theme.toml /etc/nirulogin/theme.toml" "$rule" ||
+grep -qx "alice ALL=(root) NOPASSWD: /usr/bin/tee /etc/nirulogin/theme.toml" "$rule" ||
   fail 'theme grant missing'
-grep -q 'nirulogin/wallpaper.png' "$rule" || fail 'picture grant missing'
-grep -v '^#' "$rule" | grep -v '/usr/bin/install ' && fail 'a grant runs something other than /usr/bin/install'
+grep -qx "alice ALL=(root) NOPASSWD: /usr/bin/tee /usr/share/nirulogin/wallpaper.png" "$rule" || fail 'picture grant missing'
+grep -v '^#' "$rule" | grep -Ev 'NOPASSWD: /usr/bin/(tee /(etc|usr/share)/|install -d -m 755 /usr/share/)' && fail 'a grant runs something other than tee to a greeter file or install -d'
+grep -v '^#' "$rule" | grep -q '/tmp/' && fail 'a grant names a file in /tmp'
 (
   remove_checkup() { :; }; remove_autoupdate() { :; }; remove_sleep_hook() { :; }
   remove_void_elogind_activation() { :; }; remove_void_udev_replay() { :; }

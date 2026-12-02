@@ -18,10 +18,16 @@ Earlier releases are described in their release notes and commit messages.
 - Every install and update writes the file (the nightly update lists a
   changed one as a root step), and a theme change or NIRUSETTINGS updates it
   without a password through one more exact sudo grant in
-  `49-nirux-login-wallpaper`: `/usr/bin/install` of a staged
-  `/tmp/nirux-login-theme.toml` to `/etc/nirulogin/theme.toml`, plus the
-  login picture at `/usr/share/nirulogin/wallpaper.png`. Uninstall removes
-  both. The look changes the next time the login screen starts; greetd
+  `49-nirux-login-wallpaper`: `/usr/bin/tee /etc/nirulogin/theme.toml`, plus
+  the login picture at `/usr/share/nirulogin/wallpaper.png`. Uninstall
+  removes both.
+- Safer login grants: every passwordless login grant (the theme file and the
+  SDDM, LightDM and NIRU Login pictures) is now `/usr/bin/tee` with one fixed
+  target, fed on stdin. Before, `/usr/bin/install` copied a file staged in
+  `/tmp`; as root it followed a symbolic link there, so a process in the
+  session could have copied a root-only file to a world-readable place
+  without the password. Root now never reads a path the user chose, and the
+  old rule is replaced at the next update. The look changes the next time the login screen starts; greetd
   needs no restart.
 - The new looks need nirulogin 0.4.0, and the settings page (Appearance,
   Login screen: the style with a preview, and the login wallpaper) needs

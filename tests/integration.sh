@@ -1739,17 +1739,19 @@ grep -qx 'background = "101010"' "$appearance_test/custom.toml" || fail 'custom 
   # The rule may only name a program root can trust. Earlier releases granted
   # `NOPASSWD: <prefix>/nirux ...`, and that prefix belongs to the user, so the
   # user could replace the program and have root run it. The grant must name
-  # /usr/bin/install with exact arguments instead.
+  # /usr/bin/tee with one fixed target instead (root reads only stdin).
   if grep -q 'login-wallpaper sync' "$sudoers"; then
     fail 'the unsafe login-wallpaper grant from an earlier release is still installed'
   fi
   grep -v '^#' "$sudoers" | grep -q 'login-wallpaper' &&
     fail 'rule mentions the removed subcommand'
   grep -v '^#' "$sudoers" | grep -v '^[[:space:]]*$' |
-    grep -qv "/usr/bin/install" &&
-    fail 'login wallpaper rule names something other than /usr/bin/install'
-  grep -q "/usr/bin/install -m 644 -o root -g root /tmp/nirux-login-background.png /usr/share/sddm/themes/nirux/background.png" "$sudoers" ||
+    grep -Eqv "NOPASSWD: /usr/bin/(tee|install -d -m 755) " &&
+    fail 'login wallpaper rule names something other than /usr/bin/tee or install -d'
+  grep -qx ".* NOPASSWD: /usr/bin/tee /usr/share/sddm/themes/nirux/background.png" "$sudoers" ||
     fail 'login wallpaper rule does not name the SDDM picture exactly'
+  grep -v '^#' "$sudoers" | grep -q '/tmp/' &&
+    fail 'login wallpaper rule names a file in /tmp'
   # Nothing in the rule may point into the user's own installation.
   [ "$(grep -v '^#' "$sudoers" | grep -c "$BIN")" = 0 ] ||
     fail 'login wallpaper rule names the user installation'

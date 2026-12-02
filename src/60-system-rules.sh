@@ -236,20 +236,21 @@ install_login_wallpaper_rule() {
   fi
   {
     say "# NIRUX owner: $PREFIX"
-    say "# Lets a theme change copy the login screen picture without a password."
-    say "# Each rule names /usr/bin/install, the staged picture and one greeter"
-    say "# file, so nothing else can be run as root through it."
+    say "# Lets a theme change update the login screen picture and look without a"
+    say "# password. Each rule names /usr/bin/tee and one greeter file: root only"
+    say "# writes what it is given on stdin to that file and never reads a path the"
+    say "# user chose, so no symlink can make it copy another file."
     for entry in $targets; do
       picture=${entry%%:*}
       directory=${entry#*:}
       say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -d -m 755 $directory"
-      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root /tmp/nirux-login-background.png $picture"
+      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/tee $picture"
     done
     if [ "$nirulogin_theme" = 1 ]; then
       # The login look (nirux login sync --no-password, the theme hook): one
       # staged theme file to one path. The greeter parses it as plain colour
       # and style lines and ignores anything else.
-      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root $NIRULOGIN_THEME_STAGE /etc/nirulogin/theme.toml"
+      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/tee /etc/nirulogin/theme.toml"
     fi
   } > "$WORK/sudoers"
   if command -v visudo >/dev/null 2>&1; then
@@ -275,9 +276,9 @@ install_login_wallpaper_rule() {
   fi
 }
 
-# Copy the login picture as root through the named grant. The picture is staged
-# at the fixed path the rule names and removed again; nothing else is passed to
-# root, so the grant cannot become "run this program as root".
+# Copy the login picture as root through the named grant: /usr/bin/tee with the
+# one target path, fed on stdin, so the grant can neither run another program
+# nor be pointed at another file.
 install_login_picture() {
   source=$1
   target=$2
@@ -285,17 +286,10 @@ install_login_picture() {
     install -d -m 755 "$(dirname "$target")" && install -m 644 -o root -g root "$source" "$target"
     return
   fi
-  stage=/tmp/nirux-login-background.png
-  rm -f "$stage"
-  ( umask 022; install -m 644 "$source" "$stage" ) || return 1
-  # The rule names /usr/bin/install with these exact arguments; a PATH lookup
-  # of bare `install` would not match it.
-  if sudo -n /usr/bin/install -m 644 -o root -g root "$stage" "$target" 2>/dev/null; then
-    rm -f "$stage"
-    return 0
-  fi
-  rm -f "$stage"
-  return 1
+  # The rule names /usr/bin/tee and this exact target: root writes what it gets
+  # on stdin and never opens a path chosen here (no staged file, no symlink).
+  # shellcheck disable=SC2024 # the user reads the source; root only writes stdin
+  sudo -n /usr/bin/tee "$target" < "$source" > /dev/null 2>&1
 }
 
 # gnome-keyring unlocks the login keyring with the password typed at NIRU

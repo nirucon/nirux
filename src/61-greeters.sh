@@ -604,7 +604,6 @@ start_selected_dm() {
 # (install_nirulogin), `nirux login sync` and the theme hook keep it current.
 # A NIRULOGIN older than 0.4 reads an unknown style as ascii.
 NIRULOGIN_STYLES='ascii classic chrome deck studio'
-NIRULOGIN_THEME_STAGE=/tmp/nirux-login-theme.toml
 NIRULOGIN_PICTURE=/usr/share/nirulogin/wallpaper.png
 
 login_config() {
@@ -768,7 +767,9 @@ write_nirulogin_theme() {
 # Copy STAGE to TARGET as root without a password, through the exact grant
 # install_login_wallpaper_rule writes; nothing else is passed to root.
 login_grant_install() {
-  sudo -n /usr/bin/install -m 644 -o root -g root "$1" "$2" 2>/dev/null
+  # The grant names /usr/bin/tee and the target only: root writes stdin to it.
+  # shellcheck disable=SC2024 # the user reads the source; root only writes stdin
+  sudo -n /usr/bin/tee "$2" < "$1" > /dev/null 2>&1
 }
 
 # nirux login sync [--no-password]: bring /etc/nirulogin/theme.toml (and the
@@ -802,10 +803,7 @@ login_sync() {
       if [ "$(id -u)" = 0 ] || [ "${NIRUX_TEST_AS_ROOT:-0}" = 1 ]; then
         install -d -m 755 "$(dirname "$ls_target")" && install -m 644 "$ls_work/theme.toml" "$ls_target" || ls_status=1
       else
-        rm -f "$NIRULOGIN_THEME_STAGE"
-        if ( umask 022; install -m 644 "$ls_work/theme.toml" "$NIRULOGIN_THEME_STAGE" ) &&
-           login_grant_install "$NIRULOGIN_THEME_STAGE" "$ls_target"; then :; else ls_status=1; fi
-        rm -f "$NIRULOGIN_THEME_STAGE"
+        login_grant_install "$ls_work/theme.toml" "$ls_target" || ls_status=1
       fi
     fi
   else
