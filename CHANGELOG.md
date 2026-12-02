@@ -2,6 +2,11 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.416 (2026-12-02)
+
+- nirux-audio 0.14.1: installs on Debian 13 again (0.14.0 failed to build
+  NIRUMASTERLAB with Debian's Rust 1.85).
+
 ## 0.12.415 (2026-12-02)
 
 - nirux-audio 0.14.0: NIRUMASTERLAB is easy to master with. A quick start
