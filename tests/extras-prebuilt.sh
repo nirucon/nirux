@@ -12,7 +12,7 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 command -v bash >/dev/null 2>&1 || { echo 'extras-prebuilt: skipped (extras installers need bash)'; exit 0; }
 export HOME=$TEST/home XDG_STATE_HOME=$TEST/state
 mkdir -p "$HOME"
-NIRUX_LIBRARY=1
+export NIRUX_LIBRARY=1
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY
 STATE=$TEST/state/nirux
