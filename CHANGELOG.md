@@ -31,8 +31,7 @@ Earlier releases are described in their release notes and commit messages.
   needs no restart.
 - The new looks need nirulogin 0.4.0, and the settings page (Appearance,
   Login screen: the style with a preview, and the login wallpaper) needs
-  nirusettings 0.4.0. With the pinned nirulogin 0.3.1 a new style shows
-  ascii, so the setting is safe before the pins move.
+  nirusettings 0.4.0, both pinned in this release.
 - Tests: `tests/login-style.sh`.
 
 ## 0.12.417 (2026-12-02)
