@@ -222,6 +222,12 @@ install_login_wallpaper_rule() {
   targets=
   [ ! -f "$sddm_picture" ] || targets="$targets /usr/share/sddm/themes/nirux/background.png:/usr/share/sddm/themes/nirux"
   [ ! -f "$lightdm_picture" ] || targets="$targets /usr/share/nirux/greeter/login.png:/usr/share/nirux/greeter"
+  # NIRU Login: its optional picture, and its theme file (below).
+  nirulogin_theme=0
+  if [ -f "$ROOT/etc/greetd/config.toml" ] && owned "$ROOT/etc/greetd/config.toml"; then
+    targets="$targets $NIRULOGIN_PICTURE:$(dirname "$NIRULOGIN_PICTURE")"
+    nirulogin_theme=1
+  fi
   if [ -z "$targets" ] || [ -z "${rule_user:-}" ]; then
     # No greeter was installed here, or no desktop user could be named: keep no
     # grant that nothing needs.
@@ -239,6 +245,12 @@ install_login_wallpaper_rule() {
       say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -d -m 755 $directory"
       say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root /tmp/nirux-login-background.png $picture"
     done
+    if [ "$nirulogin_theme" = 1 ]; then
+      # The login look (nirux login sync --no-password, the theme hook): one
+      # staged theme file to one path. The greeter parses it as plain colour
+      # and style lines and ignores anything else.
+      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root $NIRULOGIN_THEME_STAGE /etc/nirulogin/theme.toml"
+    fi
   } > "$WORK/sudoers"
   if command -v visudo >/dev/null 2>&1; then
     tmp_check="$WORK/sudoers.check"

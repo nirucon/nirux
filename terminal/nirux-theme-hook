@@ -176,6 +176,17 @@ login_sync() {
 }
 login_sync
 
+# NIRU Login takes the new colours too: `nirux login sync --no-password`
+# rewrites /etc/nirulogin/theme.toml through its own named grant and never
+# asks for a password (without the grant the next nirux update does it).
+if [ -f /etc/greetd/config.toml ] && grep -q '^# NIRULOGIN owner:' /etc/greetd/config.toml 2>/dev/null; then
+  nirux_bin=$HOME/.local/bin/nirux
+  [ -x "$nirux_bin" ] || nirux_bin=$(command -v nirux 2>/dev/null || :)
+  if [ -n "$nirux_bin" ]; then
+    ( "$nirux_bin" login sync --no-password >/dev/null 2>&1 & ) || :
+  fi
+fi
+
 # The NIRUX REAPER theme (the nirux-reapertheme extra) is rebuilt in the new
 # colours in the background; REAPER shows it the next time it loads the theme.
 if [ -x "$HOME/.local/bin/nirux-reapertheme" ]; then

@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.417
+VERSION=0.12.418
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -122,6 +122,7 @@ usage() {
   say "                    [--wallpapers all|default] [--localsend yes|no] [--opencode yes|no] [--icons keep|none|papirus]"
   say "                    [--apps latest|pinned] [--auto] [--webapps SET,...] [--nextcloud ADDRESS]"
   say "       nirux login-wallpaper [list|set FILE|reset|sync]"
+  say "       nirux login [status|style [NAME]|wallpaper on|off|sync [--no-password]|preview [NAME]|styles]"
   say "       nirux wallpapers [status|download [themes|signature|extras|all|theme NAME]|style art|signature|toggle|remove]"
   say "       nirux layout list|save NAME|apply NAME|rotate OUTPUT normal|left|right|inverted|auto"
   say "       nirux reset-config"

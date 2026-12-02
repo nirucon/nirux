@@ -12,3 +12,7 @@ complete -c nirux -n '__fish_seen_subcommand_from install' -l display-manager -a
 complete -c nirux -n '__fish_seen_subcommand_from install update' -l release -d 'Release version'
 complete -c nirux -n '__fish_seen_subcommand_from install update' -l no-packages -d 'Do not install OS packages'
 complete -c nirux -n '__fish_seen_subcommand_from uninstall' -l purge -d 'Remove NIRU-owned settings and wallpapers'
+complete -c nirux -n __fish_use_subcommand -a login -d 'NIRU Login look'
+complete -c nirux -n '__fish_seen_subcommand_from login; and not __fish_seen_subcommand_from style wallpaper sync preview status styles' -a 'status style wallpaper sync preview styles'
+complete -c nirux -n '__fish_seen_subcommand_from login; and __fish_seen_subcommand_from style preview' -a 'ascii classic chrome deck studio'
+complete -c nirux -n '__fish_seen_subcommand_from login; and __fish_seen_subcommand_from wallpaper' -a 'on off'

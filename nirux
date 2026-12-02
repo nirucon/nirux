@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.417
+VERSION=0.12.418
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -122,6 +122,7 @@ usage() {
   say "                    [--wallpapers all|default] [--localsend yes|no] [--opencode yes|no] [--icons keep|none|papirus]"
   say "                    [--apps latest|pinned] [--auto] [--webapps SET,...] [--nextcloud ADDRESS]"
   say "       nirux login-wallpaper [list|set FILE|reset|sync]"
+  say "       nirux login [status|style [NAME]|wallpaper on|off|sync [--no-password]|preview [NAME]|styles]"
   say "       nirux wallpapers [status|download [themes|signature|extras|all|theme NAME]|style art|signature|toggle|remove]"
   say "       nirux layout list|save NAME|apply NAME|rotate OUTPUT normal|left|right|inverted|auto"
   say "       nirux reset-config"
@@ -7005,6 +7006,12 @@ install_login_wallpaper_rule() {
   targets=
   [ ! -f "$sddm_picture" ] || targets="$targets /usr/share/sddm/themes/nirux/background.png:/usr/share/sddm/themes/nirux"
   [ ! -f "$lightdm_picture" ] || targets="$targets /usr/share/nirux/greeter/login.png:/usr/share/nirux/greeter"
+  # NIRU Login: its optional picture, and its theme file (below).
+  nirulogin_theme=0
+  if [ -f "$ROOT/etc/greetd/config.toml" ] && owned "$ROOT/etc/greetd/config.toml"; then
+    targets="$targets $NIRULOGIN_PICTURE:$(dirname "$NIRULOGIN_PICTURE")"
+    nirulogin_theme=1
+  fi
   if [ -z "$targets" ] || [ -z "${rule_user:-}" ]; then
     # No greeter was installed here, or no desktop user could be named: keep no
     # grant that nothing needs.
@@ -7022,6 +7029,12 @@ install_login_wallpaper_rule() {
       say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -d -m 755 $directory"
       say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root /tmp/nirux-login-background.png $picture"
     done
+    if [ "$nirulogin_theme" = 1 ]; then
+      # The login look (nirux login sync --no-password, the theme hook): one
+      # staged theme file to one path. The greeter parses it as plain colour
+      # and style lines and ignores anything else.
+      say "$rule_user ALL=(root) NOPASSWD: /usr/bin/install -m 644 -o root -g root $NIRULOGIN_THEME_STAGE /etc/nirulogin/theme.toml"
+    fi
   } > "$WORK/sudoers"
   if command -v visudo >/dev/null 2>&1; then
     tmp_check="$WORK/sudoers.check"
@@ -7174,6 +7187,7 @@ install_nirulogin() {
   { say "# NIRULOGIN owner: $PREFIX"; say '[terminal]'; say 'vt = 7'; say ''; say '[general]'; say 'source_profile = false'; say ''; say '[default_session]'; say "command = \"env HOME=/var/lib/greetd /usr/bin/startx /usr/local/bin/nirulogin -- :0 vt7\""; say "user = \"$greeter_user\""; } > "$WORK/nirulogin-greetd.toml"
   write_system "$ROOT/etc/greetd/config.toml" "$WORK/nirulogin-greetd.toml"
   ensure_greetd_keyring_pam
+  write_nirulogin_theme "${login_wallpaper_source:-}"
   if [ "$OS" = void ]; then
     [ -d "$ROOT/etc/sv/greetd" ] || die 'missing greetd runit service'
   else
@@ -7370,10 +7384,17 @@ remove_greeters() {
   if [ -f "$ROOT/usr/local/bin/nirulogin" ]; then as_root rm -f "$ROOT/usr/local/bin/nirulogin"; fi
   if [ -f "$ROOT/usr/local/bin/nirulogin-session" ]; then as_root rm -f "$ROOT/usr/local/bin/nirulogin-session"; fi
   as_root rm -rf "$ROOT/var/lib/nirulogin"
+  if [ -f "$ROOT/etc/nirulogin/theme.toml" ] && owned "$ROOT/etc/nirulogin/theme.toml"; then
+    as_root rm -f "$ROOT/etc/nirulogin/theme.toml"
+  fi
+  if [ -f "$ROOT$NIRULOGIN_PICTURE" ]; then
+    as_root rm -f "$ROOT$NIRULOGIN_PICTURE"
+    as_root rmdir "$ROOT$(dirname "$NIRULOGIN_PICTURE")" 2>/dev/null || :
+  fi
   if [ -f "$ROOT/etc/nirulogin/layouts" ] && owned "$ROOT/etc/nirulogin/layouts"; then
     as_root rm -f "$ROOT/etc/nirulogin/layouts"
-    as_root rmdir "$ROOT/etc/nirulogin" 2>/dev/null || :
   fi
+  as_root rmdir "$ROOT/etc/nirulogin" 2>/dev/null || :
   # The rules directory is 0750 root:polkitd, so only root can see the file.
   if as_root test -f "$ROOT/etc/polkit-1/rules.d/49-nirulogin-power.rules"; then as_root rm -f "$ROOT/etc/polkit-1/rules.d/49-nirulogin-power.rules"; fi
   remove_system "$ROOT/etc/polkit-1/rules.d/49-nirux-power.rules"
@@ -7716,6 +7737,288 @@ start_selected_dm() {
   fi
 }
 
+
+# ── NIRU Login look ─────────────────────────────────────────────────────────
+# The login screen's look is a user setting, ~/.config/nirux/login.toml:
+#   style = "ascii"      # ascii, classic, chrome, deck or studio
+#   wallpaper = false    # true: the login wallpaper, darkened, under the look
+# NIRUX turns it, with the colours of the active NIRU theme, into the
+# root-owned /etc/nirulogin/theme.toml that the greeter reads. `nirux update`
+# (install_nirulogin), `nirux login sync` and the theme hook keep it current.
+# A NIRULOGIN older than 0.4 reads an unknown style as ascii.
+NIRULOGIN_STYLES='ascii classic chrome deck studio'
+NIRULOGIN_THEME_STAGE=/tmp/nirux-login-theme.toml
+NIRULOGIN_PICTURE=/usr/share/nirulogin/wallpaper.png
+
+login_config() {
+  say "${XDG_CONFIG_HOME:-$HOME/.config}/nirux/login.toml"
+}
+
+# The value of KEY in login.toml, quoted or bare, without a comment.
+login_setting() {
+  [ -f "$(login_config)" ] || return 0
+  sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"\{0,1\}\([A-Za-z0-9_-]*\)\"\{0,1\}[[:space:]]*\(#.*\)\{0,1\}$/\1/p" \
+    "$(login_config)" | head -n 1
+}
+
+login_style_valid() {
+  for known in $NIRULOGIN_STYLES; do
+    [ "$1" = "$known" ] && return 0
+  done
+  return 1
+}
+
+# The configured style; anything unknown is ascii.
+login_style() {
+  ls_value=$(login_setting style | tr '[:upper:]' '[:lower:]')
+  if login_style_valid "$ls_value"; then say "$ls_value"; else say ascii; fi
+}
+
+login_wallpaper_enabled() {
+  [ "$(login_setting wallpaper)" = true ]
+}
+
+# Set KEY = VALUE in login.toml, keeping every other line.
+login_config_set() {
+  lc_file=$(login_config)
+  mkdir -p "$(dirname "$lc_file")"
+  lc_tmp=$lc_file.tmp.$$
+  if [ -f "$lc_file" ] && grep -q "^[[:space:]]*$1[[:space:]]*=" "$lc_file"; then
+    sed "s|^[[:space:]]*$1[[:space:]]*=.*|$1 = $2|" "$lc_file" > "$lc_tmp"
+  else
+    {
+      if [ -f "$lc_file" ]; then cat "$lc_file"; else
+        say '# NIRU Login (the login screen). Edit with nirux login or NIRUSETTINGS.'
+      fi
+      say "$1 = $2"
+    } > "$lc_tmp"
+  fi
+  mv -f "$lc_tmp" "$lc_file"
+}
+
+# The built-in NIRU themes: background foreground muted border focus. Kept
+# equal to NIRUWM's themes/*.toml.
+login_builtin_palette() {
+  case "$1" in
+    niru-noir) say '0f0f10 e5e5e5 a8a8a8 2a2a2d 5a5a60' ;;
+    niru-nord) say '2e3440 eceff4 9aa5b1 3b4252 88c0d0' ;;
+    niru-satie) say '141414 dedad4 8f8b86 2a2724 b08d7d' ;;
+    niru-carl-larsson) say 'f3ece0 3b3228 7d6f5f d8cdbb a63d2f' ;;
+    niru-forest-vigil) say '0b100c d8ded2 96a292 2b362c 8aa87e' ;;
+    niru-blood-of-urdr) say '120808 e8d6cf b09a92 3a1d1b c96050' ;;
+    niru-root-and-stone) say '17100b eadfd2 b5a08c 3a2a1e c19768' ;;
+    niru-blue-horizon) say '0b1821 dce6eb 93a6b2 243846 86aec8' ;;
+    niru-the-norns) say '111110 ece9e4 a6a19b 3b3936 c9c2b9' ;;
+    niru-winter-nights) say '1f232b ead9c3 b9aa9a 4e5157 d8c4aa' ;;
+    *) return 1 ;;
+  esac
+}
+
+# KEY = "rrggbb" from FILE, optionally only inside [SECTION].
+login_hex() {
+  [ -f "$2" ] || return 0
+  awk -v key="$1" -v section="${3:-}" '
+    /^[[:space:]]*\[/ { current = $0; gsub(/[][[:space:]]/, "", current); next }
+    section != "" && current != section { next }
+    {
+      line = $0; sub(/#.*/, "", line)
+      if (line ~ "^[[:space:]]*" key "[[:space:]]*=") {
+        sub(/^[^=]*=[[:space:]]*/, "", line); gsub(/["[:space:]]/, "", line); sub(/^#/, "", line)
+        if (length(line) == 6 && line ~ /^[0-9A-Fa-f]+$/) { print tolower(line); exit }
+      }
+    }' "$2"
+}
+
+# Mix two rrggbb colours: T of the way from A to B.
+login_mix() {
+  awk -v a="$1" -v b="$2" -v t="$3" 'function h(s, i) { return index("0123456789abcdef", substr(s, i, 1)) - 1 }
+    function c(s, i) { return h(s, i) * 16 + h(s, i + 1) }
+    BEGIN { for (i = 1; i <= 5; i += 2) printf "%02x", int(c(a, i) + (c(b, i) - c(a, i)) * t + 0.5); print "" }'
+}
+
+login_is_light() {
+  awk -v a="$1" 'function h(s, i) { return index("0123456789abcdef", substr(s, i, 1)) - 1 }
+    function c(s, i) { return h(s, i) * 16 + h(s, i + 1) }
+    BEGIN { exit !((c(a, 1) * 299 + c(a, 3) * 587 + c(a, 5) * 114) / 1000 >= 128) }'
+}
+
+# Write the greeter's theme file to OUT for the active theme and the login
+# settings. WALLPAPER (optional) names the greeter-readable picture.
+login_theme_file() {
+  lt_out=$1
+  lt_picture=${2:-}
+  lt_theme=$(configured_theme)
+  case "$lt_theme" in *[!A-Za-z0-9_-]*) lt_theme=niru-noir ;; esac
+  lt_user=$CONFDIR/themes/$lt_theme.toml
+  # shellcheck disable=SC2046 # five words
+  set -- $(login_builtin_palette "$lt_theme" || login_builtin_palette niru-noir)
+  lt_bg=$1 lt_fg=$2 lt_muted=$3 lt_border=$4 lt_accent=$5
+  # A theme file in ~/.config/niruwm/themes wins over the built-in one, as in
+  # NIRUWM; appearance.toml [colors] overrides both.
+  for lt_file in "$lt_user" "$CONFDIR/appearance.toml"; do
+    lt_section=
+    [ "$lt_file" = "$CONFDIR/appearance.toml" ] && lt_section=colors
+    v=$(login_hex background "$lt_file" "$lt_section"); [ -z "$v" ] || lt_bg=$v
+    v=$(login_hex foreground "$lt_file" "$lt_section"); [ -z "$v" ] || lt_fg=$v
+    v=$(login_hex muted "$lt_file" "$lt_section"); [ -z "$v" ] || lt_muted=$v
+    v=$(login_hex border "$lt_file" "$lt_section"); [ -z "$v" ] || lt_border=$v
+    v=$(login_hex focus "$lt_file" "$lt_section"); [ -z "$v" ] || lt_accent=$v
+    v=$(login_hex accent "$lt_file" "$lt_section"); [ -z "$v" ] || lt_accent=$v
+  done
+  lt_surface=$(login_mix "$lt_bg" "$lt_fg" 0.06)
+  if login_is_light "$lt_bg"; then lt_error=b03a2e; else lt_error=d77a7a; fi
+  v=$(login_hex surface "$CONFDIR/appearance.toml" colors); [ -z "$v" ] || lt_surface=$v
+  v=$(login_hex error "$CONFDIR/appearance.toml" colors); [ -z "$v" ] || lt_error=$v
+  {
+    say "# NIRULOGIN owner: $PREFIX"
+    say "# Written by NIRUX from the theme $lt_theme and ~/.config/nirux/login.toml."
+    say '# Change it with: nirux login style NAME (or NIRUSETTINGS), not here.'
+    say "background = \"$lt_bg\""
+    say "surface = \"$lt_surface\""
+    say "foreground = \"$lt_fg\""
+    say "muted = \"$lt_muted\""
+    say "border = \"$lt_border\""
+    say "accent = \"$lt_accent\""
+    say "error = \"$lt_error\""
+    [ -z "$lt_picture" ] || say "wallpaper = \"$lt_picture\""
+    say "style = \"$(login_style)\""
+  } > "$lt_out"
+}
+
+# True when NIRU Login is this machine's greeter (its greetd file is ours).
+nirulogin_active() {
+  [ -f "$ROOT/etc/greetd/config.toml" ] && owned "$ROOT/etc/greetd/config.toml"
+}
+
+# Part of install_nirulogin (every install and update): the picture and the
+# theme file, written through as_root like every other system file. The
+# nightly update records them as a pending root step when they changed.
+write_nirulogin_theme() {
+  wt_source=${1:-}
+  wt_picture=
+  if login_wallpaper_enabled && [ -n "$wt_source" ] && [ -f "$wt_source" ] && is_png "$wt_source"; then
+    # The picture is world-readable, so it is compared without root.
+    if ! cmp -s "$wt_source" "$ROOT$NIRULOGIN_PICTURE" 2>/dev/null; then
+      as_root install -d -m 755 "$ROOT$(dirname "$NIRULOGIN_PICTURE")"
+      as_root install -m 644 "$wt_source" "$ROOT$NIRULOGIN_PICTURE"
+    fi
+    wt_picture=$NIRULOGIN_PICTURE
+  fi
+  login_theme_file "$WORK/nirulogin-theme.toml" "$wt_picture"
+  write_system "$ROOT/etc/nirulogin/theme.toml" "$WORK/nirulogin-theme.toml"
+}
+
+# Copy STAGE to TARGET as root without a password, through the exact grant
+# install_login_wallpaper_rule writes; nothing else is passed to root.
+login_grant_install() {
+  sudo -n /usr/bin/install -m 644 -o root -g root "$1" "$2" 2>/dev/null
+}
+
+# nirux login sync [--no-password]: bring /etc/nirulogin/theme.toml (and the
+# picture) up to date now. Without a password only the named grant is used;
+# when it is missing the change waits for the next nirux update.
+login_sync() {
+  ls_quiet=0
+  [ "${1:-}" = --no-password ] && ls_quiet=1
+  if ! nirulogin_active; then
+    say 'NIRU Login is not the login screen here; the setting is saved for when it is.'
+    return 0
+  fi
+  ls_work=$(mktemp -d)
+  ls_picture=
+  ls_source=
+  if login_wallpaper_enabled; then
+    ls_source=$(selected_login_wallpaper || theme_login_wallpaper || :)
+    if [ -n "$ls_source" ] && is_png "$ls_source"; then ls_picture=$NIRULOGIN_PICTURE; else ls_source=; fi
+  fi
+  login_theme_file "$ls_work/theme.toml" "$ls_picture"
+  ls_target=$ROOT/etc/nirulogin/theme.toml
+  ls_status=0
+  if [ "$ls_quiet" = 1 ]; then
+    if [ -n "$ls_source" ] && ! cmp -s "$ls_source" "$ROOT$NIRULOGIN_PICTURE"; then
+      if [ "$(id -u)" != 0 ] && [ ! -d "$ROOT$(dirname "$NIRULOGIN_PICTURE")" ]; then
+        sudo -n /usr/bin/install -d -m 755 "$(dirname "$NIRULOGIN_PICTURE")" 2>/dev/null || :
+      fi
+      install_login_picture "$ls_source" "$ROOT$NIRULOGIN_PICTURE" || ls_status=1
+    fi
+    if ! cmp -s "$ls_work/theme.toml" "$ls_target"; then
+      if [ "$(id -u)" = 0 ] || [ "${NIRUX_TEST_AS_ROOT:-0}" = 1 ]; then
+        install -d -m 755 "$(dirname "$ls_target")" && install -m 644 "$ls_work/theme.toml" "$ls_target" || ls_status=1
+      else
+        rm -f "$NIRULOGIN_THEME_STAGE"
+        if ( umask 022; install -m 644 "$ls_work/theme.toml" "$NIRULOGIN_THEME_STAGE" ) &&
+           login_grant_install "$NIRULOGIN_THEME_STAGE" "$ls_target"; then :; else ls_status=1; fi
+        rm -f "$NIRULOGIN_THEME_STAGE"
+      fi
+    fi
+  else
+    ls_saved_work=${WORK:-}
+    WORK=$ls_work
+    write_nirulogin_theme "$ls_source"
+    WORK=$ls_saved_work
+  fi
+  rm -rf "$ls_work"
+  if [ "$ls_status" = 0 ]; then
+    say "NIRU Login look: $(login_style) (shown from the next time the login screen starts)"
+  else
+    say "NIRU Login look saved as $(login_style); it is applied by the next nirux update."
+  fi
+  return 0
+}
+
+login_status() {
+  say "Style:     $(login_style)  (one of: $NIRULOGIN_STYLES)"
+  if login_wallpaper_enabled; then say 'Wallpaper: on'; else say 'Wallpaper: off'; fi
+  say "Setting:   $(login_config)"
+  if nirulogin_active; then
+    installed=$(sed -n 's/^style = "\(.*\)"/\1/p' "$ROOT/etc/nirulogin/theme.toml" 2>/dev/null | head -n 1)
+    say "Installed: ${installed:-none} in /etc/nirulogin/theme.toml"
+  else
+    say 'Installed: NIRU Login is not the login screen on this machine'
+  fi
+}
+
+login_preview() {
+  lp_bin=$ROOT/usr/local/bin/nirulogin
+  [ -x "$lp_bin" ] || lp_bin=$(command -v nirulogin 2>/dev/null || :)
+  [ -n "$lp_bin" ] || die 'nirulogin is not installed'
+  [ -n "${DISPLAY:-}" ] || die 'the preview needs a graphical session'
+  lp_style=${1:-$(login_style)}
+  login_style_valid "$lp_style" || die "unknown login style: $lp_style (one of: $NIRULOGIN_STYLES)"
+  exec "$lp_bin" --preview --style "$lp_style"
+}
+
+login_command() {
+  case "${1:-status}" in
+    status) login_status ;;
+    style)
+      if [ "$#" = 1 ]; then login_style; return 0; fi
+      [ "$#" = 2 ] || die 'usage: nirux login style [NAME]'
+      lc_style=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+      login_style_valid "$lc_style" || die "unknown login style: $2 (one of: $NIRULOGIN_STYLES)"
+      login_config_set style "\"$lc_style\""
+      login_sync
+      ;;
+    wallpaper)
+      [ "$#" = 2 ] || die 'usage: nirux login wallpaper on|off'
+      case "$2" in
+        on) login_config_set wallpaper true ;;
+        off) login_config_set wallpaper false ;;
+        *) die 'usage: nirux login wallpaper on|off' ;;
+      esac
+      login_sync
+      ;;
+    sync)
+      case "$#:${2:-}" in
+        1:|2:--no-password) shift; login_sync "$@" ;;
+        *) die 'usage: nirux login sync [--no-password]' ;;
+      esac ;;
+    preview) shift; [ "$#" -le 1 ] || die 'usage: nirux login preview [NAME]'; login_preview "$@" ;;
+    styles) for s in $NIRULOGIN_STYLES; do say "$s"; done ;;
+    -h|--help) say 'usage: nirux login [status|style [NAME]|wallpaper on|off|sync [--no-password]|preview [NAME]|styles]' ;;
+    *) die "unknown login command: $1 (nirux login --help)" ;;
+  esac
+}
 ensure_user_dirs() {
   # Use the user's existing XDG choices. On a fresh home, let xdg-user-dirs
   # create the locale-appropriate standard folders; never invent English aliases.
@@ -15140,6 +15443,7 @@ main() {
     rollback) [ "$#" = 1 ] || die 'rollback takes no arguments'; rollback ;;
     gc) shift; gc_command "$@" ;;
     login-wallpaper) shift; login_wallpaper "$@" ;;
+    login) shift; login_command "$@" ;;
     wallpapers) shift; wallpapers "$@" ;;
     layout) shift; layout "$@" ;;
     reset-config) [ "$#" = 1 ] || die 'reset-config takes no arguments'; reset_config ;;

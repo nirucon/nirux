@@ -76,17 +76,18 @@ These are not generated from an example file. The chapters describe them.
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.12.417 and its components, with every
+The example configuration files of NIRUX 0.12.418 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.417 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.417 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.417 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.417 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.417 `displays.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.418 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.418 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.418 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.418 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.418 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.12.418 `login.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.35.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.23.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.9.0 `config.example.toml` |
@@ -1683,6 +1684,31 @@ mode = "preferred"
 position = "0x0"
 rotation = "normal"
 primary = true
+```
+
+</details>
+
+### ~/.config/nirux/login.toml
+
+| Section | Key | Example value | Meaning |
+|---|---|---|---|
+| `(top level)` | `style` | `"ascii"` | ascii (default), classic, chrome, deck or studio. |
+| `(top level)` | `wallpaper` | `false` | true: the login wallpaper, darkened, under the look. |
+
+<details><summary>The annotated example file (login.example.toml)</summary>
+
+```toml
+# NIRU Login (the login screen): ~/.config/nirux/login.toml.
+# NIRUX writes /etc/nirulogin/theme.toml from it and the active theme.
+# Change it with `nirux login style NAME`, `nirux login wallpaper on|off`
+# or NIRUSETTINGS (Appearance, Login screen).
+
+# ascii (default), classic, chrome, deck or studio. chrome, deck and studio
+# need NIRULOGIN 0.4.0 or newer; an older one shows ascii.
+style = "ascii"
+
+# true: the login wallpaper, darkened, under the look.
+wallpaper = false
 ```
 
 </details>

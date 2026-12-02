@@ -295,7 +295,29 @@ nirux login-wallpaper sync           # copy the theme's picture now
 
 The picture must be a PNG, and it appears at the next start of the login screen. A picture chosen with `set` is never replaced by a theme change until you `reset`. `nirux login-wallpaper` works with the NIRUX SDDM and LightDM greeters; NIRU Login takes its colours and picture from `/etc/nirulogin/theme.toml`.
 
-Since NIRULOGIN 0.3.1 (NIRUX 0.12.303) the login screen has the NIRUX ascii look, like the lock screen and the screensaver: the NIRUX banner is typed above the clock and the form, with a blinking cursor after "A MINIMAL X11 DESKTOP", while you can type at once. `style = "classic"` in `/etc/nirulogin/theme.toml` brings back the previous look (`style = "ascii"` is the default).
+## The login screen look (NIRU Login)
+
+NIRU Login, the NIRUX login screen, comes in five looks. All of them have the same fields, keys and messages: the username, the password with the keyboard layout in its placeholder, the layout switch (F2 or Ctrl+Space), Power off and Restart behind a confirmation, the Caps Lock warning, and Tab to move between them. Every look works with the keyboard alone.
+
+| Look | What it shows |
+|---|---|
+| `ascii` (default) | The NIRUX banner typed out in `#` characters above the clock and the form, like the lock screen and the screensaver |
+| `classic` | The plain NIRUX title and tagline of the first NIRU Login |
+| `chrome` | The NIRUX logo in shaded chrome letters over raster bars, like the title screens of the NIRUX games; it appears with a short loading flicker, then stands still with a rare glint |
+| `deck` | A hi-fi front panel like NIRUX AUDIO: the clock and date on a dot-matrix LCD, the form in recessed slots, lamp buttons for signing in, the keyboard layout, Power off and Restart |
+| `studio` | Flat and modern like the NIRUX Studio REAPER theme: a large clock, a card with the form, thin lines and line icons |
+
+Every look takes its colours from the active theme, light or dark. Choose one in NIRUSETTINGS (Appearance, Login screen) or with `nirux login`:
+
+```sh
+nirux login                    # the current look, the wallpaper setting and what is installed
+nirux login style deck         # ascii, classic, chrome, deck or studio
+nirux login wallpaper on       # the login wallpaper, darkened, under the look (off by default)
+nirux login preview [STYLE]    # show the login screen in a window; nothing is signed in or powered off
+nirux login sync               # write the login screen's theme file again now
+```
+
+The choice is kept in `~/.config/nirux/login.toml` (`style` and `wallpaper`). NIRUX turns it, with the colours of the active theme, into `/etc/nirulogin/theme.toml`, which only root may write: `nirux login style` asks for the sudo password once, and since NIRUX 0.12.418 a theme change and NIRUSETTINGS update the file without a password through a sudo rule that allows exactly that one copy. Every `nirux update` writes it as well, and the nightly update lists a changed file as a root step for the next `nirux update`. The new look appears the next time the login screen starts (after logging out or a restart); greetd does not need a restart. The new looks need NIRULOGIN 0.4.0 or newer; an older NIRU Login shows `ascii` for them. A look that does not fit a very small screen, or that fails to draw, is replaced by `ascii`, so the login screen always works.
 
 ## The boot look: GRUB and the boot splash
 

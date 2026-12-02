@@ -105,6 +105,7 @@ Options of `install` and `update`:
 | `nirux wallpapers download [themes\|extras\|all\|theme NAME]` | Download optional wallpapers |
 | `nirux wallpapers remove` | Remove the downloaded optional wallpapers |
 | `nirux login-wallpaper list\|set FILE\|reset\|sync` | The wallpaper of the login screen |
+| `nirux login [status\|style [NAME]\|wallpaper on\|off\|sync [--no-password]\|preview [NAME]\|styles]` | The look of NIRU Login: ascii, classic, chrome, deck or studio |
 | `nirux layout list\|save NAME\|apply NAME` | Display profiles (the same as `niructl display list\|save\|apply`) |
 | `nirux layout rotate OUTPUT normal\|left\|right\|inverted\|auto` | Turn one screen |
 | `nirux reset-config` | Replace `~/.config/niruwm/config.toml` with the current example (backup and snapshot first) |

@@ -2,6 +2,33 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.418 (2026-12-02)
+
+- NIRU Login has five looks: `ascii` (default), `classic`, and new in
+  NIRULOGIN 0.4.0 `chrome` (the NIRUX logo in chrome letters over raster
+  bars, like the NIRUX games), `deck` (a NIRUX AUDIO hi-fi panel with an
+  LCD clock and lamp buttons) and `studio` (flat, like the NIRUX Studio
+  REAPER theme). All of them use the active theme's colours and keep the
+  same fields, keys and Tab order.
+- `nirux login [status|style NAME|wallpaper on|off|sync|preview|styles]`.
+  The choice lives in `~/.config/nirux/login.toml`; NIRUX writes
+  `/etc/nirulogin/theme.toml` from it and the active theme (colours,
+  optional wallpaper, style). Until now NIRUX never wrote that file, so NIRU
+  Login always showed the built-in Noir colours.
+- Every install and update writes the file (the nightly update lists a
+  changed one as a root step), and a theme change or NIRUSETTINGS updates it
+  without a password through one more exact sudo grant in
+  `49-nirux-login-wallpaper`: `/usr/bin/install` of a staged
+  `/tmp/nirux-login-theme.toml` to `/etc/nirulogin/theme.toml`, plus the
+  login picture at `/usr/share/nirulogin/wallpaper.png`. Uninstall removes
+  both. The look changes the next time the login screen starts; greetd
+  needs no restart.
+- The new looks need nirulogin 0.4.0, and the settings page (Appearance,
+  Login screen: the style with a preview, and the login wallpaper) needs
+  nirusettings 0.4.0. With the pinned nirulogin 0.3.1 a new style shows
+  ascii, so the setting is safe before the pins move.
+- Tests: `tests/login-style.sh`.
+
 ## 0.12.417 (2026-12-02)
 
 - Compiled extras install prebuilt: nirux-thegame, nirux-ii, nirux-iii,

@@ -32,6 +32,7 @@ main() {
     rollback) [ "$#" = 1 ] || die 'rollback takes no arguments'; rollback ;;
     gc) shift; gc_command "$@" ;;
     login-wallpaper) shift; login_wallpaper "$@" ;;
+    login) shift; login_command "$@" ;;
     wallpapers) shift; wallpapers "$@" ;;
     layout) shift; layout "$@" ;;
     reset-config) [ "$#" = 1 ] || die 'reset-config takes no arguments'; reset_config ;;

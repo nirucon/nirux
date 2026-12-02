@@ -47,6 +47,7 @@ nirux appearance.example.toml ~/.config/niruwm/appearance.toml the_whole_suite
 nirux sounds.example.toml ~/.config/nirux/sounds.toml nirux,nirunotify
 nirux keyboard.example.toml ~/.config/nirux/keyboard.toml nirux
 nirux displays.example.toml ~/.config/niruwm/displays.toml niruwm,niructl,nirudisplay
+nirux login.example.toml ~/.config/nirux/login.toml nirux,nirulogin
 nirubar weather.example.toml ~/.config/nirubar/config.toml nirubar
 nirulauncher config.example.toml ~/.config/nirulauncher/config.toml nirulauncher
 nirunotify config.example.toml ~/.config/nirunotify/config.toml nirunotify
