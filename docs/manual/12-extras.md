@@ -6,7 +6,7 @@ Extras are optional NIRU applications with their own repositories and release ca
 
 All extras are native programs drawn directly on X11, like the core suite: NIRUNOTE, NIRUPRES and NIRUFLOW are no longer Python and Qt, NPLAY is no longer Python, and NIRUAMP, NIRUSEC, NIRUGAME and NIRUDICTATE no longer use a GPU toolkit. They open in a few hundredths of a second and use about 8 to 20 MB. Updating an extra from an older version replaces the old install and keeps your files and settings.
 
-A normal `nirux install` or `nirux update` never installs an extra. You ask for each one by name. Every NIRUX release pins one version of each extra, together with the SHA-256 of its source archive.
+A normal `nirux install` or `nirux update` never installs an extra. You ask for each one by name. Every NIRUX release pins one version of each extra, together with the SHA-256 of its source archive and, for most compiled extras, the SHA-256 of a prebuilt bundle.
 
 | Extra | Pinned | What it is | Status |
 |---|---|---|---|
@@ -23,16 +23,16 @@ A normal `nirux install` or `nirux update` never installs an extra. You ask for 
 | [niruprodrive](#niruprodrive-proton-drive-backup-and-sharing) | 0.1.6 | Proton Drive backups per computer, sending, fetching and links, with a tray cloud | alpha |
 | [nirutoday](#nirutoday-today-at-a-glance) | 0.1.1 | Today at a glance in a teletext look: SMHI weather, Sveriges Radio news, VMA, electricity price, name day and calendar | alpha |
 | [nirusid](#nirusid-sid-music-player) | 0.1.1 | SID music player with HVSC lengths and STIL, raster bars and a chip view; the default player for .sid files | alpha |
-| [nirusys](#nirusys-system-monitor) | 0.1.0 | Retro system monitor: CPU, memory, disks, network, GPU, sensors, battery, processes and system panels with phosphor graphs, 24-hour history and alerts; full window, desktop widget or mini strip | alpha |
-| [nirusettings](#nirusettings-settings) | 0.3.0 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
-| [nirustore](#nirustore-updates-and-app-store) | 0.1.0 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
-| [nirux-thegame](#nirux-the-game) | 0.3.0 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
-| [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.0 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
-| [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.0 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
-| [nirux-iv](#nirux-iv-the-firewall) | 0.1.0 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
-| [nirux-audio](#nirux-audio-audio-plugins) | 0.14.1 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
+| [nirusys](#nirusys-system-monitor) | 0.1.1 | Retro system monitor: CPU, memory, disks, network, GPU, sensors, battery, processes and system panels with phosphor graphs, 24-hour history and alerts; full window, desktop widget or mini strip | alpha |
+| [nirusettings](#nirusettings-settings) | 0.3.1 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
+| [nirustore](#nirustore-updates-and-app-store) | 0.1.1 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
+| [nirux-thegame](#nirux-the-game) | 0.3.1 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
+| [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.1 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
+| [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.1 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
+| [nirux-iv](#nirux-iv-the-firewall) | 0.1.1 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
+| [nirux-audio](#nirux-audio-audio-plugins) | 0.14.2 | NIRUX AUDIO: twenty-five audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, two synthesizers, choirs and strings, a drone generator, a sampler, a drum machine, sampled acoustic drums and a tuner | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.5.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
-| [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.3.0 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) and NIRUX Studio (flat and modern), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
+| [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.3.1 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) and NIRUX Studio (flat and modern), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
 
 ### Install, update and remove
 
@@ -50,9 +50,21 @@ nirux extras uninstall niruflow --purge
 
 What happens on `install`:
 
-1. NIRUX downloads the pinned source tag from GitHub and checks its SHA-256 before unpacking. A mismatch stops with "nothing changed".
-2. It runs that project's own `install.sh`.
-3. It checks that the command works (`NAME --version`) and marks the extra as selected in `~/.local/share/nirux/extras-selected`.
+1. When the pin has a prebuilt bundle and the computer is x86_64 with glibc, NIRUX downloads the bundle from the extra's GitHub release (`NAME-VERSION-x86_64-linux.tar.gz`), checks its SHA-256 against the pin and runs the bundle's `install.sh --prebuilt`. Nothing is compiled, so this takes seconds. Otherwise NIRUX downloads the pinned source tag, checks its SHA-256 and runs that project's own `install.sh`, which may build with cargo. A source archive that does not match its pin stops with "nothing changed".
+2. It checks that the command works (`NAME --version`) and marks the extra as selected in `~/.local/share/nirux/extras-selected`.
+
+### Prebuilt or built from source
+
+These extras install prebuilt by default: nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirusys, nirusettings, nirustore, nirux-audio and nirux-reapertheme. Their release workflow builds them once on Debian 12, so one bundle runs on Debian 12 and 13, Arch and Void: it needs glibc 2.34 or newer. NIRUNOTE, NIRUPRES, NPLAY, NIRUAMP, NIRUFLOW, NIRUSEC, NIRUGAME, NIRUREMOTE, NIRUDICTATE, docker-stacks, niruprodrive and NIRUTODAY already download their own checked release programs, reaper-suite is scripts only, and NIRUSID is built on the computer because it links the system's libsidplayfp.
+
+NIRUX builds from the pinned source instead, with the same result, when:
+
+- the bundle cannot be downloaded, does not match its pin or is incomplete;
+- the computer is not x86_64, has no glibc (Void musl) or an older glibc than the bundle needs;
+- the prebuilt installer fails;
+- you ask for it: `NIRUX_EXTRAS_FROM_SOURCE=1 nirux extras install nirux-audio` (the same works for `nirux extras update`).
+
+A downloaded bundle is never run before its checksum matches the pin, and its installer checks every file against the bundle's `MANIFEST` again before it copies anything.
 
 `update` only touches selected extras whose installed version differs from the pin, and takes a NIRUX snapshot first when anything will be installed. `uninstall` (also spelled `remove`) runs the extra's own `uninstall.sh` from the same pinned source and unselects it. Every extra keeps your data on a normal uninstall; `--purge` is passed to the uninstallers that support it (NPLAY, NIRUAMP, NIRUPRES, NIRUFLOW, NIRUREMOTE, NIRUDICTATE, docker-stacks, niruprodrive, NIRUTODAY). Uninstall extras before `nirux uninstall`, which removes the `nirux` command itself.
 
@@ -580,7 +592,7 @@ Full documentation: [github.com/nirucon/nirusid](https://github.com/nirucon/niru
 
 NIRUSYS is a retro, console-style system monitor in the NIRUX theme colours, made to stay on screen all day: one thread wakes once a second, reads a few kept-open files from /proc and /sys, redraws only what changed and draws nothing while hidden. Status: alpha.
 
-    nirux extras install nirusys   # builds it on this computer (installs cargo and gcc if missing)
+    nirux extras install nirusys   # prebuilt; NIRUX_EXTRAS_FROM_SOURCE=1 builds it here
     nirusys                        # the full window
     nirusys --widget               # a column on the desktop, below other windows, on every workspace
     nirusys --mini                 # one strip: host, CPU, memory, network, temperature
@@ -634,7 +646,7 @@ NIRUX is an original shooter in the Commodore 64 style: a 320x200 picture in the
 
 You play **NIRUX**, the faceless guardian the Core woke when NULL took it. A prologue tells the story when a game starts (fire turns the pages, Esc skips it), ECHO, the voice of the Core, briefs you before every sector, and the ending tells where NULL fled: the setting of the next game, NIRUX II - NIGHT OF THE DAEMONS. The canon for the hero and the world is `docs/LORE.md` in the game's repository.
 
-    nirux extras install nirux-thegame   # builds it on this computer (installs cargo if missing)
+    nirux extras install nirux-thegame   # prebuilt; NIRUX_EXTRAS_FROM_SOURCE=1 builds it here
     nirux-thegame                        # fullscreen; --windowed, --level N, --demo
 
 | Action | Keyboard | Gamepad |
@@ -659,7 +671,7 @@ Full documentation: [github.com/nirucon/nirux-thegame](https://github.com/niruco
 
 The second NIRUX game, and the story goes on: NULL fled into the Undercroft, where the deleted things go, and NIRUX follows. A side-view action platformer in the same C64 style, with rain, lightning, raster bars and a gothic soundtrack from the same SID-style synthesiser. The whole game has seven stages, each with its boss: The Process Graveyard, The Swap Marsh, The Archive Cathedral (a climb), The Cron Tower (clockwork ledges that come and go), The Frozen Cache (slippery ice, icicles), The Kernel Crypt (lava, and the Reaper at your side) and NULL's Keep, where NULL waits, then the ending. About 30 to 45 minutes when it goes well; every stage reached stays in Level select. Status: alpha.
 
-    nirux extras install nirux-ii   # builds it on this computer (installs cargo if missing)
+    nirux extras install nirux-ii   # prebuilt; NIRUX_EXTRAS_FROM_SOURCE=1 builds it here
     nirux-ii                        # fullscreen; --windowed, --level N, --demo
 
 | Action | Keyboard | Gamepad |
@@ -682,7 +694,7 @@ Full documentation: [github.com/nirucon/nirux-ii](https://github.com/nirucon/nir
 
 The third NIRUX game. When NULL vanished, ECHO was torn into shards that fell into Deep Storage, under the Undercroft, and the Static seeps into the void she left. NIRUX digs down through ten chambers, each larger than the one before, from one screen to about ten. Dig through dirt, collect the bits the chamber asks for, and take ECHO's shard at the exit before the time runs out. Dead blocks fall and roll, orphans explode, daemons leave bits, the Static spreads, and later chambers bring darkness with only the visor's light, pipes, cron bells and forks. The same C64 style and SID-style synthesiser as the first two games. Status: alpha.
 
-    nirux extras install nirux-iii  # builds it on this computer (installs cargo if missing)
+    nirux extras install nirux-iii  # prebuilt; NIRUX_EXTRAS_FROM_SOURCE=1 builds it here
     nirux-iii                       # fullscreen; --windowed, --chamber N, --demo
     nirux-iii --play FILE           # play a chamber file
     nirux-iii --edit [FILE]         # open the chamber editor
@@ -705,7 +717,7 @@ Full documentation: [github.com/nirucon/nirux-iii](https://github.com/nirucon/ni
 
 The fourth NIRUX game. The Static builds walls of noise at the edge of the world and besieges the Firewall. ECHO is whole again and fights at NIRUX's side: the ball is ECHO's signal, the paddle is NIRUX's shield, and losing the signal burns a piece of the scarf. Five zones (The Outer Rim, Glass Dunes, The Undercroft, Deep Storage, The Edge) of seven walls each, every zone ending with a guardian; the last one is the Static itself. Bricks that crack, regrow, split, explode, mirror, bend the signal or open portals; dark walls, cron bells, wind and walls that sink. Weapons now and then (visor beam, charged pulse, homing bits, the Reaper's scythe), power-ups (Fork, Echo hold, Wide, Slow, Pierce, Heavy, Magnet, Shield floor, Scarf) and daemons to avoid (Shrink, Reverse, Fast, Fog). The same C64 style and SID-style synthesiser as the earlier games. Status: alpha.
 
-    nirux extras install nirux-iv   # builds it on this computer (installs cargo if missing)
+    nirux extras install nirux-iv   # prebuilt; NIRUX_EXTRAS_FROM_SOURCE=1 builds it here
     nirux-iv                        # fullscreen; --windowed, --zone N, --wall N, --guardian N, --demo
 
 | Action | Mouse | Keyboard | Gamepad |
@@ -726,7 +738,7 @@ Full documentation: [github.com/nirucon/nirux-iv](https://github.com/nirucon/nir
 
 Audio plugins for REAPER and every other Linux DAW, in one package. They are native CLAP, VST3 and LV2 (NIRUNAM, NIRUSYNTH, NIRUBEAT, NIRUTUNE, NIRUMIX, NIRUSAMPLE, NIRUSPACE, NIRUGATE, NIRUDRONE, NIRUCOMP, NIRUSOUNDSCAPES, NIRUMOOD and NIRUDRUMS: CLAP and VST3), light on the CPU, and share one editor with the NIRUX look: a retro LCD preset display, A/B, your own presets and VU meters, in the colours of the current NIRUX theme (or Omarchy theme). They are made for dark, heavy music (doom, death, dark ambient, death industrial, ritual percussion) and work just as well on ordinary tracks and mixes. Status: alpha.
 
-    nirux extras install nirux-audio   # builds the plugins on this computer (installs cargo if missing)
+    nirux extras install nirux-audio   # prebuilt plugins; NIRUX_EXTRAS_FROM_SOURCE=1 builds them here
     nirux-audio list                   # the installed plugins and their formats
     nirux-audio doctor                 # check that a DAW will find them
     nirux-audio presets                # open the folder with your own presets

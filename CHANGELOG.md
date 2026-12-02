@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.417 (2026-12-02)
+
+- Compiled extras install prebuilt: nirux-thegame, nirux-ii, nirux-iii,
+  nirux-iv, nirusys, nirusettings, nirustore, nirux-audio and
+  nirux-reapertheme come as a bundle from their GitHub release, built once
+  on Debian 12, so `nirux extras install` and `update` take seconds instead
+  of minutes and need no cargo. The pins carry the bundle's SHA-256 next
+  to the source's; a bundle is never run before it matches its pin.
+- When there is no bundle, it cannot be downloaded or verified, the
+  computer is not x86_64 with glibc 2.34 or newer, or the prebuilt
+  installer fails, NIRUX builds from the pinned source as before.
+  `NIRUX_EXTRAS_FROM_SOURCE=1` always builds from source.
+- New pins: nirux-thegame 0.3.1, nirux-ii 0.2.1, nirux-iii 0.1.1, nirux-iv
+  0.1.1, nirusys 0.1.1, nirusettings 0.3.1, nirustore 0.1.1, nirux-audio
+  0.14.2 and nirux-reapertheme 0.3.1 (the same programs, now with
+  bundles).
+
 ## 0.12.416 (2026-12-02)
 
 - nirux-audio 0.14.1: installs on Debian 13 again (0.14.0 failed to build

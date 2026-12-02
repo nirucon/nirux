@@ -8,7 +8,7 @@ jobs:
       - name: nirux is built from src/
         run: sh tools/build.sh --check
       - run: sh -n nirux && sh -n terminal/nirux-theme-hook && for script in tests/*.sh; do sh -n "$script"; done
-      - run: docker run --rm -v "$PWD":/src:ro koalaman/shellcheck:stable -S warning -s sh /src/nirux /src/tests/integration.sh /src/tests/display-manager.sh /src/tests/runtime-state.sh /src/tests/config-smoke.sh /src/tests/startx-smoke.sh /src/tests/release-smoke.sh /src/tests/browser-smoke.sh /src/tests/sounds-contract.sh /src/tests/fetch-retry.sh /src/tests/fleet.sh /src/tests/stale.sh /src/tests/snapshot.sh /src/tests/sync.sh /src/tests/manual.sh /src/tests/session-restart.sh /src/tests/checkup.sh /src/tests/autoupdate.sh /src/tests/hwvideo.sh /src/tests/widevine.sh /src/tests/nightlight-gradual.sh /src/tests/keyring-pam.sh /src/tests/picom-backend.sh /src/tests/backup.sh /src/tests/studio-tune.sh /src/tests/studio-defaults.sh /src/tests/keyboard.sh /src/checkup/nirux-checkup /src/checkup/nirux-autoupdate /src/checkup/nirux-sleep /src/tools/manual-gen.sh /src/tools/build.sh /src/terminal/nirux-theme-hook
+      - run: docker run --rm -v "$PWD":/src:ro koalaman/shellcheck:stable -S warning -s sh /src/nirux /src/tests/integration.sh /src/tests/display-manager.sh /src/tests/runtime-state.sh /src/tests/config-smoke.sh /src/tests/startx-smoke.sh /src/tests/release-smoke.sh /src/tests/browser-smoke.sh /src/tests/sounds-contract.sh /src/tests/fetch-retry.sh /src/tests/fleet.sh /src/tests/stale.sh /src/tests/snapshot.sh /src/tests/sync.sh /src/tests/manual.sh /src/tests/session-restart.sh /src/tests/checkup.sh /src/tests/autoupdate.sh /src/tests/hwvideo.sh /src/tests/widevine.sh /src/tests/nightlight-gradual.sh /src/tests/keyring-pam.sh /src/tests/picom-backend.sh /src/tests/backup.sh /src/tests/studio-tune.sh /src/tests/studio-defaults.sh /src/tests/keyboard.sh /src/tests/extras-prebuilt.sh /src/checkup/nirux-checkup /src/checkup/nirux-autoupdate /src/checkup/nirux-sleep /src/tools/manual-gen.sh /src/tools/build.sh /src/terminal/nirux-theme-hook
       - run: sh tests/integration.sh
       - run: sh tests/sounds-contract.sh
       - run: sh tests/fetch-retry.sh
@@ -28,6 +28,7 @@ jobs:
       - run: sh tests/studio-tune.sh
       - run: sh tests/studio-defaults.sh
       - run: sh tests/keyboard.sh
+      - run: sh tests/extras-prebuilt.sh
       - name: Backup and migrate (age, zstd)
         run: sudo apt-get install -y -qq age zstd && sh tests/backup.sh
       - run: python3 tests/terminal-theme.py
@@ -59,6 +60,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Regression tests with the distribution shell
         run: sh tests/integration.sh
+      - name: Extras from prebuilt bundles, with the source fallback
+        run: sh tests/extras-prebuilt.sh
       - name: Full vanilla dependency installation
         shell: sh
         run: |

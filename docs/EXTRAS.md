@@ -33,8 +33,15 @@ nirux extras uninstall niruflow --purge  # also its data, where the extra suppor
 `nirux extras status` to see pinned, installed and selected versions. NIRUBAR's
 suite-update module intentionally tracks the core generation only; it does not
 poll each extra's GitHub repository. `install`
-downloads the pinned source tag, verifies its SHA-256 before extraction, and
-runs that project's own installer. `update` updates only selected extras to the
+installs a compiled extra from its prebuilt release bundle
+(`NAME-VERSION-x86_64-linux.tar.gz`, built on Debian 12) when the pin
+carries the bundle's SHA-256 and the computer is x86_64 with the glibc the
+bundle needs (2.34 or newer): the download is verified against the pin before it is unpacked, and
+the bundle's `install.sh --prebuilt` installs it without cargo. In every
+other case (no bundle, a download or checksum failure, another
+architecture, musl, an older glibc, a failing prebuilt installer, or
+`NIRUX_EXTRAS_FROM_SOURCE=1`) it downloads the pinned source tag, verifies
+its SHA-256 before extraction, and runs that project's own installer. `update` updates only selected extras to the
 versions pinned by the installed NIRUX release.
 
 Vendor installers can ask for sudo and may install runtime packages; review their

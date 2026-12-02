@@ -1,3 +1,8 @@
+# One extra per line: NAME REPO VERSION SOURCE_SHA256 [BUNDLE_SHA256].
+# SOURCE_SHA256 pins the source archive of tag vVERSION (the uninstaller and
+# the source build). The optional BUNDLE_SHA256 pins the prebuilt release
+# asset REPO-VERSION-x86_64-linux.tar.gz, which installs in seconds without
+# cargo (see extras_prebuilt).
 extras_table() {
   cat <<'EOF'
 nirunote nirunote 1.0.0 b76c2c10a60ec1a5b9563372f356b3203d9ca04aa90c81b6a92d95466b51b988
@@ -13,16 +18,16 @@ docker-stacks docker-stacks 1.0.1 e6abbfe0edb1c9424e52e691d54ca9bf409fbdc6845706
 niruprodrive niruprodrive 0.1.6 b541754b2355e3c693a6d243a0b16d68e1d0e97185ae67ad5211a33301d44594
 nirutoday nirutoday 0.1.1 04e795ef4e4098fd7f6eb6fe6fa3c723cd2f928449c5c6880fd504369989560f
 nirusid nirusid 0.1.1 437b1b257dcfcdfe2ea64ffd96c8cca8b17d340114ef9ee19a0845139b92b940
-nirusys nirusys 0.1.0 9566178199d5b839e6126d7ddfa371f88bcdd950f3019fdc19cf3f62ca53af78
-nirusettings nirusettings 0.3.0 dc5d5611056c227cc288792e8a9bddb294db27d9e185cab782b899799a846ea4
-nirustore nirustore 0.1.0 b2afbb64bedf1422db4359e9b5da191fa2eba2100daadbb777519a294b2b477c
-nirux-thegame nirux-thegame 0.3.0 4f1a99d1c292bffa1515d34537aa1a0ac912ed049c09680640f7054284131dcc
-nirux-ii nirux-ii 0.2.0 e9d2821323458a5ec850d51df410c0dd8647a7f0df143bd277c838dd062a4dae
-nirux-iii nirux-iii 0.1.0 aa02ba35004c50d0d014ca29dcae4c34fe1eeba8548ae79d5aadb239b7ce6a5f
-nirux-iv nirux-iv 0.1.0 330d51199ad70a6077fdd1b25514b86d6a8894e7cafe8e2ec304937617e28f0a
-nirux-audio nirux-audio 0.14.1 ee2cd90755301b6bfcd2697ee4be7c4500b4d3b6cd06758ee47b460d81bdf4d6
+nirusys nirusys 0.1.1 871b8497f5d5f4887d5cbd2bc0cc504bb4ac96e9fcdc1246028322e8f5efea37 eb764a7cc5da694ba9cec110ad0c4d8a31b0b35bfee636b7e61845be12e1c5a6
+nirusettings nirusettings 0.3.1 940696f2d17352770bb07e263de6ce0cc1a34c2d86cf68a0750010657399ea29 24bb661e43bab9883ade9a631456ccbd9dd4d89f4f158a765228da6a6459e121
+nirustore nirustore 0.1.1 17b371a09875605e2336d7a24da9a92824568222eb56b472d08049418a60bfef 5c4b255f5abd0c4b8fb83300f8a76c5dae25cfbae7487c3f1782465dd08a390c
+nirux-thegame nirux-thegame 0.3.1 20c24f6793d26c7ed9baf21e19fef2477b2cfbcbcb95f6f348c64036b9077229 90c155c9a19e07a571f0aa042869dd469246e06237162629768297b0f52837b1
+nirux-ii nirux-ii 0.2.1 15b0709c6b3387de3027a3a33c41e9daac1e08dbc09eaae688ac6021532e8af6 b7df4875379502bcaf9484c1d0b23b2d6f48801f522bf5c3a68871054a35b2ee
+nirux-iii nirux-iii 0.1.1 3553db74b0ad28f185244c642af7e789b12c652912ef2f21f16df7143da0506a 7354a44c0c0e341b56365cfbee1f76f69147d26d074f4a164304fcee213b43cd
+nirux-iv nirux-iv 0.1.1 7f4b29a0936222d1a557f39be4fff209c337e8de38ea296f093013ce62d24078 32d71ec32d3be1cc08e3209da7e795df606a3a39698eb0316f24d30f6214cf4e
+nirux-audio nirux-audio 0.14.2 1382e3d6ee9725909117d8cc76cff1ebbe3bb671f7d489aeb0e68b59a1850535 67394b0693ecc0ffb3550459fb6761f84fb73d172ad6d0f5018de3d1c6eaf813
 reaper-suite reaper 1.5.0 e14df7369dd9d35f32e30cde646f177ecd49f1e5241f10b194988ac214d497e2
-nirux-reapertheme nirux-reapertheme 0.3.0 a6a71c25730bcb02327a33b49edea86a53083f29794e6d6f940fc8cc46c7050d
+nirux-reapertheme nirux-reapertheme 0.3.1 7ba68579196595f570af4b36260ccf30afd810bf422470b46dde15b6448fea6e a8b9705777950f1a2589f32fd2e29dc652d5ac415dbef43487e07e0b7db424ce
 EOF
 }
 # Extras that left the suite. Each is removed once with the uninstaller of
@@ -198,6 +203,54 @@ extras_uninstall() {
     say "Removed $name; it is no longer selected for updates."
   done
 }
+# Install a compiled extra from its prebuilt release bundle: the program is
+# built once by the extra's release workflow (Debian 12, glibc 2.36) instead
+# of by cargo on every computer. Used when the pin carries the bundle's
+# SHA-256, this is x86_64 with glibc, and NIRUX_EXTRAS_FROM_SOURCE is not 1.
+# The download is checked against the pin before it is unpacked; a bundle
+# that cannot be fetched, does not match, needs a newer glibc or whose
+# installer fails returns 1, and the caller builds from the pinned source.
+# Sets tmp (the work directory, which the caller removes) like extras_fetch.
+extras_prebuilt() {
+  row=$(extras_row "$1") || return 1
+  repo=$(printf '%s\n' "$row" | awk '{print $2}')
+  version=$(printf '%s\n' "$row" | awk '{print $3}')
+  bundle_sha=$(printf '%s\n' "$row" | awk '{print $5}')
+  tmp=
+  [ "${NIRUX_EXTRAS_FROM_SOURCE:-0}" != 1 ] || return 1
+  case "$bundle_sha" in *[!0-9a-f]*|'') return 1 ;; esac
+  [ "${#bundle_sha}" = 64 ] || return 1
+  [ "${NIRUX_EXTRAS_ARCH:-$(uname -m)}" = x86_64 ] || return 1
+  host_glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
+  [ -n "$host_glibc" ] || return 1
+  bundle=$repo-$version-x86_64-linux
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/nirux-extra.XXXXXX") || { tmp=; return 1; }
+  say "Downloading $repo $version (prebuilt) ..."
+  if ! fetch "https://github.com/nirucon/$repo/releases/download/v$version/$bundle.tar.gz" "$tmp/$bundle.tar.gz"; then
+    say "$repo $version: the prebuilt bundle could not be downloaded; building from source."
+    return 1
+  fi
+  if [ "$(sha256sum "$tmp/$bundle.tar.gz" | awk '{print $1}')" != "$bundle_sha" ]; then
+    say "$repo $version: the prebuilt bundle does not match its pin; building from source."
+    return 1
+  fi
+  if ! tar -xzf "$tmp/$bundle.tar.gz" -C "$tmp" || [ ! -f "$tmp/$bundle/install.sh" ] || [ ! -f "$tmp/$bundle/MANIFEST" ]; then
+    say "$repo $version: the prebuilt bundle is incomplete; building from source."
+    return 1
+  fi
+  rm -f "$tmp/$bundle.tar.gz"
+  floor=$(awk '$1 == "glibc" {print $2}' "$tmp/$bundle/MANIFEST")
+  if [ -z "$floor" ] || ! version_at_least "$host_glibc" "$floor"; then
+    say "$repo $version: the prebuilt programs need glibc ${floor:-?} (this computer has $host_glibc); building from source."
+    return 1
+  fi
+  say "Installing $repo $version (prebuilt)."
+  extras_sudo_shim "$tmp"
+  if ! ( cd "$tmp/$bundle" && extras_consent && PATH="$EXTRAS_SHIM_PATH$HOME/.local/bin:$PATH" bash ./install.sh --prebuilt "$tmp/$bundle" ); then
+    say "the prebuilt $repo installer failed; building from source."
+    return 1
+  fi
+}
 extras_install_one() {
   name=$1
   extras_row "$name" >/dev/null || die "unknown extra: $name"
@@ -213,11 +266,14 @@ extras_install_one() {
     fi
     name=niruamp
   fi
-  extras_fetch "$name"
-  [ -f "$src/install.sh" ] || { rm -rf "$tmp"; die "$repo $version has no installer"; }
-  say "Installing $repo $version (the vendor installer may ask for confirmation)."
-  extras_sudo_shim "$tmp"
-  if ! ( cd "$src" && extras_consent && PATH="$EXTRAS_SHIM_PATH$HOME/.local/bin:$PATH" bash ./install.sh ); then rm -rf "$tmp"; die "$repo installer failed; existing data was not intentionally removed"; fi
+  if ! extras_prebuilt "$name"; then
+    [ -z "$tmp" ] || rm -rf "$tmp"
+    extras_fetch "$name"
+    [ -f "$src/install.sh" ] || { rm -rf "$tmp"; die "$repo $version has no installer"; }
+    say "Installing $repo $version (the vendor installer may ask for confirmation)."
+    extras_sudo_shim "$tmp"
+    if ! ( cd "$src" && extras_consent && PATH="$EXTRAS_SHIM_PATH$HOME/.local/bin:$PATH" bash ./install.sh ); then rm -rf "$tmp"; die "$repo installer failed; existing data was not intentionally removed"; fi
+  fi
   installed=$(extras_installed_version "$name" 2>/dev/null || :)
   if [ -z "$installed" ]; then rm -rf "$tmp"; die "$repo installed without a working $name command"; fi
   rm -rf "$tmp"
