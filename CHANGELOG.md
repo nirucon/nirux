@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.420 (2026-12-05)
+
+- NIRULOCK 0.35.0: a new lock layout, `jussi`, a 1950s radio broadcast
+  made for the Jussi theme: a valve radio tunes in Stockholm with a green
+  magic eye, and a portrait of Jussi Björling builds up as a halftone
+  print in the theme's colours. Its pause music is O helga natt. Choose it
+  in NIRUSETTINGS (0.4.1) or with `layout = "jussi"` in
+  `~/.config/niruui/lock.toml`.
+- NIRUDEMO 0.3.0: song 13, O helga natt (Adolphe Adam's Cantique de
+  Noël, 1847), arranged in the SID sound (`nirux-13-ohelganatt.ogg`).
+- nirusettings 0.4.1: the `jussi` lock layout.
+
 ## 0.12.419 (2026-12-05)
 
 - nirux-audio 0.15.0: NIRUMASTERLAB makes you hear a change at once. A

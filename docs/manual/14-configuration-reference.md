@@ -76,23 +76,23 @@ These are not generated from an example file. The chapters describe them.
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.12.419 and its components, with every
+The example configuration files of NIRUX 0.12.420 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.419 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.419 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.419 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.419 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.419 `displays.example.toml` |
-| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.12.419 `login.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.12.420 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.12.420 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.12.420 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.420 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.420 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.12.420 `login.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.35.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.23.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.9.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.34.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.35.0 `config.example.toml` |
 | [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.19.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.0 `webhooks.example.toml` |
 
@@ -2045,7 +2045,7 @@ palette = true
 |---|---|---|---|
 | `(top level)` | `font_path` | `"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"` (commented example) | ~/.config/niruui/lock.toml; every setting is optional. |
 | `(top level)` | `font_size` | `22.0` |  |
-| `(top level)` | `layout` | `"ascii-cava"` | ascii-cava \| ascii \| demo \| attract \| satie \| bbs \| hacker \| cava \| minimal \| terminal \| runic \| corner ascii-cava (the default, "NIRUX a... |
+| `(top level)` | `layout` | `"ascii-cava"` | ascii-cava \| ascii \| demo \| attract \| satie \| jussi \| bbs \| hacker \| cava \| minimal \| terminal \| runic \| corner ascii-cava (the default, ... |
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava and ascii-cava layouts show where the spectrum is drawn (demo: "auto" means quotes in the scroller and the beat flash; attr... |
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
@@ -2073,7 +2073,7 @@ palette = true
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
-# ascii-cava | ascii | demo | attract | satie | bbs | hacker | cava | minimal | terminal | runic | corner
+# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | cava | minimal | terminal | runic | corner
 # ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
@@ -2090,6 +2090,11 @@ font_size = 22.0
 # satie: a C64 tape loading screen of Erik Satie: his portrait loads cell
 # by cell while loader stripes flicker in the border; NIRUX's Gymnopedie
 # No. 1 (nirux-12-gymnopedie.ogg) is the pause music when installed.
+# jussi: a 1950s radio broadcast, a tribute to Jussi Björling: a valve
+# radio warms up, its needle sweeps the stations and settles on Stockholm
+# while the green magic eye closes, and his portrait comes in line by line
+# as a halftone print in the theme's colours above it; NIRUX's O helga
+# natt (nirux-13-ohelganatt.ogg) is the pause music when installed.
 # bbs: NIRUX BBS, a dial-up bulletin board: the modem dials and the board's
 # ANSI screen arrives (Yggdrasil, the NIRUX logo, the system box, a quote as
 # the message of the day, the tune), with a LOGIN:/PASSWORD: prompt; the
@@ -2106,7 +2111,7 @@ layout = "ascii-cava"
 visualizer = true
 # What the cava and ascii-cava layouts show where the spectrum is drawn
 # (demo: "auto" means quotes in the scroller and the beat flash; attract and
-# satie: the beat flash only; bbs: the message of the day and the RD light;
+# satie: the beat flash only; jussi: the magic eye on the beat; bbs: the message of the day and the RD light;
 # hacker: the message of the day and the analyser):
 #   "auto"   the CAVA spectrum only while music or radio plays, otherwise a
 #            quote from ~/.config/niru/quotes/ in cava, nothing in ascii-cava
@@ -2145,8 +2150,8 @@ show_hostname = false
 [pause_music]
 enabled = true
 # Searched recursively (directory entries only, at most 1.5 s, in the
-# background). The default is NIRUX's own music (eleven chiptunes in Ogg
-# Vorbis). The folder
+# background). The default is NIRUX's own music (eleven chiptunes and
+# arrangements of Gymnopedie No. 1 and O helga natt, in Ogg Vorbis). The folder
 # may hold .sid tunes (played by sidplayfp) and .ogg, .oga, .opus, .flac or
 # .wav files (played by pw-play, ffplay or mpv, whichever is installed first),
 # mixed; a tune without its player is skipped. For your own SID collection:

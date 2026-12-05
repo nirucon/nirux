@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.419
+VERSION=0.12.420
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3598,7 +3598,7 @@ niruprodrive niruprodrive 0.1.6 b541754b2355e3c693a6d243a0b16d68e1d0e97185ae67ad
 nirutoday nirutoday 0.1.1 04e795ef4e4098fd7f6eb6fe6fa3c723cd2f928449c5c6880fd504369989560f
 nirusid nirusid 0.1.1 437b1b257dcfcdfe2ea64ffd96c8cca8b17d340114ef9ee19a0845139b92b940
 nirusys nirusys 0.1.1 871b8497f5d5f4887d5cbd2bc0cc504bb4ac96e9fcdc1246028322e8f5efea37 eb764a7cc5da694ba9cec110ad0c4d8a31b0b35bfee636b7e61845be12e1c5a6
-nirusettings nirusettings 0.4.0 d27438ec905aef77f28cad017b97539d9c414fab7a84da092027014d939b9e9b 114a4ad00aa95553034e36736a50dbb5631d12b45eab13c8b4a5815137e72bfb
+nirusettings nirusettings 0.4.1 29ebe55b0024891405b335ecadba405ece6037772e17aff9979a2306ffd6a216 04669e63dec3d750b0001536ad09a03be97d2427e3a06cc0cb93353283983a04
 nirustore nirustore 0.1.1 17b371a09875605e2336d7a24da9a92824568222eb56b472d08049418a60bfef 5c4b255f5abd0c4b8fb83300f8a76c5dae25cfbae7487c3f1782465dd08a390c
 nirux-thegame nirux-thegame 0.3.1 20c24f6793d26c7ed9baf21e19fef2477b2cfbcbcb95f6f348c64036b9077229 90c155c9a19e07a571f0aa042869dd469246e06237162629768297b0f52837b1
 nirux-ii nirux-ii 0.2.1 15b0709c6b3387de3027a3a33c41e9daac1e08dbc09eaae688ac6021532e8af6 b7df4875379502bcaf9484c1d0b23b2d6f48801f522bf5c3a68871054a35b2ee

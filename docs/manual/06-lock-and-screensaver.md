@@ -244,6 +244,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `satie` | Lock only (NIRULOCK 0.32.0 and later): a C64 tape loading screen of Erik Satie with Gymnopédie, see [The satie layout](#the-satie-layout) |
 | `bbs` | Lock only (NIRULOCK 0.33.0 and later): NIRUX BBS, a dial-up bulletin board in ANSI art, see [The bbs layout](#the-bbs-layout) |
 | `hacker` | Lock only (NIRULOCK 0.34.0 and later): the NIRUX intrusion console, a retro hacker's terminal left running, see [The hacker layout](#the-hacker-layout) |
+| `jussi` | Lock only (NIRULOCK 0.35.0 and later): a 1950s radio broadcast with Jussi Björling and O helga natt, see [The jussi layout](#the-jussi-layout) |
 
 `show_hostname = true` shows the machine name under the clock (`hostname:~$ lock` in `terminal`); it is off by default. Colours always follow the active NIRUX theme on an opaque background; `[palette]` only overrides content colours.
 
@@ -302,7 +303,7 @@ The old single file `~/.config/niru/quotes.txt` (NIRULOCK 0.19 and NIRUSCREENSAV
 
 NIRULOCK plays music while the screen is locked. It is on by default (NIRULOCK 0.30.0 and later) but plays only for the lock reasons you allow, by default only a manual lock (Super+Escape, the launcher, Quick Settings or `niructl lock`), so an idle lock, a suspend, the lid or a script never starts music, and a laptop that locks itself during a meeting stays silent.
 
-By default it plays the NIRUX music: eleven original chiptunes in minor keys made for NIRUX by [NIRUDEMO](#the-nirux-demo-and-music) and an arrangement of Erik Satie's Gymnopédie No. 1, installed by NIRUX in `~/.local/share/nirux/music` as `nirux-1-ginnungagap.ogg` to `nirux-12-gymnopedie.ogg` (NIRULOCK 0.29.0 and later; before that the default folder was `~/Music/SID`). They play with `pw-play`, `ffplay` or `mpv`, whichever is installed.
+By default it plays the NIRUX music: eleven original chiptunes in minor keys made for NIRUX by [NIRUDEMO](#the-nirux-demo-and-music) and arrangements of Erik Satie's Gymnopédie No. 1 and Adolphe Adam's O helga natt, installed by NIRUX in `~/.local/share/nirux/music` as `nirux-1-ginnungagap.ogg` to `nirux-13-ohelganatt.ogg` (NIRULOCK 0.29.0 and later; before that the default folder was `~/Music/SID`). They play with `pw-play`, `ffplay` or `mpv`, whichever is installed.
 
 To play your own C64 SID tunes instead, put the `.sid` files in a folder and name it as `folder`, for example `~/Music/SID`. They need `sidplayfp` (Debian and Void: `sidplayfp`; Arch: the AUR package `sidplayfp`). An HVSC `Songlengths.md5` in the folder (or its `DOCUMENTS` directory) gives each tune its real length. A folder may mix `.sid` files with `.ogg`, `.opus`, `.flac` and `.wav` files.
 
@@ -355,6 +356,10 @@ The scroller names the tune by artist and title only (`NOW PLAYING  NIRUX - GIML
 
 `layout = "satie"` is a C64 game loading from tape, except that the game is Erik Satie. PRESS PLAY ON TAPE, SEARCHING, FOUND ERIK SATIE, and his portrait loads cell by cell while coloured loader stripes flicker in the border, until READY. It loads again every five minutes. The portrait is Henri Manuel's public domain photograph from about 1920, coloured from the active theme (the `niru-satie` theme gives it sepia). When NIRUX's Gymnopédie (`nirux-12-gymnopedie.ogg`) is installed it is this layout's pause music, played again and again, under the usual pause music rules. The prompt and messages stay on black below the picture.
 
+## The jussi layout
+
+`layout = "jussi"` is a radio broadcast from the 1950s, made for the Jussi theme (`niru-jussi-salvia-nocturne`) but drawn in the colours of any theme. A valve radio warms up, its needle sweeps the lit dial (Luxembourg, Motala, Oslo, Hilversum, Köpenhamn, Stockholm, Göteborg, Hörby) and settles on Stockholm, while the green magic eye narrows at each station. Above the radio a portrait of Jussi Björling builds up row by row in an oval, as a halftone print in six tones of the theme, then rests; the strip under the radio shows RADIOTJÄNST, the station or the tune, and the clock. It tunes in again every five minutes. When NIRUX's O helga natt (`nirux-13-ohelganatt.ogg`) is installed it is this layout's pause music, played again and again, under the usual pause music rules, and the magic eye pulses on the beat. A failed attempt makes the eye flicker in the warning colour. With reduced motion the tuned radio shows at once. The prompt and messages stay below the radio. It costs about 2 to 4 % of one core while it tunes in and well under 1 % at rest, and draws nothing with the display off. The portrait is made from the Jussi theme's wallpaper.
+
 ## The bbs layout
 
 `layout = "bbs"` makes the lock screen a bulletin board from the dial-up modem days. The terminal resets the modem, dials (`ATDT`), and after RINGING and CONNECT 14400/ARQ/V42BIS the board streams in at 14400 bps: an ANSI Yggdrasil under the moon, the NIRUX logo over BULLETIN BOARD, a SYSTEM box (node, connection, date, time, time online, status), the MESSAGE OF THE DAY from the quotes, the playing tune as `NOW PLAYING  ARTIST - TITLE`, and a `LOGIN: SYSOP` / `PASSWORD:` prompt that follows `prompt_echo`. A status bar at the bottom has modem lights that blink as you type. A wrong password shows ACCESS DENIED. Any key skips the call. Every five minutes the line drops (NO CARRIER) and it calls again with a new message, unless you are typing or a login failed. When pause music plays (by default only for a manual lock), a quiet SID style modem handshake plays first, then the music. The 16 ANSI colours come from the active theme, nothing private is shown (the login is always SYSOP), and with reduced motion on (`[motion] reduced` in the NIRUX appearance) the board shows at once without blinking or redialling. It costs well under 1 % of one core.
@@ -380,7 +385,7 @@ NIRUDEMO is the NIRUX easter egg: a demoscene demo in the spirit of the home com
 
 Demo 1 is **Ginnungagap**: stars out of the void, the title, raster bars, a low-poly N turning over a grid in fog, plasma with a sine scroller, a tunnel and greetings from the machine it runs on. Every demo is named after its song. The music stays off while Do Not Disturb is on, and the demo ends at once if the screen locks.
 
-The NIRUX music (the default pause music above) is twelve pieces. Eleven are originals of about two minutes each: Ginnungagap, Yggdrasil, Hel, Fimbulvetr, Mimir, Surtr, Norns, Nidhogg, Vanaheim, Ragnarok and Gimle, in minor keys, between dark ambient, the C64 sound (fast arpeggios, pulse bass, vibrato and echo) and calm pieces in the spirit of Erik Satie. The twelfth is Gymnopédie: Erik Satie's Gymnopédie No. 1 (1888, public domain) arranged for NIRUX in the SID sound as a seamless loop of about three and a half minutes (`nirux-12-gymnopedie.ogg`, NIRUDEMO 0.2.0 and later). Any music player plays the files in `~/.local/share/nirux/music`.
+The NIRUX music (the default pause music above) is thirteen pieces. Eleven are originals of about two minutes each: Ginnungagap, Yggdrasil, Hel, Fimbulvetr, Mimir, Surtr, Norns, Nidhogg, Vanaheim, Ragnarok and Gimle, in minor keys, between dark ambient, the C64 sound (fast arpeggios, pulse bass, vibrato and echo) and calm pieces in the spirit of Erik Satie. The twelfth is Gymnopédie: Erik Satie's Gymnopédie No. 1 (1888, public domain) arranged for NIRUX in the SID sound as a seamless loop of about three and a half minutes (`nirux-12-gymnopedie.ogg`, NIRUDEMO 0.2.0 and later). The thirteenth is O helga natt: Adolphe Adam's Cantique de Noël (1847, public domain), Jussi Björling's Christmas song, arranged in the SID sound as a seamless four minute loop (`nirux-13-ohelganatt.ogg`, NIRUDEMO 0.3.0 and later). Any music player plays the files in `~/.local/share/nirux/music`.
 
 ## Lock settings
 
@@ -388,7 +393,7 @@ The NIRUX music (the default pause music above) is twelve pieces. Eleven are ori
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker` |
+| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `quotes` | `["*"]` | Collections by name or pattern |
