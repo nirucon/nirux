@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.419 (2026-12-05)
+
+- nirux-audio 0.15.0: NIRUMASTERLAB makes you hear a change at once. A
+  style, target or variant plays the moment you click it, level matched,
+  on a loop of the loudest 15 seconds; listen through every style, star
+  and compare blind; hold D for the delta and O for the original. A detail
+  layer (ON switch per stage, band solo, full multiband, M/S EQ, EQ curve,
+  limiter character, noise shaping, Punch, Restore, live analysis), real
+  codec listening, streaming preview for eight platforms, a reference
+  list, Ready as a main tab, a glossary, one key map, seven general styles
+  and `nirumasterlab --batch`. Existing presets sound exactly as before.
+
 ## 0.12.418 (2026-12-02)
 
 - NIRU Login has five looks: `ascii` (default), `classic`, and new in
