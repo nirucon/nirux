@@ -148,7 +148,7 @@ stage_release() {
 install_or_update update --no-packages
 UPDATE
 export SOURCE TEST
-rm -f "$SNAPS"/*
+rm -f "${SNAPS:?}"/*
 sh "$TEST/update.sh" > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'update failed'; }
 snap_names | grep -q '^[0-9]\{8\}-[0-9]\{6\}-0\.12\.243-to-0\.13\.0\.tar\.gz$' || { ls "$SNAPS"; fail 'update snapshot name'; }
 grep -qx 'target snapshot=taken' "$TEST/target.log" || fail 'the target was not told about the snapshot'

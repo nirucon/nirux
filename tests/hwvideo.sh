@@ -40,7 +40,7 @@ gpu() {
 CARDS=0
 reset_gpus() {
   CARDS=0
-  rm -rf "$TEST/sys" "$NIRUX_DEV_DRI"
+  rm -rf "${TEST:?}/sys" "$NIRUX_DEV_DRI"
   mkdir -p "$NIRUX_SYSFS_DRM" "$NIRUX_SYSFS_PCI" "$NIRUX_DEV_DRI"
 }
 # vainfo prints the profiles in $TEST/vainfo-<node>; vulkaninfo the devices
