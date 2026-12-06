@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.424 (2026-12-06)
+
+- NIRUSEC 0.3.3 and NIRUGAME 0.3.1 now run on NIRUKIT 0.3.0, the shared
+  window shell, widgets and clipboard: the first frame shows sooner
+  (about 26 ms) and each uses about half the memory.
+
 ## 0.12.423 (2026-12-06)
 
 - NIRUSETTINGS 0.4.2, NIRUSTORE 0.1.3, NIRUSYS 0.1.2 and NIRUSID 0.1.2
