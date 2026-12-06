@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.423 (2026-12-06)
+
+- NIRUSETTINGS 0.4.2, NIRUSTORE 0.1.3, NIRUSYS 0.1.2 and NIRUSID 0.1.2
+  now use NIRUKIT, the shared window toolkit of the NIRUX GUI apps
+  (github.com/nirucon/nirukit), instead of their own copies. They look
+  the same pixel for pixel; golden images guard every NIRUKIT change.
+- NIRUSID draws tile by tile like the other apps: about 5 MB less memory
+  while it plays.
+- NIRUSYS opens one X connection at the start instead of two.
+
 ## 0.12.422 (2026-12-06)
 
 - NIRUWM 0.38.2: niruidle switches the display through DPMS itself
