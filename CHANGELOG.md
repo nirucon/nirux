@@ -6,7 +6,7 @@ Earlier releases are described in their release notes and commit messages.
 
 - Release assets are downloaded once per update: the target apply reuses
   what staging fetched, and unchanged wallpapers and music archives come
-  from a checksum-verified cache (~/.local/state/nirux/cache/assets).
+  from a checksum-verified cache (~/.local/share/nirux/cache/assets).
 - NIRULOCK 0.36.0: a lock that crashes (panic, abort, the OOM killer)
   locks again within about 0.1 s instead of leaving the desktop open.
 - NIRUWM 0.38.1: screen events that change nothing (resume, DPMS wake,
