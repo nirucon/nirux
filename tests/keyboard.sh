@@ -26,12 +26,19 @@ fail() {
 }
 command -v python3 >/dev/null 2>&1 || { echo 'SKIP: python3 is missing'; exit 0; }
 
-export HOME="$T/home" XDG_RUNTIME_DIR="$T/run" NIRUX_KB_SYSFS="$T/sys" NIRUX_KB_DEV="$T/dev"
+# The runtime directory is a fake /run/user/UID ($T/runuser stands in for
+# /run/user), so a shell without XDG_RUNTIME_DIR (SSH) can be tried too.
+UIDN=$(id -u)
+RUNDIR=$T/runuser/$UIDN
+# The watcher runs from a copy of nirux, so an update can be simulated.
+mkdir -p "$T/prefix/bin"
+cp "$SOURCE/nirux" "$T/prefix/bin/nirux"
+export HOME="$T/home" XDG_RUNTIME_DIR="$RUNDIR" NIRUX_KB_SYSFS="$T/sys" NIRUX_KB_DEV="$T/dev"
 export NIRUX_KB_PROC="$T/proc" NIRUX_KB_RULE="$T/rule" NIRUX_KB_TICK=0.2 NIRUX_KB_TIMEOUT=0.3
-export NIRUX_KB_SELF="$SOURCE/nirux" NIRUX_KB_XPROP='' PATH=/usr/bin:/bin
+export NIRUX_KB_SELF="$T/prefix/bin/nirux" NIRUX_KB_XPROP='' NIRUX_KB_RUN_USER="$T/runuser" PATH=/usr/bin:/bin
 unset XDG_CONFIG_HOME XDG_STATE_HOME DISPLAY
-mkdir -p "$HOME/.config/niruwm" "$T/run" "$T/dev" "$T/proc" "$T/sys/class/hidraw"
-chmod 700 "$T/run"
+mkdir -p "$HOME/.config/niruwm" "$RUNDIR" "$T/dev" "$T/proc" "$T/sys/class/hidraw"
+chmod 700 "$RUNDIR"
 printf 'theme = "niru-nord"\n' > "$HOME/.config/niruwm/config.toml"
 SAVED=$HOME/.local/state/nirux/keyboard-saved.json
 
@@ -248,6 +255,32 @@ import shutil as _sh
 _sh.rmtree(os.path.join(proc, '777'))
 PY
 
+# 1b. The runtime directory without XDG_RUNTIME_DIR (a shell over SSH):
+# /run/user/UID when it is the user's own 0700 directory, else /tmp.
+python3 -I - "$T/kb.py" "$T/rtu" <<'PY' || fail 'runtime directory checks'
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location('kb', sys.argv[1])
+kb = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kb)
+base = sys.argv[2]
+uid = os.getuid()
+mine = os.path.join(base, str(uid))
+env = os.environ
+assert kb.runtime_dir() == env['XDG_RUNTIME_DIR'], 'XDG_RUNTIME_DIR wins'
+del env['XDG_RUNTIME_DIR']
+env['NIRUX_KB_RUN_USER'] = base
+assert kb.runtime_dir() == '/tmp', 'no /run/user/UID: /tmp'
+os.makedirs(mine, mode=0o755)
+os.chmod(mine, 0o755)
+assert kb.runtime_dir() == '/tmp', 'a directory others can read is not used'
+os.chmod(mine, 0o700)
+assert kb.runtime_dir() == mine, kb.runtime_dir()
+os.rmdir(mine)
+os.makedirs(os.path.join(base, 'real'), mode=0o700)
+os.symlink(os.path.join(base, 'real'), mine)
+assert kb.runtime_dir() == '/tmp', 'a symlink is not followed'
+PY
+
 # A fake keyboard: MODE is keychron (rgb_matrix on channel 3), silent (a
 # receiver whose keyboard is away) or nolight (VIA without lighting).
 cat > "$T/responder.py" <<'PY'
@@ -304,8 +337,12 @@ while True:
 PY
 
 # fake_device NAME MODE VID PID PRODUCT [VIA]: a sysfs entry and a responder.
+# The sysfs entry is built aside and moved in at once, as the kernel shows a
+# complete one: the watcher scans sysfs every tick, and a half-written report
+# descriptor once made it ignore a keyboard for good (a flaky "recording lamp").
 fake_device() {
-  d=$T/sys/class/hidraw/$1/device
+  rm -rf "$T/sys-new"
+  d=$T/sys-new/$1/device
   mkdir -p "$d"
   if [ "${6:-via}" = via ]; then
     printf '0660ff0961a101097515002600ff95208102096215002600ff95209102c0' | python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read()))' > "$d/report_descriptor"
@@ -313,6 +350,7 @@ fake_device() {
     printf '05010906a101050719e029e7c0' | python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read()))' > "$d/report_descriptor"
   fi
   printf 'DRIVER=hid-generic\nHID_ID=0003:0000%s:0000%s\nHID_NAME=%s\nHID_PHYS=usb-0000:00:14.0-1/input1\nHID_UNIQ=\n' "$3" "$4" "$5" > "$d/uevent"
+  mv "$T/sys-new/$1" "$T/sys/class/hidraw/$1"
   [ "${6:-via}" = via ] || return 0
   python3 -I "$T/responder.py" "$2" "$T/dev/$1" "$T/state-$1.json" "$T/packets-$1" &
   echo $! > "$T/responder-$1.pid"
@@ -471,6 +509,42 @@ wait_for 'on again' hidraw21 "d['ram']['brightness']" 180
 kb hook
 grep -q 'stopped' "$T/watch.log" && fail 'the hook does not stop the watcher'
 kb status | grep -q 'Watcher: running' || fail 'status sees the watcher'
+# Over SSH: no XDG_RUNTIME_DIR and no DISPLAY. The status still finds the
+# watcher (its lock is in /run/user/UID), and an update pokes it after the
+# new generation is active, so it restarts into it; no second watcher starts.
+ssh_kb() { env -u XDG_RUNTIME_DIR -u DISPLAY sh "$SOURCE/nirux" keyboard "$@"; }
+ssh_kb status | grep -q "Watcher: running (pid $WATCH_PID)" || fail "status over SSH: $(ssh_kb status | grep Watcher)"
+watchers() {
+  n=0
+  for p in $(pgrep -x nirux-keyboard || :); do
+    tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qxF "NIRUX_KB_SYSFS=$T/sys" && n=$((n + 1))
+  done
+  echo "$n"
+}
+[ "$(watchers)" = 1 ] || fail "one watcher before the update: $(watchers)"
+printf '# a new generation\n' >> "$T/prefix/bin/nirux"
+(
+  unset XDG_RUNTIME_DIR DISPLAY
+  NIRUX_LIBRARY=1
+  # shellcheck source=/dev/null
+  . "$SOURCE/nirux"
+  unset NIRUX_LIBRARY
+  # shellcheck disable=SC2034 # read by keyboard_after_update in the sourced nirux
+  ROOT='' BIN=$T/prefix/bin
+  keyboard_after_update
+)
+i=0
+while ! grep -q 'NIRUX was updated; restarting the watcher' "$T/watch.log"; do
+  i=$((i + 1)); [ "$i" -lt 60 ] || fail 'an update over SSH restarts the watcher'; sleep 0.1
+done
+i=0
+while [ "$(grep -c 'watching (NIRUX' "$T/watch.log")" -lt 2 ]; do
+  i=$((i + 1)); [ "$i" -lt 60 ] || fail 'the watcher runs again after the update'; sleep 0.1
+done
+ssh_kb status | grep -q "Watcher: running (pid $WATCH_PID)" || fail 'the same watcher runs on'
+ssh_kb hook
+sleep 0.3
+[ "$(watchers)" = 1 ] || fail "the hook over SSH starts no second watcher: $(watchers)"
 
 # 9. Disabled: nothing is touched.
 printf '[keyboard]\nenabled = false\n' > "$HOME/.config/nirux/keyboard.toml"
@@ -527,7 +601,6 @@ unplug hidraw21
 unplug hidraw20
 unplug hidraw16
 unplug hidraw12
-UIDN=$(id -u)
 mkdir -p "$T/bin" "$T/sys/devices/cam0" "$T/sys/class/video4linux/video0" "$T/sys/class/video4linux/video1"
 printf '0\n' > "$T/sys/class/video4linux/video0/index"
 printf '1\n' > "$T/sys/class/video4linux/video1/index"
@@ -544,7 +617,7 @@ printf 'Mute: no\n' > "$T/mute"
 } > "$T/bin/pactl"
 printf '#!/bin/sh\necho "$*" >> "%s/dbus.calls"\nexec cat "%s/dbus.fifo"\n' "$T" "$T" > "$T/bin/dbus-monitor"
 chmod 755 "$T/bin/pactl" "$T/bin/dbus-monitor"
-reaper_state() { printf '%s %s\n' "$1" "$2" > "$T/run/rs.tmp" && mv "$T/run/rs.tmp" "$T/run/nirux-reaper-$UIDN.state"; }
+reaper_state() { printf '%s %s\n' "$1" "$2" > "$RUNDIR/rs.tmp" && mv "$RUNDIR/rs.tmp" "$RUNDIR/nirux-reaper-$UIDN.state"; }
 camera() { # PID COMM NODE: a process holding a camera node, then an open for inotify
   mkdir -p "$T/proc/$1/fd"; printf '%s\n' "$2" > "$T/proc/$1/comm"
   ln -sf "$T/dev/$3" "$T/proc/$1/fd/3"; : < "$T/dev/$3"
@@ -669,7 +742,7 @@ while kill -0 "$WATCH_PID" 2>/dev/null; do
   i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the watcher stops'; sleep 0.1
 done
 WATCH_PID=
-[ ! -e "$T/run/nirux-keyboard-$UIDN.json" ] || fail 'the watcher removes its state file'
+[ ! -e "$RUNDIR/nirux-keyboard-$UIDN.json" ] || fail 'the watcher removes its state file'
 rm -rf "$T/proc/4410"
 exec 5>&- 6>&- 7>&-
 

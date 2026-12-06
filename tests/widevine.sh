@@ -126,6 +126,9 @@ out=$(widevine_command on 2>&1) || fail "on: $out"
 # 10. No Helium at all: nothing is downloaded.
 rm -rf "$XDG_CONFIG_HOME/net.imput.helium" "$STATE/widevine" "$TEST/bin/helium"
 PATH=$TEST/bin:/usr/bin:/bin
+# A Helium installed on the test computer (a distribution package) is not
+# the one under test.
+NIRUX_SYSTEM_BROWSER=none
 out=$(widevine_apply 2>&1)
 [ -z "$out" ] && [ ! -e "$STATE/widevine" ] || fail "no Helium: $out"
 

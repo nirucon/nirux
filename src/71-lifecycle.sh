@@ -369,6 +369,7 @@ install_or_update() {
   install_keyboard_rule
   install_void_udev_replay
   activate
+  keyboard_after_update
   webapps_apply "$WEBAPPS_EFFECTIVE" "$WEBAPPS_NEXTCLOUD"
   start_selected_dm
   auto_finished

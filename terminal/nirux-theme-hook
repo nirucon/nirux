@@ -196,6 +196,9 @@ fi
 # Keyboard lighting (nirux keyboard): a QMK/VIA keyboard takes the new accent.
 # At login this starts the session watcher that also follows the screensaver,
 # the lock, studio mode and the games; after an update it restarts it.
-if [ -x "$HOME/.local/bin/nirux" ]; then
+# An install or update runs this hook before it activates the new programs
+# and sets NIRUX_KEYBOARD_HOOK=later: it tells the watcher itself once the new
+# generation is active (keyboard_after_update), so the two never race.
+if [ "${NIRUX_KEYBOARD_HOOK:-}" != later ] && [ -x "$HOME/.local/bin/nirux" ]; then
   ( "$HOME/.local/bin/nirux" keyboard hook >/dev/null 2>&1 & ) || :
 fi

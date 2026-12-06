@@ -1033,7 +1033,7 @@ install_terminal() {
   } > "$WORK/fish-block"
   append_managed_block "$fish_config/config.fish" "$WORK/fish-block"
 
-  "$BIN/nirux-theme-hook" || die 'could not generate the terminal theme'
+  NIRUX_KEYBOARD_HOOK=later "$BIN/nirux-theme-hook" || die 'could not generate the terminal theme'
   rm -rf "$terminal_unpack"
   say "Installed NIRUX kitty/fish integration (theme: $(sed -n 's/^[[:space:]]*theme[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$CONFDIR/config.toml" | head -n 1))"
 }

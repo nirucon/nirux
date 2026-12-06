@@ -81,8 +81,13 @@ EOF
   install -m 755 "$WORK/helium-launcher" "$BIN/.helium.$$" || die 'could not write the Helium launcher'
   mv -f "$BIN/.helium.$$" "$BIN/helium" || die 'could not activate the Helium command'
 }
+# A Helium NIRUX did not install: one in its prefix, or one on PATH (such as a
+# distribution package). NIRUX_SYSTEM_BROWSER=none ignores the one on PATH, so
+# NIRUX manages its own Helium beside it (the tests set it to stay hermetic on a
+# computer with Helium installed).
 browser_unmanaged() {
   if [ -e "$BIN/helium" ] && ! browser_managed; then say "$BIN/helium"; return 0; fi
+  [ "${NIRUX_SYSTEM_BROWSER:-}" != none ] || return 1
   path=$(command -v helium 2>/dev/null || :)
   if [ -n "$path" ] && [ "$path" != "$BIN/helium" ] && [ -x "$path" ]; then say "$path"; return 0; fi
   return 1

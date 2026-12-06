@@ -58,6 +58,13 @@ restart the app; close all its windows and open it again to use the new version.
 `nirux update --apps pinned` (or `NIRUX_APPS=pinned`) keeps the pins; `nirux
 status` lists each app's installed and newest version.
 
+A Helium that NIRUX did not install, such as a distribution package on your
+`PATH`, is used as it is: `nirux update` says `Using the existing Helium at ...`
+and never updates or overwrites it. Set `NIRUX_SYSTEM_BROWSER=none` to ignore
+such a Helium, so NIRUX installs and manages its own in `~/.local` beside it.
+The NIRUX tests set it, so they give the same result on a computer with Helium
+installed.
+
 **No logout after an update.** When `nirux update` runs inside a NIRU session, it
 restarts NIRUWM in place (`niructl restart-wm`): the window manager, the bars and the
 session helpers whose program changed (notifications, idle daemon, clipboard and

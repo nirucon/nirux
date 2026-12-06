@@ -9,6 +9,8 @@ TEST=$(mktemp -d)
 trap 'chmod -R u+w "$TEST" 2>/dev/null; rm -rf "$TEST"' EXIT HUP INT TERM
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 export HOME="$TEST/home"
+# A Helium installed on the test computer (a distribution package) is not ours.
+export NIRUX_SYSTEM_BROWSER=none
 unset XDG_CONFIG_HOME XDG_STATE_HOME XDG_DATA_HOME NIRUX_PREFIX NIRUX_SNAPSHOT_STRICT
 mkdir -p "$HOME"
 nirux() { sh "$SOURCE/nirux" "$@"; }

@@ -252,6 +252,7 @@ apply_target_release() {
   [ ! -f "$WORK/download/nirux/CHANGELOG.md" ] ||
     install -m 444 "$WORK/download/nirux/CHANGELOG.md" "$WORK/generation/CHANGELOG.md" || :
   activate
+  keyboard_after_update
   [ "$operation" != update ] || whats_new_record "$wn_previous" "$VERSION"
   webapps_apply "${NIRUX_APPLY_WEBAPPS:-}" "${NIRUX_APPLY_NEXTCLOUD:-}"
   start_selected_dm

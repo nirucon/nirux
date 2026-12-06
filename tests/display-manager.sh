@@ -7,6 +7,8 @@ trap 'rm -rf "$TEST"' EXIT
 export HOME=$TEST/home NIRUX_PREFIX=$TEST/prefix NIRUX_SYSTEM_ROOT=$TEST/system
 export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state XDG_CACHE_HOME=$HOME/.cache
 export NIRUX_LIBRARY=1
+# A Helium installed on the test computer (a distribution package) is not ours.
+export NIRUX_SYSTEM_BROWSER=none
 mkdir -p "$HOME"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY

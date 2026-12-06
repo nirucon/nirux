@@ -10,6 +10,8 @@ export HOME=$TEST/home NIRUX_PREFIX=$TEST/prefix NIRUX_SYSTEM_ROOT=$TEST/system
 export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state NIRUX_LIBRARY=1
 # Pinned apps: the test compares with the NIRUX pin, not the newest upstream.
 export NIRUX_APPS=pinned
+# A Helium installed on the test computer (a distribution package) is not ours.
+export NIRUX_SYSTEM_BROWSER=none
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/work"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY

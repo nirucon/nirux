@@ -4,7 +4,10 @@
 set -eu
 BIN=${1:?usage: startx-smoke.sh BINDIR HOME}
 export HOME=${2:?missing test home}
-export XDG_CONFIG_HOME=$HOME/.config XAUTHORITY=$HOME/.Xauthority DISPLAY=:97
+# NIRUX_TEST_DISPLAY picks another display number, so parallel runs on one
+# computer do not collide (default :97).
+TEST_DISPLAY=${NIRUX_TEST_DISPLAY:-:97}
+export XDG_CONFIG_HOME=$HOME/.config XAUTHORITY=$HOME/.Xauthority DISPLAY=$TEST_DISPLAY
 export XDG_RUNTIME_DIR=$HOME/runtime
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
@@ -34,7 +37,7 @@ workspace = 1
 command = ["sh", "-c", "niructl status >> '$HOME/autostart-1'"]
 EOF
 
-startx -- "$(command -v Xvfb)" :97 -screen 0 1280x800x24 -nolisten tcp > "$HOME/startx-test.log" 2>&1 &
+startx -- "$(command -v Xvfb)" "$TEST_DISPLAY" -screen 0 1280x800x24 -nolisten tcp > "$HOME/startx-test.log" 2>&1 &
 START=$!
 # Wait for the bar and the session log to settle. Every loop below reads what
 # a program that may still be starting has written, so each one gets time to

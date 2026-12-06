@@ -12,6 +12,8 @@ export NIRUX_LIBRARY=1 NIRUX_TEST_AS_ROOT=1
 export NIRUX_WALLPAPERS=default
 # Apps keep their pins; the upstream lookup is tested with its own fixture.
 export NIRUX_APPS=pinned
+# A Helium installed on the test computer (a distribution package) is not ours.
+export NIRUX_SYSTEM_BROWSER=none
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT/etc/pam.d" "$NIRUX_SYSTEM_ROOT/usr/share/xsessions"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY
@@ -949,6 +951,20 @@ awk '/cat > "\$preset\.tmp\.\$\$" <<.JSON./ {flag=1; next} /^JSON$/ {flag=0} fla
 )
 [ ! -e "$policy" ] || fail 'browser addon policy survived removal'
 rm -rf "$addon_test"
+
+# A Helium on PATH (a distribution package) is used and never overwritten,
+# unless NIRUX_SYSTEM_BROWSER=none (set for these tests) says to ignore it.
+sysbrowser_test=$TEST/system-browser
+mkdir -p "$sysbrowser_test/path" "$sysbrowser_test/bin"
+printf '#!/bin/sh\n' > "$sysbrowser_test/path/helium"
+chmod +x "$sysbrowser_test/path/helium"
+(
+  BIN=$sysbrowser_test/bin PATH=$sysbrowser_test/path:$PATH
+  [ "$(NIRUX_SYSTEM_BROWSER='' browser_unmanaged)" = "$sysbrowser_test/path/helium" ] ||
+    fail 'a Helium on PATH is not found'
+  ! browser_unmanaged >/dev/null || fail 'NIRUX_SYSTEM_BROWSER=none does not ignore the Helium on PATH'
+)
+rm -rf "$sysbrowser_test"
 
 extras_test=$TEST/extras
 mkdir -p "$extras_test/state" "$extras_test/home"

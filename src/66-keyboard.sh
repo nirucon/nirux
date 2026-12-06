@@ -70,6 +70,20 @@ keyboard_self() {
   esac
 }
 
+# After the new generation is active, tell the session's keyboard watcher so
+# it restarts into it. The theme hook (install_terminal) runs before the
+# activation, when `nirux` still is the old program, so its poke alone
+# never moves the watcher on. This runs as the user who runs the update, the
+# desktop user, also over SSH: the watcher's lock is found in /run/user/UID
+# without XDG_RUNTIME_DIR, and without a DISPLAY no second watcher is started.
+keyboard_after_update() {
+  [ -z "$ROOT" ] || return 0
+  [ "$(id -u)" != 0 ] || return 0
+  [ -x "$BIN/nirux" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  "$BIN/nirux" keyboard hook </dev/null >/dev/null 2>&1 || :
+}
+
 keyboard_command() {
   [ "$(id -u)" != 0 ] || die 'run nirux keyboard as your user, not as root'
   command -v python3 >/dev/null 2>&1 || die 'nirux keyboard needs python3'
@@ -106,6 +120,7 @@ import shlex
 import shutil
 import signal
 import socket
+import stat
 import struct
 import subprocess
 import sys
@@ -149,7 +164,29 @@ HOME = ENV.get('HOME') or '/'
 CONFIG_HOME = ENV.get('XDG_CONFIG_HOME') or os.path.join(HOME, '.config')
 STATE_HOME = ENV.get('XDG_STATE_HOME') or os.path.join(HOME, '.local', 'state')
 STATE = os.path.join(STATE_HOME, 'nirux')
-RUNTIME = ENV.get('XDG_RUNTIME_DIR') or '/tmp'
+
+
+def runtime_dir():
+    """The user's runtime directory: $XDG_RUNTIME_DIR, else /run/user/UID
+    when it is the user's own private directory (a shell over SSH often has
+    no XDG_RUNTIME_DIR, yet the session's watcher keeps its lock there), and
+    only then /tmp. Without this `nirux keyboard status` over SSH said the
+    watcher was not running, and an update over SSH could not poke it."""
+    env = ENV.get('XDG_RUNTIME_DIR')
+    if env:
+        return env
+    uid = os.getuid()
+    path = os.path.join(ENV.get('NIRUX_KB_RUN_USER', '/run/user'), str(uid))
+    try:
+        st = os.stat(path, follow_symlinks=False)
+    except OSError:
+        return '/tmp'
+    if stat.S_ISDIR(st.st_mode) and st.st_uid == uid and stat.S_IMODE(st.st_mode) == 0o700:
+        return path
+    return '/tmp'
+
+
+RUNTIME = runtime_dir()
 CONFIG = os.path.join(CONFIG_HOME, 'nirux', 'keyboard.toml')
 NIRUWM = os.path.join(CONFIG_HOME, 'niruwm')
 SAVED = os.path.join(STATE, 'keyboard-saved.json')

@@ -10,6 +10,8 @@ TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT
 export HOME=$TEST/home NIRUX_PREFIX=$TEST/prefix NIRUX_SYSTEM_ROOT=$TEST/system
 export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state NIRUX_LIBRARY=1
+# A Helium installed on the test computer (a distribution package) is not ours.
+export NIRUX_SYSTEM_BROWSER=none
 export NIRUX_SYSFS_DRM=$TEST/sys/class/drm NIRUX_SYSFS_PCI=$TEST/sys/bus/pci/devices NIRUX_DEV_DRI=$TEST/dev/dri
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/bin" "$TEST/work" "$NIRUX_DEV_DRI" "$NIRUX_SYSFS_DRM" "$NIRUX_SYSFS_PCI"
 . "$SOURCE/nirux"
