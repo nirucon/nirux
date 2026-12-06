@@ -111,6 +111,26 @@ import subprocess
 import sys
 import time
 
+
+def reap_inherited():
+    """dash writes a long here-document from a child process. `exec python3`
+    makes that child ours, and nothing else waits for it: without this it
+    stays a `[nirux] <defunct>` for as long as the watcher runs. Nothing has
+    been started yet, so every child now is that writer."""
+    try:
+        with open('/proc/self/task/%d/children' % os.getpid()) as f:
+            pids = [int(p) for p in f.read().split()]
+    except (OSError, ValueError):
+        return
+    for pid in pids:
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
+
+
+reap_inherited()
+
 ENV = os.environ
 SYS = ENV.get('NIRUX_KB_SYSFS', '/sys')
 DEV = ENV.get('NIRUX_KB_DEV', '/dev')

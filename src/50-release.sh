@@ -292,11 +292,30 @@ wallpapers_install_bundle() {
     say 'Could not create a temporary directory for the wallpaper download.'
   fi
 }
+# A named release that GitHub answers 404 for was cleaned up (each repository
+# keeps its two newest releases) or never existed: say so, and name what is
+# there, instead of retrying downloads. Any other answer, or none (offline, a
+# mirror), goes on as before.
+release_missing_check() {
+  rm_code=$(curl -sS -o /dev/null -w '%{http_code}' -I -L --connect-timeout 10 --max-time 20 \
+    "https://github.com/nirucon/nirux/releases/download/v$1/SHA256SUMS" 2>/dev/null || :)
+  [ "$rm_code" = 404 ] || return 0
+  rm_have=$(curl -fsSL --connect-timeout 10 --max-time 20 \
+    'https://api.github.com/repos/nirucon/nirux/releases?per_page=5' 2>/dev/null |
+    tr ',' '\n' | sed -n 's/.*"tag_name": *"v\([0-9.]*\)".*/\1/p' | head -n 2 | paste -sd, - | sed 's/,/, /' || :)
+  printf 'nirux: NIRUX %s is not available. Only the two newest releases are kept' "$1" >&2
+  if [ -n "$rm_have" ]; then printf ': %s' "$rm_have" >&2; fi
+  printf '.\n  Update to one of them, or go back to an installed version with: nirux rollback\n' >&2
+  exit 1
+}
+
 stage_release() {
   if [ -z "$RELEASE" ]; then
     say 'Checking the latest NIRUX release...'
     fetch https://api.github.com/repos/nirucon/nirux/releases/latest "$WORK/latest.json"
     RELEASE=$(sed -n 's/.*"tag_name": *"v\([0-9.]*\)".*/\1/p' "$WORK/latest.json" | head -n 1)
+  else
+    release_missing_check "$RELEASE"
   fi
   say "Preparing NIRUX $RELEASE..."
   release_files nirux "$RELEASE" nirux manifest config.example.toml appearance.example.toml
