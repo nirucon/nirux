@@ -9,6 +9,9 @@ export HOME=${2:?missing test home}
 TEST_DISPLAY=${NIRUX_TEST_DISPLAY:-:97}
 export XDG_CONFIG_HOME=$HOME/.config XAUTHORITY=$HOME/.Xauthority DISPLAY=$TEST_DISPLAY
 export XDG_RUNTIME_DIR=$HOME/runtime
+# Never reach the session bus of the desktop this runs from (over SSH it is
+# inherited): the test session starts its own.
+unset DBUS_SESSION_BUS_ADDRESS || :
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
 export PATH=$BIN:$PATH
