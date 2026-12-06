@@ -2,6 +2,11 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.425 (2026-12-06)
+
+- NIRUGAME 0.3.2: the installer fetches the matching prebuilt binary
+  again (0.3.1 still installed 0.3.0).
+
 ## 0.12.424 (2026-12-06)
 
 - NIRUSEC 0.3.3 and NIRUGAME 0.3.1 now run on NIRUKIT 0.3.0, the shared
