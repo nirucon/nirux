@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.426 (2026-12-06)
+
+- NIRUFM 0.8.0, NIRUEDITVIEW 0.3.0, NIRUPRODRIVE 0.2.0, NIRUTODAY 0.2.0
+  and NIRUFLOW 1.1.0 are built on NIRUKIT 0.4.0: the same look, faster
+  first frames (NIRUTODAY 18 to 5 ms, NIRUEDITVIEW 20 to 8 ms,
+  NIRUPRODRIVE 46 to 29 ms) and less memory for NIRUTODAY and NIRUFLOW.
+- NIRUSCREENSAVER 0.19.1: the shared lock-screen code follows NIRULOCK
+  0.35.0; the -sid scenes show Title and Artist for tagged audio files.
+- nirux keyboard finds the session watcher over SSH (/run/user/UID), and
+  an update restarts the watcher into the new version, also over SSH,
+  without ever starting a second one.
+- NIRUX_SYSTEM_BROWSER=none ignores a Helium on PATH (used by the
+  tests).
+
 ## 0.12.425 (2026-12-06)
 
 - NIRUGAME 0.3.2: the installer fetches the matching prebuilt binary
