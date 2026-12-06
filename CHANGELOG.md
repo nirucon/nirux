@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.422 (2026-12-06)
+
+- NIRUWM 0.38.2: niruidle switches the display through DPMS itself
+  instead of starting xset, and each idle step (screensaver, lock,
+  display off) starts on time instead of up to five seconds late.
+- NIRUSHARE 0.4.1: transfers are accepted only from untagged Tailscale
+  nodes of your own user, identified by their tailnet names, and the
+  sending node is remembered; a device that reports another device's
+  hostname is refused.
+- The keyboard watcher no longer leaves a [nirux] <defunct> process
+  behind.
+- nirux update --release with a version that was cleaned up says so at
+  once and names the two releases that exist, instead of retrying
+  downloads.
+
 ## 0.12.421 (2026-12-06)
 
 - Release assets are downloaded once per update: the target apply reuses
