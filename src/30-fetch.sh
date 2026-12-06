@@ -128,6 +128,43 @@ local_release_file() {
   done
   return 1
 }
+# Release assets that are not programs (wallpapers, sounds, the NIRUDEMO music)
+# rarely change between releases. They are kept by checksum in a small cache,
+# so an update downloads one only when its content changed. A cached copy is
+# trusted exactly as much as a download: it must match the checksum list that
+# was just fetched from the release. Entries unused for 60 days are dropped.
+ASSET_CACHE=$STATE/cache/assets
+# Put DIR/FILE in place from the cache, or accept the copy already there.
+# Returns 1 when it still has to be downloaded.
+asset_cache_take() {
+  ac_expected=$(awk -v n="$2" '$2 == n {print $1}' "$1/SHA256SUMS")
+  [ "${#ac_expected}" = 64 ] || return 1
+  case "$ac_expected" in *[!0-9a-f]*) return 1 ;; esac
+  if [ -f "$1/$2" ] && [ "$(sha256sum "$1/$2" | cut -d ' ' -f1)" = "$ac_expected" ]; then
+    return 0
+  fi
+  [ -f "$ASSET_CACHE/$ac_expected" ] || return 1
+  if cp "$ASSET_CACHE/$ac_expected" "$1/$2" 2>/dev/null &&
+     [ "$(sha256sum "$1/$2" | cut -d ' ' -f1)" = "$ac_expected" ]; then
+    touch "$ASSET_CACHE/$ac_expected" 2>/dev/null || :
+    return 0
+  fi
+  rm -f "$1/$2" "$ASSET_CACHE/$ac_expected"
+  return 1
+}
+# Keep a verified download of DIR/FILE in the cache. Never fails the caller.
+asset_cache_keep() {
+  ak_sum=$(sha256sum "$1/$2" | cut -d ' ' -f1)
+  mkdir -p "$ASSET_CACHE" 2>/dev/null || return 0
+  if [ ! -f "$ASSET_CACHE/$ak_sum" ]; then
+    if cp "$1/$2" "$ASSET_CACHE/.$ak_sum.part" 2>/dev/null; then
+      mv -f "$ASSET_CACHE/.$ak_sum.part" "$ASSET_CACHE/$ak_sum" 2>/dev/null || rm -f "$ASSET_CACHE/.$ak_sum.part"
+    else
+      rm -f "$ASSET_CACHE/.$ak_sum.part"
+    fi
+  fi
+  find "$ASSET_CACHE" -type f -mtime +60 -delete 2>/dev/null || :
+}
 release_files() {
   download_repo=$1; download_version=$2; shift 2
   valid_version "$download_version" || die "invalid version: $download_version"
@@ -138,12 +175,18 @@ release_files() {
   download_said=0
   for download_file in "$@"; do
     local_release_file "$download_dir" "$download_file" && continue
+    case "$download_file" in
+      *.tar|*.tar.*) asset_cache_take "$download_dir" "$download_file" && continue ;;
+    esac
     if [ "$download_said" = 0 ]; then
       say "Downloading $download_repo $download_version..."
       download_said=1
     fi
     fetch "$download_base/$download_file" "$download_dir/$download_file"
     verify "$download_dir" "$download_file"
+    case "$download_file" in
+      *.tar|*.tar.*) asset_cache_keep "$download_dir" "$download_file" ;;
+    esac
   done
   [ "$download_said" = 1 ] || say "$download_repo $download_version is already on this computer."
 }
@@ -153,9 +196,13 @@ release_optional_file() {
   [ -f "$download_dir/SHA256SUMS" ] || return 0
   awk -v n="$download_file" '$2 == n {found = 1} END {exit !found}' \
     "$download_dir/SHA256SUMS" || return 0
+  # The target apply runs this again in the staging directory; a file staged
+  # there, or one with the same content in the cache, is not downloaded again.
+  asset_cache_take "$download_dir" "$download_file" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   fetch "$download_base/$download_file" "$download_dir/$download_file"
   verify "$download_dir" "$download_file"
+  asset_cache_keep "$download_dir" "$download_file"
 }
 
 # ── Managed Helium browser ──────────────────────────────────────────────────

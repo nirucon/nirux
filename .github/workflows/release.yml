@@ -8,25 +8,24 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
-      - name: Shellcheck release scripts
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sh tools/build.sh --check
-          sh -n nirux
-          sh -n terminal/nirux-theme-hook
-          for script in tests/*.sh; do sh -n "$script"; done
-          shellcheck -S warning -s sh nirux tests/integration.sh tests/display-manager.sh tests/runtime-state.sh tests/config-smoke.sh tests/startx-smoke.sh tests/release-smoke.sh tests/browser-smoke.sh tests/manual.sh tests/checkup.sh tests/autoupdate.sh tests/keyboard.sh tests/extras-prebuilt.sh checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep tools/manual-gen.sh terminal/nirux-theme-hook
-      - run: python3 tests/terminal-theme.py
-      - run: sh tests/integration.sh
-      - run: sh tests/extras-prebuilt.sh
-      - name: Manual is current (generated sections, commands, links)
-        run: sh tests/manual.sh
+          # The full test suite runs in CI; a release is cut only from a
+          # commit it passed on (nirurel waits for it before tagging).
+          gh run list -R "$GITHUB_REPOSITORY" -w ci.yml --commit "$GITHUB_SHA" \
+            --json conclusion --jq '.[].conclusion' | grep -qx success || {
+            echo "CI has not passed on $GITHUB_SHA"; exit 1;
+          }
+      - name: nirux is built from src/
+        run: sh tools/build.sh --check && sh -n nirux
       - name: Verify release identity
         run: |
           test "$(./nirux --version | awk '{print $2}')" = "${GITHUB_REF_NAME#v}"

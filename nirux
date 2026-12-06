@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.12.420
+VERSION=0.12.421
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -3235,6 +3235,43 @@ local_release_file() {
   done
   return 1
 }
+# Release assets that are not programs (wallpapers, sounds, the NIRUDEMO music)
+# rarely change between releases. They are kept by checksum in a small cache,
+# so an update downloads one only when its content changed. A cached copy is
+# trusted exactly as much as a download: it must match the checksum list that
+# was just fetched from the release. Entries unused for 60 days are dropped.
+ASSET_CACHE=$STATE/cache/assets
+# Put DIR/FILE in place from the cache, or accept the copy already there.
+# Returns 1 when it still has to be downloaded.
+asset_cache_take() {
+  ac_expected=$(awk -v n="$2" '$2 == n {print $1}' "$1/SHA256SUMS")
+  [ "${#ac_expected}" = 64 ] || return 1
+  case "$ac_expected" in *[!0-9a-f]*) return 1 ;; esac
+  if [ -f "$1/$2" ] && [ "$(sha256sum "$1/$2" | cut -d ' ' -f1)" = "$ac_expected" ]; then
+    return 0
+  fi
+  [ -f "$ASSET_CACHE/$ac_expected" ] || return 1
+  if cp "$ASSET_CACHE/$ac_expected" "$1/$2" 2>/dev/null &&
+     [ "$(sha256sum "$1/$2" | cut -d ' ' -f1)" = "$ac_expected" ]; then
+    touch "$ASSET_CACHE/$ac_expected" 2>/dev/null || :
+    return 0
+  fi
+  rm -f "$1/$2" "$ASSET_CACHE/$ac_expected"
+  return 1
+}
+# Keep a verified download of DIR/FILE in the cache. Never fails the caller.
+asset_cache_keep() {
+  ak_sum=$(sha256sum "$1/$2" | cut -d ' ' -f1)
+  mkdir -p "$ASSET_CACHE" 2>/dev/null || return 0
+  if [ ! -f "$ASSET_CACHE/$ak_sum" ]; then
+    if cp "$1/$2" "$ASSET_CACHE/.$ak_sum.part" 2>/dev/null; then
+      mv -f "$ASSET_CACHE/.$ak_sum.part" "$ASSET_CACHE/$ak_sum" 2>/dev/null || rm -f "$ASSET_CACHE/.$ak_sum.part"
+    else
+      rm -f "$ASSET_CACHE/.$ak_sum.part"
+    fi
+  fi
+  find "$ASSET_CACHE" -type f -mtime +60 -delete 2>/dev/null || :
+}
 release_files() {
   download_repo=$1; download_version=$2; shift 2
   valid_version "$download_version" || die "invalid version: $download_version"
@@ -3245,12 +3282,18 @@ release_files() {
   download_said=0
   for download_file in "$@"; do
     local_release_file "$download_dir" "$download_file" && continue
+    case "$download_file" in
+      *.tar|*.tar.*) asset_cache_take "$download_dir" "$download_file" && continue ;;
+    esac
     if [ "$download_said" = 0 ]; then
       say "Downloading $download_repo $download_version..."
       download_said=1
     fi
     fetch "$download_base/$download_file" "$download_dir/$download_file"
     verify "$download_dir" "$download_file"
+    case "$download_file" in
+      *.tar|*.tar.*) asset_cache_keep "$download_dir" "$download_file" ;;
+    esac
   done
   [ "$download_said" = 1 ] || say "$download_repo $download_version is already on this computer."
 }
@@ -3260,9 +3303,13 @@ release_optional_file() {
   [ -f "$download_dir/SHA256SUMS" ] || return 0
   awk -v n="$download_file" '$2 == n {found = 1} END {exit !found}' \
     "$download_dir/SHA256SUMS" || return 0
+  # The target apply runs this again in the staging directory; a file staged
+  # there, or one with the same content in the cache, is not downloaded again.
+  asset_cache_take "$download_dir" "$download_file" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   fetch "$download_base/$download_file" "$download_dir/$download_file"
   verify "$download_dir" "$download_file"
+  asset_cache_keep "$download_dir" "$download_file"
 }
 
 # ── Managed Helium browser ──────────────────────────────────────────────────
@@ -3599,7 +3646,7 @@ nirutoday nirutoday 0.1.1 04e795ef4e4098fd7f6eb6fe6fa3c723cd2f928449c5c6880fd504
 nirusid nirusid 0.1.1 437b1b257dcfcdfe2ea64ffd96c8cca8b17d340114ef9ee19a0845139b92b940
 nirusys nirusys 0.1.1 871b8497f5d5f4887d5cbd2bc0cc504bb4ac96e9fcdc1246028322e8f5efea37 eb764a7cc5da694ba9cec110ad0c4d8a31b0b35bfee636b7e61845be12e1c5a6
 nirusettings nirusettings 0.4.1 29ebe55b0024891405b335ecadba405ece6037772e17aff9979a2306ffd6a216 04669e63dec3d750b0001536ad09a03be97d2427e3a06cc0cb93353283983a04
-nirustore nirustore 0.1.1 17b371a09875605e2336d7a24da9a92824568222eb56b472d08049418a60bfef 5c4b255f5abd0c4b8fb83300f8a76c5dae25cfbae7487c3f1782465dd08a390c
+nirustore nirustore 0.1.2 c93c9ee161e8624556a0a1bd5f37111dd54a158d78d100ca8896a3e3fdac566c ef0e48f74d010ba1781fa81afde52488b428dccf47eefaad89becfb8dfc8813c
 nirux-thegame nirux-thegame 0.3.1 20c24f6793d26c7ed9baf21e19fef2477b2cfbcbcb95f6f348c64036b9077229 90c155c9a19e07a571f0aa042869dd469246e06237162629768297b0f52837b1
 nirux-ii nirux-ii 0.2.1 15b0709c6b3387de3027a3a33c41e9daac1e08dbc09eaae688ac6021532e8af6 b7df4875379502bcaf9484c1d0b23b2d6f48801f522bf5c3a68871054a35b2ee
 nirux-iii nirux-iii 0.1.1 3553db74b0ad28f185244c642af7e789b12c652912ef2f21f16df7143da0506a 7354a44c0c0e341b56365cfbee1f76f69147d26d074f4a164304fcee213b43cd
@@ -8379,6 +8426,9 @@ boot_command() {
 
 # uninstall: the plain boot comes back with the rest of the system.
 boot_look_remove() {
+  # Like the install, never from a test system root: the boot look lives in
+  # the real /usr/local and /boot, which a test must not touch.
+  [ "${NIRUX_TEST_AS_ROOT:-0}" != 1 ] && [ -z "${ROOT:-}" ] || return 0
   [ -x "$BOOT_SPLASH_SYSTEM" ] || return 0
   as_root "$BOOT_SPLASH_SYSTEM" remove || say 'nirux: nirusplash remove failed; run it by hand' >&2
   as_root rm -f "$BOOT_SPLASH_SYSTEM"
@@ -8480,6 +8530,8 @@ sleep_command() {
 
 # uninstall: plain suspend comes back with the rest of the system.
 sleep_remove() {
+  # Never from a test system root: the sleep setup lives in the real system.
+  [ "${NIRUX_TEST_AS_ROOT:-0}" != 1 ] && [ -z "${ROOT:-}" ] || return 0
   [ -x "$SLEEP_SYSTEM" ] || return 0
   if [ -f "$SLEEP_STATE" ]; then
     as_root "$SLEEP_SYSTEM" remove || say 'nirux: nirusleep remove failed; run it by hand' >&2

@@ -95,6 +95,8 @@ sleep_command() {
 
 # uninstall: plain suspend comes back with the rest of the system.
 sleep_remove() {
+  # Never from a test system root: the sleep setup lives in the real system.
+  [ "${NIRUX_TEST_AS_ROOT:-0}" != 1 ] && [ -z "${ROOT:-}" ] || return 0
   [ -x "$SLEEP_SYSTEM" ] || return 0
   if [ -f "$SLEEP_STATE" ]; then
     as_root "$SLEEP_SYSTEM" remove || say 'nirux: nirusleep remove failed; run it by hand' >&2

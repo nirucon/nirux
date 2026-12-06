@@ -94,6 +94,9 @@ boot_command() {
 
 # uninstall: the plain boot comes back with the rest of the system.
 boot_look_remove() {
+  # Like the install, never from a test system root: the boot look lives in
+  # the real /usr/local and /boot, which a test must not touch.
+  [ "${NIRUX_TEST_AS_ROOT:-0}" != 1 ] && [ -z "${ROOT:-}" ] || return 0
   [ -x "$BOOT_SPLASH_SYSTEM" ] || return 0
   as_root "$BOOT_SPLASH_SYSTEM" remove || say 'nirux: nirusplash remove failed; run it by hand' >&2
   as_root rm -f "$BOOT_SPLASH_SYSTEM"

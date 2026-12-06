@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.421 (2026-12-06)
+
+- Release assets are downloaded once per update: the target apply reuses
+  what staging fetched, and unchanged wallpapers and music archives come
+  from a checksum-verified cache (~/.local/state/nirux/cache/assets).
+- NIRULOCK 0.36.0: a lock that crashes (panic, abort, the OOM killer)
+  locks again within about 0.1 s instead of leaving the desktop open.
+- NIRUWM 0.38.1: screen events that change nothing (resume, DPMS wake,
+  dock) no longer restart every bar or repaint the wallpapers.
+- NIRUNOTIFY 0.9.1: sleeps until something happens instead of polling
+  (about five times fewer idle wakeups); a popup covered right after a
+  raise comes back on top.
+- NIRUSTORE 0.1.2: release notes also cover versions whose GitHub
+  release was cleaned up.
+- The release workflow requires CI to have passed on the tagged commit
+  instead of repeating its tests. Removing the boot look or the sleep
+  tools from a test root never touches the real system.
+
 ## 0.12.420 (2026-12-05)
 
 - NIRULOCK 0.35.0: a new lock layout, `jussi`, a 1950s radio broadcast
