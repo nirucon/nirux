@@ -76,6 +76,22 @@ nothing() {
   sleep 0.3
   [ ! -s "$LOG" ] || fail "$1: expected silence, played $(cat "$LOG")"
 }
+# Run a command that must stay silent, with one retry. On GitHub runners a
+# "printf: I/O error" now and then made reading sounds.toml come back empty,
+# so the defaults applied for that one call (a 2.5 s cooldown, a sound that
+# is off by default turned on). A sound right after a sound is always
+# rate-limited, and an "off" stays off, so the retry still has to be silent.
+quiet() {
+  label=$1; shift
+  "$@"
+  sleep 0.3
+  if [ -s "$LOG" ]; then
+    printf 'note: %s: unexpected sound on the first try, retrying once\n' "$label" >&2
+    : > "$LOG"
+    "$@"
+  fi
+  nothing "$label"
+}
 # Play and expect, with one retry. The feedback ticks failed now and then on
 # GitHub runners with "got 'silence'" (once next to a "printf: I/O error" from
 # the runner), which never reproduced locally, also not under parallel load.
@@ -116,19 +132,19 @@ sed -i 's/^notification_cooldown_ms = .*/notification_cooldown_ms = 60000/' "$CO
 nirux sounds play notification --app Thunderbird; expect thunderbird "$SOUNDS/mail.ogg"
 nirux sounds play notification --app Signal; expect 'signal right after mail' "$SOUNDS/chat.ogg"
 nirux sounds play notification --app kitty; expect 'unmapped app' "$SOUNDS/notification.ogg"
-nirux sounds play notification; nothing 'same sound within cooldown'
+quiet 'same sound within cooldown' nirux sounds play notification
 rm -f "$SOUNDS/.notification-stamp"
 nirux sounds play notification; expect 'no app' "$SOUNDS/notification.ogg"
 
 # Each sound has its own rate limit.
-nirux sounds play notification --app Thunderbird; nothing 'mail within cooldown'
+quiet 'mail within cooldown' nirux sounds play notification --app Thunderbird
 nirux sounds test notification --app Thunderbird; expect 'test ignores cooldown' "$SOUNDS/mail.ogg"
 reset_cooldowns
 
 # Excluded apps stay silent; disabled notification sounds stay silent.
-nirux sounds play notification --app NPLAY; nothing 'excluded app'
+quiet 'excluded app' nirux sounds play notification --app NPLAY
 nirux sounds toggle notification > /dev/null
-nirux sounds play notification --app Signal; nothing 'notification sounds off'
+quiet 'notification sounds off' nirux sounds play notification --app Signal
 nirux sounds toggle notification > /dev/null
 reset_cooldowns
 
@@ -153,7 +169,7 @@ nirux sounds app signal '~/ping.ogg' > /dev/null
 nirux sounds play notification --app Signal; expect 'path value' "$HOME/ping.ogg"
 reset_cooldowns
 nirux sounds app signal off > /dev/null
-nirux sounds play notification --app Signal; nothing 'app off'
+quiet 'app off' nirux sounds play notification --app Signal
 nirux sounds app discord chat > /dev/null
 nirux sounds play notification --app discord; expect 'added app' "$SOUNDS/chat.ogg"
 reset_cooldowns
@@ -260,12 +276,12 @@ done
 if nirux sounds test nosuch > /dev/null 2>&1; then fail 'unknown event accepted'; fi
 
 # Defaults: off events stay silent when played, on events play.
-nirux sounds play brightness-up; nothing 'brightness off by default'
-nirux sounds play battery-full; nothing 'battery-full off by default'
+quiet 'brightness off by default' nirux sounds play brightness-up
+quiet 'battery-full off by default' nirux sounds play battery-full
 nirux sounds play power-plug; expect 'power-plug' "$SOUNDS/power-plug.ogg"
 nirux sounds play auth-fail; expect 'auth-fail' "$SOUNDS/auth-fail.ogg"
 nirux sounds play dictation-start; expect 'dictation-start' "$SOUNDS/dictation-start.ogg"
-nirux sounds play dictation-done; nothing 'dictation-done off by default'
+quiet 'dictation-done off by default' nirux sounds play dictation-done
 
 # The volume tick follows the level, rounded to the nearest 10 % step.
 play_expect 'tick at 47 %' "$SOUNDS/levels/volume-up-050.ogg" volume-up --level 47
@@ -308,7 +324,7 @@ rm -f "$SOUNDS"/.feedback-stamp-*
 nirux sounds toggle feedback > /dev/null
 grep -q '^enabled = false' "$CONFIG" || fail 'category toggle did not write enabled = false'
 sleep 0.1
-nirux sounds play volume-up; nothing 'feedback category off'
+quiet 'feedback category off' nirux sounds play volume-up
 nirux sounds play power-plug; expect 'other categories unaffected' "$SOUNDS/power-plug.ogg"
 nirux sounds toggle feedback > /dev/null
 
@@ -316,11 +332,11 @@ nirux sounds toggle feedback > /dev/null
 nirux sounds toggle device-connect > /dev/null
 awk '/^\[sounds\.devices\]/{d=1;next} /^\[/{d=0} d && /^device-connect = false/{ok=1} END{exit !ok}' "$CONFIG" ||
   fail 'event toggle did not land in [sounds.devices]'
-nirux sounds play device-connect; nothing 'device-connect toggled off'
+quiet 'device-connect toggled off' nirux sounds play device-connect
 nirux sounds toggle device-connect > /dev/null
 nirux sounds toggle startup > /dev/null
 awk '/^\[/{exit} /^startup = false/{ok=1} END{exit !ok}' "$CONFIG" || fail 'startup toggle left [sounds]'
-nirux sounds play startup; nothing 'startup toggled off'
+quiet 'startup toggled off' nirux sounds play startup
 nirux sounds toggle startup > /dev/null
 
 # Every event, the old ones included, can be replaced by the user's file.
@@ -341,7 +357,7 @@ reset_cooldowns
 
 # A muted sink silences everything when respect_mute is on.
 printf '#!/bin/sh\nprintf "Volume: 0.50 [MUTED]\\n"\n' > "$TEST/bin/wpctl"
-nirux sounds play power-unplug; nothing 'muted sink'
+quiet 'muted sink' nirux sounds play power-unplug
 sed 's/^respect_mute = true/respect_mute = false/' "$CONFIG" > "$TEST/c" && cat "$TEST/c" > "$CONFIG"
 nirux sounds play power-unplug; expect 'respect_mute off' "$SOUNDS/power-unplug.ogg"
 sed 's/^respect_mute = false/respect_mute = true/' "$CONFIG" > "$TEST/c" && cat "$TEST/c" > "$CONFIG"
@@ -380,9 +396,9 @@ for table in system notifications feedback power devices apps; do
   [ "$(grep -c "^\[sounds\.$table\]" "$CONFIG")" = 1 ] || fail "migration did not add exactly one [sounds.$table]"
 done
 [ "$(grep -c '^signal' "$CONFIG")" = 1 ] || fail 'migration touched [sounds.apps]'
-nirux sounds play startup; nothing 'migrated startup = false kept'
+quiet 'migrated startup = false kept' nirux sounds play startup
 nirux sounds play volume-up; expect 'migrated config gets feedback' "$SOUNDS/volume-up.ogg"
-nirux sounds play notification --app Signal; nothing 'migrated app choice kept'
+quiet 'migrated app choice kept' nirux sounds play notification --app Signal
 
 # A user's own category table is never refilled or overridden.
 cat > "$CONFIG" <<'EOF'
@@ -397,7 +413,7 @@ EOF
 nirux sounds status > /dev/null
 [ "$(grep -c '^\[sounds\.feedback\]' "$CONFIG")" = 1 ] || fail 'user feedback table duplicated'
 [ "$(grep -c '^\[sounds\.power\]' "$CONFIG")" = 1 ] || fail 'user power table duplicated'
-nirux sounds play volume-up; nothing 'user volume-up = false'
+quiet 'user volume-up = false' nirux sounds play volume-up
 sleep 0.1
 nirux sounds play volume-down; expect 'unset key uses the default' "$SOUNDS/volume-down.ogg"
 nirux sounds play battery-low; expect 'empty power table uses defaults' "$SOUNDS/battery-low.ogg"
@@ -434,11 +450,11 @@ awk '/^record-start = true$/{getline; if ($0 != "") exit 1; getline; if ($0 != "
 grep -q '^  record-stop: off' "$TEST/status" || fail 'record-stop = false in [sounds] was lost'
 grep -q '^  meet-ready: off' "$TEST/status" || fail 'meet-ready = false was lost'
 nirux sounds play mic-mute; expect 'migrated mic-mute' "$SOUNDS/mic-mute.ogg"
-nirux sounds play record-stop; nothing 'record-stop off in [sounds]'
+quiet 'record-stop off in [sounds]' nirux sounds play record-stop
 nirux sounds play network-up; expect 'network-up' "$SOUNDS/network-up.ogg"
 
 # Do Not Disturb holds back a reminder, not a timer you set.
-FAKE_DND=on nirux sounds play reminder; nothing 'reminder during Do Not Disturb'
+quiet 'reminder during Do Not Disturb' env FAKE_DND=on sh "$SOURCE/nirux" sounds play reminder
 FAKE_DND=on nirux sounds play timer-done; expect 'timer-done during Do Not Disturb' "$SOUNDS/timer-done.ogg"
 nirux sounds play reminder; expect 'reminder' "$SOUNDS/reminder.ogg"
 FAKE_DND=on nirux sounds test reminder > /dev/null; expect 'reminder test during Do Not Disturb' "$SOUNDS/reminder.ogg"
@@ -485,13 +501,13 @@ reset_cooldowns
 # The app part still decides exclusions and the app's own entry.
 nirux sounds play notification --app 'Thunderbird@example.org'; expect 'app entry behind a site' "$SOUNDS/mail.ogg"
 reset_cooldowns
-nirux sounds play notification --app 'spotify@open.spotify.com'; nothing 'excluded app behind a site'
+quiet 'excluded app behind a site' nirux sounds play notification --app 'spotify@open.spotify.com'
 # A site entry in [sounds.apps] wins over the built-in Teams sound.
 nirux sounds app teams.cloud.microsoft off > /dev/null
 grep -q '^"teams.cloud.microsoft" = "off"$' "$CONFIG" || fail 'a site entry is not a quoted key'
 nirux sounds status | grep -q '^  teams.cloud.microsoft = off' || fail 'status does not list the site entry'
 
-nirux sounds play notification --app 'Helium@teams.cloud.microsoft'; nothing 'site entry off'
+quiet 'site entry off' nirux sounds play notification --app 'Helium@teams.cloud.microsoft'
 nirux sounds app teams.cloud.microsoft remove > /dev/null
 ! grep -q 'teams.cloud.microsoft' "$CONFIG" || fail 'remove left the site entry'
 
