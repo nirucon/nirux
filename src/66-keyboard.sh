@@ -109,6 +109,7 @@ import socket
 import struct
 import subprocess
 import sys
+import threading
 import time
 
 
@@ -116,7 +117,8 @@ def reap_inherited():
     """dash writes a long here-document from a child process. `exec python3`
     makes that child ours, and nothing else waits for it: without this it
     stays a `[nirux] <defunct>` for as long as the watcher runs. Nothing has
-    been started yet, so every child now is that writer."""
+    been started yet, so every child now came with the exec: one that has
+    not ended yet is waited for in the background, never at startup."""
     try:
         with open('/proc/self/task/%d/children' % os.getpid()) as f:
             pids = [int(p) for p in f.read().split()]
@@ -124,9 +126,17 @@ def reap_inherited():
         return
     for pid in pids:
         try:
-            os.waitpid(pid, 0)
+            if os.waitpid(pid, os.WNOHANG)[0] == 0:
+                threading.Thread(target=reap_later, args=(pid,), daemon=True).start()
         except ChildProcessError:
             pass
+
+
+def reap_later(pid):
+    try:
+        os.waitpid(pid, 0)
+    except ChildProcessError:
+        pass
 
 
 reap_inherited()
