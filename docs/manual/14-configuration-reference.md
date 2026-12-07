@@ -88,12 +88,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.12.430 `keyboard.example.toml` |
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.12.430 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.12.430 `login.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.36.0 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.24.0 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.10.0 `config.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.37.0 `weather.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.25.0 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.11.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.37.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.20.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.38.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.21.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -158,6 +158,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[brightness]` | `device` | `""` | Empty uses brightnessctl's default device; step is the up/down percentage. |
 | `[brightness]` | `step` | `5` |  |
 | `[battery]` | `charge_limit` | `80` | Stop charging at this percentage, which is kinder to the battery when the laptop is mostly plugged in. |
+| `[battery]` | `frugal` | `true` (commented example) | Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling, the screensaver and lock screen stay still, and the compositor sto... |
 | `[monitors]` | `workspaces` | `10` |  |
 | `[monitors]` | `master_ratios` | `[0.55, 0.65, 0.45]` (commented example) | Per-workspace tiling state written by NIRUWM after Super+H/L or Super+I/D: |
 | `[monitors]` | `nmasters` | `[1, 2, 1]` (commented example) |  |
@@ -468,6 +469,10 @@ step = 5
 # `niructl battery status` tells. `niructl battery full` charges to 100 % once,
 # until the next login.
 charge_limit = 80
+# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling, the
+# screensaver and lock screen stay still, and the compositor stops; all of it
+# returns on AC. `niructl frugal` shows the state. On by default on a laptop.
+# frugal = true
 
 # ── Monitors ────────────────────────────────────────────────────────────────
 # Automatic by default: every connected screen gets its own ten workspaces,

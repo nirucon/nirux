@@ -173,7 +173,7 @@ niructl keys --markdown        # the keys in effect, as Markdown
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.39.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.40.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -205,6 +205,8 @@ without arguments to print it.
 - `niructl brightness up|down|set N|status`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
 - `niructl compositor on|off|toggle|status`
+- `niructl session [run] [--quiet] [--no-sleep-lock] [--only PARTS]|status`
+- `niructl frugal [status]`
 - `niructl timing show|set KEY MINUTES`
 - `niructl wallpaper list|status|apply [--json]|set PATH|mode VALUE|rotation MINUTES|scale VALUE|follow-theme on|off|style art|signature|toggle`
 - `niructl wallpaper output list|set NAME KEY VALUE|reset NAME`
