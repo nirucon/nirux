@@ -299,6 +299,8 @@ The picture must be a PNG, and it appears at the next start of the login screen.
 
 NIRU Login, the NIRUX login screen, comes in five looks. All of them have the same fields, keys and messages: the username, the password with the keyboard layout in its placeholder, the layout switch (F2 or Ctrl+Space), Power off and Restart behind a confirmation, the Caps Lock warning, and Tab to move between them. Every look works with the keyboard alone.
 
+`F1` shows the keys of the login screen; `Esc`, `F1` or a click outside closes the list, and keys pressed while it is up do nothing. The standard keys of the NIRUX apps do not apply here: `?` and `/` type into the field, `Esc` clears the password (or cancels an extra question) and `Ctrl+Q` and `Ctrl+W` do nothing, since the login screen cannot be quit. The login screen follows the suite's HiDPI scale (`NIRU_UI_SCALE`, `ui_scale`, `Xft.dpi`).
+
 | Look | What it shows |
 |---|---|
 | `ascii` (default) | The NIRUX banner typed out in `#` characters above the clock and the form, like the lock screen and the screensaver |

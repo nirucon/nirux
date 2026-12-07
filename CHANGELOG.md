@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p5-kit2)
+
+- Manual: the suite's key standard (`?`/`F1` help, `Esc`, `Ctrl+Q`/`Ctrl+W`,
+  `/`/`Ctrl+F` where there is a search) in NIRUSID, NIRUSEC, NIRUGAME,
+  niruprodrive, NIRUTODAY, NIRUFLOW, the NIRUDICTATE panel and NIRU Login
+  (F1 only; the login screen keeps its typing keys), NIRUKIT 0.6.0.
+
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR

@@ -314,6 +314,8 @@ The command line prints JSON, so it pipes into `jq`. Rules are disabled by defau
 - Configuration: `~/.config/niruflow/config.json`
 - History and quarantine: `~/.local/state/niruflow/` (quarantine kept 30 days by default)
 
+Keys in the window: `?` or `F1` shows every key (in a text field `?` types, `F1` always works). `/` or `Ctrl+F` goes to the page's filter field, also from a table. `Ctrl+Q` or `Ctrl+W` closes NIRUFLOW. `Esc` closes the menu, then the dialog, then leaves a field or table. The other keys are unchanged: `Ctrl+1` to `Ctrl+9` and `Alt+1` to `Alt+9` switch pages, `Ctrl+PgUp`/`Ctrl+PgDn` the page before or after, `F5` refreshes, `Tab`/`Shift+Tab` move between fields, `Menu` or `Shift+F10` opens the storage menu, and `Ctrl+H` shows hidden folders in a folder choice.
+
 Full documentation: [github.com/nirucon/niruflow](https://github.com/nirucon/niruflow).
 
 ## NIRUSEC: firewall and security overview
@@ -328,7 +330,7 @@ nirusec --status                # the last check, from the shared cache
 nirusec --profile-rules soft    # the exact UFW rules of a profile
 ```
 
-- **Keys:** `Ctrl+1` to `Ctrl+7` switch views, `Tab` moves between controls, `F5` checks again.
+- **Keys:** `Ctrl+1` to `Ctrl+7` switch views, `Tab` moves between controls, `F5` or `Ctrl+R` checks again. `?` or `F1` shows every key (in a text field `?` types, `F1` always works). `Esc` closes the help, an open list or a confirmation, or leaves a text field; it never quits. `Ctrl+Q` or `Ctrl+W` quits. NIRUSEC has nothing to search, so `/` and `Ctrl+F` do nothing.
 - **Profiles:** Soft (home and office), Medium (public Wi-Fi), Hard (Tailscale only), Gaming and Off. **Preview** shows the exact UFW commands and warns when a change would cut the SSH session you are using.
 - **Safe undo:** any change that could cut access is tried for 120 seconds. Press **Keep**, or the previous settings return by themselves, even if NIRUSEC crashes or you log out.
 - **Passwords:** the window runs as you; changes go through a small PolicyKit helper and ask for the administrator password every time.
@@ -360,7 +362,7 @@ nirugame --music-status
 
 It finds ROMs in `~/Games/roms`, `~/Games/ROMs`, `~/ROMs`, `~/roms`, system folders in `~/Games` such as `PS1`, RetroArch's file browser folder, the folders of your playlists and `[roms] dirs` in `~/.config/nirugame/config.toml`. The system comes from the extension or the folder name (a `.zip` in `snes/` is a SNES game), and each game starts with an installed libretro core (`retroarch -L CORE ROM`, or the Flatpak). Choose a core per system under `[cores]` (`snes = "snes9x"`) or a stand-alone emulator under `[emulators]` (`c64 = "x64sc"`; `Shift+Enter` then uses RetroArch). A game without a core is greyed out with the core to install. The list is kept in `~/.cache/nirugame/roms.json`, so the window opens with the library at once; `F5` scans again.
 
-The window has tabs for All, Favourites, Recent, Steam, RetroArch, Native, each system (with its count) and Music, RetroArch box art where you have it and a details pane. Arrows move, `Enter` launches, `/` searches, `Tab` switches tabs, `F` marks a favourite, `G` switches between list and grid, `Esc` closes.
+The window has tabs for All, Favourites, Recent, Steam, RetroArch, Native, each system (with its count) and Music, RetroArch box art where you have it and a details pane. Arrows move, `Enter` launches (`Shift+Enter` with the other launcher), `/` or `Ctrl+F` searches, `Tab`/`Shift+Tab` switch tabs, `F` marks a favourite, `G` switches between list and grid and `F5` scans again. `?` or `F1` shows every key (in the search field `?` types). `Esc` leaves the search field, then clears the search, then closes the window; `Ctrl+Q` or `Ctrl+W` quits.
 
 **SID music:** put your own `.sid` files in `~/.local/share/nirugame/music/` and pick a track (or **Off**) in the Music tab; it plays in the background with `sidplayfp`. `N` or **Open in NIRUSID** hands the track to [NIRUSID](#nirusid-sid-music-player), the full SID player.
 
@@ -408,6 +410,8 @@ The installer starts the background service in your session, and the NIRUX sessi
 | `Super+Alt+Space` | Voice command: the same trigger, and what you say controls NIRUX (see below) |
 
 NIRUDICTATE listens for its shortcuts itself; they are not NIRUWM bindings, but they appear in the cheat sheet (`Super+/`; on Swedish and similar layouts `/` is `Shift+7`). The bar's `dictation` module shows a red dot while recording (`● AI` in agent mode).
+
+In the control panel `?` or `F1` shows the panel's keys (in a text field `?` types, and while a shortcut is being recorded every key goes to the recorder). `Esc` closes the top layer: a drop-down list, a text field, or the question to delete a model or clear the history. `Ctrl+Q` or `Ctrl+W` closes the panel, `PgUp`/`PgDn` scroll.
 
 ```sh
 nirudictate toggle               # start or stop a dictation
@@ -530,6 +534,8 @@ niruprodrive backup                  # back up now
   and which process sent the signal, is written to
   `~/.local/state/niruprodrive/service.log`.
 
+Keys in the window: `?` or `F1` shows every key (in the folder field `?` types). `1`, `2`, `3`, `Tab` and `Shift+Tab` switch tabs. `Esc` closes the help or a question, then stops what runs, then closes the window. `Ctrl+W` closes the window (niruprodrive stays in the tray), `Ctrl+Q` quits and `Ctrl+O` signs out. There is nothing to search, so `/` and `Ctrl+F` do not find.
+
 niruprodrive can only list, upload, download, make folders and add or remove
 links: there is no command in it that trashes, deletes, moves or replaces
 anything in the Drive.
@@ -565,6 +571,8 @@ nirutoday --print          # today as text, for a terminal
   today's events from the calendars NIRUBAR reads.
 - **106 Traffic** is off until you add a free Trafikverket key.
 
+Keys: `?` or `F1` shows every key (`Esc`, `?`, `F1`, `q` or a click outside closes the list). `Esc` closes the list, else quits; `q`, `Ctrl+Q` and `Ctrl+W` quit. `R` or `F5` refreshes, `Up`/`Down` or `J`/`K` choose a story, `PgUp`/`PgDn`/`Home`/`End` scroll, `+`/`-`/`0` change the size, `1` to `6` jump down the page and `F` or `F11` toggles full screen. NIRUTODAY has nothing to search, so `/` and `Ctrl+F` do not find.
+
 Dates and times are written the Swedish way (tisdag 24 november, v. 48,
 24-hour clock). Settings: `~/.config/nirutoday/config.toml`, written with
 the defaults at the first start: the place, county, nearby places, the news
@@ -592,7 +600,7 @@ Put your SID files, or the whole HVSC, in `~/Music/SID` (or choose another folde
 - **Find:** `/` searches every title, author, year and path; `Tab` switches between Library, Search, Playlist, Favourites, History, NIRUX music and your saved playlists; `o` sorts.
 - **The chip:** `1` to `9` mute single voices, `0` turns them all on, `m` switches the chip model (6581/8580) and `t` the clock (PAL/NTSC).
 - **Keep:** `a` adds to the playlist, `f` marks a favourite, `Ctrl+S` saves the playlist under a name. `e` exports the subtune to WAV and `E` to FLAC (with `flac` or `ffmpeg`), in `~/Music/NIRUSID`.
-- `?` shows every key. NIRUBAR's media module and the media keys control NIRUSID through MPRIS.
+- `?` or `F1` shows every key (in the search and in a name prompt `?` types; `F1` always works). `Esc` closes the settings, a prompt or the search; `q`, `Ctrl+Q` or `Ctrl+W` quits; `/` or `Ctrl+F` searches. NIRUBAR's media module and the media keys control NIRUSID through MPRIS.
 
 Settings are in `~/.config/nirusid/config.toml`; playlists, favourites and history are in `~/.local/share/nirusid`.
 
