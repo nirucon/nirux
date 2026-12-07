@@ -2,55 +2,6 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## 0.12.427 (2026-12-07)
-
-- Apps update and roll back with NIRUX: 18 GUI apps and extras are now
-  part of the program generations (program, desktop entry, icon and data
-  switch together; nirux rollback takes them back; status and doctor
-  check them). Pins live in the manifest. NIRUSID, the REAPER suite,
-  NIRUX audio, NIRUDICTATE and NIRUPRODRIVE keep their own installers.
-  The first update moves installed extras into the generation and keeps
-  the old files under ~/.local/share/nirux/legacy-apps/ for rollback.
-  NIRUSEC and NIRUREMOTE install system files, so this update asks for
-  sudo once (the nightly update waits). Dropped installer steps: the
-  NIRUSEC cache warm-up, the NIRUNOTE hunspell download, the cleanup of
-  old Python programs.
-- Much smaller updates: archives are reproducible so the asset cache
-  hits, the login wallpaper is no longer shipped twice, and programs
-  come as zstd copies or zstd deltas against the installed version
-  (0.12.425 to 0.12.426 measured 42.8 MB before, 0.94 MB now). NIRUSYS,
-  NIRUSETTINGS, NIRUSTORE, the four games and NIRUX REAPERTHEME now come
-  as separate files with a checksum list. minisign and zstd are
-  installed with NIRUX.
-- Signed releases: every release's checksum list is signed with the
-  NIRUX key (minisign). A missing signature only warns in this release;
-  an invalid signature, another key or another release is always
-  refused.
-- nirux handoff HOST (NIRULINK 0.2.0, new core component; NIRUWM
-  0.39.0): another NIRUX machine's windows and workspaces open here as
-  they were, with the song and queue (NPLAY 2.1, NIRUAMP 0.8), the
-  terminal folder and live tmux sessions over SSH (NIRUTERM 0.4), the
-  open note (NIRUNOTE 1.1), the clipboard through a secret filter, the
-  files the programs name (up to 200 MB, --max-size; never overwritten)
-  and Helium's windows and tabs. Restart Helium once after this update
-  so it loads the NIRULINK extension. Pair once with nirux handoff trust
-  HOST on both machines. The service listens only on Tailscale
-  addresses, only once paired, and only for your own untagged machines;
-  scrollback, unsaved text and private windows are never sent.
-- NIRUKIT 0.5.0: NIRUBAR 0.36, NIRUNOTIFY 0.10, NIRULAUNCHER 0.24,
-  NIRULOGIN 0.5, NIRULOCK 0.37, NIRUSCREENSAVER 0.20, NIRUFM 0.9,
-  NIRUEDITVIEW 0.4, NIRUPRODRIVE 0.3, NIRUTHEMESELECTOR 0.4,
-  NIRUWALLPAPER 0.4, NIRUDISPLAY 0.5 and NIRUDICTATE 0.5 use the shared
-  toolkit: the same look, faster first frames (launcher about 3 ms,
-  notifications 5 to 9 ms) and less memory. The theme selector and
-  wallpaper windows now follow the built-in themes instead of always
-  Noir.
-- Fixes: a clock that stepped back a little no longer lets a repeated
-  sound through the rate limit; the screensaver music shuffles like the
-  lock's ([pause_music] shuffle = false in lock.toml for natural order);
-  NIRUSEC 0.3.4 shows interface-bound and Tailscale addresses correctly
-  in the ports view.
-
 ## 0.12.426 (2026-12-06)
 
 - NIRUFM 0.8.0, NIRUEDITVIEW 0.3.0, NIRUPRODRIVE 0.2.0, NIRUTODAY 0.2.0
