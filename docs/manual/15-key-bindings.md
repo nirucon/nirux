@@ -24,11 +24,60 @@ entries in `config.example.toml`; see
 [Configuration reference](14-configuration-reference.md). In the cheat sheet,
 `Ctrl+R` tells you what a pressed key does, and clashes are flagged.
 
+## Binding modes and chords
+
+NIRUWM 0.41 and later. A **binding mode** is a set of keys that replaces the normal
+keys until you leave it, as in i3. Add `mode = "NAME"` to the keys of the mode and a
+key that enters it; `Escape` and `Return` always leave a mode:
+
+```toml
+[[keys]]
+keys = "super+alt+w"
+action = "mode windows"
+
+[[keys]]
+keys = "n"
+action = "tag_next"
+mode = "windows"
+
+[[keys]]
+keys = "p"
+action = "tag_prev"
+mode = "windows"
+```
+
+While a mode lasts only its keys are taken; everything else goes to the program, and
+the bar shows the mode after the layout (`tile [windows]`). The built-in `resize` mode
+(`Super+Alt+R`) works the same way. An entry with `mode = "resize"` and the same keys
+replaces one of its keys. `niructl keymode` prints the mode and `niructl keymode
+default` leaves it; locking the screen leaves it too.
+
+Write a mode's keys into `config.toml` only when every computer that reads the file
+runs NIRUWM 0.41 or later: an older NIRUWM does not know `mode` and would bind `n` and
+`p` above everywhere.
+
+A **chord** is a sequence of up to four keys, separated by spaces. After the first key
+NIRUWM waits two seconds for the next one (the bar shows `[chord]`); any other key ends
+it without doing anything:
+
+```toml
+[[keys]]
+keys = "super+x t"
+action = "terminal"
+
+[[keys]]
+keys = "super+x b"
+action = "browser"
+```
+
+Chords are for the normal keys, not inside a mode, and a chord cannot start with a key
+that already does something on its own. The cheat sheet lists chords as `Super+X, T`.
+
 ## All key bindings
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.40.0 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.41.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -111,6 +160,15 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Shift+J` / `Super+Shift+Down` / `Super+Shift+Right` | Rotate the stack down, the focus stays |
 | `Super+Shift+K` / `Super+Shift+Up` / `Super+Shift+Left` | Rotate the stack up, the focus stays |
 | `Super+Shift+U` | Go to the window that asked for attention (urgent) |
+| `Super+Alt+Left` | Focus the window to the left (and the next screen) |
+| `Super+Alt+Shift+Left` | Swap the window with the one to the left (or move it to the next screen) |
+| `Super+Alt+Right` | Focus the window to the right (and the next screen) |
+| `Super+Alt+Shift+Right` | Swap the window with the one to the right (or move it to the next screen) |
+| `Super+Alt+Up` | Focus the window above (and the next screen) |
+| `Super+Alt+Shift+Up` | Swap the window with the one above (or move it to the next screen) |
+| `Super+Alt+Down` | Focus the window below (and the next screen) |
+| `Super+Alt+Shift+Down` | Swap the window with the one below (or move it to the next screen) |
+| `Super+Alt+G` | Go to a marked window: press its letter next |
 | `Super+Alt+.` | Focus the next screen |
 | `Super+Alt+,` / `Super+,` | Focus the previous screen |
 | `Super+Shift+.` | Move the window to the next screen |
@@ -129,6 +187,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Ctrl+1…9` / `Super+Ctrl+0` | Go to workspace 1…9 / 10 |
 | `Super+Ctrl+Shift+1…9` / `Super+Ctrl+Shift+0` | Move the window to workspace 1…9 / 10 and follow it |
 | `Super+Shift+1…9` / `Super+Shift+0` | Move the window to workspace 1…9 / 10 |
+| `Super+Backspace` | Back to the workspace used before this one |
 | `Super+1…9` / `Super+0` | Go to workspace 1…9 / 10 |
 | `Super+Tab` | Next workspace |
 | `Super+Shift+Tab` | Previous workspace |
@@ -145,6 +204,17 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Ctrl+Right` | Move a floating window right |
 | `Super+Ctrl+Up` | Move a floating window up |
 | `Super+Ctrl+Down` | Move a floating window down |
+
+### Binding modes
+
+| Keys | Action |
+|---|---|
+| `Super+Alt+R` | Enter the resize mode |
+| `Resize mode: Left` / `Resize mode: H` | Narrower (a floating window, or the tiled column) |
+| `Resize mode: Down` / `Resize mode: J` | Taller (a floating window) |
+| `Resize mode: Up` / `Resize mode: K` | Shorter (a floating window) |
+| `Resize mode: Right` / `Resize mode: L` | Wider (a floating window, or the tiled column) |
+| `Resize mode: Escape` / `Resize mode: Enter` | Leave the binding mode |
 
 ### Screenshots and color
 

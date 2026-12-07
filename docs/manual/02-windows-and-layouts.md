@@ -102,6 +102,48 @@ Rotating works like dwm's rotatestack: every tiled window on the workspace moves
 
 In `[[keys]]` the actions are `focus_next`, `focus_prev`, `rotate_next` and `rotate_prev`. `move_next` and `move_prev` (also called `swap_next` and `swap_prev`) swap only the focused window with its neighbour, the way these keys worked before NIRUWM 0.37.5; bind them to a key of your own if you prefer that.
 
+### Focus and move by direction
+
+NIRUWM 0.41 can also go by direction: to the window that is really to the left, right, above or below, and on to the next screen at the edge.
+
+| Keys | Action |
+|---|---|
+| `Super+Alt+Left` / `Right` / `Up` / `Down` | Focus the nearest window in that direction |
+| `Super+Alt+Shift+Left` / `Right` / `Up` / `Down` | The focused window trades places with that window |
+
+- Tiled layouts go by what you see: from the master, right is the stack, and up and down move through the stack.
+- Monocle and Scroll go by the window order.
+- From a floating window the other floating windows come first; two floating windows that swap trade their positions and keep their sizes.
+- At the edge of a screen the focus goes to the neighbouring screen, and a swap moves the window there.
+
+```sh
+niructl focus left       # also right, up, down
+niructl swap right
+niructl resize right     # wider: a floating window by 20 px, or the master area
+```
+
+In `[[keys]]` the actions are `focus_dir DIR`, `swap_dir DIR` and `resize DIR`. The older keys (`Super+J`, `Super+K` and the rest) are unchanged.
+
+### Resize mode: Super+Alt+R
+
+`Super+Alt+R` starts the resize mode: the arrow keys or `H`, `J`, `K` and `L` resize the focused window (a floating window grows or shrinks, a tiled one moves the border between master and stack), and `Escape` or `Return` end it. The bar's layout module shows `[resize]` meanwhile, and only the resize keys are taken: every other key goes to the program. Locking the screen also ends the mode. `niructl keymode` prints the current mode, `niructl keymode default` ends it.
+
+You can make modes of your own, and key sequences (chords) such as `Super+X` then `T`. Both are described in [15-key-bindings.md](15-key-bindings.md#binding-modes-and-chords).
+
+### Marks: jump back to a window
+
+A mark is a letter or digit you give a window, as in vim. `Super+Alt+M` and then a letter marks the focused window; `Super+Alt+G` and the same letter goes back to it, on whichever workspace or screen it is. While NIRUWM waits for the letter the bar shows `[mark set]` or `[mark goto]`; `Escape` cancels.
+
+```sh
+niructl mark set a       # mark the focused window a
+niructl mark goto a      # go to it
+niructl mark swap a      # it trades places with the focused window
+niructl mark clear a
+niructl mark list        # every mark (--json for scripts)
+```
+
+A mark stays on its window until you move it to another window or clear it, also through `niructl restart-wm` and an update.
+
 ## Floating windows
 
 A floating window keeps its own size and position above the tiled ones. Dialogs float by themselves, and so do the NIRU settings windows (NIRU Theme Selector, NIRU Wallpaper).

@@ -52,7 +52,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | Module | Shows | Left click | Right click / scroll / middle |
 |---|---|---|---|
 | `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour) | Switch to that workspace | Scroll: next or previous workspace |
-| `layout` | Current NIRUWM layout; the Scroll layout shows `scroll 1` / `scroll 2` | List of layouts and column controls | |
+| `layout` | Current NIRUWM layout; the Scroll layout shows `scroll 1` / `scroll 2`. A binding mode follows it, as `tile [resize]` (NIRUBAR 0.38) | List of layouts and column controls | |
 | `media` | Playing title with a progress hairline; long titles scroll | Track information | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
 | `volume` | Output level or mute | Information | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
 | `microphone` | Input mute and gain (not a recording indicator) | Information | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
@@ -80,6 +80,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `niruxupdate` | A newer NIRUX release, or an installed one that needs a new login; silent otherwise | The command to run (it never installs anything) | |
 | `pulse` | CPU and memory; the accent from 80 °C and red from 90 °C CPU temperature | CPU temperature, graph of the last minute, a system monitor | |
 | `uptime` | Uptime | Memory use and the fullest file system | |
+| `rootname` | Off unless you add it: the root window name a status script sets with `xsetroot -name` (dwm style), at most 120 characters (NIRUBAR 0.38) | | |
 | `sun` | Sunrise and sunset for the top-level coordinates | Details | |
 | `weather` | Icon for the sky and the temperature | Place, conditions, wind and an eight-hour rain timeline | |
 | `timer` | An hourglass; `MM:SS` while it runs, a pause mark while paused | State and actions: start 5, 15, 25, 45 or 60 minutes; pause or resume, more or less time, reset. Type minutes and press `Enter` to start that long; `Space` pauses | Scroll: set the length (25 minutes by default; while running, add or take a minute). Right: start, pause, resume. Middle: reset |
