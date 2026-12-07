@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p5-kit)
+
+- Manual: the key standard of the NIRUX apps (`?`/`F1` help, `Esc` closes
+  the top layer, `Ctrl+Q`/`Ctrl+W`, `/`/`Ctrl+F` find) in Getting started,
+  the HiDPI scale (`NIRU_UI_SCALE`, the new `ui_scale` in `appearance.toml`,
+  `Xft.dpi`), and the new keys of NIRUFM, NIRUEDITVIEW, NIRUNOTE, NIRUSYS,
+  NIRUSETTINGS and NIRUSTORE (NIRUKIT 0.6.0); NIRUNOTE's Follow NIRUX
+  follows the window manager's theme.
+
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR

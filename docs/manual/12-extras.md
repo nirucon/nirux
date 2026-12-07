@@ -131,6 +131,11 @@ nirunote notes.md --preview              # start in Preview
 | `Ctrl+Shift+P` | Command palette |
 | `F11` | Focus mode |
 | `Ctrl+Shift+F` | Toggle floating window |
+| `F1` | Show every key (`?` too, in the Preview) |
+| `/` | Find, in the Preview |
+| `Ctrl+Q`, `Ctrl+W` | Quit |
+
+With **Follow NIRUX** the colours come from the window manager's theme and change with it at once; `kitty.conf` is only read when no NIRU theme can be found.
 
 Settings are in **View** and **View → Preferences…**; the default save folder is `~/Documents`.
 
@@ -613,7 +618,7 @@ The header shows the host, distribution, kernel, NIRUX version, window manager, 
 - **Panels:** CPU (per core, frequency, governor, temperature), memory (swap, zram, pressure), disks (usage, read and write, temperature, SMART or the weekly checkup), network (Wi-Fi, Tailscale and your computers), GPU (Intel, AMD, NVIDIA), sensors, battery, top processes, and system (pending updates from NIRUBAR, failed services, the last NIRUX update).
 - **Graphs:** phosphor traces with a scale and peak marker; `h` shows the last 24 hours, kept in `~/.local/state/nirusys`.
 - **Alerts:** a notification when a file system reaches 95 % or the CPU 95 °C; more thresholds in the configuration.
-- `1` … `9` collapse panels, `?` shows every key, hover shows exact values.
+- `1` … `9` collapse panels, `?` or `F1` shows every key, hover shows exact values, `Ctrl+Q` or `Ctrl+W` quits.
 - NIRUBAR's pulse module (**System monitor…**) and the SYSTEM card in NIRUPANEL open NIRUSYS when it is installed.
 
 Settings are in `~/.config/nirusys/config.toml` (which panels, in which order, the widget corner, alerts).
@@ -627,7 +632,7 @@ The settings of the NIRUX desktop in one keyboard-driven window, in the theme co
     nirux extras install nirusettings
     nirusettings            # or: nirusettings bar | lock | keys | extras | updates
 
-Arrows move, Left/Right or +/- change a value, Space toggles, Return edits, `r` resets, `u` undoes, `/` searches everything. A `*` marks a value that differs from the default; FILE or DEFAULT says where it comes from. Each value is checked like the program itself checks it (and by `niruwm --check-config` and `nirubar --check-config`) before only that line of the file changes; comments stay, and the old file is kept once per session as `FILE.bak`. NIRUWM and NIRUBAR apply it at once with `niructl reload`; the lock screen and screensaver use it the next time they start, and the window says so. `nirusettings --set bar.position bottom` does the same from a terminal. Appearance also has the login screen (since NIRUSETTINGS 0.4.0): the NIRU Login style (ascii, classic, chrome, deck or studio) with `p` for a preview in a window, and the login wallpaper; Apply writes the login screen's file with `nirux login sync --no-password` (see [the login screen look](08-themes-and-wallpapers.md#the-login-screen-look-niru-login)). Its settings are described by schema files (`~/.local/share/nirusettings/schema/`), so new settings need no new program. Version 0.2.0 has 273 settings and 4 lists, including every lock screen layout (`attract`, `satie`, `bbs`, `hacker` and, since 0.4.1, `jussi` too) and the `c64` and `c64-sid` screensaver scenes; a choice newer than the installed program is refused.
+Arrows move, Left/Right or +/- change a value, Space toggles, Return edits, `r` resets, `u` undoes, `/` or `Ctrl+F` searches everything, `?` or `F1` shows every key, `Ctrl+Q` or `Ctrl+W` quits. A `*` marks a value that differs from the default; FILE or DEFAULT says where it comes from. Each value is checked like the program itself checks it (and by `niruwm --check-config` and `nirubar --check-config`) before only that line of the file changes; comments stay, and the old file is kept once per session as `FILE.bak`. NIRUWM and NIRUBAR apply it at once with `niructl reload`; the lock screen and screensaver use it the next time they start, and the window says so. `nirusettings --set bar.position bottom` does the same from a terminal. Appearance also has the login screen (since NIRUSETTINGS 0.4.0): the NIRU Login style (ascii, classic, chrome, deck or studio) with `p` for a preview in a window, and the login wallpaper; Apply writes the login screen's file with `nirux login sync --no-password` (see [the login screen look](08-themes-and-wallpapers.md#the-login-screen-look-niru-login)). Its settings are described by schema files (`~/.local/share/nirusettings/schema/`), so new settings need no new program. Version 0.2.0 has 273 settings and 4 lists, including every lock screen layout (`attract`, `satie`, `bbs`, `hacker` and, since 0.4.1, `jussi` too) and the `c64` and `c64-sid` screensaver scenes; a choice newer than the installed program is refused.
 
 - **Scratchpads 1 to 9** (Window manager, Scratchpads): each slot shows its keys (Super+Alt+N shows or hides it, Super+Alt+Shift+N sends a window there) and its program. `Return` edits a slot, `p` picks a program from the installed ones (with a filter), `Delete` clears it. The window class NIRUWM needs is filled in, and marked "guessed" when it is a guess (check it with `xprop WM_CLASS`).
 - **Programs at login** (autostart) with their workspace, and **Window rules** (class, workspace counted from 1, floating, centred, on every workspace, opacity; the first match wins). `Shift+Up`/`Shift+Down` reorder.
@@ -647,6 +652,8 @@ Every update and every extra in one keyboard-driven window, in the theme colours
     nirustore --check       # in a terminal; exits 10 when updates are waiting
 
 It opens at once from the last known state and checks again in the background. Every plan shows its commands before `Return` runs them: updates go through `nirux update-reboot --no-power --yes`, `nirux update`, `nirux extras install` and the package manager, never around them. When sudo asks, a masked line takes the password and gives it only to sudo. `t` runs the same plan in your terminal instead, `c` shows release notes, `u` updates everything, and after a run `r` offers `nirux rollback`. NIRUSTORE never runs as root.
+
+`?` (outside the search field) or `F1` shows every key, `/` or `Ctrl+F` filters and `Ctrl+Q` or `Ctrl+W` quits.
 
 Full documentation: [github.com/nirucon/nirustore](https://github.com/nirucon/nirustore).
 
