@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.13.1 (2026-12-07)
+
+- The suite's key standard in eleven more apps (NIRUKIT 0.6.0): ? or F1
+  shows every key from the app's key table, Esc closes the top layer,
+  Ctrl+Q or Ctrl+W quits, / or Ctrl+F finds where there is a search, and
+  the keys each app had before keep working. HiDPI from one scale
+  (NIRU_UI_SCALE, ui_scale in appearance.toml, Xft.dpi); the size at 96
+  dpi is unchanged. In NIRUSID 0.2.0, NIRUGAME 0.4.0, niruprodrive
+  0.4.0, NIRUTODAY 0.3.0, NIRUFLOW 1.2.0, NIRUDICTATE 0.6.0, NIRUSEC
+  0.4.0, NIRU Display 0.6.0, NIRU Theme Selector 0.5.0 and NIRU
+  Wallpaper 0.5.0.
+- NIRU Login 0.6.0: F1 shows the greeter's keys (the login screen keeps
+  every typing key), HiDPI from nirukit::look and the NIRUKIT error
+  line; tested as the real greetd greeter.
+- Manual: the key standard and HiDPI notes for these apps (chapters 8, 9
+  and 12).
+
 ## 0.13.0 (2026-12-07)
 
 - Update core in Rust: nirux-core (about 0.8 MB, static) does the heavy
