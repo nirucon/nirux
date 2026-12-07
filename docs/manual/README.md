@@ -23,7 +23,7 @@ from the launcher's Manual view. In NIRUNOTE, `Ctrl+G` goes to a heading.
 | 8 | [Themes and wallpapers](08-themes-and-wallpapers.md) | Themes, theme packs, appearance, wallpapers, login wallpaper |
 | 9 | [Displays and profiles](09-displays.md) | NIRU Display, profiles, automatic switching, rotation, night light |
 | 10 | [Sound, notifications and studio mode](10-sound-notifications-studio.md) | Volume, microphone, event sounds, notifications, DND, studio mode, keyboard lighting |
-| 11 | [Keeping NIRUX up to date](11-updates.md) | Update, rollback, snapshots, fleet, sync, the GitLab mirror |
+| 11 | [Keeping NIRUX up to date](11-updates.md) | Update, rollback, snapshots, fleet, sync, handoff, the GitLab mirror |
 | 12 | [Extras](12-extras.md) | NIRUNOTE, NIRUORG, NIRUPRES, NPLAY, NIRUAMP, NIRUFLOW, NIRUSEC, NIRUGAME, NIRUREMOTE, NIRUDICTATE |
 | 13 | [Troubleshooting](13-troubleshooting.md) | Status, doctor, logs, common problems |
 | 14 | [Configuration reference](14-configuration-reference.md) | Every configuration file and key (generated) |

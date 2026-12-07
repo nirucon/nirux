@@ -548,6 +548,110 @@ items = ["quotes", "theme", "lock"]          # default: all items
 exclude = ["sid", "~/.config/niru/quotes/"]  # item names, or paths under your home
 ```
 
+## Take over another machine's session: handoff
+
+```sh
+nirux handoff                       # your paired machines and whether they are online
+nirux handoff void3                 # open void3's windows and workspaces here
+nirux handoff void3 --dry-run       # what would start where; nothing changes
+nirux handoff void3 --workspace 5   # everything on workspace 5
+nirux handoff void3 --only music,terminal   # only these kinds of programs
+nirux handoff void3 --except clipboard      # everything but these
+nirux handoff void3 --keep          # leave void3's music playing
+nirux handoff void3 --detach-remote # terminals with tmux: the folder only
+nirux handoff trust void3           # pair with void3 (once, on both machines)
+```
+
+You sit at one machine and want the session of another: the same programs on the
+same workspaces and screens, floating windows where they were, the shown workspaces
+and the focused window as on the other machine. `nirux handoff HOST` asks HOST for
+its session and starts it here. Nothing has to happen on HOST first, it only has to
+be online in your tailnet with a NIRUX session. HOST is left as it is: no window is
+closed there.
+
+Each program is started again from its command line and NIRUWM puts its window
+directly in place (no flicker, no move after it opens). A program that is not
+installed here, or whose command line HOST could not read, is skipped and listed:
+
+```
+skipped: nirusid (not installed)
+2 of 3 window(s) restored from void3 in 64 ms.
+```
+
+The exit status is 0 when everything came back, 2 when something was skipped and 1
+when nothing was restored (HOST offline, not paired, no session). `--json` prints the
+progress as JSON lines for the bar and the launcher. Screens are matched by number,
+so a session from a machine with two screens folds onto one here; workspaces beyond
+the ones you have land on the last.
+
+### What comes over
+
+- **The layout:** every window on the same workspace and screen, floating windows
+  where they were, the shown workspaces and the focused window.
+- **NPLAY and NIRUAMP:** the song at the same second, playing or paused, the queue,
+  the album or playlist it plays from, shuffle, repeat and the volume. Local files
+  are found by their place in your home folder (`~/Music/...`); a song whose file
+  is not on this machine is reported. When the handoff is done the music on HOST
+  pauses; `--keep` leaves it playing.
+- **NIRUTERM:** each terminal opens in the folder it was in. A terminal that ran
+  tmux attaches to the same tmux session on HOST, live, with
+  `ssh -t HOST tmux attach -t NAME` (so SSH to HOST must work); with
+  `--detach-remote` it opens the folder only. What was on the screen and the
+  scrollback are never sent.
+- **NIRUNOTE:** the open note at the same line, column and scroll, in the preview if
+  it was shown. Text not yet saved is not sent (autosave is on by default, so the
+  note on disk is current within seconds).
+- **The clipboard:** its text, or a picture up to 4 MB, unless it looks secret. HOST
+  checks it before anything is sent: a clipboard a password manager marked
+  (KeePassXC and others), private keys, tokens (GitHub, GitLab, Slack, AWS, API
+  keys), `password=...` lines and random-looking words (generated passwords) stay
+  on HOST, and the handoff says so. In `~/.config/nirulink/config` on HOST:
+  `clipboard = off` sends nothing, `clipboard_image = off` no pictures,
+  `clipboard_max_kib = 1024` the size limit, `clipboard_entropy = off` turns the
+  random-word test off and `clipboard_deny = word, word` holds back text with
+  these words.
+- **Other programs** start again in their place, without their content.
+
+The kinds for `--only` and `--except`: `music`, `terminal`, `notes`, `files`,
+`browser`, `documents`, `presentations`, `clipboard` and `other`. Files themselves,
+browser tabs and the NIRUFM folders follow in later versions. `--lock-source`,
+`--back` and `--allow-locked` are not there yet and say so.
+
+### Pairing
+
+Pair each machine once, on both sides:
+
+```sh
+nirux handoff trust void3      # on othala
+nirux handoff trust othala     # on void3
+```
+
+Each side shows both machines' Tailscale IDs and a 6-digit code made from both
+machines' keys. When the two codes match, type `yes`. `nirux handoff trust --list`
+shows the paired machines and `nirux handoff trust --remove void3` ends a pairing.
+The pairings are kept in `~/.config/nirulink/trusted`.
+
+### Security
+
+The handoff service (`nirulink serve`, started with the session) listens on port
+47832 of the machine's Tailscale addresses only, never on the local network or the
+internet, and only once a machine is paired. Each connection is checked with
+Tailscale before anything is sent: the other machine must be logged in to Tailscale
+as you, must not be a tagged node (servers and kiosks are tagged), and must be
+paired. The name a machine gives itself is never trusted. Tailscale encrypts the
+connection.
+
+What is sent: the window layout, that is the screens and workspaces and for each
+window its program, command line, title, workspace and place; what the programs
+above hand over (song, queue, folders, the note's name and cursor, a tmux session's
+name); and the clipboard after the secret check. Window titles, command lines and
+these states can contain file or page names. What is never sent: terminal
+scrollback, unsaved note text, clipboard contents that look secret, passwords or
+keys. Only files under your home folder that a program names can ever be offered. A paired machine can
+start programs that are installed here, as you, which is why you only pair machines
+you own. For defence in depth, the tailnet policy can allow port 47832 only between
+your own machines (`autogroup:member` to `autogroup:self:47832`).
+
 ## Weekly checkup
 
 Every NIRUX computer checks itself every Monday at 07:00 and cleans up. A computer that was off, or asleep, runs the checkup when it starts, if a Monday 07:00 has passed since the last one. It runs at the lowest priority and takes a few seconds; on battery below 30 % it only checks and leaves the clean-up for later.
