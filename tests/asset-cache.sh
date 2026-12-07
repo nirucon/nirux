@@ -66,7 +66,9 @@ release_files nirudemo 0.3.0 nirudemo nirudemo-music.tar >/dev/null
 WORK=$TEST/work4
 release_files nirudemo 0.3.0 nirudemo nirudemo-music.tar >/dev/null
 [ "$(downloads nirudemo-music.tar)" = 1 ] || fail "unchanged music archive was downloaded again"
-[ "$(downloads nirudemo)" = 2 ] || fail "program download count changed ($(downloads nirudemo))"
+# With nirux-core (NIRUX_CORE) the program comes from the content store.
+programs=2; [ -z "${NIRUX_CORE:-}" ] || programs=1
+[ "$(downloads nirudemo)" = "$programs" ] || fail "program download count changed ($(downloads nirudemo))"
 
 # 4. Changed content: the new checksum list wins and the asset is downloaded.
 printf 'wallpapers v2\n' > "$TEST/release/nirux-wallpapers.tar.xz"
@@ -80,6 +82,8 @@ release_optional_file nirux 1.0.2 nirux-wallpapers.tar.xz
 
 # 5. A damaged cache entry is never used: it is removed and the file downloaded.
 sum=$(sha256sum "$TEST/release/nirux-wallpapers.tar.xz" | cut -d ' ' -f1)
+# (With nirux-core the entry is a read-only link to the store's copy.)
+chmod u+w "$STATE/cache/assets/$sum"
 printf 'tampered\n' > "$STATE/cache/assets/$sum"
 WORK=$TEST/work6
 mkdir -p "$WORK/download/nirux"
@@ -89,6 +93,7 @@ release_optional_file nirux 1.0.2 nirux-wallpapers.tar.xz
 [ "$(cat "$WORK/download/nirux/nirux-wallpapers.tar.xz")" = 'wallpapers v2' ] || fail "damaged cache content installed"
 
 # 6. A stale file in the work directory with the wrong content is replaced.
+rm -f "$WORK/download/nirux/nirux-wallpapers.tar.xz"
 printf 'stale\n' > "$WORK/download/nirux/nirux-wallpapers.tar.xz"
 rm -f "$STATE/cache/assets/$sum"
 release_optional_file nirux 1.0.2 nirux-wallpapers.tar.xz

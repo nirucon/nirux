@@ -66,6 +66,22 @@ impl Store {
         }
     }
 
+    /// The blob of SHA, checked against its name. A damaged blob is moved
+    /// out of the store, so it is fetched again instead.
+    pub fn has_verified(&self, sha: &str) -> bool {
+        let Some(p) = self.has(sha) else { return false };
+        if sha256_file(&p).map(|h| h == sha).unwrap_or(false) {
+            return true;
+        }
+        let _ = fs::create_dir_all(self.root.join(".tmp"));
+        let _ = fs::rename(&p, self.root.join(".tmp").join(format!("damaged-{sha}")));
+        let cache = self.state.join("cache/assets").join(sha);
+        if fs::symlink_metadata(&cache).is_ok() {
+            let _ = fs::remove_file(cache);
+        }
+        false
+    }
+
     /// Where a download of content SHA is kept while it is incomplete, so a
     /// later attempt, or the next update, resumes it.
     pub fn partial(&self, sha: &str) -> PathBuf {
@@ -290,6 +306,17 @@ impl Store {
     /// and partial downloads older than two weeks. (count, bytes)
     pub fn gc(&self, dry: bool) -> (u64, u64) {
         let (mut n, mut bytes) = (0, 0);
+        // Asset cache entries unused for 60 days go, as in the shell.
+        let stale = util::now_secs().saturating_sub(60 * 86400) as i64;
+        if let Ok(rd) = fs::read_dir(self.state.join("cache/assets")) {
+            for e in rd.flatten() {
+                if let Ok(m) = fs::symlink_metadata(e.path()) {
+                    if m.is_file() && m.mtime() < stale && !dry {
+                        let _ = fs::remove_file(e.path());
+                    }
+                }
+            }
+        }
         let Ok(rd) = fs::read_dir(&self.root) else { return (0, 0) };
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();

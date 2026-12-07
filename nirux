@@ -533,6 +533,48 @@ not_installed() {
     esac
   done
 }
+# ── A btrfs snapshot before package changes ────────────────────────────────
+# On a root file system niruboot made (btrfs, with the @snapshots subvolume
+# mounted at /.snapshots), a read-only snapshot of / is taken once per run
+# before NIRUX installs, removes or upgrades distribution packages, and the
+# newest three NIRUX snapshots (/.snapshots/nirux-*) are kept. Anywhere else,
+# and where snapper manages /.snapshots, nothing happens. A snapshot that
+# fails warns; the package change goes on. NIRUX_SYSTEM_SNAPSHOT=0 turns it
+# off. To go back: boot a live system, or rename the subvolumes (see
+# docs/manual).
+SYSTEM_SNAPSHOT_KEEP=3
+SYSTEM_SNAPSHOT_TAKEN=0
+system_snapshot_dir() {
+  ssd_root=${NIRUX_SNAPSHOT_ROOT:-/}
+  command -v btrfs >/dev/null 2>&1 && command -v findmnt >/dev/null 2>&1 || return 1
+  [ "$(findmnt -n -o FSTYPE --mountpoint "$ssd_root" 2>/dev/null)" = btrfs ] || return 1
+  ssd_dir=${ssd_root%/}/.snapshots
+  [ "$(findmnt -n -o FSTYPE --mountpoint "$ssd_dir" 2>/dev/null)" = btrfs ] || return 1
+  case ",$(findmnt -n -o OPTIONS --mountpoint "$ssd_dir" 2>/dev/null)," in
+    *,subvol=/@snapshots,*|*,subvol=@snapshots,*) ;;
+    *) return 1 ;;
+  esac
+  [ ! -e "$ROOT/etc/snapper/configs/root" ] || return 1
+  say "$ssd_dir"
+}
+system_snapshot() { # REASON
+  [ "$SYSTEM_SNAPSHOT_TAKEN" = 0 ] && [ "${NIRUX_SYSTEM_SNAPSHOT:-1}" != 0 ] || return 0
+  [ "$NIRUX_AUTO" != 1 ] || return 0
+  ss_dir=$(system_snapshot_dir) || return 0
+  SYSTEM_SNAPSHOT_TAKEN=1
+  ss_name=nirux-$(date +%Y%m%d-%H%M%S)-$(printf '%s' "$1" | tr -cd 'a-z0-9-')
+  if ! as_root btrfs subvolume snapshot -r "${NIRUX_SNAPSHOT_ROOT:-/}" "$ss_dir/$ss_name" >/dev/null 2>&1; then
+    say 'nirux: warning: no btrfs snapshot could be taken before the package change; going on' >&2
+    return 0
+  fi
+  say "Snapshot of the system before the package change: $ss_dir/$ss_name"
+  # The names start with the time, so the oldest sort first.
+  for ss_old in $(find "$ss_dir" -mindepth 1 -maxdepth 1 -name 'nirux-[0-9]*' 2>/dev/null | LC_ALL=C sort -r |
+    sed "1,${SYSTEM_SNAPSHOT_KEEP}d"); do
+    as_root btrfs subvolume delete "$ss_old" >/dev/null 2>&1 ||
+      say "nirux: warning: could not remove the old snapshot $ss_old" >&2
+  done
+}
 install_packages() {
   install_only=0
   if [ "$#" -gt 0 ]; then
@@ -572,6 +614,7 @@ install_packages() {
   # Package names are fixed above; splitting this list is intentional.
   # shellcheck disable=SC2086
   case "$OS" in arch|void) pkgs=$(not_installed $pkgs) ;; esac
+  if [ -n "$pkgs" ] || [ "$install_only" = 0 ]; then system_snapshot packages; fi
   # shellcheck disable=SC2086
   case "$OS" in
     arch)
@@ -661,6 +704,7 @@ sidplayfp_aur_helper() {
 }
 sidplayfp_aur_makepkg() {
   # The PKGBUILD lists neither perl (pod2man) nor the autotools it runs.
+  system_snapshot packages
   as_root pacman -S --needed --noconfirm base-devel git libsidplayfp alsa-lib mpg123 libpulse autoconf automake gettext pkgconf perl || return 1
   aur_build=$(mktemp -d "${TMPDIR:-/tmp}/nirux-sidplayfp.XXXXXX") || return 1
   # A login shell puts /usr/bin/core_perl (pod2man) on PATH.
@@ -784,6 +828,7 @@ retire_packages() {
   fi
   if [ "${NIRUX_PACKAGES_DRY_RUN:-0}" = 1 ]; then say "would remove replaced packages:$rp_list"; return 0; fi
   say "Removing packages NIRUX no longer uses:$rp_list"
+  system_snapshot packages
   # shellcheck disable=SC2086 # fixed package names, one per word
   case "$OS" in
     arch) as_root pacman -R --noconfirm $rp_list || say 'could not remove them; they are harmless and can stay' ;;
@@ -3115,6 +3160,59 @@ install_config() {
   return 0
 }
 
+# ── nirux-core: the update core in Rust (docs/design/nirux-core.md) ────────
+# A release ships the program nirux-core beside this script, and every
+# generation holds it. When it is here and speaks the protocol this script
+# knows, downloads and their checks (signatures, checksums, deltas), the
+# content store under $STATE/store and the generation switch go through it:
+# files of all components download in parallel, a file this computer already
+# has costs one stat, and generations share unchanged files as hard links.
+# Without it (an installation from before it, a computer without curl, or
+# NIRUX_CORE=off) the shell below does the same work itself, so the first
+# update from an older NIRUX works exactly as before.
+NIRUX_CORE_PROTOCOL=1
+NIRUX_CORE_BIN=
+# Which nirux-core to use: NIRUX_CORE (a path, for tests), the one the
+# release being installed brought, then the installed one.
+nirux_core_find() {
+  [ "${NIRUX_CORE:-}" != off ] || return 1
+  if [ -n "$NIRUX_CORE_BIN" ]; then [ "$NIRUX_CORE_BIN" != none ]; return; fi
+  NIRUX_CORE_BIN=none
+  for nc_candidate in "${NIRUX_CORE:-}" "${WORK:+$WORK/download/nirux/nirux-core}" "$STATE/current/bin/nirux-core"; do
+    [ -n "$nc_candidate" ] && [ -f "$nc_candidate" ] && [ -x "$nc_candidate" ] || continue
+    [ "$("$nc_candidate" protocol 2>/dev/null || :)" = "$NIRUX_CORE_PROTOCOL" ] || continue
+    NIRUX_CORE_BIN=$nc_candidate
+    return 0
+  done
+  return 1
+}
+# nirux_core ARGS: 0 done; 1 it failed and said why; 3 the shell does it.
+nirux_core() {
+  nirux_core_find || return 3
+  nc_rc=0
+  "$NIRUX_CORE_BIN" "$@" --state "$STATE" || nc_rc=$?
+  case "$nc_rc" in 0|1) return "$nc_rc" ;; *) return 3 ;; esac
+}
+# Fetch release files through the core. Returns 0 when they are in place and
+# 3 when the shell has to fetch them; a failure ends nirux (the core said why).
+core_fetch() {
+  cf_rc=0
+  nirux_core fetch --key "$NIRUX_SIGN_KEY" --signatures "$(signature_policy)" "$@" || cf_rc=$?
+  case "$cf_rc" in
+    0) return 0 ;;
+    1) sudo_secret_forget; exit 1 ;;
+    *) return 3 ;;
+  esac
+}
+# Were FILE... of VERSION put into DIR by the core in this run (a prefetch of
+# every component)? They were checked then; nothing is fetched again.
+core_fetched() { # DIR VERSION FILE...
+  cfd_dir=$1 cfd_version=$2; shift 2
+  [ -f "$cfd_dir/.nirux-core-files" ] || return 1
+  for cfd_file in "$@"; do
+    [ -f "$cfd_dir/$cfd_file" ] && grep -qxF "file $cfd_version $cfd_file" "$cfd_dir/.nirux-core-files" || return 1
+  done
+}
 existing_dm() {
   dm_unit=$ROOT/etc/systemd/system/display-manager.service
   if [ -L "$dm_unit" ]; then basename "$(readlink "$dm_unit")" .service; return; fi
@@ -3444,6 +3542,8 @@ release_files() {
   valid_version "$download_version" || die "invalid version: $download_version"
   download_dir=$WORK/download/$download_repo
   mkdir -p "$download_dir"
+  core_fetched "$download_dir" "$download_version" "$@" && return 0
+  core_fetch --dir "$download_dir" --repo "$download_repo" --version "$download_version" "$@" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   fetch "$download_base/SHA256SUMS" "$download_dir/SHA256SUMS"
   download_said=0
@@ -3474,6 +3574,7 @@ release_optional_file() {
     "$download_dir/SHA256SUMS" || return 0
   # The target apply runs this again in the staging directory; a file staged
   # there, or one with the same content in the cache, is not downloaded again.
+  core_fetch --optional --dir "$download_dir" --repo "$download_repo" --version "$download_version" "$download_file" && return 0
   asset_cache_take "$download_dir" "$download_file" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   release_signature "$download_dir" "$download_base" "$download_repo" "$download_version"
@@ -4290,6 +4391,7 @@ update_power_step() {
   update_power_log "ok: $*"
 }
 update_power_system() {
+  system_snapshot upgrade
   case "$1" in
     debian)
       update_power_step as_root apt-get update || return 1
@@ -5890,26 +5992,53 @@ component_files() {
     *) say "$1" ;;
   esac
 }
-stage_component_assets() {
-  component=$1
-  component_version=$2
-  case "$component" in
-    niruwm) release_files niruwm "$component_version" niruwm niructl niruidle niruwm-session niruclipboard nirugestured ;;
-    nirulock) release_files nirulock "$component_version" nirulock pam-arch pam-debian pam-void ;;
-    nirudemo) release_files nirudemo "$component_version" nirudemo nirudemo-music.tar ;;
-    nirufm) release_files nirufm "$component_version" nirufm nirufm.desktop nirufm.svg ;;
-    nirueditview) release_files nirueditview "$component_version" nirueditview nirueditview.desktop nirueditview.svg ;;
-    niruterm) release_files niruterm "$component_version" niruterm niruprompt niruterm.desktop niruterm.svg ;;
-    niruclip) release_files niruclip "$component_version" niruclip niruclip-edit.desktop niruclip.svg ;;
+# component_assets NAME VERSION: the release files of a core component.
+component_assets() {
+  case "$1" in
+    niruwm) say "niruwm niructl niruidle niruwm-session niruclipboard nirugestured" ;;
+    nirulock) say "nirulock pam-arch pam-debian pam-void" ;;
+    nirudemo) say "nirudemo nirudemo-music.tar" ;;
+    nirufm) say "nirufm nirufm.desktop nirufm.svg" ;;
+    nirueditview) say "nirueditview nirueditview.desktop nirueditview.svg" ;;
+    niruterm) say "niruterm niruprompt niruterm.desktop niruterm.svg" ;;
+    niruclip) say "niruclip niruclip-edit.desktop niruclip.svg" ;;
     nirulink)
-      if version_at_least "$component_version" "$NIRULINK_BROWSER_SINCE"; then
-        release_files nirulink "$component_version" nirulink nirulink-browser nirulink-extension.crx
-      else
-        release_files nirulink "$component_version" nirulink
-      fi ;;
+      if version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser nirulink-extension.crx"
+      else say nirulink; fi ;;
     nirux) : ;;
-    *) release_files "$component" "$component_version" "$component" ;;
+    *) say "$1" ;;
   esac
+}
+stage_component_assets() {
+  [ "$1" != nirux ] || return 0
+  # shellcheck disable=SC2046 # file names, one per word
+  release_files "$1" "$2" $(component_assets "$1" "$2")
+}
+# With nirux-core, the files of every component download at once, in
+# parallel; the per-component staging below then finds them in place.
+stage_prefetch() {
+  nirux_core_find || return 0
+  for component in $(manifest_components); do
+    [ "$component" != nirux ] || continue
+    component_version=$(manifest_version "$component")
+    say "$component $component_version $(component_assets "$component" "$component_version")"
+  done > "$WORK/core-plan"
+  core_fetch --work "$WORK" --plan "$WORK/core-plan" || :
+}
+# The update core of the release being staged joins its generation, when the
+# release has one that runs here. It was checked against the release's
+# checksum list like every other file.
+stage_core() {
+  release_optional_file nirux "$1" nirux-core
+  sc_core=$WORK/download/nirux/nirux-core
+  [ -f "$sc_core" ] || return 0
+  if [ "$("$sc_core" protocol 2>/dev/null || :)" != "$NIRUX_CORE_PROTOCOL" ]; then
+    say 'nirux: warning: the nirux-core of this release does not run here; the shell does its work' >&2
+    return 0
+  fi
+  install -m 755 "$sc_core" "$WORK/generation/bin/nirux-core"
+  # From here on the core of the release being installed does the work.
+  NIRUX_CORE_BIN=
 }
 # Core components: the two-field lines. Extras (a class in the third field)
 # are staged by apps_stage_all, only when selected.
@@ -5932,6 +6061,8 @@ stage_components() {
   done
   mkdir -p "$WORK/generation/bin"
   install -m 755 "$WORK/download/nirux/nirux" "$WORK/generation/bin/nirux"
+  stage_core "$stage_suite"
+  stage_prefetch
   # The manifest, not a hardcoded list in the running installer, decides which
   # components this release contains. Unknown components use the convention of
   # one release asset with the component name.
@@ -5975,6 +6106,9 @@ stage_target_release() {
   OS=${NIRUX_PROVISION_OS:-$(distro)}
   [ "$(manifest_version schema)" = 1 ] || die "unsupported manifest schema"
   [ "$(manifest_version suite)" = "$VERSION" ] || die "target installer/manifest version mismatch"
+  # An older running installer does not know about rolled-back releases.
+  ! rolled_back_release "$VERSION" ||
+    die "NIRUX $VERSION was rolled back after two failed logins; the nightly update skips it"
   stage_components
 }
 apply_prepare_backup() {
@@ -6210,6 +6344,10 @@ stage_release() {
   else
     release_missing_check "$RELEASE"
   fi
+  if rolled_back_release "$RELEASE"; then
+    say "NIRUX $RELEASE was rolled back after two failed logins; the nightly update skips it (nirux update installs it on request)."
+    exit 0
+  fi
   say "Preparing NIRUX $RELEASE..."
   release_files nirux "$RELEASE" nirux manifest config.example.toml appearance.example.toml
   release_optional_file nirux "$RELEASE" nirux-wallpapers.tar.xz
@@ -6295,18 +6433,25 @@ activate() {
   generation=$STATE/generations/$RELEASE-${WORK##*.}
   mv "$WORK/generation" "$generation"
   apps_adopt_legacy "$generation" "$old"
-  # These front links stay constant; current is the single activation point.
-  # Use the staged generation rather than this installer's old PROGRAMS list so
-  # a component added by the target release is linked on the first update.
-  for staged in "$generation/bin"/*; do
-    [ -f "$staged" ] || continue
-    program=${staged##*/}
-    ln -s "$STATE/current/bin/$program" "$BIN/.$program.$$"
-    mv -Tf "$BIN/.$program.$$" "$BIN/$program"
-  done
-  switch_link previous "$old"
-  switch_link current "$generation"
-  sync_front_links
+  # nirux-core links the generation's files into the content store, then
+  # makes the same switch as below.
+  ac_rc=0
+  nirux_core activate --bin "$BIN" --generation "$generation" || ac_rc=$?
+  [ "$ac_rc" != 1 ] || die 'could not activate the new program generation; the previous one stays active'
+  if [ "$ac_rc" != 0 ]; then
+    # These front links stay constant; current is the single activation point.
+    # Use the staged generation rather than this installer's old PROGRAMS list so
+    # a component added by the target release is linked on the first update.
+    for staged in "$generation/bin"/*; do
+      [ -f "$staged" ] || continue
+      program=${staged##*/}
+      ln -s "$STATE/current/bin/$program" "$BIN/.$program.$$"
+      mv -Tf "$BIN/.$program.$$" "$BIN/$program"
+    done
+    switch_link previous "$old"
+    switch_link current "$generation"
+    sync_front_links
+  fi
   apps_sync_links
   apps_configs
   apps_post "$old"
@@ -6324,6 +6469,12 @@ gc_generations() {
   # Physical path: /proc/PID/exe and readlink -f report resolved paths.
   gc_dir=$(cd "$STATE/generations" && pwd -P) || return 0
   case "$gc_keep" in ''|*[!0-9]*) die 'keep must be a number' ;; esac
+  # nirux-core keeps the same generations, then frees the store's files no
+  # generation uses any more.
+  gc_rc=0
+  if [ "$gc_dry" = 1 ]; then nirux_core gc --keep "$gc_keep" --dry-run || gc_rc=$?
+  else nirux_core gc --keep "$gc_keep" || gc_rc=$?; fi
+  [ "$gc_rc" = 3 ] || return "$gc_rc"
   gc_current=$(readlink -f "$STATE/current" 2>/dev/null || :)
   gc_previous=$(readlink -f "$STATE/previous" 2>/dev/null || :)
   gc_running=$(for gc_exe in /proc/[0-9]*/exe; do readlink "$gc_exe" 2>/dev/null || :; done |
@@ -7285,6 +7436,12 @@ app_fetch_sums() {
   afs_repo=$2; afs_ver=$3; afs_pin=$4; afs_dir=$5
   afs_base=https://github.com/nirucon/$afs_repo/releases/download/v$afs_ver
   mkdir -p "$afs_dir/files"
+  # nirux-core: the descriptor first (it names the files), then the files.
+  if core_fetch --dir "$afs_dir" --out "$afs_dir/files" --repo "$afs_repo" --version "$afs_ver" --pin "$afs_pin" '?nirux-app'; then
+    # shellcheck disable=SC2046 # file names, one per word
+    core_fetch --dir "$afs_dir" --out "$afs_dir/files" --repo "$afs_repo" --version "$afs_ver" --pin "$afs_pin" \
+      $(app_release_sources "$1" "$afs_dir/files") && return 0
+  fi
   fetch "$afs_base/SHA256SUMS" "$afs_dir/SHA256SUMS" || die "could not download the checksums of $afs_repo $afs_ver"
   [ "$(sha256sum "$afs_dir/SHA256SUMS" | cut -d ' ' -f1)" = "$afs_pin" ] ||
     die "the checksums of $afs_repo $afs_ver do not match the NIRUX pin; nothing changed"
@@ -9242,6 +9399,7 @@ tailscale_setup() {
   [ "${NIRUX_TEST_AS_ROOT:-0}" = 1 ] && return 0
   if ! command -v tailscale >/dev/null 2>&1; then
     say 'Installing Tailscale...'
+    system_snapshot packages
     case "$OS" in
       void) as_root xbps-install -Sy tailscale ;;
       arch) as_root pacman -S --needed --noconfirm tailscale ;;
@@ -12686,6 +12844,12 @@ rollback() {
   say 'Previous program generation restored. System packages and PAM configuration are not rolled back.'
   say 'Log out and back in to use the restored WM and session (or run niructl restart-wm in it, when both generations have NIRUWM 0.23.0 or later).'
   say 'Configuration files are not part of a rollback: see nirux snapshot list and nirux restore.'
+}
+# A release the automatic rollback went back from (two logins in a row died
+# before NIRUWM's session was healthy; nirux-core session) is not installed
+# again by the nightly update. `nirux update` in a terminal still installs it.
+rolled_back_release() {
+  [ "$NIRUX_AUTO" = 1 ] && [ -n "$1" ] && grep -qxF "$1" "$STATE/session/bad" 2>/dev/null
 }
 # --auto: when the latest release is the installed one, only the apps that
 # follow upstream are updated; no new generation and no snapshot.

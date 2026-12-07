@@ -327,6 +327,8 @@ release_files() {
   valid_version "$download_version" || die "invalid version: $download_version"
   download_dir=$WORK/download/$download_repo
   mkdir -p "$download_dir"
+  core_fetched "$download_dir" "$download_version" "$@" && return 0
+  core_fetch --dir "$download_dir" --repo "$download_repo" --version "$download_version" "$@" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   fetch "$download_base/SHA256SUMS" "$download_dir/SHA256SUMS"
   download_said=0
@@ -357,6 +359,7 @@ release_optional_file() {
     "$download_dir/SHA256SUMS" || return 0
   # The target apply runs this again in the staging directory; a file staged
   # there, or one with the same content in the cache, is not downloaded again.
+  core_fetch --optional --dir "$download_dir" --repo "$download_repo" --version "$download_version" "$download_file" && return 0
   asset_cache_take "$download_dir" "$download_file" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
   release_signature "$download_dir" "$download_base" "$download_repo" "$download_version"

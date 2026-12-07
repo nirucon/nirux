@@ -15,26 +15,53 @@ component_files() {
     *) say "$1" ;;
   esac
 }
-stage_component_assets() {
-  component=$1
-  component_version=$2
-  case "$component" in
-    niruwm) release_files niruwm "$component_version" niruwm niructl niruidle niruwm-session niruclipboard nirugestured ;;
-    nirulock) release_files nirulock "$component_version" nirulock pam-arch pam-debian pam-void ;;
-    nirudemo) release_files nirudemo "$component_version" nirudemo nirudemo-music.tar ;;
-    nirufm) release_files nirufm "$component_version" nirufm nirufm.desktop nirufm.svg ;;
-    nirueditview) release_files nirueditview "$component_version" nirueditview nirueditview.desktop nirueditview.svg ;;
-    niruterm) release_files niruterm "$component_version" niruterm niruprompt niruterm.desktop niruterm.svg ;;
-    niruclip) release_files niruclip "$component_version" niruclip niruclip-edit.desktop niruclip.svg ;;
+# component_assets NAME VERSION: the release files of a core component.
+component_assets() {
+  case "$1" in
+    niruwm) say "niruwm niructl niruidle niruwm-session niruclipboard nirugestured" ;;
+    nirulock) say "nirulock pam-arch pam-debian pam-void" ;;
+    nirudemo) say "nirudemo nirudemo-music.tar" ;;
+    nirufm) say "nirufm nirufm.desktop nirufm.svg" ;;
+    nirueditview) say "nirueditview nirueditview.desktop nirueditview.svg" ;;
+    niruterm) say "niruterm niruprompt niruterm.desktop niruterm.svg" ;;
+    niruclip) say "niruclip niruclip-edit.desktop niruclip.svg" ;;
     nirulink)
-      if version_at_least "$component_version" "$NIRULINK_BROWSER_SINCE"; then
-        release_files nirulink "$component_version" nirulink nirulink-browser nirulink-extension.crx
-      else
-        release_files nirulink "$component_version" nirulink
-      fi ;;
+      if version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser nirulink-extension.crx"
+      else say nirulink; fi ;;
     nirux) : ;;
-    *) release_files "$component" "$component_version" "$component" ;;
+    *) say "$1" ;;
   esac
+}
+stage_component_assets() {
+  [ "$1" != nirux ] || return 0
+  # shellcheck disable=SC2046 # file names, one per word
+  release_files "$1" "$2" $(component_assets "$1" "$2")
+}
+# With nirux-core, the files of every component download at once, in
+# parallel; the per-component staging below then finds them in place.
+stage_prefetch() {
+  nirux_core_find || return 0
+  for component in $(manifest_components); do
+    [ "$component" != nirux ] || continue
+    component_version=$(manifest_version "$component")
+    say "$component $component_version $(component_assets "$component" "$component_version")"
+  done > "$WORK/core-plan"
+  core_fetch --work "$WORK" --plan "$WORK/core-plan" || :
+}
+# The update core of the release being staged joins its generation, when the
+# release has one that runs here. It was checked against the release's
+# checksum list like every other file.
+stage_core() {
+  release_optional_file nirux "$1" nirux-core
+  sc_core=$WORK/download/nirux/nirux-core
+  [ -f "$sc_core" ] || return 0
+  if [ "$("$sc_core" protocol 2>/dev/null || :)" != "$NIRUX_CORE_PROTOCOL" ]; then
+    say 'nirux: warning: the nirux-core of this release does not run here; the shell does its work' >&2
+    return 0
+  fi
+  install -m 755 "$sc_core" "$WORK/generation/bin/nirux-core"
+  # From here on the core of the release being installed does the work.
+  NIRUX_CORE_BIN=
 }
 # Core components: the two-field lines. Extras (a class in the third field)
 # are staged by apps_stage_all, only when selected.
@@ -57,6 +84,8 @@ stage_components() {
   done
   mkdir -p "$WORK/generation/bin"
   install -m 755 "$WORK/download/nirux/nirux" "$WORK/generation/bin/nirux"
+  stage_core "$stage_suite"
+  stage_prefetch
   # The manifest, not a hardcoded list in the running installer, decides which
   # components this release contains. Unknown components use the convention of
   # one release asset with the component name.
@@ -100,6 +129,9 @@ stage_target_release() {
   OS=${NIRUX_PROVISION_OS:-$(distro)}
   [ "$(manifest_version schema)" = 1 ] || die "unsupported manifest schema"
   [ "$(manifest_version suite)" = "$VERSION" ] || die "target installer/manifest version mismatch"
+  # An older running installer does not know about rolled-back releases.
+  ! rolled_back_release "$VERSION" ||
+    die "NIRUX $VERSION was rolled back after two failed logins; the nightly update skips it"
   stage_components
 }
 apply_prepare_backup() {
@@ -335,6 +367,10 @@ stage_release() {
   else
     release_missing_check "$RELEASE"
   fi
+  if rolled_back_release "$RELEASE"; then
+    say "NIRUX $RELEASE was rolled back after two failed logins; the nightly update skips it (nirux update installs it on request)."
+    exit 0
+  fi
   say "Preparing NIRUX $RELEASE..."
   release_files nirux "$RELEASE" nirux manifest config.example.toml appearance.example.toml
   release_optional_file nirux "$RELEASE" nirux-wallpapers.tar.xz
@@ -420,18 +456,25 @@ activate() {
   generation=$STATE/generations/$RELEASE-${WORK##*.}
   mv "$WORK/generation" "$generation"
   apps_adopt_legacy "$generation" "$old"
-  # These front links stay constant; current is the single activation point.
-  # Use the staged generation rather than this installer's old PROGRAMS list so
-  # a component added by the target release is linked on the first update.
-  for staged in "$generation/bin"/*; do
-    [ -f "$staged" ] || continue
-    program=${staged##*/}
-    ln -s "$STATE/current/bin/$program" "$BIN/.$program.$$"
-    mv -Tf "$BIN/.$program.$$" "$BIN/$program"
-  done
-  switch_link previous "$old"
-  switch_link current "$generation"
-  sync_front_links
+  # nirux-core links the generation's files into the content store, then
+  # makes the same switch as below.
+  ac_rc=0
+  nirux_core activate --bin "$BIN" --generation "$generation" || ac_rc=$?
+  [ "$ac_rc" != 1 ] || die 'could not activate the new program generation; the previous one stays active'
+  if [ "$ac_rc" != 0 ]; then
+    # These front links stay constant; current is the single activation point.
+    # Use the staged generation rather than this installer's old PROGRAMS list so
+    # a component added by the target release is linked on the first update.
+    for staged in "$generation/bin"/*; do
+      [ -f "$staged" ] || continue
+      program=${staged##*/}
+      ln -s "$STATE/current/bin/$program" "$BIN/.$program.$$"
+      mv -Tf "$BIN/.$program.$$" "$BIN/$program"
+    done
+    switch_link previous "$old"
+    switch_link current "$generation"
+    sync_front_links
+  fi
   apps_sync_links
   apps_configs
   apps_post "$old"
@@ -449,6 +492,12 @@ gc_generations() {
   # Physical path: /proc/PID/exe and readlink -f report resolved paths.
   gc_dir=$(cd "$STATE/generations" && pwd -P) || return 0
   case "$gc_keep" in ''|*[!0-9]*) die 'keep must be a number' ;; esac
+  # nirux-core keeps the same generations, then frees the store's files no
+  # generation uses any more.
+  gc_rc=0
+  if [ "$gc_dry" = 1 ]; then nirux_core gc --keep "$gc_keep" --dry-run || gc_rc=$?
+  else nirux_core gc --keep "$gc_keep" || gc_rc=$?; fi
+  [ "$gc_rc" = 3 ] || return "$gc_rc"
   gc_current=$(readlink -f "$STATE/current" 2>/dev/null || :)
   gc_previous=$(readlink -f "$STATE/previous" 2>/dev/null || :)
   gc_running=$(for gc_exe in /proc/[0-9]*/exe; do readlink "$gc_exe" 2>/dev/null || :; done |

@@ -231,6 +231,12 @@ rollback() {
   say 'Log out and back in to use the restored WM and session (or run niructl restart-wm in it, when both generations have NIRUWM 0.23.0 or later).'
   say 'Configuration files are not part of a rollback: see nirux snapshot list and nirux restore.'
 }
+# A release the automatic rollback went back from (two logins in a row died
+# before NIRUWM's session was healthy; nirux-core session) is not installed
+# again by the nightly update. `nirux update` in a terminal still installs it.
+rolled_back_release() {
+  [ "$NIRUX_AUTO" = 1 ] && [ -n "$1" ] && grep -qxF "$1" "$STATE/session/bad" 2>/dev/null
+}
 # --auto: when the latest release is the installed one, only the apps that
 # follow upstream are updated; no new generation and no snapshot.
 auto_current_release() {

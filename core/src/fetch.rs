@@ -172,7 +172,9 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
                 event_file(ctx, r, &w.name, "present", 0);
                 continue;
             }
-            if ctx.store.has(&sum).is_some() && ctx.store.link_out(&sum, &out).is_ok() {
+            // Found with a stat, and still checked: a copy on this computer is
+            // trusted exactly as much as a download.
+            if ctx.store.has_verified(&sum) && ctx.store.link_out(&sum, &out).is_ok() {
                 summary.from_store += 1;
                 placed[i].push(w.name.clone());
                 touch_cache(ctx, &sum);
@@ -503,7 +505,7 @@ fn get(ctx: &Ctx, r: &Release, list: &Sums, job: &Job, inflight: &Mutex<HashSet<
     let url = |f: &str| ctx.net.release_url(&r.repo, &r.version, f);
     if ctx.deltas {
         // A delta against a blob the store has.
-        if let Some((dname, base)) = list.deltas(&job.name).into_iter().find(|(_, b)| ctx.store.has(b).is_some()) {
+        if let Some((dname, base)) = list.deltas(&job.name).into_iter().find(|(_, b)| ctx.store.has_verified(b)) {
             let base_path = ctx.store.blob(&base);
             let dsum = list.first(&dname).unwrap_or("").to_ascii_lowercase();
             let tmp = ctx.store.temp(&job.sum);

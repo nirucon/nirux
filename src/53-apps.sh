@@ -157,6 +157,12 @@ app_fetch_sums() {
   afs_repo=$2; afs_ver=$3; afs_pin=$4; afs_dir=$5
   afs_base=https://github.com/nirucon/$afs_repo/releases/download/v$afs_ver
   mkdir -p "$afs_dir/files"
+  # nirux-core: the descriptor first (it names the files), then the files.
+  if core_fetch --dir "$afs_dir" --out "$afs_dir/files" --repo "$afs_repo" --version "$afs_ver" --pin "$afs_pin" '?nirux-app'; then
+    # shellcheck disable=SC2046 # file names, one per word
+    core_fetch --dir "$afs_dir" --out "$afs_dir/files" --repo "$afs_repo" --version "$afs_ver" --pin "$afs_pin" \
+      $(app_release_sources "$1" "$afs_dir/files") && return 0
+  fi
   fetch "$afs_base/SHA256SUMS" "$afs_dir/SHA256SUMS" || die "could not download the checksums of $afs_repo $afs_ver"
   [ "$(sha256sum "$afs_dir/SHA256SUMS" | cut -d ' ' -f1)" = "$afs_pin" ] ||
     die "the checksums of $afs_repo $afs_ver do not match the NIRUX pin; nothing changed"
