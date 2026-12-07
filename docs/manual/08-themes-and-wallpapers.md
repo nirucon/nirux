@@ -147,6 +147,7 @@ reduced = false       # true stops scrolling titles and other movement
 - Colour overrides apply to the built-in themes. A user theme file takes precedence over them.
 - For NIRUWM, `gap`, `border_width` (from `[focus] width`), `bar_height`, `font_size` and `font_path` in `config.toml` win; the appearance values are used only when `config.toml` does not set them.
 - An unreadable file or an unsupported `schema` is ignored, so a bad edit never breaks a working theme.
+- `ui_scale`, at the top of the file (before any table), sets the HiDPI scale of the NIRUX apps: a number from 0.75 to 2.5 (`ui_scale = 1.5`), or `"auto"` to take it from the monitor's physical size, rounded to a quarter. Without it the apps follow `Xft.dpi` / 96; the environment variable `NIRU_UI_SCALE` wins over both. The physical size is only used with `"auto"`, so a laptop never changes size by itself.
 
 Every key with its default is in [14-configuration-reference.md](14-configuration-reference.md).
 

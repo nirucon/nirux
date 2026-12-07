@@ -17,6 +17,14 @@ Earlier releases are described in their release notes and commit messages.
   launcher (`F1` or `?` help, Escape closes the top layer, `Ctrl+Q`/`Ctrl+W`
   quit, `Ctrl+F` find) and `nirulauncher --dmenu`, the drop-in for `dmenu`
   and `rofi -dmenu` in scripts (NIRULAUNCHER 0.26.0).
+## Unreleased (p5-kit)
+
+- Manual: the key standard of the NIRUX apps (`?`/`F1` help, `Esc` closes
+  the top layer, `Ctrl+Q`/`Ctrl+W`, `/`/`Ctrl+F` find) in Getting started,
+  the HiDPI scale (`NIRU_UI_SCALE`, the new `ui_scale` in `appearance.toml`,
+  `Xft.dpi`), and the new keys of NIRUFM, NIRUEDITVIEW, NIRUNOTE, NIRUSYS,
+  NIRUSETTINGS and NIRUSTORE (NIRUKIT 0.6.0); NIRUNOTE's Follow NIRUX
+  follows the window manager's theme.
 
 ## 0.12.431 (2026-12-07)
 

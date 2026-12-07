@@ -129,6 +129,30 @@ own overrides and keys that programs such as NIRUDICTATE register.
 Clashes between bindings are flagged. On Swedish and similar layouts `/` is
 `Shift+7`, so `Super+/` does not reach the cheat sheet there: use `Super+F1`.
 
+## Keys inside the apps
+
+The NIRUX apps answer the same few keys the same way:
+
+| Keys | In every app |
+|---|---|
+| `?`, `F1` | Show the app's keys |
+| `Esc` | Close the top layer: a pop-up, the search, a dialog, then the window of a short-lived app |
+| `Ctrl+Q` | Quit |
+| `Ctrl+W` | Close the window (quit, in an app with one window) |
+| `/`, `Ctrl+F` | Find |
+
+The help each app shows is made from the same table as its keys, so it is
+always right. Keys an app had before keep working. Where an app already used one
+of these keys for something else, that stays: in NIRUFM `/` starts typing a path
+and `Ctrl+W` closes a tab (`Ctrl+F` finds); in a text field `?` and `/` type
+themselves. The lock screen, the screensaver and the notifications do not take
+these keys: every key belongs to the password, any key ends the screensaver.
+
+On a HiDPI screen the apps grow by one scale: `NIRU_UI_SCALE` (0.75 to 2.5, `1`
+turns it off), else `ui_scale` in `appearance.toml` (see
+[Fine-tune with appearance.toml](08-themes-and-wallpapers.md#fine-tune-with-appearancetoml)),
+else the X resource `Xft.dpi` divided by 96.
+
 ## Do things by name
 
 Most settings have no key of their own. Open NIRU Actions (`Super+A`) and type what
@@ -144,7 +168,7 @@ one view. See [The bar and Quick Settings](04-bar-and-quick-settings.md).
 
 `Super+Shift+F` opens **NIRUFM**, the file manager of NIRUX. It starts in a few
 hundredths of a second, uses about 15 MB of memory and follows the theme. Press
-`F1` in it for every key.
+`?` or `F1` in it for every key (also over the gallery).
 
 - **Views:** icons, thumbnails, compact and a detailed list (`Ctrl+1` to `Ctrl+4`
   or the buttons at the top right). Each folder remembers its view; a folder of
@@ -215,7 +239,8 @@ Folders that other programs open ("show in folder") open in NIRUFM too.
 
 Photos and PDFs open in **NIRUEDITVIEW**, from NIRUFM, the launcher or any
 program (`nirueditview FILE` in a terminal; a folder opens its gallery). It
-follows the theme, uses a few tens of megabytes and shows every key with `?`.
+follows the theme, uses a few tens of megabytes and shows every key with `?` or
+`F1` (only the keys of the kind of file that is open).
 
 - **Look through:** the arrows (or a click at the left or right edge) turn to
   the next picture in the folder, already decoded in the background. The
@@ -240,7 +265,7 @@ follows the theme, uses a few tens of megabytes and shows every key with `?`.
   camera details; the picture itself is copied unchanged and stays upright.
 - **Wallpaper:** `Shift+W` makes the picture the desktop wallpaper through
   NIRUWALLPAPER.
-- **Find and copy in a PDF:** `Ctrl+F` finds text: every match is highlighted,
+- **Find and copy in a PDF:** `Ctrl+F` or `/` finds text: every match is highlighted,
   `Enter` goes to the next and `Shift+Enter` to the one before. Hold `Shift`
   and drag over text, then `Ctrl+C` copies it. Scanned PDFs have no text to
   find.
