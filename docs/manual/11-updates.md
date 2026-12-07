@@ -533,6 +533,10 @@ nirux handoff                       # your paired machines and whether they are 
 nirux handoff void3                 # open void3's windows and workspaces here
 nirux handoff void3 --dry-run       # what would start where; nothing changes
 nirux handoff void3 --workspace 5   # everything on workspace 5
+nirux handoff void3 --only music,terminal   # only these kinds of programs
+nirux handoff void3 --except clipboard      # everything but these
+nirux handoff void3 --keep          # leave void3's music playing
+nirux handoff void3 --detach-remote # terminals with tmux: the folder only
 nirux handoff trust void3           # pair with void3 (once, on both machines)
 ```
 
@@ -543,10 +547,8 @@ its session and starts it here. Nothing has to happen on HOST first, it only has
 be online in your tailnet with a NIRUX session. HOST is left as it is: no window is
 closed there.
 
-This version moves the **window layout**: each program is started again from its
-command line and NIRUWM puts its window directly in place (no flicker, no move after
-it opens). The content of the programs (the song and position, the terminal folder,
-the open notes, browser tabs) follows in later versions. A program that is not
+Each program is started again from its command line and NIRUWM puts its window
+directly in place (no flicker, no move after it opens). A program that is not
 installed here, or whose command line HOST could not read, is skipped and listed:
 
 ```
@@ -559,6 +561,39 @@ when nothing was restored (HOST offline, not paired, no session). `--json` print
 progress as JSON lines for the bar and the launcher. Screens are matched by number,
 so a session from a machine with two screens folds onto one here; workspaces beyond
 the ones you have land on the last.
+
+### What comes over
+
+- **The layout:** every window on the same workspace and screen, floating windows
+  where they were, the shown workspaces and the focused window.
+- **NPLAY and NIRUAMP:** the song at the same second, playing or paused, the queue,
+  the album or playlist it plays from, shuffle, repeat and the volume. Local files
+  are found by their place in your home folder (`~/Music/...`); a song whose file
+  is not on this machine is reported. When the handoff is done the music on HOST
+  pauses; `--keep` leaves it playing.
+- **NIRUTERM:** each terminal opens in the folder it was in. A terminal that ran
+  tmux attaches to the same tmux session on HOST, live, with
+  `ssh -t HOST tmux attach -t NAME` (so SSH to HOST must work); with
+  `--detach-remote` it opens the folder only. What was on the screen and the
+  scrollback are never sent.
+- **NIRUNOTE:** the open note at the same line, column and scroll, in the preview if
+  it was shown. Text not yet saved is not sent (autosave is on by default, so the
+  note on disk is current within seconds).
+- **The clipboard:** its text, or a picture up to 4 MB, unless it looks secret. HOST
+  checks it before anything is sent: a clipboard a password manager marked
+  (KeePassXC and others), private keys, tokens (GitHub, GitLab, Slack, AWS, API
+  keys), `password=...` lines and random-looking words (generated passwords) stay
+  on HOST, and the handoff says so. In `~/.config/nirulink/config` on HOST:
+  `clipboard = off` sends nothing, `clipboard_image = off` no pictures,
+  `clipboard_max_kib = 1024` the size limit, `clipboard_entropy = off` turns the
+  random-word test off and `clipboard_deny = word, word` holds back text with
+  these words.
+- **Other programs** start again in their place, without their content.
+
+The kinds for `--only` and `--except`: `music`, `terminal`, `notes`, `files`,
+`browser`, `documents`, `presentations`, `clipboard` and `other`. Files themselves,
+browser tabs and the NIRUFM folders follow in later versions. `--lock-source`,
+`--back` and `--allow-locked` are not there yet and say so.
 
 ### Pairing
 
@@ -585,9 +620,12 @@ paired. The name a machine gives itself is never trusted. Tailscale encrypts the
 connection.
 
 What is sent: the window layout, that is the screens and workspaces and for each
-window its program, command line, title, workspace and place. Window titles and
-command lines can contain file or page names. What is never sent: window contents,
-terminal scrollback, the clipboard, files, passwords or keys. A paired machine can
+window its program, command line, title, workspace and place; what the programs
+above hand over (song, queue, folders, the note's name and cursor, a tmux session's
+name); and the clipboard after the secret check. Window titles, command lines and
+these states can contain file or page names. What is never sent: terminal
+scrollback, unsaved note text, clipboard contents that look secret, passwords or
+keys. Only files under your home folder that a program names can ever be offered. A paired machine can
 start programs that are installed here, as you, which is why you only pair machines
 you own. For defence in depth, the tailnet policy can allow port 47832 only between
 your own machines (`autogroup:member` to `autogroup:self:47832`).

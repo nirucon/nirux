@@ -1,6 +1,7 @@
 # ── Session handoff (NIRULINK) ──────────────────────────────────────────────
 # `nirux handoff HOST` takes the session of another NIRUX machine in the same
-# tailnet: its windows and workspaces open here as they were there. The work
+# tailnet: its windows, workspaces, the content of programs that take part (NPLAY,
+# NIRUAMP, NIRUTERM, NIRUNOTE) and the clipboard open here as they were there. The work
 # is done by the nirulink binary; this is the dispatch, so the same command
 # works from a terminal, the launcher and scripts.
 #   nirux handoff                       paired machines and whether they are online

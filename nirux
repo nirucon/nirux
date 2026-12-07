@@ -139,7 +139,7 @@ usage() {
   say "       nirux snapshot [--note TEXT] | snapshot list | restore [ID|latest] [--dry-run]"
   say "       nirux backup [status|setup|now|list [HOST]|restore [HOST|FILE] [--to DIR]|off]"
   say "       nirux migrate from HOST [--dry-run|--yes]"
-  say "       nirux handoff [HOST [--dry-run] [--json] [--workspace N] [--timeout SECONDS]] | handoff trust HOST|--list|--remove HOST"
+  say "       nirux handoff [HOST [--dry-run] [--json] [--workspace N] [--only LIST] [--except LIST] [--keep] [--detach-remote] [--timeout SECONDS]] | handoff trust HOST|--list|--remove HOST"
   say "       nirux manual [TOPIC] | manual --list | manual --path"
   say "       nirux checkup [--dry-run] | last | status | enable | disable | discord set|test"
   say "       nirux autoupdate [status|last|enable|disable|run-now]"
@@ -15552,7 +15552,8 @@ meet_check_command() {
 }
 # ── Session handoff (NIRULINK) ──────────────────────────────────────────────
 # `nirux handoff HOST` takes the session of another NIRUX machine in the same
-# tailnet: its windows and workspaces open here as they were there. The work
+# tailnet: its windows, workspaces, the content of programs that take part (NPLAY,
+# NIRUAMP, NIRUTERM, NIRUNOTE) and the clipboard open here as they were there. The work
 # is done by the nirulink binary; this is the dispatch, so the same command
 # works from a terminal, the launcher and scripts.
 #   nirux handoff                       paired machines and whether they are online
