@@ -57,6 +57,8 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux sync push HOST...\|--all [ITEM...]` | Copy settings from this machine (`--yes`, `--dry-run`) |
 | `nirux sync pull HOST [ITEM...]` | Copy settings from another machine to this one |
 | `nirux sync items` | The items `sync` knows, with their paths |
+| `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines (`--dry-run`, `--json`, `--workspace N`, `--timeout SECONDS`; chapter 11) |
+| `nirux handoff trust HOST\|--list\|--remove HOST` | Pair with HOST for handoff (once, on both machines), list or end pairings |
 | `nirux uninstall [--purge]` | Remove NIRUX; `--purge` also removes its configuration and state |
 
 Options of `install` and `update`:
@@ -171,7 +173,7 @@ niructl keys --markdown        # the keys in effect, as Markdown
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.38.2). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.39.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -190,6 +192,8 @@ without arguments to print it.
 - `niructl restart-bar`
 - `niructl restart-wm [--check]`
 - `niructl debug windows`
+- `niructl session-dump`
+- `niructl handoff-place [FILE|-]`
 - `niructl autostart [list|snapshot|revive [--keep]]`
 - `niructl bar top|bottom|hide|show|toggle|cycle|status`
 - `niructl quit`
@@ -255,6 +259,7 @@ without arguments to print it.
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
 | `nirushot`, `niruclip` | See [Screenshots and recording](07-screenshots-and-recording.md) |
+| `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
 | `nirudisplay`, `niruwallpaper`, `niruthemeselector` | Graphical; see [Displays](09-displays.md) and [Themes and wallpapers](08-themes-and-wallpapers.md) |
 
 ## See also

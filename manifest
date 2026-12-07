@@ -1,6 +1,6 @@
 schema 1
 suite 0.12.426
-niruwm 0.38.2
+niruwm 0.39.0
 nirubar 0.35.0
 niruscreensaver 0.19.1
 nirulock 0.36.0
@@ -22,3 +22,4 @@ nirudemo 0.3.0
 nirufm 0.8.0
 nirueditview 0.3.0
 niruterm 0.3.0
+nirulink 0.1.0

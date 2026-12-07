@@ -38,6 +38,7 @@ sleep_version=$(awk '$1 == "nirusleep" {print $2}' "$SOURCE/manifest")
 demo_version=$(awk '$1 == "nirudemo" {print $2}' "$SOURCE/manifest")
 fm_version=$(awk '$1 == "nirufm" {print $2}' "$SOURCE/manifest")
 term_version=$(awk '$1 == "niruterm" {print $2}' "$SOURCE/manifest")
+link_version=$(awk '$1 == "nirulink" {print $2}' "$SOURCE/manifest")
 viewer_version=$(awk '$1 == "nirueditview" {print $2}' "$SOURCE/manifest")
 FIXTURE=$TEST/releases
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
@@ -158,6 +159,7 @@ fixture nirudemo "$demo_version" nirudemo
 fixture nirufm "$fm_version" nirufm nirufm.desktop nirufm.svg
 fixture nirueditview "$viewer_version" nirueditview nirueditview.desktop nirueditview.svg
 fixture niruterm "$term_version" niruterm niruprompt niruterm.desktop niruterm.svg
+fixture nirulink "$link_version" nirulink
 # The NIRUX music: two placeholder songs in the archive layout NIRUDEMO ships.
 mkdir -p "$TEST/music-build/music"
 printf 'OggS' > "$TEST/music-build/music/nirux-1-ginnungagap.ogg"
@@ -178,7 +180,7 @@ for os in arch void; do
   printf 'auth include system-auth\naccount include system-auth\n' > "$FIXTURE/nirulock/$lock_version/pam-$os"
 done
 printf 'auth include common-auth\naccount include common-account\n' > "$FIXTURE/nirulock/$lock_version/pam-debian"
-for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "niruthemeselector/$theme_selector_version"; do checksums "$FIXTURE/$item"; done
+for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "nirulink/$link_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "niruthemeselector/$theme_selector_version"; do checksums "$FIXTURE/$item"; done
 # 99.0.0 is a synthetic second release, never a real network dependency.
 for release in "$VERSION" 99.0.0; do
   mkdir -p "$FIXTURE/nirux/$release"
