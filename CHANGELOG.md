@@ -2,20 +2,6 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased (handoff)
-
-- `nirux handoff HOST` (NIRULINK 0.1.0, new core component): the windows
-  and workspaces of another NIRUX machine in your tailnet open here as they
-  were there, each window placed directly by NIRUWM; the shown workspaces
-  and the focus follow. This first version moves the window layout; the
-  programs' content follows later. Pair once with `nirux handoff trust
-  HOST` on both machines (a 6-digit code to compare). The service listens
-  only on the Tailscale addresses, only once a machine is paired, and only
-  for your own untagged machines. Manual: chapter 11, "Take over another
-  machine's session".
-- NIRUWM 0.39.0: `niructl session-dump` and handoff placements;
-  `niruwm-session` starts `nirulink serve`.
-
 ## 0.12.426 (2026-12-06)
 
 - NIRUFM 0.8.0, NIRUEDITVIEW 0.3.0, NIRUPRODRIVE 0.2.0, NIRUTODAY 0.2.0
