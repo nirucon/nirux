@@ -169,12 +169,19 @@ jobs:
           z nirux -o nirux.zst
           zstd -q -d -f nirux.zst -o check && cmp -s check nirux
           printf '%s\n' nirux.zst > deltas.list
-          gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts -L 10 --json tagName --jq '.[].tagName' |
-            grep -vx "$GITHUB_REF_NAME" | head -n 2 > previous.list || :
+          # The two newest earlier releases that have a checksum list (a
+          # release without one cannot be trusted as a delta base).
+          : > previous.list
+          for tag in $(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts -L 10 --json tagName --jq '.[].tagName' | grep -vx "$GITHUB_REF_NAME"); do
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS || continue
+            printf '%s\n' "$tag" >> previous.list
+            [ "$(wc -l < previous.list)" -lt 2 ] || break
+          done
           while read -r tag; do
             dir=previous/$tag
             mkdir -p "$dir"
             gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$dir" -p nirux -p CHANGELOG.md -p SHA256SUMS || continue
+            [ -f "$dir/SHA256SUMS" ] || continue
             for f in nirux CHANGELOG.md; do
               [ -f "$dir/$f" ] || continue
               old=$(sha256sum "$dir/$f" | cut -d ' ' -f1)
