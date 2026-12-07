@@ -292,6 +292,10 @@ app update. A NIRUKIT change that touches every GUI app is today about
 
 ## 10. How step 5 (zstd deltas) fits
 
+Implemented as sketched here, see `update-pipeline.md` (nirurel makes the
+deltas of components and apps after CI; the client also finds a base in the
+asset cache and falls back to `P.zst`, then `P`).
+
 Deltas are per file and against the active generation, which now holds
 every app program. A release adds, beside each program asset `P`, a delta
 `P.from-<sha256 of the old P>.zst` (made with `zstd --patch-from=OLD`) for

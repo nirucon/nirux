@@ -151,7 +151,8 @@ app_sum_of() { # SUMSFILE NAME: the checksum of NAME (also listed as assets/NAME
   awk -v n="$2" -v a="assets/$2" '{ f = $2; sub(/^\*/, "", f) } f == n || f == a { print $1; exit }' "$1"
 }
 # Per-file release: the pinned SHA256SUMS, then each asset (or the same bytes
-# from a generation) checked against it. Files land in DIR/files.
+# from a generation, or rebuilt from a delta) checked against it. The pin
+# anchors the list, so it needs no signature of its own. Files land in DIR/files.
 app_fetch_sums() {
   afs_repo=$2; afs_ver=$3; afs_pin=$4; afs_dir=$5
   afs_base=https://github.com/nirucon/$afs_repo/releases/download/v$afs_ver
@@ -179,7 +180,10 @@ app_fetch_sums() {
     done
     if [ "$afs_have" = 0 ]; then
       if [ "$afs_said" = 0 ]; then say "Downloading $afs_repo $afs_ver..."; afs_said=1; fi
-      fetch "$afs_base/$afs_f" "$afs_out" || die "could not download $afs_f of $afs_repo $afs_ver"
+      # A delta against the app's program in a generation, when the release
+      # has one (docs/design/update-pipeline.md); the pinned list checks it.
+      release_fetch "$afs_dir" "$afs_base" "$afs_f" "$afs_out" "$afs_sum" ||
+        die "could not download $afs_f of $afs_repo $afs_ver"
     fi
     [ "$(sha256sum "$afs_out" | cut -d ' ' -f1)" = "$afs_sum" ] || die "checksum mismatch for $afs_f of $afs_repo; nothing changed"
   done

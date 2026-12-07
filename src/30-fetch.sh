@@ -165,6 +165,163 @@ asset_cache_keep() {
   fi
   find "$ASSET_CACHE" -type f -mtime +60 -delete 2>/dev/null || :
 }
+# ── Release signatures ──────────────────────────────────────────────────────
+# Every release's SHA256SUMS is signed with minisign (Ed25519) on the release
+# machine after CI (nirurel); the signature is the asset SHA256SUMS.minisig.
+# This is the public key it is checked with. Its trusted comment names the
+# release ("release:REPO VERSION"), so a signed list of one release cannot
+# be served as another's. Until signatures are required, a release without
+# one is accepted with a warning; an invalid signature is always refused.
+# docs/design/update-pipeline.md
+NIRUX_SIGN_KEY=''
+NIRUX_SIGNATURES_DEFAULT=warn
+signature_policy() {
+  case "${NIRUX_SIGNATURES:-$NIRUX_SIGNATURES_DEFAULT}" in
+    require) say require ;;
+    *) say warn ;;
+  esac
+}
+# 0: valid, 1: not valid, 2: no tool on this computer can check it.
+minisig_verify() { # PUBLIC_KEY FILE SIGNATURE
+  if command -v minisign >/dev/null 2>&1; then
+    minisign -Vq -P "$1" -m "$2" -x "$3" >/dev/null 2>&1 || return 1
+    return 0
+  fi
+  command -v openssl >/dev/null 2>&1 && command -v base64 >/dev/null 2>&1 || return 2
+  minisig_verify_openssl "$@"
+}
+# The same check with OpenSSL 3 (Ed25519 and BLAKE2b-512), for a computer
+# without minisign. Prehashed signatures only, as nirurel makes them.
+minisig_verify_openssl() {
+  mo_dir=$(mktemp -d "${TMPDIR:-/tmp}/nirux-sig.XXXXXX") || return 2
+  mo_rc=1
+  minisig_openssl_check "$1" "$2" "$3" "$mo_dir" && mo_rc=0
+  rm -rf "$mo_dir"
+  return "$mo_rc"
+}
+minisig_openssl_check() {
+  printf '%s' "$1" | base64 -d > "$4/pk" 2>/dev/null || return 1
+  sed -n 2p "$3" | base64 -d > "$4/sig" 2>/dev/null || return 1
+  sed -n 4p "$3" | base64 -d > "$4/global" 2>/dev/null || return 1
+  [ "$(wc -c < "$4/pk")" -eq 42 ] && [ "$(wc -c < "$4/sig")" -eq 74 ] && [ "$(wc -c < "$4/global")" -eq 64 ] || return 1
+  [ "$(head -c 2 "$4/pk")" = Ed ] && [ "$(head -c 2 "$4/sig")" = ED ] || return 1
+  [ "$(head -c 10 "$4/pk" | tail -c 8 | od -An -tx1)" = "$(head -c 10 "$4/sig" | tail -c 8 | od -An -tx1)" ] || return 1
+  mo_tc=$(sed -n 3p "$3")
+  case "$mo_tc" in 'trusted comment: '*) mo_tc=${mo_tc#trusted comment: } ;; *) return 1 ;; esac
+  # SubjectPublicKeyInfo of an Ed25519 key, then the 32 key bytes.
+  printf '\060\052\060\005\006\003\053\145\160\003\041\000' > "$4/pub.der"
+  tail -c 32 "$4/pk" >> "$4/pub.der"
+  tail -c 64 "$4/sig" > "$4/s"
+  openssl dgst -blake2b512 -binary "$2" > "$4/hash" 2>/dev/null || return 1
+  { cat "$4/s"; printf '%s' "$mo_tc"; } > "$4/signed-comment"
+  openssl pkeyutl -verify -pubin -keyform DER -inkey "$4/pub.der" -rawin \
+    -in "$4/hash" -sigfile "$4/s" >/dev/null 2>&1 || return 1
+  openssl pkeyutl -verify -pubin -keyform DER -inkey "$4/pub.der" -rawin \
+    -in "$4/signed-comment" -sigfile "$4/global" >/dev/null 2>&1
+}
+# The trusted comment of a checked signature names REPO VERSION.
+minisig_names() { # SIGNATURE REPO VERSION
+  sed -n 3p "$1" | sed 's/^trusted comment: //' | tr '\t' '\n' | grep -qxF "release:$2 $3"
+}
+# Check DIR/SHA256SUMS of release REPO VERSION (assets under URL BASE) against
+# its signature, once per list: before the first file of it is downloaded.
+release_signature() { # DIR BASE REPO VERSION
+  [ -n "$NIRUX_SIGN_KEY" ] || return 0
+  rs_sum=$(sha256sum "$1/SHA256SUMS" | cut -d ' ' -f1)
+  [ "$(cat "$1/.signature-checked" 2>/dev/null || :)" != "$rs_sum" ] || return 0
+  rs_policy=$(signature_policy)
+  rm -f "$1/SHA256SUMS.minisig"
+  # One quiet try: an unsigned release must not cost minutes of retries.
+  if ! fetch_attempts "$2/SHA256SUMS.minisig" "$1/SHA256SUMS.minisig" 1 2>/dev/null; then
+    if [ "$rs_policy" = require ]; then
+      fetch "$2/SHA256SUMS.minisig" "$1/SHA256SUMS.minisig" ||
+        die "$3 $4 is not signed (no SHA256SUMS.minisig); current installation kept"
+    else
+      say "nirux: warning: $3 $4 is not signed; accepted until NIRUX requires signatures" >&2
+      say "$rs_sum" > "$1/.signature-checked"
+      return 0
+    fi
+  fi
+  rs_rc=0
+  minisig_verify "$NIRUX_SIGN_KEY" "$1/SHA256SUMS" "$1/SHA256SUMS.minisig" || rs_rc=$?
+  case "$rs_rc" in
+    0) minisig_names "$1/SHA256SUMS.minisig" "$3" "$4" ||
+         die "the signature of $3 $4 belongs to another release; current installation kept" ;;
+    2) [ "$rs_policy" != require ] ||
+         die "cannot check the signature of $3 $4: install minisign (or OpenSSL 3)"
+       say "nirux: warning: cannot check the signature of $3 $4 (install minisign)" >&2 ;;
+    *) die "the signature of $3 $4 is not valid; current installation kept" ;;
+  esac
+  say "$rs_sum" > "$1/.signature-checked"
+}
+
+# ── Release downloads: deltas, zstd copies, whole files ─────────────────────
+sums_lookup() { # SUMSFILE NAME
+  awk -v n="$2" '{ f = $2; sub(/^\*/, "", f) } f == n { print $1; exit }' "$1"
+}
+# A file with checksum SUM that this computer already has: in the asset cache,
+# or named NAME in a program generation (the active one first).
+local_file_with_sum() { # SUM NAME
+  if [ -f "$ASSET_CACHE/$1" ] && [ "$(sha256sum "$ASSET_CACHE/$1" | cut -d ' ' -f1)" = "$1" ]; then
+    say "$ASSET_CACHE/$1"
+    return 0
+  fi
+  for lf_c in "$STATE/current/bin/$2" "$STATE/current/$2" "$STATE"/generations/*/bin/"$2" "$STATE"/generations/*/"$2"; do
+    [ -f "$lf_c" ] || continue
+    [ "$(sha256sum "$lf_c" | cut -d ' ' -f1)" = "$1" ] || continue
+    say "$lf_c"
+    return 0
+  done
+  return 1
+}
+# Rebuild FILE from a delta "FILE.from-<sha256 of the old file>.zst" that
+# DIR/SHA256SUMS lists, against the old file when this computer has it. The
+# result must have checksum SUM; otherwise nothing is left behind.
+release_fetch_delta() { # DIR BASE FILE OUT SUM
+  for rd_name in $(awk -v p="$3.from-" '{ f = $2; sub(/^\*/, "", f) } index(f, p) == 1 && f ~ /\.zst$/ { print f }' "$1/SHA256SUMS"); do
+    rd_base_sum=${rd_name#"$3.from-"}; rd_base_sum=${rd_base_sum%.zst}
+    case "$rd_base_sum" in *[!0-9a-f]*) continue ;; esac
+    [ "${#rd_base_sum}" = 64 ] || continue
+    rd_old=$(local_file_with_sum "$rd_base_sum" "$3") || continue
+    rd_ok=0
+    if fetch "$2/$rd_name" "$1/.$rd_name" 2>/dev/null &&
+       [ "$(sha256sum "$1/.$rd_name" | cut -d ' ' -f1)" = "$(sums_lookup "$1/SHA256SUMS" "$rd_name")" ] &&
+       zstd -q -d -f --long=31 --patch-from="$rd_old" -o "$4.part" "$1/.$rd_name" 2>/dev/null &&
+       [ "$(sha256sum "$4.part" | cut -d ' ' -f1)" = "$5" ]; then
+      mv -f "$4.part" "$4" && rd_ok=1
+    fi
+    rm -f "$1/.$rd_name" "$4.part"
+    [ "$rd_ok" = 0 ] || return 0
+    say "nirux: the update delta for $3 did not apply; downloading the whole file" >&2
+    return 1
+  done
+  return 1
+}
+# The whole file, zstd compressed, when the release lists FILE.zst.
+release_fetch_zst() { # DIR BASE FILE OUT SUM
+  rz_sum=$(sums_lookup "$1/SHA256SUMS" "$3.zst")
+  [ "${#rz_sum}" = 64 ] || return 1
+  rz_ok=0
+  if fetch "$2/$3.zst" "$1/.$3.zst" 2>/dev/null &&
+     [ "$(sha256sum "$1/.$3.zst" | cut -d ' ' -f1)" = "$rz_sum" ] &&
+     zstd -q -d -f --long=31 -o "$4.part" "$1/.$3.zst" 2>/dev/null &&
+     [ "$(sha256sum "$4.part" | cut -d ' ' -f1)" = "$5" ]; then
+    mv -f "$4.part" "$4" && rz_ok=1
+  fi
+  rm -f "$1/.$3.zst" "$4.part"
+  [ "$rz_ok" = 1 ]
+}
+# Download FILE of a release (URL BASE, checksum list in DIR) to OUT the
+# cheapest way the release offers: a delta against a file this computer has,
+# the zstd copy, or the whole file. SUM is FILE's checksum; the caller checks
+# the result against it, as for every download.
+release_fetch() { # DIR BASE FILE OUT SUM
+  if [ "${#5}" = 64 ] && [ "${NIRUX_DELTAS:-1}" != 0 ] && command -v zstd >/dev/null 2>&1; then
+    release_fetch_delta "$@" && return 0
+    release_fetch_zst "$@" && return 0
+  fi
+  fetch "$2/$3" "$4"
+}
 release_files() {
   download_repo=$1; download_version=$2; shift 2
   valid_version "$download_version" || die "invalid version: $download_version"
@@ -179,10 +336,12 @@ release_files() {
       *.tar|*.tar.*) asset_cache_take "$download_dir" "$download_file" && continue ;;
     esac
     if [ "$download_said" = 0 ]; then
+      release_signature "$download_dir" "$download_base" "$download_repo" "$download_version"
       say "Downloading $download_repo $download_version..."
       download_said=1
     fi
-    fetch "$download_base/$download_file" "$download_dir/$download_file"
+    release_fetch "$download_dir" "$download_base" "$download_file" "$download_dir/$download_file" \
+      "$(sums_lookup "$download_dir/SHA256SUMS" "$download_file")"
     verify "$download_dir" "$download_file"
     case "$download_file" in
       *.tar|*.tar.*) asset_cache_keep "$download_dir" "$download_file" ;;
@@ -200,7 +359,9 @@ release_optional_file() {
   # there, or one with the same content in the cache, is not downloaded again.
   asset_cache_take "$download_dir" "$download_file" && return 0
   download_base=https://github.com/nirucon/$download_repo/releases/download/v$download_version
-  fetch "$download_base/$download_file" "$download_dir/$download_file"
+  release_signature "$download_dir" "$download_base" "$download_repo" "$download_version"
+  release_fetch "$download_dir" "$download_base" "$download_file" "$download_dir/$download_file" \
+    "$(sums_lookup "$download_dir/SHA256SUMS" "$download_file")"
   verify "$download_dir" "$download_file"
   asset_cache_keep "$download_dir" "$download_file"
 }

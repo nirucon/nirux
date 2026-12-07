@@ -124,16 +124,26 @@ jobs:
           done
       - name: Package wallpapers, terminal, greeters and power rule
         run: |
+          set -eu
+          # Reproducible archives: the same content gives the same bytes in
+          # every release, so a host takes an unchanged archive from its
+          # asset cache instead of downloading it again
+          # (docs/design/update-pipeline.md).
+          pack() {
+            out=$1; shift
+            tar --sort=name --mtime=@1767225600 --owner=0 --group=0 --numeric-owner \
+              --format=gnu --mode='u+rwX,go+rX,go-w' -cf - "$@" | xz -T1 -6 -c > "$out"
+          }
           # Only the default theme's wallpaper ships in the release. The other
           # nine are optional GitHub release assets in nirucon/nirux-wallpapers,
           # so the core release stays small and updates never redownload them.
-          tar -cJf nirux-wallpapers.tar.xz \
+          pack nirux-wallpapers.tar.xz \
             wallpaper/nirux-wallpaper-noir-4k.png \
             wallpaper/nirux-wallpaper-noir-8k.png
-          tar -cJf nirux-terminal.tar.xz terminal
-          tar -cJf nirux-sounds.tar.xz sounds
+          pack nirux-terminal.tar.xz terminal
+          pack nirux-sounds.tar.xz sounds
           # The manual of this release, installed into the program generation.
-          tar -cJf nirux-manual.tar.xz -C docs manual
+          pack nirux-manual.tar.xz -C docs manual
           rm -rf integration-build
           mkdir -p integration-build/polkit
           cp -R greeters/. integration-build/
@@ -141,13 +151,61 @@ jobs:
           cp polkit/nirux-wifi integration-build/polkit/
           mkdir -p integration-build/checkup
           cp checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep integration-build/checkup/
-          cp wallpaper/nirux-wallpaper-noir-4k.png integration-build/background.png
-          tar -cJf nirux-integration.tar.xz -C integration-build .
-      - run: |
-          cp /tmp/release-assets/niruwallpaper/niruwallpaper.desktop /tmp/release-assets/niruwallpaper/niruwallpaper.png .
-          cp /tmp/release-assets/nirudisplay/nirudisplay.desktop /tmp/release-assets/nirudisplay/nirudisplay.png .
-          cp /tmp/release-assets/niruthemeselector/niruthemeselector.desktop /tmp/release-assets/niruthemeselector/niruthemeselector.png .
-          sha256sum nirux manifest config.example.toml appearance.example.toml nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-sounds.tar.xz nirux-manual.tar.xz nirux-integration.tar.xz CHANGELOG.md niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png niruthemeselector.desktop niruthemeselector.png > SHA256SUMS
+          # No background.png: the login fallback is the default wallpaper,
+          # taken from nirux-wallpapers.tar.xz (7 MB less per changed archive).
+          pack nirux-integration.tar.xz -C integration-build .
+      - name: Deltas and unchanged archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          command -v zstd >/dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq zstd; }
+          z() { zstd -q -f --single-thread -19 "$@"; }
+          # The installer compressed, and zstd --patch-from deltas of the
+          # installer and the changelog against the two previous releases.
+          # A host with the old file (in a program generation or its asset
+          # cache) downloads only the delta; any mismatch falls back to the
+          # whole file. Component deltas are made by nirurel after CI.
+          z nirux -o nirux.zst
+          zstd -q -d -f nirux.zst -o check && cmp -s check nirux
+          printf '%s\n' nirux.zst > deltas.list
+          gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts -L 10 --json tagName --jq '.[].tagName' |
+            grep -vx "$GITHUB_REF_NAME" | head -n 2 > previous.list || :
+          while read -r tag; do
+            dir=previous/$tag
+            mkdir -p "$dir"
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$dir" -p nirux -p CHANGELOG.md -p SHA256SUMS || continue
+            for f in nirux CHANGELOG.md; do
+              [ -f "$dir/$f" ] || continue
+              old=$(sha256sum "$dir/$f" | cut -d ' ' -f1)
+              test "$old" = "$(awk -v n="$f" '$2 == n {print $1}' "$dir/SHA256SUMS")"
+              [ "$old" != "$(sha256sum "$f" | cut -d ' ' -f1)" ] || continue
+              z --patch-from="$dir/$f" "$f" -o "$f.from-$old.zst"
+              zstd -q -d -f --patch-from="$dir/$f" "$f.from-$old.zst" -o check && cmp -s check "$f"
+              printf '%s\n' "$f.from-$old.zst" >> deltas.list
+            done
+          done < previous.list
+          # An archive whose content did not change keeps the previous
+          # release's bytes, so every host finds it in its asset cache, even
+          # on the first update after the archives became reproducible.
+          newest=$(head -n 1 previous.list)
+          if [ -n "$newest" ] && [ -f "previous/$newest/SHA256SUMS" ]; then
+            for f in nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-sounds.tar.xz nirux-manual.tar.xz nirux-integration.tar.xz; do
+              gh release download "$newest" -R "$GITHUB_REPOSITORY" -D "previous/$newest" -p "$f" || continue
+              test "$(sha256sum "previous/$newest/$f" | cut -d ' ' -f1)" = "$(awk -v n="$f" '$2 == n {print $1}' "previous/$newest/SHA256SUMS")"
+              rm -rf cmp-old cmp-new
+              mkdir cmp-old cmp-new
+              tar -xJf "previous/$newest/$f" -C cmp-old
+              tar -xJf "$f" -C cmp-new
+              if diff -r --no-dereference cmp-old cmp-new >/dev/null; then
+                cp "previous/$newest/$f" "$f"
+                echo "$f: content unchanged since $newest; its bytes are kept"
+              fi
+            done
+            rm -rf cmp-old cmp-new
+          fi
+          rm -rf previous check
+          ls -l $(cat deltas.list)
       - uses: softprops/action-gh-release@v2
         with:
           files: |
@@ -167,6 +225,7 @@ jobs:
             nirudisplay.png
             niruthemeselector.desktop
             niruthemeselector.png
+            *.zst
             SHA256SUMS
           make_latest: true
           generate_release_notes: true

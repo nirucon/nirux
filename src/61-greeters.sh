@@ -101,6 +101,12 @@ install_greeters() {
     say "Using selected login wallpaper: $login_wallpaper_source"
   else
     login_wallpaper_source=$unpack/background.png
+    # The integration archive no longer carries its own copy of the default
+    # wallpaper (7 MB in every release); it comes from the wallpaper archive.
+    if [ ! -f "$login_wallpaper_source" ] && [ -f "$WORK/download/nirux/nirux-wallpapers.tar.xz" ] &&
+       tar -xJf "$WORK/download/nirux/nirux-wallpapers.tar.xz" -C "$unpack" wallpaper/nirux-wallpaper-noir-4k.png 2>/dev/null; then
+      login_wallpaper_source=$unpack/wallpaper/nirux-wallpaper-noir-4k.png
+    fi
   fi
   [ -f "$login_wallpaper_source" ] || die "login wallpaper not found: $login_wallpaper_source"
   # The installing account can already use sudo, so it is also trusted for the

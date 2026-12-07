@@ -21,6 +21,27 @@ A failed download, a checksum mismatch or a rejected configuration stops the upd
 and keeps the current installation. Your settings are kept: an update only adds new
 keys with their defaults.
 
+**Small downloads.** An update downloads only what changed. A program already in a
+generation is copied from there; an archive (wallpapers, sounds, the NIRUDEMO music)
+whose content did not change is taken from the cache in
+`~/.local/share/nirux/cache/assets/`. A program that changed usually comes as a
+*delta*: the release lists `PROGRAM.from-SHA.zst`, made with `zstd --patch-from`
+against the version you have, and NIRUX rebuilds the new program from your old one.
+The result must match the release's checksum; if it does not, or the delta is
+missing, NIRUX downloads the compressed copy (`PROGRAM.zst`) or the whole program
+instead. A typical update with three changed programs costs about 1 MB instead of
+43 MB.
+
+**Signed releases.** Every release's `SHA256SUMS` is signed with minisign
+(Ed25519) when it is published, and NIRUX carries the public key. Before it
+downloads anything from a release, NIRUX checks `SHA256SUMS.minisig` with
+`minisign` (or OpenSSL 3 when minisign is missing; `nirux update` installs
+`minisign` and `zstd` with the other OS packages). An invalid signature, a
+signature by another key, or one made for another release stops the update and
+keeps the current installation. For now a release without a signature is accepted
+with a warning (`warning: niruwm 0.38.2 is not signed`); a later release makes
+signatures required.
+
 ## Update
 
 ```sh
@@ -621,6 +642,18 @@ fails there after its retries, NIRUX tries the public backup mirror on GitLab.co
 | `NIRUX_MIRROR=none` | Never use the mirror |
 | `NIRUX_MIRROR_GITLAB=NAME` | Another GitLab namespace (default `rudolfsson`) |
 | `NIRUX_FETCH_ATTEMPTS`, `NIRUX_MIRROR_ATTEMPTS` | Download attempts on GitHub (8) and on the mirror (3) |
+
+## Signatures and deltas: settings
+
+| Variable | Effect |
+|---|---|
+| `NIRUX_SIGNATURES=require` | Refuse a release without a valid signature (the default will be `require`) |
+| `NIRUX_SIGNATURES=warn` | Accept an unsigned release with a warning (the default for now) |
+| `NIRUX_DELTAS=0` | Always download whole programs, never deltas or compressed copies |
+
+An invalid signature is refused in both modes. Apps (extras that live in a
+generation) need no signature of their own: the signed NIRUX release pins the
+checksum of their `SHA256SUMS`.
 
 ## Extras
 
