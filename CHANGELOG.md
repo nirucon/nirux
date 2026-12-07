@@ -70,6 +70,17 @@ and btrfs snapshots. See docs/design/nirux-core.md.
   `tests/system-snapshot.sh`, and the update tests again through the core
   in CI. `tools/update-budget.sh` compares a run through the core
   (`NIRUX_CORE`, `LATENCY`).
+## Unreleased (p6-fleet)
+
+- Peer cache: `nirux peer-cache serve` hands the release files a machine
+  already has to the other NIRUX machines on the tailnet, read-only, on its
+  Tailscale address only, by checksum only. `NIRUX_MIRROR=peer:HOST nirux
+  update` takes files from there first; every file must still match the
+  signed checksum list of the release, and any failure falls back to
+  GitHub. `nirurel rollout` uses it for hosts on one LAN.
+- `nirux fleet --json` adds `session_seconds`, `session_ok_seconds_ago`,
+  `lan` (an opaque LAN name) and `playing` (NPLAY) per online host, for
+  the canary rollout and the fleet dashboards.
 
 ## 0.12.430 (2026-12-07)
 

@@ -316,6 +316,8 @@ release_fetch_zst() { # DIR BASE FILE OUT SUM
 # the zstd copy, or the whole file. SUM is FILE's checksum; the caller checks
 # the result against it, as for every download.
 release_fetch() { # DIR BASE FILE OUT SUM
+  # A NIRUX host on the tailnet that has the file already (NIRUX_MIRROR=peer:HOST).
+  peer_cache_fetch "$5" "$4" && return 0
   if [ "${#5}" = 64 ] && [ "${NIRUX_DELTAS:-1}" != 0 ] && command -v zstd >/dev/null 2>&1; then
     release_fetch_delta "$@" && return 0
     release_fetch_zst "$@" && return 0
