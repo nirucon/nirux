@@ -132,7 +132,7 @@ You can make modes of your own, and key sequences (chords) such as `Super+X` the
 
 ### Marks: jump back to a window
 
-A mark is a letter or digit you give a window, as in vim. `Super+Alt+M` and then a letter marks the focused window; `Super+Alt+G` and the same letter goes back to it, on whichever workspace or screen it is. While NIRUWM waits for the letter the bar shows `[mark set]` or `[mark goto]`; `Escape` cancels.
+A mark is a letter or digit you give a window, as in vim. `Super+Alt+K` and then a letter marks the focused window; `Super+Alt+G` and the same letter goes back to it, on whichever workspace or screen it is. While NIRUWM waits for the letter the bar shows `[mark set]` or `[mark goto]`; `Escape` cancels.
 
 ```sh
 niructl mark set a       # mark the focused window a

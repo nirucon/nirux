@@ -70,8 +70,9 @@ keys = "super+x b"
 action = "browser"
 ```
 
-Chords are for the normal keys, not inside a mode, and a chord cannot start with a key
-that already does something on its own. The cheat sheet lists chords as `Super+X, T`.
+Chords are for the normal keys, not inside a mode. A chord of yours that starts with a
+default key (say `super+alt+g t`) replaces that default; a chord that starts with
+another key of your own is not used. The cheat sheet lists chords as `Super+X, T`.
 
 ## All key bindings
 
@@ -168,6 +169,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Alt+Shift+Up` | Swap the window with the one above (or move it to the next screen) |
 | `Super+Alt+Down` | Focus the window below (and the next screen) |
 | `Super+Alt+Shift+Down` | Swap the window with the one below (or move it to the next screen) |
+| `Super+Alt+K` | Mark the window: press a letter or digit next |
 | `Super+Alt+G` | Go to a marked window: press its letter next |
 | `Super+Alt+.` | Focus the next screen |
 | `Super+Alt+,` / `Super+,` | Focus the previous screen |

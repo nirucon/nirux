@@ -85,6 +85,7 @@
 | `Super+Alt+Shift+Up` | Swap the window with the one above (or move it to the next screen) |
 | `Super+Alt+Down` | Focus the window below (and the next screen) |
 | `Super+Alt+Shift+Down` | Swap the window with the one below (or move it to the next screen) |
+| `Super+Alt+K` | Mark the window: press a letter or digit next |
 | `Super+Alt+G` | Go to a marked window: press its letter next |
 | `Super+Alt+.` | Focus the next screen |
 | `Super+Alt+,` / `Super+,` | Focus the previous screen |
