@@ -163,6 +163,18 @@ jobs:
           # No background.png: the login fallback is the default wallpaper,
           # taken from nirux-wallpapers.tar.xz (7 MB less per changed archive).
           pack nirux-integration.tar.xz -C integration-build .
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - name: nirux-core (static)
+        run: |
+          set -eu
+          sudo apt-get install -y -qq musl-tools
+          (cd core && cargo test --locked && cargo build --release --locked --target x86_64-unknown-linux-musl)
+          cp core/target/x86_64-unknown-linux-musl/release/nirux-core nirux-core
+          # The installer uses it only when it speaks the protocol it expects.
+          test "$(./nirux-core protocol)" = "$(sed -n 's/^NIRUX_CORE_PROTOCOL=//p' nirux)"
+          ls -l nirux-core
       - name: Deltas and unchanged archives
         env:
           GH_TOKEN: ${{ github.token }}
@@ -177,7 +189,9 @@ jobs:
           # whole file. Component deltas are made by nirurel after CI.
           z nirux -o nirux.zst
           zstd -q -d -f nirux.zst -o check && cmp -s check nirux
-          printf '%s\n' nirux.zst > deltas.list
+          z nirux-core -o nirux-core.zst
+          zstd -q -d -f nirux-core.zst -o check && cmp -s check nirux-core
+          printf '%s\n' nirux.zst nirux-core.zst > deltas.list
           # The two newest earlier releases that have a checksum list (a
           # release without one cannot be trusted as a delta base).
           : > previous.list
@@ -190,8 +204,10 @@ jobs:
             dir=previous/$tag
             mkdir -p "$dir"
             gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$dir" -p nirux -p CHANGELOG.md -p SHA256SUMS || continue
+            # nirux-core from 0.13.0 on; older releases have none.
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$dir" -p nirux-core 2>/dev/null || :
             [ -f "$dir/SHA256SUMS" ] || continue
-            for f in nirux CHANGELOG.md; do
+            for f in nirux nirux-core CHANGELOG.md; do
               [ -f "$dir/$f" ] || continue
               old=$(sha256sum "$dir/$f" | cut -d ' ' -f1)
               test "$old" = "$(awk -v n="$f" '$2 == n {print $1}' "$dir/SHA256SUMS")"
@@ -230,27 +246,27 @@ jobs:
           cp /tmp/release-assets/niruthemeselector/niruthemeselector.desktop /tmp/release-assets/niruthemeselector/niruthemeselector.png .
           # Every published file, the zstd copies and deltas included; nirurel
           # signs this list after CI (SHA256SUMS.minisig).
-          sha256sum nirux manifest config.example.toml appearance.example.toml \
+          sha256sum nirux nirux-core manifest config.example.toml appearance.example.toml \
             nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-sounds.tar.xz \
             nirux-manual.tar.xz nirux-integration.tar.xz CHANGELOG.md \
             niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png \
             niruthemeselector.desktop niruthemeselector.png \
             $(cat deltas.list) > SHA256SUMS
           sha256sum -c --strict --quiet SHA256SUMS
-          test "$(wc -l < SHA256SUMS)" -ge 17
+          test "$(wc -l < SHA256SUMS)" -ge 19
       - name: Check the release files
         run: |
           set -eu
           # What the upload below sends: every file present and non-empty,
           # every one listed in SHA256SUMS, and the list correct.
-          for f in nirux manifest config.example.toml appearance.example.toml \
+          for f in nirux nirux-core manifest config.example.toml appearance.example.toml \
             nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-sounds.tar.xz \
             nirux-manual.tar.xz nirux-integration.tar.xz CHANGELOG.md \
             niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png \
-            niruthemeselector.desktop niruthemeselector.png nirux.zst SHA256SUMS; do
+            niruthemeselector.desktop niruthemeselector.png nirux.zst nirux-core.zst SHA256SUMS; do
             test -s "$f" || { echo "::error::release file missing: $f"; exit 1; }
           done
-          for f in $(ls ./*.zst | sed 's|^\./||') nirux manifest CHANGELOG.md; do
+          for f in $(ls ./*.zst | sed 's|^\./||') nirux nirux-core manifest CHANGELOG.md; do
             awk -v n="$f" '$2 == n {found = 1} END {exit !found}' SHA256SUMS ||
               { echo "::error::$f is not listed in SHA256SUMS"; exit 1; }
           done
@@ -261,6 +277,7 @@ jobs:
         with:
           files: |
             nirux
+            nirux-core
             manifest
             config.example.toml
             appearance.example.toml

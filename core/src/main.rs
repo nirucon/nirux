@@ -60,7 +60,8 @@ impl Args {
         v
     }
     fn value(&mut self, flag: &str) -> Res<String> {
-        self.next().ok_or_else(|| Fail::new(format!("missing value for {flag}")))
+        self.next()
+            .ok_or_else(|| Fail::new(format!("missing value for {flag}")))
     }
 }
 
@@ -95,8 +96,8 @@ fn run(argv: Vec<String>) -> Res<u8> {
             "--json" => json = true,
             "--progress" => progress = Some(a.value(&arg)?),
             "--dry-run" | "-n" => dry = true,
-            "--work" | "--plan" | "--dir" | "--out" | "--repo" | "--version" | "--pin" | "--key" | "--signatures"
-            | "--jobs" | "--generation" | "--keep" | "--threshold" => {
+            "--work" | "--plan" | "--dir" | "--out" | "--repo" | "--version" | "--pin"
+            | "--key" | "--signatures" | "--jobs" | "--generation" | "--keep" | "--threshold" => {
                 let v = a.value(&arg)?;
                 opts.push((arg, v));
             }
@@ -105,7 +106,12 @@ fn run(argv: Vec<String>) -> Res<u8> {
             _ => words.push(arg),
         }
     }
-    let opt = |k: &str| opts.iter().rev().find(|(n, _)| n == k).map(|(_, v)| v.clone());
+    let opt = |k: &str| {
+        opts.iter()
+            .rev()
+            .find(|(n, _)| n == k)
+            .map(|(_, v)| v.clone())
+    };
     let flag = |k: &str| flags.iter().any(|f| f == k);
     match cmd.as_str() {
         "--version" | "version" => {
@@ -132,8 +138,12 @@ fn run(argv: Vec<String>) -> Res<u8> {
                 store: store::Store::new(&state),
                 report: &report,
                 key: opt("--key").unwrap_or_default(),
-                policy: sig::Policy::parse(&opt("--signatures").unwrap_or_else(|| env_or("NIRUX_SIGNATURES", "warn"))),
-                deltas: !flag("--no-deltas") && std::env::var("NIRUX_DELTAS").as_deref() != Ok("0") && fetch::zstd_available(),
+                policy: sig::Policy::parse(
+                    &opt("--signatures").unwrap_or_else(|| env_or("NIRUX_SIGNATURES", "warn")),
+                ),
+                deltas: !flag("--no-deltas")
+                    && std::env::var("NIRUX_DELTAS").as_deref() != Ok("0")
+                    && fetch::zstd_available(),
                 jobs: opt("--jobs")
                     .and_then(|j| j.parse().ok())
                     .unwrap_or_else(|| util::env_num("NIRUX_JOBS", 4) as usize),
@@ -143,7 +153,9 @@ fn run(argv: Vec<String>) -> Res<u8> {
         }
         "store" => {
             let st = store::Store::new(&state);
-            let Some(sub) = words.first().cloned() else { return usage() };
+            let Some(sub) = words.first().cloned() else {
+                return usage();
+            };
             match sub.as_str() {
                 "adopt" => {
                     let running = store::running_exes();
@@ -174,7 +186,11 @@ fn run(argv: Vec<String>) -> Res<u8> {
                 }
                 "gc" => {
                     let (n, b) = st.gc(dry);
-                    println!("{} {n} unused files ({})", if dry { "Would remove" } else { "Removed" }, util::human(b));
+                    println!(
+                        "{} {n} unused files ({})",
+                        if dry { "Would remove" } else { "Removed" },
+                        util::human(b)
+                    );
                     Ok(0)
                 }
                 "verify" => {
@@ -207,7 +223,9 @@ fn run(argv: Vec<String>) -> Res<u8> {
             }
         }
         "activate" => {
-            let Some(g) = opt("--generation") else { return usage() };
+            let Some(g) = opt("--generation") else {
+                return usage();
+            };
             generation::activate(&state, &bin, &PathBuf::from(g), !flag("--no-adopt"))?;
             Ok(0)
         }
@@ -227,7 +245,10 @@ fn run(argv: Vec<String>) -> Res<u8> {
             let s = session::Session::new(&state);
             match words.first().map(String::as_str) {
                 Some("begin") => {
-                    let threshold = opt("--threshold").and_then(|t| t.parse().ok()).unwrap_or(2u64).max(1);
+                    let threshold = opt("--threshold")
+                        .and_then(|t| t.parse().ok())
+                        .unwrap_or(2u64)
+                        .max(1);
                     println!("{}", s.begin(threshold)?);
                     Ok(0)
                 }
@@ -255,23 +276,41 @@ fn fetch_plan(
     words: &[String],
 ) -> Res<Vec<Release>> {
     let want = |w: &str, all_optional: bool| match w.strip_prefix('?') {
-        Some(n) => Want { name: n.to_string(), optional: true },
-        None => Want { name: w.to_string(), optional: all_optional },
+        Some(n) => Want {
+            name: n.to_string(),
+            optional: true,
+        },
+        None => Want {
+            name: w.to_string(),
+            optional: all_optional,
+        },
     };
     let check_name = |n: &str| -> Res<()> {
-        if n.is_empty() || n.starts_with('/') || n.split('/').any(|c| c == ".." || c == "." || c.is_empty()) {
+        if n.is_empty()
+            || n.starts_with('/')
+            || n.split('/').any(|c| c == ".." || c == "." || c.is_empty())
+        {
             return Err(Fail::new(format!("invalid file name: {n}")));
         }
         Ok(())
     };
     let check_version = |v: &str| -> Res<()> {
-        if v.is_empty() || v.starts_with('.') || v.ends_with('.') || !v.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
+        if v.is_empty()
+            || v.starts_with('.')
+            || v.ends_with('.')
+            || !v.bytes().all(|c| c.is_ascii_digit() || c == b'.')
+        {
             return Err(Fail::new(format!("invalid version: {v}")));
         }
         Ok(())
     };
     let check_repo = |r: &str| -> Res<()> {
-        if r.is_empty() || !r.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_' || c == b'.') || r.starts_with('.') {
+        if r.is_empty()
+            || !r
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_' || c == b'.')
+            || r.starts_with('.')
+        {
             return Err(Fail::new(format!("invalid repository: {r}")));
         }
         Ok(())
@@ -282,7 +321,9 @@ fn fetch_plan(
         let text = std::fs::read_to_string(&plan).map_err(|e| Fail::new(format!("{plan}: {e}")))?;
         for line in text.lines() {
             let mut it = line.split_whitespace();
-            let (Some(repo), Some(version)) = (it.next(), it.next()) else { continue };
+            let (Some(repo), Some(version)) = (it.next(), it.next()) else {
+                continue;
+            };
             check_repo(repo)?;
             check_version(version)?;
             let wants: Vec<Want> = it.map(|w| want(w, false)).collect();
@@ -308,7 +349,9 @@ fn fetch_plan(
     check_repo(&repo)?;
     check_version(&version)?;
     let dir = PathBuf::from(opt("--dir").ok_or_else(|| Fail::new("missing --dir"))?);
-    let out = opt("--out").map(PathBuf::from).unwrap_or_else(|| dir.clone());
+    let out = opt("--out")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| dir.clone());
     let optional = flag("--optional");
     let pin = opt("--pin");
     if let Some(p) = &pin {
@@ -323,7 +366,11 @@ fn fetch_plan(
     rels.push(Release {
         repo,
         version,
-        mode: if optional && pin.is_none() { Mode::Existing } else { Mode::Fresh },
+        mode: if optional && pin.is_none() {
+            Mode::Existing
+        } else {
+            Mode::Fresh
+        },
         say_already: !optional && pin.is_none(),
         pin,
         dir,

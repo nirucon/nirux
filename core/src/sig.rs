@@ -14,8 +14,12 @@ pub enum Check {
 }
 
 pub fn verify(public_key: &str, data: &[u8], signature: &str, repo: &str, version: &str) -> Check {
-    let Ok(pk) = PublicKey::from_base64(public_key.trim()) else { return Check::Invalid };
-    let Ok(sig) = Signature::decode(signature) else { return Check::Invalid };
+    let Ok(pk) = PublicKey::from_base64(public_key.trim()) else {
+        return Check::Invalid;
+    };
+    let Ok(sig) = Signature::decode(signature) else {
+        return Check::Invalid;
+    };
     if pk.verify(data, &sig, false).is_err() {
         return Check::Invalid;
     }
@@ -53,7 +57,10 @@ mod tests {
 
     #[test]
     fn rejects_garbage() {
-        assert_eq!(verify(PK, b"x", "not a signature", "a", "1"), Check::Invalid);
+        assert_eq!(
+            verify(PK, b"x", "not a signature", "a", "1"),
+            Check::Invalid
+        );
         assert_eq!(verify("bad key", b"x", "x", "a", "1"), Check::Invalid);
     }
 }

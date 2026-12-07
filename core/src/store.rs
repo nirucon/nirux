@@ -42,7 +42,10 @@ impl Adopted {
 
 impl Store {
     pub fn new(state: &Path) -> Store {
-        Store { root: state.join("store"), state: state.to_path_buf() }
+        Store {
+            root: state.join("store"),
+            state: state.to_path_buf(),
+        }
     }
 
     pub fn ensure(&self) -> io::Result<()> {
@@ -89,7 +92,9 @@ impl Store {
     }
 
     pub fn temp(&self, name: &str) -> PathBuf {
-        self.root.join(".tmp").join(format!("{name}.{}", std::process::id()))
+        self.root
+            .join(".tmp")
+            .join(format!("{name}.{}", std::process::id()))
     }
 
     /// Move a verified file into the store as the blob of SHA. The file is
@@ -143,7 +148,9 @@ impl Store {
             let Ok(rd) = fs::read_dir(&d) else { continue };
             for e in rd.flatten() {
                 let p = e.path();
-                let Ok(m) = fs::symlink_metadata(&p) else { continue };
+                let Ok(m) = fs::symlink_metadata(&p) else {
+                    continue;
+                };
                 if m.is_dir() {
                     stack.push(p);
                     continue;
@@ -161,7 +168,12 @@ impl Store {
         Ok(out)
     }
 
-    fn adopt_file(&self, p: &Path, m: &fs::Metadata, running: &HashSet<PathBuf>) -> io::Result<Adopted> {
+    fn adopt_file(
+        &self,
+        p: &Path,
+        m: &fs::Metadata,
+        running: &HashSet<PathBuf>,
+    ) -> io::Result<Adopted> {
         let mut o = Adopted::default();
         let sha = sha256_file(p)?;
         let blob = self.blob(&sha);
@@ -223,8 +235,14 @@ impl Store {
         if let Ok(rd) = fs::read_dir(&gens) {
             for e in rd.flatten() {
                 let p = e.path();
-                let Ok(m) = fs::symlink_metadata(&p) else { continue };
-                if !m.is_dir() || p.file_name().map(|n| n.to_string_lossy().starts_with('.')).unwrap_or(true) {
+                let Ok(m) = fs::symlink_metadata(&p) else {
+                    continue;
+                };
+                if !m.is_dir()
+                    || p.file_name()
+                        .map(|n| n.to_string_lossy().starts_with('.'))
+                        .unwrap_or(true)
+                {
                     continue;
                 }
                 let canon = fs::canonicalize(&p).unwrap_or(p.clone());
@@ -233,11 +251,13 @@ impl Store {
                 }
             }
         }
-        rest.sort_by(|a, b| b.0.cmp(&a.0));
+        rest.sort_by_key(|g| std::cmp::Reverse(g.0));
         order.extend(rest.into_iter().map(|(_, p)| p));
         let running = running_exes();
         for g in order {
-            if !g.starts_with(fs::canonicalize(&gens).unwrap_or(gens.clone())) || g.join(STAMP).exists() {
+            if !g.starts_with(fs::canonicalize(&gens).unwrap_or(gens.clone()))
+                || g.join(STAMP).exists()
+            {
                 continue;
             }
             total.add(self.adopt(&g, &running)?);
@@ -252,7 +272,9 @@ impl Store {
     fn adopt_cache(&self) -> io::Result<Adopted> {
         let mut o = Adopted::default();
         let dir = self.state.join("cache/assets");
-        let Ok(rd) = fs::read_dir(&dir) else { return Ok(o) };
+        let Ok(rd) = fs::read_dir(&dir) else {
+            return Ok(o);
+        };
         self.ensure()?;
         for e in rd.flatten() {
             let p = e.path();
@@ -260,7 +282,9 @@ impl Store {
             if !util::is_sha256(&name) {
                 continue;
             }
-            let Ok(m) = fs::symlink_metadata(&p) else { continue };
+            let Ok(m) = fs::symlink_metadata(&p) else {
+                continue;
+            };
             if !m.is_file() {
                 continue;
             }
@@ -317,13 +341,17 @@ impl Store {
                 }
             }
         }
-        let Ok(rd) = fs::read_dir(&self.root) else { return (0, 0) };
+        let Ok(rd) = fs::read_dir(&self.root) else {
+            return (0, 0);
+        };
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             if !util::is_sha256(&name) {
                 continue;
             }
-            let Ok(m) = fs::symlink_metadata(e.path()) else { continue };
+            let Ok(m) = fs::symlink_metadata(e.path()) else {
+                continue;
+            };
             if m.is_file() && m.nlink() == 1 {
                 n += 1;
                 bytes += m.len();
@@ -353,7 +381,9 @@ impl Store {
     pub fn verify(&self) -> io::Result<(u64, Vec<String>)> {
         let mut bad = Vec::new();
         let mut n = 0;
-        let Ok(rd) = fs::read_dir(&self.root) else { return Ok((0, bad)) };
+        let Ok(rd) = fs::read_dir(&self.root) else {
+            return Ok((0, bad));
+        };
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             if !util::is_sha256(&name) {
@@ -403,7 +433,9 @@ pub fn usage(trees: &[PathBuf]) -> (u64, u64, u64) {
     let (mut apparent, mut unique, mut files) = (0u64, 0u64, 0u64);
     let mut stack: Vec<PathBuf> = trees.to_vec();
     while let Some(d) = stack.pop() {
-        let Ok(m) = fs::symlink_metadata(&d) else { continue };
+        let Ok(m) = fs::symlink_metadata(&d) else {
+            continue;
+        };
         if m.is_dir() {
             if let Ok(rd) = fs::read_dir(&d) {
                 stack.extend(rd.flatten().map(|e| e.path()));

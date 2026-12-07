@@ -21,6 +21,7 @@ was edited by hand or not rebuilt.
 | `21-wallpaper-bundle` | Pictures directory and the bundled wallpapers |
 | `22-terminal-sounds` | Terminal theme blocks and `nirux sounds` |
 | `23-config-install` | Config upgrades (night light, bar, picom) and `install_config` |
+| `29-nirux-core` | Finding and calling `nirux-core` (docs/design/nirux-core.md); the shell path stays the fallback |
 | `30-fetch` | Display manager choice, downloads, checksums, release files |
 | `31-browser-addon` | Bonjourr start page |
 | `32-extras` | `nirux extras`, extras pins read from the manifest, vendor installers |

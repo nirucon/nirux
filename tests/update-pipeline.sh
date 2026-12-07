@@ -175,7 +175,7 @@ grep -q 'belongs to another release' "$TEST/err" || fail "unclear refusal: $(cat
 # A7. No tool to check with: a warning, refused when required. (nirux-core
 #     checks signatures itself and always has the tool.)
 sign "$R" niruwm 1.0.0
-[ -n "${NIRUX_CORE:-}" ] || (
+[ "${NIRUX_CORE:-off}" != off ] || (
   minisig_verify() { return 2; }
   new_work a7
   release_files niruwm 1.0.0 niruwm 2> "$TEST/err" >/dev/null

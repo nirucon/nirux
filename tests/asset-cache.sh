@@ -67,7 +67,7 @@ WORK=$TEST/work4
 release_files nirudemo 0.3.0 nirudemo nirudemo-music.tar >/dev/null
 [ "$(downloads nirudemo-music.tar)" = 1 ] || fail "unchanged music archive was downloaded again"
 # With nirux-core (NIRUX_CORE) the program comes from the content store.
-programs=2; [ -z "${NIRUX_CORE:-}" ] || programs=1
+programs=2; case ${NIRUX_CORE:-off} in off) ;; *) programs=1 ;; esac
 [ "$(downloads nirudemo)" = "$programs" ] || fail "program download count changed ($(downloads nirudemo))"
 
 # 4. Changed content: the new checksum list wins and the asset is downloaded.

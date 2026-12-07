@@ -113,7 +113,9 @@ pub fn zstd_available() -> bool {
 
 pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
     let started = Instant::now();
-    ctx.store.ensure().map_err(|e| Fail::new(format!("could not create the store: {e}")))?;
+    ctx.store
+        .ensure()
+        .map_err(|e| Fail::new(format!("could not create the store: {e}")))?;
     // Programs installed before the store existed become its first blobs, so
     // an update finds them with a stat.
     match ctx.store.migrate() {
@@ -123,13 +125,20 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
             util::human(m.saved)
         )),
         Ok(_) => {}
-        Err(e) => eprintln!("nirux: warning: the content store could not take the installed programs: {e}"),
+        Err(e) => eprintln!(
+            "nirux: warning: the content store could not take the installed programs: {e}"
+        ),
     }
 
     // 1. The checksum lists, in parallel.
     let lists: Vec<Res<Option<Sums>>> = std::thread::scope(|sc| {
-        let hs: Vec<_> = rels.iter().map(|r| sc.spawn(move || checksum_list(ctx, r))).collect();
-        hs.into_iter().map(|h| h.join().unwrap_or_else(|_| fail("a worker failed"))).collect()
+        let hs: Vec<_> = rels
+            .iter()
+            .map(|r| sc.spawn(move || checksum_list(ctx, r)))
+            .collect();
+        hs.into_iter()
+            .map(|h| h.join().unwrap_or_else(|_| fail("a worker failed")))
+            .collect()
     });
     let mut sums: Vec<Option<Sums>> = Vec::with_capacity(rels.len());
     for l in lists {
@@ -152,7 +161,12 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
                 Some(_) => match list.app(&w.name) {
                     Some(v) if v.len() == 64 => v.to_string(),
                     _ if w.optional => continue,
-                    _ => return fail(format!("{} {} lists no checksum for {}", r.repo, r.version, w.name)),
+                    _ => {
+                        return fail(format!(
+                            "{} {} lists no checksum for {}",
+                            r.repo, r.version, w.name
+                        ))
+                    }
                 },
                 None => match list.exact(&w.name) {
                     Some(v) => v.to_ascii_lowercase(),
@@ -165,7 +179,9 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
             if let Some(parent) = out.parent() {
                 fs::create_dir_all(parent)?;
             }
-            if fs::symlink_metadata(&out).map(|m| m.is_file()).unwrap_or(false)
+            if fs::symlink_metadata(&out)
+                .map(|m| m.is_file())
+                .unwrap_or(false)
                 && sha256_file(&out).map(|h| h == sum).unwrap_or(false)
             {
                 placed[i].push(w.name.clone());
@@ -181,7 +197,12 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
                 event_file(ctx, r, &w.name, "store", 0);
                 continue;
             }
-            let job = Job { rel: i, name: w.name.clone(), sum, out };
+            let job = Job {
+                rel: i,
+                name: w.name.clone(),
+                sum,
+                out,
+            };
             if queued.insert(job.sum.clone()) {
                 jobs.push(job);
             } else {
@@ -202,16 +223,27 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
             .iter()
             .map(|&i| {
                 let r = &rels[i];
-                sc.spawn(move || if r.pin.is_none() { signature(ctx, r) } else { Ok(()) })
+                sc.spawn(move || {
+                    if r.pin.is_none() {
+                        signature(ctx, r)
+                    } else {
+                        Ok(())
+                    }
+                })
             })
             .collect();
-        hs.into_iter().map(|h| h.join().unwrap_or_else(|_| fail("a worker failed"))).collect()
+        hs.into_iter()
+            .map(|h| h.join().unwrap_or_else(|_| fail("a worker failed")))
+            .collect()
     });
     for c in checks {
         c?;
     }
     for &i in &need {
-        ctx.report.say(&format!("Downloading {} {}...", rels[i].repo, rels[i].version));
+        ctx.report.say(&format!(
+            "Downloading {} {}...",
+            rels[i].repo, rels[i].version
+        ));
     }
     ctx.report.event(
         "plan",
@@ -236,14 +268,20 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
     let workers = ctx.jobs.clamp(1, 16).min(total_jobs.max(1) as usize);
     std::thread::scope(|sc| {
         if ctx.report.wants_events() && total_jobs > 0 {
-            let (inflight, done_bytes, done_files, finished) = (&inflight, &done_bytes, &done_files, &finished);
+            let (inflight, done_bytes, done_files, finished) =
+                (&inflight, &done_bytes, &done_files, &finished);
             sc.spawn(move || {
                 let mut last = u64::MAX;
                 while !finished.load(Ordering::Relaxed) {
                     std::thread::sleep(Duration::from_millis(250));
                     let partial: u64 = inflight
                         .lock()
-                        .map(|s| s.iter().filter_map(|p| fs::metadata(p).ok()).map(|m| m.len()).sum())
+                        .map(|s| {
+                            s.iter()
+                                .filter_map(|p| fs::metadata(p).ok())
+                                .map(|m| m.len())
+                                .sum()
+                        })
                         .unwrap_or(0);
                     let now = done_bytes.load(Ordering::Relaxed) + partial;
                     if now != last {
@@ -262,13 +300,23 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
         }
         let hs: Vec<_> = (0..workers)
             .map(|_| {
-                let (queue, failed, abort, done_bytes, done_files, inflight, results, sums) =
-                    (&queue, &failed, &abort, &done_bytes, &done_files, &inflight, &results, &sums);
+                let (queue, failed, abort, done_bytes, done_files, inflight, results, sums) = (
+                    &queue,
+                    &failed,
+                    &abort,
+                    &done_bytes,
+                    &done_files,
+                    &inflight,
+                    &results,
+                    &sums,
+                );
                 sc.spawn(move || loop {
                     if abort.load(Ordering::Relaxed) {
                         return;
                     }
-                    let Some(job) = queue.lock().ok().and_then(|mut q| q.pop_front()) else { return };
+                    let Some(job) = queue.lock().ok().and_then(|mut q| q.pop_front()) else {
+                        return;
+                    };
                     let r = &rels[job.rel];
                     let list = sums[job.rel].as_ref().expect("list");
                     match get(ctx, r, list, &job, inflight) {
@@ -316,13 +364,19 @@ pub fn run(ctx: &Ctx, rels: &[Release]) -> Res<Summary> {
     // 5. What the shell needs to know, and the messages it would print.
     for (i, r) in rels.iter().enumerate() {
         if !placed[i].is_empty() {
-            let mut f = fs::OpenOptions::new().create(true).append(true).open(r.dir.join(DONE))?;
+            let mut f = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(r.dir.join(DONE))?;
             for name in &placed[i] {
                 writeln!(f, "file {} {}", r.version, name)?;
             }
         }
         if r.say_already && sums[i].is_some() && !need.contains(&i) {
-            ctx.report.say(&format!("{} {} is already on this computer.", r.repo, r.version));
+            ctx.report.say(&format!(
+                "{} {} is already on this computer.",
+                r.repo, r.version
+            ));
         }
     }
     summary.seconds = started.elapsed().as_secs_f64();
@@ -355,7 +409,10 @@ fn event_file(ctx: &Ctx, r: &Release, name: &str, source: &str, bytes: u64) {
 fn touch_cache(ctx: &Ctx, sum: &str) {
     let p = ctx.store.state.join("cache/assets").join(sum);
     if p.exists() {
-        let _ = fs::File::options().append(true).open(&p).and_then(|f| f.set_modified(std::time::SystemTime::now()));
+        let _ = fs::File::options()
+            .append(true)
+            .open(&p)
+            .and_then(|f| f.set_modified(std::time::SystemTime::now()));
     }
 }
 
@@ -367,8 +424,14 @@ fn checksum_list(ctx: &Ctx, r: &Release) -> Res<Option<Sums>> {
         if !have {
             let tmp = r.dir.join(".SHA256SUMS.part");
             let _ = fs::remove_file(&tmp);
-            if !ctx.net.fetch(&ctx.net.release_url(&r.repo, &r.version, "SHA256SUMS"), &tmp) {
-                return fail(format!("could not download the checksums of {} {}", r.repo, r.version));
+            if !ctx.net.fetch(
+                &ctx.net.release_url(&r.repo, &r.version, "SHA256SUMS"),
+                &tmp,
+            ) {
+                return fail(format!(
+                    "could not download the checksums of {} {}",
+                    r.repo, r.version
+                ));
             }
             fs::rename(&tmp, &path)?;
             if sha256_file(&path)? != *pin {
@@ -389,8 +452,14 @@ fn checksum_list(ctx: &Ctx, r: &Release) -> Res<Option<Sums>> {
         Mode::Fresh => {
             let tmp = r.dir.join(".SHA256SUMS.part");
             let _ = fs::remove_file(&tmp);
-            if !ctx.net.fetch(&ctx.net.release_url(&r.repo, &r.version, "SHA256SUMS"), &tmp) {
-                return fail(format!("could not download the checksum list of {} {}", r.repo, r.version));
+            if !ctx.net.fetch(
+                &ctx.net.release_url(&r.repo, &r.version, "SHA256SUMS"),
+                &tmp,
+            ) {
+                return fail(format!(
+                    "could not download the checksum list of {} {}",
+                    r.repo, r.version
+                ));
             }
             fs::rename(&tmp, &path)?;
         }
@@ -406,12 +475,17 @@ fn signature(ctx: &Ctx, r: &Release) -> Res<()> {
     let list = fs::read(r.dir.join("SHA256SUMS"))?;
     let sum = util::sha256_bytes(&list);
     let checked = r.dir.join(".signature-checked");
-    if fs::read_to_string(&checked).map(|c| c.trim() == sum).unwrap_or(false) {
+    if fs::read_to_string(&checked)
+        .map(|c| c.trim() == sum)
+        .unwrap_or(false)
+    {
         return Ok(());
     }
     let sig_path = r.dir.join("SHA256SUMS.minisig");
     let _ = fs::remove_file(&sig_path);
-    let url = ctx.net.release_url(&r.repo, &r.version, "SHA256SUMS.minisig");
+    let url = ctx
+        .net
+        .release_url(&r.repo, &r.version, "SHA256SUMS.minisig");
     // One quiet try: an unsigned release must not cost minutes of retries.
     if !ctx.net.try_once(&url, &sig_path) {
         if ctx.policy == Policy::Require {
@@ -453,7 +527,13 @@ fn signature(ctx: &Ctx, r: &Release) -> Res<()> {
 /// Download URL as content SUM into the store's partial file; a partial copy
 /// left by an earlier attempt or update is resumed, and when the result does
 /// not match, the file is fetched once more from the start.
-fn download(ctx: &Ctx, url: &str, sum: &str, quiet: bool, inflight: &Mutex<HashSet<PathBuf>>) -> Got {
+fn download(
+    ctx: &Ctx,
+    url: &str,
+    sum: &str,
+    quiet: bool,
+    inflight: &Mutex<HashSet<PathBuf>>,
+) -> Got {
     let part = ctx.store.partial(sum);
     let resumed = fs::metadata(&part).map(|m| m.len() > 0).unwrap_or(false);
     if let Ok(mut s) = inflight.lock() {
@@ -462,7 +542,11 @@ fn download(ctx: &Ctx, url: &str, sum: &str, quiet: bool, inflight: &Mutex<HashS
     let fetch = |p: &Path| {
         if quiet {
             ctx.net.attempts(url, p, ctx.net.attempts, true)
-                || ctx.net.mirror_url(url).map(|m| ctx.net.attempts(&m, p, ctx.net.mirror_attempts, true)).unwrap_or(false)
+                || ctx
+                    .net
+                    .mirror_url(url)
+                    .map(|m| ctx.net.attempts(&m, p, ctx.net.mirror_attempts, true))
+                    .unwrap_or(false)
         } else {
             ctx.net.fetch(url, p)
         }
@@ -496,23 +580,39 @@ fn unzstd(input: &Path, base: Option<&Path>, out: &Path) -> bool {
     if let Some(b) = base {
         c.arg(format!("--patch-from={}", b.display()));
     }
-    c.arg("-o").arg(out).arg(input).stdin(Stdio::null()).stderr(Stdio::null());
+    c.arg("-o")
+        .arg(out)
+        .arg(input)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
     c.status().map(|s| s.success()).unwrap_or(false)
 }
 
 /// One file the cheapest way the release offers (`release_fetch`).
-fn get(ctx: &Ctx, r: &Release, list: &Sums, job: &Job, inflight: &Mutex<HashSet<PathBuf>>) -> Res<(Source, u64)> {
+fn get(
+    ctx: &Ctx,
+    r: &Release,
+    list: &Sums,
+    job: &Job,
+    inflight: &Mutex<HashSet<PathBuf>>,
+) -> Res<(Source, u64)> {
     let url = |f: &str| ctx.net.release_url(&r.repo, &r.version, f);
     if ctx.deltas {
         // A delta against a blob the store has.
-        if let Some((dname, base)) = list.deltas(&job.name).into_iter().find(|(_, b)| ctx.store.has_verified(b)) {
+        if let Some((dname, base)) = list
+            .deltas(&job.name)
+            .into_iter()
+            .find(|(_, b)| ctx.store.has_verified(b))
+        {
             let base_path = ctx.store.blob(&base);
             let dsum = list.first(&dname).unwrap_or("").to_ascii_lowercase();
             let tmp = ctx.store.temp(&job.sum);
             let mut ok = None;
             if util::is_sha256(&dsum) {
                 if let Got::Ok(delta, len) = download(ctx, &url(&dname), &dsum, true, inflight) {
-                    if unzstd(&delta, Some(&base_path), &tmp) && sha256_file(&tmp).map(|h| h == job.sum).unwrap_or(false) {
+                    if unzstd(&delta, Some(&base_path), &tmp)
+                        && sha256_file(&tmp).map(|h| h == job.sum).unwrap_or(false)
+                    {
                         ok = Some(len);
                     }
                     let _ = fs::remove_file(&delta);
@@ -523,14 +623,22 @@ fn get(ctx: &Ctx, r: &Release, list: &Sums, job: &Job, inflight: &Mutex<HashSet<
                 return Ok((Source::Delta, len));
             }
             let _ = fs::remove_file(&tmp);
-            eprintln!("nirux: the update delta for {} did not apply; downloading the whole file", job.name);
+            eprintln!(
+                "nirux: the update delta for {} did not apply; downloading the whole file",
+                job.name
+            );
         }
         // The zstd copy.
         let zname = format!("{}.zst", job.name);
-        if let Some(zsum) = list.first(&zname).filter(|z| z.len() == 64).map(|z| z.to_ascii_lowercase()) {
+        if let Some(zsum) = list
+            .first(&zname)
+            .filter(|z| z.len() == 64)
+            .map(|z| z.to_ascii_lowercase())
+        {
             if let Got::Ok(z, len) = download(ctx, &url(&zname), &zsum, true, inflight) {
                 let tmp = ctx.store.temp(&job.sum);
-                let good = unzstd(&z, None, &tmp) && sha256_file(&tmp).map(|h| h == job.sum).unwrap_or(false);
+                let good = unzstd(&z, None, &tmp)
+                    && sha256_file(&tmp).map(|h| h == job.sum).unwrap_or(false);
                 let _ = fs::remove_file(&z);
                 if good {
                     place(ctx, &tmp, job)?;
@@ -545,10 +653,22 @@ fn get(ctx: &Ctx, r: &Release, list: &Sums, job: &Job, inflight: &Mutex<HashSet<
             place(ctx, &p, job)?;
             Ok((Source::Full, len))
         }
-        Got::Failed if r.pin.is_some() => fail(format!("could not download {} of {} {}", job.name, r.repo, r.version)),
-        Got::Failed => fail(format!("could not download {} of {} {}; current installation kept", job.name, r.repo, r.version)),
-        Got::Mismatch if r.pin.is_some() => fail(format!("checksum mismatch for {} of {}; nothing changed", job.name, r.repo)),
-        Got::Mismatch => fail(format!("checksum mismatch for {}; current installation kept", job.name)),
+        Got::Failed if r.pin.is_some() => fail(format!(
+            "could not download {} of {} {}",
+            job.name, r.repo, r.version
+        )),
+        Got::Failed => fail(format!(
+            "could not download {} of {} {}; current installation kept",
+            job.name, r.repo, r.version
+        )),
+        Got::Mismatch if r.pin.is_some() => fail(format!(
+            "checksum mismatch for {} of {}; nothing changed",
+            job.name, r.repo
+        )),
+        Got::Mismatch => fail(format!(
+            "checksum mismatch for {}; current installation kept",
+            job.name
+        )),
     }
 }
 

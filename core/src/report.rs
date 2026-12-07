@@ -18,9 +18,17 @@ pub struct Report {
 
 impl Report {
     pub fn new(json: bool, progress: Option<String>) -> Report {
-        let path = progress.or_else(|| std::env::var("NIRUX_PROGRESS").ok().filter(|v| !v.is_empty()));
+        let path = progress.or_else(|| {
+            std::env::var("NIRUX_PROGRESS")
+                .ok()
+                .filter(|v| !v.is_empty())
+        });
         let file = path.and_then(|p| OpenOptions::new().create(true).append(true).open(p).ok());
-        Report { json, file: Mutex::new(file), out: Mutex::new(()) }
+        Report {
+            json,
+            file: Mutex::new(file),
+            out: Mutex::new(()),
+        }
     }
 
     pub fn wants_events(&self) -> bool {

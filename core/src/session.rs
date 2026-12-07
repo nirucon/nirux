@@ -32,7 +32,10 @@ pub struct Health {
 
 impl Session {
     pub fn new(state: &Path) -> Session {
-        Session { state: state.to_path_buf(), dir: state.join("session") }
+        Session {
+            state: state.to_path_buf(),
+            dir: state.join("session"),
+        }
     }
 
     pub fn health(&self) -> Health {
@@ -59,7 +62,12 @@ impl Session {
 
     fn lines(&self, name: &str) -> Vec<String> {
         fs::read_to_string(self.dir.join(name))
-            .map(|t| t.lines().map(str::to_string).filter(|l| !l.is_empty()).collect())
+            .map(|t| {
+                t.lines()
+                    .map(str::to_string)
+                    .filter(|l| !l.is_empty())
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
@@ -71,14 +79,20 @@ impl Session {
         v.push(line.to_string());
         let start = v.len().saturating_sub(keep);
         let _ = fs::create_dir_all(&self.dir);
-        let _ = util::write_atomic(&self.dir.join(name), (v[start..].join("\n") + "\n").as_bytes());
+        let _ = util::write_atomic(
+            &self.dir.join(name),
+            (v[start..].join("\n") + "\n").as_bytes(),
+        );
     }
 
     pub fn log(&self, msg: &str) {
         eprintln!("[nirux] {msg}");
         let _ = fs::create_dir_all(&self.dir);
         let path = self.dir.join("log");
-        if fs::metadata(&path).map(|m| m.len() > 65536).unwrap_or(false) {
+        if fs::metadata(&path)
+            .map(|m| m.len() > 65536)
+            .unwrap_or(false)
+        {
             let _ = fs::rename(&path, self.dir.join("log.1"));
         }
         if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(path) {
@@ -87,24 +101,34 @@ impl Session {
     }
 
     fn current(&self) -> Option<PathBuf> {
-        fs::canonicalize(self.state.join("current")).ok().filter(|p| p.is_dir())
+        fs::canonicalize(self.state.join("current"))
+            .ok()
+            .filter(|p| p.is_dir())
     }
 
     /// At login: count this login, and roll back first when the two before
     /// it on the same generation never reached `ok`. Prints the name of the
     /// generation the session runs.
     pub fn begin(&self, threshold: u64) -> Res<String> {
-        let Some(cur) = self.current() else { return Ok(String::new()) };
+        let Some(cur) = self.current() else {
+            return Ok(String::new());
+        };
         let mut name = file_name(&cur);
         let mut h = self.health();
         if h.generation != name {
-            h = Health { generation: name.clone(), pending: 0 };
+            h = Health {
+                generation: name.clone(),
+                pending: 0,
+            };
         }
         if h.pending >= threshold {
             match self.rollback(&cur) {
                 Ok(new_name) => {
                     name = new_name;
-                    h = Health { generation: name.clone(), pending: 0 };
+                    h = Health {
+                        generation: name.clone(),
+                        pending: 0,
+                    };
                 }
                 Err(why) => {
                     self.log(&format!("no automatic rollback: {why}"));
@@ -135,7 +159,14 @@ impl Session {
             let notice = self.dir.join("notice");
             if let Ok(text) = fs::read_to_string(&notice) {
                 let _ = Command::new("notify-send")
-                    .args(["-a", "NIRUX", "-t", "0", "NIRUX went back to the previous version", text.trim()])
+                    .args([
+                        "-a",
+                        "NIRUX",
+                        "-t",
+                        "0",
+                        "NIRUX went back to the previous version",
+                        text.trim(),
+                    ])
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -157,11 +188,14 @@ impl Session {
             .filter(|p| p.is_dir() && p != cur)
             .ok_or("there is no previous generation")?;
         if !is_exec(&prev.join("bin/niruwm")) {
-            return Err(format!("the previous generation {} is incomplete", file_name(&prev)));
+            return Err(format!(
+                "the previous generation {} is incomplete",
+                file_name(&prev)
+            ));
         }
         let to = util::generation_version(cur);
         let from = util::generation_version(&prev);
-        if self.lines("bad").iter().any(|v| *v == from) {
+        if self.lines("bad").contains(&from) {
             return Err(format!("{from} was rolled back from before"));
         }
         let snapshot = update_snapshot(&from, &to);
@@ -193,7 +227,9 @@ impl Session {
         };
         if let Some(id) = &snapshot {
             if !run(&["restore", id, "--yes"]) {
-                return Err(format!("the configuration snapshot {id} could not be restored; nothing was changed"));
+                return Err(format!(
+                    "the configuration snapshot {id} could not be restored; nothing was changed"
+                ));
             }
         }
         if !run(&["rollback"]) {
@@ -221,12 +257,16 @@ impl Session {
 }
 
 fn file_name(p: &Path) -> String {
-    p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    p.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 fn is_exec(p: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
-    fs::metadata(p).map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+    fs::metadata(p)
+        .map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
 }
 
 /// The newest snapshot `nirux update` took before it installed TO over FROM
@@ -236,11 +276,15 @@ pub fn update_snapshot(from: &str, to: &str) -> Option<String> {
     let mut best: Option<(u64, String)> = None;
     for e in fs::read_dir(&dir).ok()?.flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
-        let Some(id) = name.strip_suffix(".manifest") else { continue };
+        let Some(id) = name.strip_suffix(".manifest") else {
+            continue;
+        };
         if !dir.join(format!("{id}.tar.gz")).is_file() {
             continue;
         }
-        let Ok(text) = fs::read_to_string(e.path()) else { continue };
+        let Ok(text) = fs::read_to_string(e.path()) else {
+            continue;
+        };
         let (mut reason, mut f, mut t, mut seq) = ("", "", "", 0u64);
         for line in text.lines() {
             match line.split_once(' ') {
@@ -251,7 +295,11 @@ pub fn update_snapshot(from: &str, to: &str) -> Option<String> {
                 _ => {}
             }
         }
-        if reason == "update" && f == from && t == to && best.as_ref().map(|b| seq >= b.0).unwrap_or(true) {
+        if reason == "update"
+            && f == from
+            && t == to
+            && best.as_ref().map(|b| seq >= b.0).unwrap_or(true)
+        {
             best = Some((seq, id.to_string()));
         }
     }
@@ -263,14 +311,21 @@ fn snapshot_dir() -> PathBuf {
         .ok()
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".local/state"));
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".local/state")
+        });
     base.join("nirux/snapshots")
 }
 
 pub fn status_json(state: &Path) -> String {
     let s = Session::new(state);
     let h = s.health();
-    let list = |v: Vec<String>| format!("[{}]", v.iter().map(|x| json_str(x)).collect::<Vec<_>>().join(","));
+    let list = |v: Vec<String>| {
+        format!(
+            "[{}]",
+            v.iter().map(|x| json_str(x)).collect::<Vec<_>>().join(",")
+        )
+    };
     format!(
         "{{\"generation\":{},\"pending\":{},\"good\":{},\"rolled_back\":{}}}",
         json_str(&h.generation),
@@ -285,7 +340,8 @@ mod tests {
     use super::*;
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("nirux-core-session-{name}-{}", std::process::id()));
+        let d =
+            std::env::temp_dir().join(format!("nirux-core-session-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

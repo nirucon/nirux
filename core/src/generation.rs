@@ -17,10 +17,15 @@ use std::path::{Path, PathBuf};
 /// new generation lacks.
 pub fn activate(state: &Path, bin: &Path, gen: &Path, adopt: bool) -> Res<()> {
     let gens = state.join("generations");
-    let canon = fs::canonicalize(gen).map_err(|e| util::Fail::new(format!("{}: {e}", gen.display())))?;
+    let canon =
+        fs::canonicalize(gen).map_err(|e| util::Fail::new(format!("{}: {e}", gen.display())))?;
     let gens_canon = fs::canonicalize(&gens).unwrap_or(gens.clone());
     if canon.parent() != Some(gens_canon.as_path()) || !canon.is_dir() {
-        return fail(format!("{} is not a generation in {}", gen.display(), gens.display()));
+        return fail(format!(
+            "{} is not a generation in {}",
+            gen.display(),
+            gens.display()
+        ));
     }
     if adopt {
         let st = Store::new(state);
@@ -29,7 +34,9 @@ pub fn activate(state: &Path, bin: &Path, gen: &Path, adopt: bool) -> Res<()> {
             Ok(_) => {
                 let _ = fs::write(gen.join(store::STAMP), "1\n");
             }
-            Err(e) => eprintln!("nirux: warning: the new generation was not linked into the store: {e}"),
+            Err(e) => {
+                eprintln!("nirux: warning: the new generation was not linked into the store: {e}")
+            }
         }
     }
     fs::create_dir_all(bin)?;
@@ -76,12 +83,19 @@ pub fn sync_front_links(state: &Path, bin: &Path) {
 /// store blobs nothing links to any more.
 pub fn gc(state: &Path, keep: usize, dry: bool) -> Res<()> {
     let gens = state.join("generations");
-    let Ok(dir) = fs::canonicalize(&gens) else { return Ok(()) };
+    let Ok(dir) = fs::canonicalize(&gens) else {
+        return Ok(());
+    };
     let current = fs::canonicalize(state.join("current")).ok();
     let previous = fs::canonicalize(state.join("previous")).ok();
     let running: HashSet<PathBuf> = store::running_exes()
         .into_iter()
-        .filter_map(|p| p.strip_prefix(&dir).ok().and_then(|r| r.components().next()).map(|c| dir.join(c)))
+        .filter_map(|p| {
+            p.strip_prefix(&dir)
+                .ok()
+                .and_then(|r| r.components().next())
+                .map(|c| dir.join(c))
+        })
         .collect();
     let mut list: Vec<(i64, i64, String, PathBuf)> = Vec::new();
     for e in fs::read_dir(&dir)?.flatten() {
@@ -90,7 +104,9 @@ pub fn gc(state: &Path, keep: usize, dry: bool) -> Res<()> {
             continue;
         }
         let p = e.path();
-        let Ok(m) = fs::symlink_metadata(&p) else { continue };
+        let Ok(m) = fs::symlink_metadata(&p) else {
+            continue;
+        };
         if !m.is_dir() {
             continue;
         }
@@ -132,7 +148,10 @@ pub fn gc(state: &Path, keep: usize, dry: bool) -> Res<()> {
         let legacy = state.join("legacy-apps");
         if legacy.is_dir() {
             let pre = fs::read_dir(&dir)
-                .map(|rd| rd.flatten().any(|e| e.path().is_dir() && !e.path().join("apps").is_dir()))
+                .map(|rd| {
+                    rd.flatten()
+                        .any(|e| e.path().is_dir() && !e.path().join("apps").is_dir())
+                })
                 .unwrap_or(false);
             if !pre {
                 let _ = fs::remove_dir_all(&legacy);
@@ -149,9 +168,15 @@ pub fn gc(state: &Path, keep: usize, dry: bool) -> Res<()> {
     let (blobs, bytes) = Store::new(state).gc(dry);
     if blobs > 0 {
         if dry {
-            println!("Would free {} in the content store ({blobs} files).", util::human(bytes));
+            println!(
+                "Would free {} in the content store ({blobs} files).",
+                util::human(bytes)
+            );
         } else {
-            println!("Freed {} in the content store ({blobs} files).", util::human(bytes));
+            println!(
+                "Freed {} in the content store ({blobs} files).",
+                util::human(bytes)
+            );
         }
     }
     Ok(())
@@ -171,7 +196,7 @@ pub fn status(state: &Path, json: bool) -> Res<()> {
             gens.push((fs::metadata(&p).map(|m| m.mtime()).unwrap_or(0), name, p));
         }
     }
-    gens.sort_by(|a, b| b.0.cmp(&a.0));
+    gens.sort_by_key(|g| std::cmp::Reverse(g.0));
     let st = Store::new(state);
     let (mut blobs, mut blob_bytes) = (0u64, 0u64);
     if let Ok(rd) = fs::read_dir(&st.root) {
@@ -185,9 +210,15 @@ pub fn status(state: &Path, json: bool) -> Res<()> {
         }
     }
     let trees: Vec<PathBuf> = vec![state.join("generations"), st.root.clone()];
-    let (apparent, unique, _) = store::usage(&trees);
+    // Apparent: what the generations would take as plain copies; used: the
+    // blocks the generations and the store take together.
+    let (apparent, _, _) = store::usage(&trees[..1]);
+    let (_, unique, _) = store::usage(&trees);
     let name_of = |p: &Option<PathBuf>| {
-        p.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+        p.as_ref()
+            .and_then(|p| p.file_name())
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
     };
     if json {
         let mut g = String::from("[");
@@ -221,7 +252,11 @@ pub fn status(state: &Path, json: bool) -> Res<()> {
         println!("previous:  {}", name_of(&previous));
         println!("generations: {}", gens.len());
         println!("store:     {blobs} files, {}", util::human(blob_bytes));
-        println!("disk:      {} on disk for {} of generation files", util::human(unique), util::human(apparent));
+        println!(
+            "disk:      {} on disk for {} of generation files",
+            util::human(unique),
+            util::human(apparent)
+        );
     }
     Ok(())
 }

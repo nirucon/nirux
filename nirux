@@ -12734,7 +12734,7 @@ uninstall() {
       "${XDG_STATE_HOME:-$HOME/.local/state}/niruscreensaver" \
       "${XDG_CACHE_HOME:-$HOME/.cache}/nirubar"
   fi
-  rm -rf "$STATE/generations"
+  rm -rf "$STATE/generations" "$STATE/store"
   rm -f "$STATE/current" "$STATE/previous"
   # Purge also forgets every remembered choice (browser, apps, icons,
   # wallpapers, extras selection) and the installed sound pack.

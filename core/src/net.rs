@@ -42,7 +42,10 @@ impl Net {
     }
 
     pub fn release_url(&self, repo: &str, version: &str, file: &str) -> String {
-        format!("{}/nirucon/{repo}/releases/download/v{version}/{file}", self.github)
+        format!(
+            "{}/nirucon/{repo}/releases/download/v{version}/{file}",
+            self.github
+        )
     }
 
     /// The same release asset on the GitLab mirror (`fetch_mirror_url`).
@@ -69,8 +72,13 @@ impl Net {
         if self.attempts(url, out, self.attempts, false) {
             return true;
         }
-        let Some(m) = self.mirror_url(url) else { return false };
-        eprintln!("nirux: GitHub failed; trying the GitLab mirror: {}", base_name(url));
+        let Some(m) = self.mirror_url(url) else {
+            return false;
+        };
+        eprintln!(
+            "nirux: GitHub failed; trying the GitLab mirror: {}",
+            base_name(url)
+        );
         self.attempts(&m, out, self.mirror_attempts, false)
     }
 
@@ -116,9 +124,11 @@ impl Net {
                     return false;
                 }
             };
-            // 33: the server cannot resume; 22: an HTTP error such as 416
-            // for a partial file that is no longer valid. Start over.
-            if !resume || code == 33 || code == 22 || code == 36 {
+            // A transfer that broke off (18 partial, 28 timeout, 56 receive
+            // error...) leaves what it got for the next attempt to resume.
+            // 22 (an HTTP error, such as 416 for a partial file that is no
+            // longer valid), 33 and 36 (the server cannot resume) start over.
+            if code == 22 || code == 33 || code == 36 {
                 let _ = fs::remove_file(out);
             }
             if attempt >= n {
@@ -129,7 +139,10 @@ impl Net {
                 return false;
             }
             if !quiet {
-                eprintln!("nirux: download failed (attempt {attempt}), retrying: {}", base_name(url));
+                eprintln!(
+                    "nirux: download failed (attempt {attempt}), retrying: {}",
+                    base_name(url)
+                );
             }
             if self.backoff {
                 let secs = if attempt < 5 { attempt * 2 } else { 10 };
@@ -147,7 +160,8 @@ fn base_name(url: &str) -> &str {
 /// GitHub's API and CDN cache a response per URL (`fetch_attempts`).
 pub fn cache_busted(url: &str) -> bool {
     url.contains("api.github.com")
-        || (url.contains("github.com/") && (url.contains("/releases/download/") || url.contains("/archive/")))
+        || (url.contains("github.com/")
+            && (url.contains("/releases/download/") || url.contains("/archive/")))
 }
 
 #[cfg(test)]
@@ -168,14 +182,23 @@ mod tests {
         );
         assert_eq!(n.mirror_url("https://example.com/x"), None);
         n.mirror_owner = None;
-        assert_eq!(n.mirror_url("https://github.com/nirucon/niruwm/releases/download/v1/x"), None);
+        assert_eq!(
+            n.mirror_url("https://github.com/nirucon/niruwm/releases/download/v1/x"),
+            None
+        );
     }
 
     #[test]
     fn busting() {
-        assert!(cache_busted("https://github.com/nirucon/a/releases/download/v1/a"));
-        assert!(cache_busted("https://api.github.com/repos/nirucon/nirux/releases/latest"));
-        assert!(!cache_busted("http://127.0.0.1:1/nirucon/a/releases/download/v1/a"));
+        assert!(cache_busted(
+            "https://github.com/nirucon/a/releases/download/v1/a"
+        ));
+        assert!(cache_busted(
+            "https://api.github.com/repos/nirucon/nirux/releases/latest"
+        ));
+        assert!(!cache_busted(
+            "http://127.0.0.1:1/nirucon/a/releases/download/v1/a"
+        ));
         assert!(!cache_busted("https://opencode.ai/x"));
     }
 }

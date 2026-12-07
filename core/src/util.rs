@@ -60,7 +60,9 @@ pub fn hex(bytes: &[u8]) -> String {
 }
 
 pub fn is_sha256(s: &str) -> bool {
-    s.len() == 64 && s.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+    s.len() == 64
+        && s.bytes()
+            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
 }
 
 /// A release's checksum list, `SUM  NAME` or `SUM *NAME` per line.
@@ -74,7 +76,9 @@ impl Sums {
         let mut entries = Vec::new();
         for line in text.lines() {
             let mut it = line.split_whitespace();
-            let (Some(sum), Some(name)) = (it.next(), it.next()) else { continue };
+            let (Some(sum), Some(name)) = (it.next(), it.next()) else {
+                continue;
+            };
             let name = name.strip_prefix('*').unwrap_or(name);
             entries.push((sum.to_string(), name.to_string()));
         }
@@ -87,7 +91,10 @@ impl Sums {
 
     /// The first checksum listed for NAME (`sums_lookup`).
     pub fn first(&self, name: &str) -> Option<&str> {
-        self.entries.iter().find(|(_, n)| n == name).map(|(s, _)| s.as_str())
+        self.entries
+            .iter()
+            .find(|(_, n)| n == name)
+            .map(|(s, _)| s.as_str())
     }
 
     /// The checksum of NAME when it is listed exactly once with a valid
@@ -120,8 +127,12 @@ impl Sums {
         let prefix = format!("{name}.from-");
         let mut out = Vec::new();
         for (_, n) in &self.entries {
-            let Some(rest) = n.strip_prefix(&prefix) else { continue };
-            let Some(base) = rest.strip_suffix(".zst") else { continue };
+            let Some(rest) = n.strip_prefix(&prefix) else {
+                continue;
+            };
+            let Some(base) = rest.strip_suffix(".zst") else {
+                continue;
+            };
             if is_sha256(base) {
                 out.push((n.clone(), base.to_string()));
             }
@@ -163,7 +174,10 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> io::Result<()> {
 }
 
 pub fn tmp_beside(path: &Path) -> PathBuf {
-    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
     path.with_file_name(format!(".{name}.{}.tmp", std::process::id()))
 }
 
@@ -206,11 +220,17 @@ pub fn looks_executable(path: &Path) -> bool {
 }
 
 pub fn env_or(name: &str, default: &str) -> String {
-    std::env::var(name).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| default.to_string())
+    std::env::var(name)
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| default.to_string())
 }
 
 pub fn env_num(name: &str, default: u64) -> u64 {
-    std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+    std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
 }
 
 /// Human size like the shell's snapshot_human: 1.2 MB, 340 KB, 12 B.
@@ -239,7 +259,10 @@ pub fn generation_version(gen: &Path) -> String {
             }
         }
     }
-    let name = gen.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = gen
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
     name.split('-').next().unwrap_or("").to_string()
 }
 
@@ -267,7 +290,10 @@ mod tests {
         assert_eq!(s.first("dup"), Some(a.as_str()));
         assert_eq!(s.exact("bad"), None, "invalid checksum");
         assert_eq!(s.exact("missing"), None);
-        assert_eq!(s.deltas("niruwm"), vec![(format!("niruwm.from-{b}.zst"), b.clone())]);
+        assert_eq!(
+            s.deltas("niruwm"),
+            vec![(format!("niruwm.from-{b}.zst"), b.clone())]
+        );
         assert_eq!(s.app("icon.svg"), Some(b.as_str()));
     }
 

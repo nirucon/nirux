@@ -15,6 +15,7 @@ SHA-256 sums before anything changes.
 | `~/.local/share/nirux/current` | Link to the active generation |
 | `~/.local/share/nirux/previous` | Link to the generation `nirux rollback` returns to |
 | `~/.local/share/nirux/current/manual` | This manual, as shipped with the active release |
+| `~/.local/share/nirux/store/` | The content store: every program file once, named by its SHA-256 |
 | `~/.local/bin/` | Links to the programs of the active generation |
 
 A failed download, a checksum mismatch or a rejected configuration stops the update
@@ -41,6 +42,25 @@ signature by another key, or one made for another release stops the update and
 keeps the current installation. For now a release without a signature is accepted
 with a warning (`warning: niruwm 0.38.2 is not signed`); a later release makes
 signatures required.
+
+**The update core.** From 0.13.0 on, every release carries `nirux-core`, a
+small static program in the generation's `bin/` that does the heavy part of an
+update for `nirux`: it downloads the files of all components at once (four at a
+time, `NIRUX_JOBS`), resumes a download that broke off, applies the deltas,
+checks every checksum and signature with the same key and rules, and switches
+the generation. `nirux` keeps its commands and does the rest (OS packages, the
+configuration, the session). Without `nirux-core`, or with `NIRUX_CORE=off`,
+`nirux` does everything itself as before, so the first update from an older
+NIRUX works the usual way and brings the core along.
+
+**The content store.** With the core, every program file is kept once in
+`~/.local/share/nirux/store/`, named by its SHA-256, and each generation
+links to it. A program that did not change between two generations takes no
+extra space, and a delta finds its base there with one look. The first update
+moves the installed generations into the store without changing a byte.
+Store files are read-only; `nirux gc` removes the ones no generation uses.
+`nirux-core status` shows the generations, the store and the disk they take;
+`nirux-core store verify` checks every file against its name.
 
 ## Update
 
@@ -287,6 +307,23 @@ nirux gc --dry-run      # what would be removed
 nirux gc --keep 3       # keep the three newest (plus current and previous)
 ```
 
+### Automatic rollback
+
+When the new programs cannot start your session, NIRUX goes back by itself.
+NIRUWM's session counts every login; a session that runs for 30 seconds (or
+ends normally) counts as healthy. After **two logins in a row** on a new
+generation that never got that far, the third login switches to the previous
+generation, restores the configuration snapshot that the update took before it
+changed anything (after a safety snapshot of what is there now), and starts
+the old programs. A notice at that login says what happened, and
+`~/.local/share/nirux/session/log` keeps the details.
+
+It never goes back without that snapshot: programs from before an update must
+not run with a configuration it migrated. Then it only leaves a notice, and
+`nirux rollback` with `nirux restore` is up to you. The nightly update does not
+install the release it went back from again; a `nirux update` you run yourself
+does. Set `NIRUX_AUTO_ROLLBACK=0` in the session's environment to turn it off.
+
 ## Configuration snapshots
 
 Every `nirux update` first saves your suite configuration; so do
@@ -327,6 +364,18 @@ strict = false    # true: an update stops when its snapshot fails
 
 A failed snapshot (a full disk, for example) only warns, unless `strict = true` or
 `NIRUX_SNAPSHOT_STRICT=1`.
+
+### System snapshots on btrfs
+
+On a computer installed with NIRUBOOT on btrfs (root on `@`, snapshots in the
+`@snapshots` subvolume at `/.snapshots`), NIRUX takes a read-only snapshot of
+`/` before it installs, upgrades or removes OS packages:
+`/.snapshots/nirux-<time>-<reason>`. It takes one per run, keeps the newest
+three of its own and never touches other snapshots. Elsewhere (ext4, btrfs
+without `@snapshots`, or a system where snapper manages snapshots) it does
+nothing. A snapshot that fails only warns. `NIRUX_SYSTEM_SNAPSHOT=0` turns it
+off. To go back, boot a snapshot from GRUB or roll `@` back by hand; NIRUX does
+not do that for you.
 
 ## Backup and moving to a new computer
 
@@ -802,6 +851,11 @@ fails there after its retries, NIRUX tries the public backup mirror on GitLab.co
 | `NIRUX_SIGNATURES=require` | Refuse a release without a valid signature (the default will be `require`) |
 | `NIRUX_SIGNATURES=warn` | Accept an unsigned release with a warning (the default for now) |
 | `NIRUX_DELTAS=0` | Always download whole programs, never deltas or compressed copies |
+| `NIRUX_CORE=off` | Do every update step in `nirux` itself, without `nirux-core` (`NIRUX_CORE=PATH` uses another core) |
+| `NIRUX_JOBS=N` | Downloads at a time in the core (4) |
+| `NIRUX_PROGRESS=FILE` | The core appends its progress to FILE as JSON lines (one event per line), for programs such as NIRUSTORE |
+| `NIRUX_AUTO_ROLLBACK=0` | No automatic rollback after two failed logins |
+| `NIRUX_SYSTEM_SNAPSHOT=0` | No btrfs snapshot before OS package changes |
 
 An invalid signature is refused in both modes. Apps (extras that live in a
 generation) need no signature of their own: the signed NIRUX release pins the
