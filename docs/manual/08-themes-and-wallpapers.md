@@ -48,7 +48,7 @@ NIRU Theme Selector shows every theme as a small desktop preview with its wallpa
 
 | Keys | Action |
 |---|---|
-| Typing | Filter the grid by name or id |
+| Typing | Filter the grid by name or id (`?` and `/` type too while the grid has the focus) |
 | `Esc` | Clear the filter; with no filter, close the window |
 | `Tab` / `Shift+Tab` | Move between cards, actions and filter chips |
 | Arrows, `PageUp` / `PageDown`, `Home` / `End` | Choose a theme (only the preview changes) |
@@ -59,8 +59,9 @@ NIRU Theme Selector shows every theme as a small desktop preview with its wallpa
 | `Alt+V` | Show the hidden themes |
 | `Alt+R` | Reload the list |
 | `Alt+S` | Theme pictures: Art or NIRUX Signature (also the label in the key row) |
-| `Ctrl+Q` / `Alt+Q` | Close |
-| `F1` | Help |
+| `Ctrl+Q` / `Ctrl+W` / `Alt+Q` | Close |
+| `F1` (and `?` away from the grid) | Show the keys |
+| `Ctrl+F` (and `/` away from the grid) | Back to the grid and its filter |
 
 The filter chips are **All**, **Built-in**, **User** and **Hidden**. In the import form, `Ctrl+V` pastes, `Ctrl+B` opens **Browse...** (starting in `~/Downloads`), `Ctrl+R` toggles replacing a user theme with the same id, and `Enter` imports.
 
@@ -199,15 +200,16 @@ Open **Wallpaper** in NIRU Launcher, or run `niruwallpaper`. It shows previews o
 | Keys | Action |
 |---|---|
 | `Tab` / `Shift+Tab` | Move between controls |
-| Arrows | Choose a picture in the grid |
+| Arrows (or `H` `J` `K` `L`) | Choose a picture in the grid |
 | `PageUp` / `PageDown`, `Home` / `End` | Move a page, or to the first or last picture |
 | `Space` | Choose the picture, or press the focused control |
 | `Enter` | Apply, or press the focused control |
 | `Ctrl+D` | Discard the staged change |
 | `A` | Back to the picture grid |
 | `S` | Theme pictures: Art or NIRUX Signature (also the **Theme picture** button) |
-| `F1` | Help |
-| `Esc` or `q` | Close |
+| `D` | Move the focus back (with nothing focused: discard) |
+| `?` / `F1` | Show the keys |
+| `Esc`, `q`, `Ctrl+Q` or `Ctrl+W` | Close (`Esc` and `q` close the Add pictures list first) |
 
 **Add pictures...** under **My wallpapers** lists the PNG, JPEG, WebP and BMP files in your Pictures and Downloads folders and copies the ones you mark into the wallpaper folder. Originals are never moved.
 
@@ -299,6 +301,8 @@ The picture must be a PNG, and it appears at the next start of the login screen.
 ## The login screen look (NIRU Login)
 
 NIRU Login, the NIRUX login screen, comes in five looks. All of them have the same fields, keys and messages: the username, the password with the keyboard layout in its placeholder, the layout switch (F2 or Ctrl+Space), Power off and Restart behind a confirmation, the Caps Lock warning, and Tab to move between them. Every look works with the keyboard alone.
+
+`F1` shows the keys of the login screen; `Esc`, `F1` or a click outside closes the list, and keys pressed while it is up do nothing. The standard keys of the NIRUX apps do not apply here: `?` and `/` type into the field, `Esc` clears the password (or cancels an extra question) and `Ctrl+Q` and `Ctrl+W` do nothing, since the login screen cannot be quit. The login screen follows the suite's HiDPI scale (`NIRU_UI_SCALE`, `ui_scale`, `Xft.dpi`).
 
 | Look | What it shows |
 |---|---|
