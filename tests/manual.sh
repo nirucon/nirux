@@ -3,6 +3,8 @@
 # subcommand of the usage text is documented, internal links and anchors
 # resolve, `nirux manual` finds chapters and headings, and the release archive
 # stages into a program generation. Offline.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 MANUAL=$SOURCE/docs/manual

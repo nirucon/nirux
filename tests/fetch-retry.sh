@@ -2,7 +2,12 @@
 # fetch() must retry a GitHub download with a new query on every attempt:
 # GitHub caches a failed response (a 504) per URL, so retrying the same URL
 # fails the same way. Other URLs keep their exact address.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
+# The fixture releases are not signed; tests/update-pipeline.sh covers
+# signatures (required by default).
+export NIRUX_SIGNATURES=warn
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT HUP INT TERM

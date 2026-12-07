@@ -3,6 +3,8 @@
 # reaper-suite --defaults --yes once per defaults version, waits while REAPER
 # is open (75) or never started (76), skips an older reaper-suite and never
 # fails the update. reaper-suite is a fake here.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)

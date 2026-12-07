@@ -3,6 +3,8 @@
 # (hermetic: the result does not depend on the machine it runs on): host
 # discovery, status parsing, offline and no-access hosts, relogin detection, --json, the
 # [fleet] configuration, host selection for update, and setup.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

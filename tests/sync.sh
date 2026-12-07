@@ -3,6 +3,8 @@
 # status per item, push and pull with preview and confirmation, the snapshot on
 # the receiving side (and the backup on an older NIRUX), rsync and tar
 # transfers, the theme key, exclusions, and hosts without access.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 NX_VERSION=$(sed -n 's/^VERSION=//p' "$SOURCE/nirux" | head -n 1)

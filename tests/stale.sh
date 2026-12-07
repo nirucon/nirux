@@ -1,6 +1,8 @@
 #!/bin/sh
 # nirux stale: which running programs are on an old version, from a fake
 # /proc (NIRUX_PROC) whose exe links point into a fake NIRUX state.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)

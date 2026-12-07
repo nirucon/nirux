@@ -497,7 +497,7 @@ fn signature(ctx: &Ctx, r: &Release) -> Res<()> {
             }
         } else {
             eprintln!(
-                "nirux: warning: {} {} is not signed; accepted until NIRUX requires signatures",
+                "nirux: warning: {} {} is not signed; accepted (NIRUX_SIGNATURES=warn)",
                 r.repo, r.version
             );
             fs::write(&checked, format!("{sum}\n"))?;

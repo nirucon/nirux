@@ -5,6 +5,8 @@
 # download. Checked: files come from the peer, only by checksum, nothing but
 # release files is served, a peer with wrong content or none at all falls
 # back to GitHub, and the server never listens outside loopback/Tailscale.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 command -v python3 >/dev/null 2>&1 || { echo 'peer-cache: skipped (no python3)'; exit 0; }
@@ -39,6 +41,9 @@ CURL
 chmod +x "$TEST/bin/curl"
 for v in $(env | sed -n 's/^\(NIRUX_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
 unset XDG_STATE_HOME XDG_DATA_HOME XDG_CONFIG_HOME
+# The fixture releases are not signed; tests/update-pipeline.sh covers
+# signatures (required by default).
+export NIRUX_SIGNATURES=warn
 export PATH="$TEST/bin:$PATH" LOG="$TEST/log" RELEASE_DIR="$TEST/release"
 : > "$LOG"
 github() { grep -c -x "$1" "$LOG" 2>/dev/null || :; }

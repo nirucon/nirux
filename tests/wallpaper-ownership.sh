@@ -1,5 +1,7 @@
 #!/bin/sh
 # Native private fixture; no real user's wallpapers or external downloads.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

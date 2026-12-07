@@ -4,6 +4,8 @@
 # pin mismatch, a failed download, another architecture, a newer glibc, a
 # failing prebuilt installer, NIRUX_EXTRAS_FROM_SOURCE=1) builds from the
 # pinned source instead, and an unverified bundle is never run. Offline.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

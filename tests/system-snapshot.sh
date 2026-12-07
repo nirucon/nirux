@@ -5,6 +5,8 @@
 # src/10-packages.sh): only on a root file system niruboot made (btrfs with
 # @snapshots at /.snapshots, no snapper), once per run, the newest three
 # NIRUX snapshots kept. findmnt and btrfs are fakes; nothing real is touched.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

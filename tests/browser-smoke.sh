@@ -2,6 +2,8 @@
 # Download the pinned Helium release into a clean user prefix, then start it as
 # a normal user with the Chromium sandbox enabled. Run as the normal login user,
 # not as root; containers are supporting evidence, not a physical desktop test.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

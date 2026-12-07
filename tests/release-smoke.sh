@@ -1,6 +1,8 @@
 #!/bin/sh
 # Test this checkout's installer against its pinned, real component releases.
 # Only this not-yet-published NIRUX release is supplied as a local fixture.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

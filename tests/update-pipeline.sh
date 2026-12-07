@@ -10,6 +10,8 @@
 #   C. the login picture comes from the wallpaper archive when the
 #      integration archive has none.
 # A test key pair is made in the test directory with minisign.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 export DBUS_SESSION_BUS_ADDRESS=disabled:
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
@@ -137,15 +139,17 @@ release_files niruwm 1.0.0 niruwm niructl >/dev/null 2>&1
 # With nirux-core (NIRUX_CORE) the content store keeps what the generations had.
 rm -rf "$STATE/generations" "$STATE/current" "$STATE/store"
 
-# A3. Missing: a warning while signatures are not required, refused when they are.
+# A3. Missing: refused by default (signatures are required since 0.13.0), a
+#     warning with NIRUX_SIGNATURES=warn.
 rm -f "$R/SHA256SUMS.minisig"
 new_work a3
-release_files niruwm 1.0.0 niruwm 2> "$TEST/err" >/dev/null
+# shellcheck disable=SC2034 # read by release_files
+(NIRUX_SIGNATURES=warn; release_files niruwm 1.0.0 niruwm) 2> "$TEST/err" >/dev/null
 grep -q 'niruwm 1.0.0 is not signed' "$TEST/err" || fail 'a missing signature did not warn'
-[ -f "$WORK/download/niruwm/niruwm" ] || fail 'an unsigned release was refused while signatures are optional'
+[ -f "$WORK/download/niruwm/niruwm" ] || fail 'an unsigned release was refused with NIRUX_SIGNATURES=warn'
 new_work a3r
-if (NIRUX_SIGNATURES=require; release_files niruwm 1.0.0 niruwm) 2> "$TEST/err" >/dev/null; then
-  fail 'a missing signature was accepted although required'
+if (release_files niruwm 1.0.0 niruwm) 2> "$TEST/err" >/dev/null; then
+  fail 'a missing signature was accepted although signatures are required by default'
 fi
 grep -q 'not signed' "$TEST/err" || fail "unclear refusal: $(cat "$TEST/err")"
 [ ! -f "$WORK/download/niruwm/niruwm" ] || fail 'the program was downloaded before the signature was refused'
@@ -178,12 +182,13 @@ sign "$R" niruwm 1.0.0
 [ "${NIRUX_CORE:-off}" != off ] || (
   minisig_verify() { return 2; }
   new_work a7
-  release_files niruwm 1.0.0 niruwm 2> "$TEST/err" >/dev/null
+  # shellcheck disable=SC2034 # read by release_files
+  (NIRUX_SIGNATURES=warn; release_files niruwm 1.0.0 niruwm) 2> "$TEST/err" >/dev/null
   grep -q 'cannot check the signature' "$TEST/err" || fail 'no warning without a verifier'
   new_work a7r
   # shellcheck disable=SC2034 # read by release_files
-  if (NIRUX_SIGNATURES=require; release_files niruwm 1.0.0 niruwm) 2>/dev/null >/dev/null; then
-    fail 'accepted without a verifier although required'
+  if (release_files niruwm 1.0.0 niruwm) 2>/dev/null >/dev/null; then
+    fail 'accepted without a verifier although required by default'
   fi
 )
 

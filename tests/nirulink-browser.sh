@@ -7,6 +7,8 @@
 #     idempotent, one note for what's new;
 #   a generation without the browser part unregisters with the one before;
 #   rollback (both ways) stays consistent; uninstall unregisters.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

@@ -3,6 +3,8 @@
 # reaper-suite --tune --yes once per tuning version with the held password
 # through askpass, never fails the update, waits in the nightly update, and
 # brings an old reaper-suite to the pin first. reaper-suite is a fake here.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)

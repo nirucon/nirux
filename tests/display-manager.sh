@@ -1,5 +1,7 @@
 #!/bin/sh
 # Offline first-login defaults and service ordering. Never touches the host.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

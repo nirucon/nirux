@@ -9,6 +9,8 @@
 # a fake `pactl subscribe`, notifications from a fake `dbus-monitor --binary`,
 # a fake camera open, their priorities and rate limits, and a VIA keyboard
 # that is not a Keychron, which must ignore all four.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)

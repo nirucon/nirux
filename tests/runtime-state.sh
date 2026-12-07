@@ -1,6 +1,8 @@
 #!/bin/sh
 # First-install package hooks, system-bus policies and X11 input coldplug.
 # All service/device commands are mocked; no host state is changed.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

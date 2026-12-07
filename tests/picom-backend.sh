@@ -4,6 +4,8 @@
 # once, with a copy; the user's own files and a later return to xrender are
 # left alone.
 # Offline: nothing outside a temporary HOME is touched.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

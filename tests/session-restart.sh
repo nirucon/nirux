@@ -4,6 +4,8 @@
 # bar restart and a clear "log out once" message, and `nirux status` does not
 # ask for a new login when the running manager can restart.
 # niructl and niruwm are stand-ins; no session, display or host state is used.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

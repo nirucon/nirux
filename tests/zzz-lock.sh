@@ -2,6 +2,8 @@
 # Void's zzz bypasses elogind: NIRUX installs /etc/zzz.d/suspend/50-nirux-lock,
 # which locks every NIRUX session first and never holds the sleep up for
 # long. Offline: a test root and a stand-in /proc. Never touches the host.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

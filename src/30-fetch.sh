@@ -170,15 +170,16 @@ asset_cache_keep() {
 # machine after CI (nirurel); the signature is the asset SHA256SUMS.minisig.
 # This is the public key it is checked with. Its trusted comment names the
 # release ("release:REPO VERSION"), so a signed list of one release cannot
-# be served as another's. Until signatures are required, a release without
-# one is accepted with a warning; an invalid signature is always refused.
+# be served as another's. A release without a valid signature is refused
+# (NIRUX_SIGNATURES=warn accepts an unsigned one with a warning); an invalid
+# signature is always refused.
 # docs/design/update-pipeline.md
 NIRUX_SIGN_KEY='RWT7TCSW92jNNjVh3oqwgGI+Vp81AP2/nVKU9IMlSkb+jwOhdZXWK3pW'
-NIRUX_SIGNATURES_DEFAULT=warn
+NIRUX_SIGNATURES_DEFAULT=require
 signature_policy() {
   case "${NIRUX_SIGNATURES:-$NIRUX_SIGNATURES_DEFAULT}" in
-    require) say require ;;
-    *) say warn ;;
+    warn) say warn ;;
+    *) say require ;;
   esac
 }
 # 0: valid, 1: not valid, 2: no tool on this computer can check it.
@@ -237,7 +238,7 @@ release_signature() { # DIR BASE REPO VERSION
       fetch "$2/SHA256SUMS.minisig" "$1/SHA256SUMS.minisig" ||
         die "$3 $4 is not signed (no SHA256SUMS.minisig); current installation kept"
     else
-      say "nirux: warning: $3 $4 is not signed; accepted until NIRUX requires signatures" >&2
+      say "nirux: warning: $3 $4 is not signed; accepted (NIRUX_SIGNATURES=warn)" >&2
       say "$rs_sum" > "$1/.signature-checked"
       return 0
     fi

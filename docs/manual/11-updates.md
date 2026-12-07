@@ -39,9 +39,9 @@ downloads anything from a release, NIRUX checks `SHA256SUMS.minisig` with
 `minisign` (or OpenSSL 3 when minisign is missing; `nirux update` installs
 `minisign` and `zstd` with the other OS packages). An invalid signature, a
 signature by another key, or one made for another release stops the update and
-keeps the current installation. For now a release without a signature is accepted
-with a warning (`warning: niruwm 0.38.2 is not signed`); a later release makes
-signatures required.
+keeps the current installation. Since 0.13.0 a release without a signature is
+refused as well (`niruwm 0.38.2 is not signed (no SHA256SUMS.minisig); current
+installation kept`); `NIRUX_SIGNATURES=warn` accepts it with a warning instead.
 
 **The update core.** From 0.13.0 on, every release carries `nirux-core`, a
 small static program in the generation's `bin/` that does the heavy part of an
@@ -881,8 +881,8 @@ fails there after its retries, NIRUX tries the public backup mirror on GitLab.co
 
 | Variable | Effect |
 |---|---|
-| `NIRUX_SIGNATURES=require` | Refuse a release without a valid signature (the default will be `require`) |
-| `NIRUX_SIGNATURES=warn` | Accept an unsigned release with a warning (the default for now) |
+| `NIRUX_SIGNATURES=require` | Refuse a release without a valid signature (the default since 0.13.0) |
+| `NIRUX_SIGNATURES=warn` | Accept an unsigned release with a warning (an invalid signature is still refused) |
 | `NIRUX_DELTAS=0` | Always download whole programs, never deltas or compressed copies |
 | `NIRUX_CORE=off` | Do every update step in `nirux` itself, without `nirux-core` (`NIRUX_CORE=PATH` uses another core) |
 | `NIRUX_JOBS=N` | Downloads at a time in the core (4) |

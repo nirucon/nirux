@@ -7,7 +7,12 @@
 #      remove one, doctor's link repair, uninstall.
 #   B: migration from the plain files today's extras installers leave, a
 #      rollback to the generation from before, and forward again.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
+# The fixture releases are not signed; tests/update-pipeline.sh covers
+# signatures (required by default).
+export NIRUX_SIGNATURES=warn
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT

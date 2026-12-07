@@ -1,5 +1,7 @@
 #!/bin/sh
 # Managed optional-app lifecycle without downloading the real applications.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)

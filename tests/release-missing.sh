@@ -2,6 +2,8 @@
 # A named release that GitHub no longer has (only the two newest are kept) is
 # refused at once with the versions that exist; an existing release or an
 # unanswered check goes on as before.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

@@ -1,6 +1,8 @@
 #!/bin/sh
 # The versioned appearance contract, exercised by all six components.
 # Usage: appearance-contract.sh NIRUWM NIRUBAR NIRULAUNCHER NIRUNOTIFY NIRULOCK NIRUSCREENSAVER
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 WM=${1:?}; BAR=${2:?}; LAUNCHER=${3:?}; NOTIFY=${4:?}; LOCK=${5:?}; SAVER=${6:?}
 TEST=$(mktemp -d)

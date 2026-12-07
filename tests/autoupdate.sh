@@ -3,6 +3,8 @@
 # tools: who counts as logged in, the battery rule, the order of the steps,
 # validated package names, the restore after a regression, the reports, the
 # Discord post without the URL in any argument, and the Tailscale restart.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 ROOT_DIR=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 HELPER=$ROOT_DIR/checkup/nirux-autoupdate

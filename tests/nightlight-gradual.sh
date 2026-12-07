@@ -4,6 +4,8 @@
 # with the new keys and a copy in the config history; other choices are kept,
 # and a change back to solar after the first run is never undone.
 # Offline: nothing outside a temporary HOME is touched.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

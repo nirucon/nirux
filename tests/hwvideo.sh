@@ -4,6 +4,8 @@
 # the verification gate (vainfo profiles, Vulkan device, device-select layer),
 # the flags file and the generated launcher. Offline: sysfs, /dev/dri, vainfo,
 # vulkaninfo and the package database are fixtures; nothing is installed.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

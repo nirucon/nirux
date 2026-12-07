@@ -5,6 +5,8 @@
 # home directory; migrate leaves this computer's own files alone and keeps
 # every file it replaces.
 # Offline: needs age and zstd; nothing outside a temporary HOME is touched.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 for tool in age age-keygen zstd tar; do

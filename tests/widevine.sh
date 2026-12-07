@@ -7,6 +7,8 @@
 # versions are pruned to the current one plus one, and nirux widevine off
 # removes everything NIRUX put there. Offline: the list and the module are
 # local files.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

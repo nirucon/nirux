@@ -1,6 +1,8 @@
 #!/bin/sh
 # Exercise the generated xinitrc through real startx/xinit, using Xvfb as the
 # server so this can run without a GPU or a local TTY in an isolated container.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 BIN=${1:?usage: startx-smoke.sh BINDIR HOME}
 export HOME=${2:?missing test home}

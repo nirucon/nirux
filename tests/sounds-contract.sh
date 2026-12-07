@@ -1,5 +1,7 @@
 #!/bin/sh
 # Event and per-app notification sounds. No audio device, X server or network.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

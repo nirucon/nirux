@@ -1,5 +1,7 @@
 #!/bin/sh
 # Validate the canonical fresh-install config with actual component binaries.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

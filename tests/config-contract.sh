@@ -1,5 +1,7 @@
 #!/bin/sh
 # Shared NIRUWM/NIRUBAR configuration contract. No X server or network needed.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 WM=${1:?usage: config-contract.sh NIRUWM NIRUBAR}
 BAR=${2:?usage: config-contract.sh NIRUWM NIRUBAR}

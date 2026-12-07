@@ -1,6 +1,11 @@
 #!/bin/sh
 # Offline regression tests. No real packages, sudo or system files are changed.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
+# The fixture releases are not signed; tests/update-pipeline.sh covers
+# signatures (required by default).
+export NIRUX_SIGNATURES=warn
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT

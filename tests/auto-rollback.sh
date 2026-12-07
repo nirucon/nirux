@@ -6,6 +6,8 @@
 # and the third goes back to the previous program generation together with
 # the configuration from before the update that installed the failing one.
 #   sh tests/auto-rollback.sh [PATH-TO-NIRUX-CORE]   (or NIRUX_CORE=PATH)
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 CORE=${1:-${NIRUX_CORE:-}}

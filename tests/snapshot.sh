@@ -3,6 +3,8 @@
 # before an update (taken by the running installer or by the target), a failing
 # snapshot that warns or (strict) stops, keep = N rotation, restore with
 # --dry-run, the confirmation and the safety snapshot, and extras updates.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

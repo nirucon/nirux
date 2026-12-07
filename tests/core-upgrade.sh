@@ -6,6 +6,8 @@
 # STATE-COPY-SOURCE (an installed ~/.local/share/nirux) is copied into a
 # temporary directory first and only read; without it a small installation
 # with three generations is made here.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 CORE=${1:-${NIRUX_CORE:-}}
 [ -n "$CORE" ] && [ -x "$CORE" ] || { echo 'core-upgrade: skipped (give the path of a built nirux-core)'; exit 0; }

@@ -3,7 +3,12 @@
 # in the work directory, and a later update takes unchanged assets from the
 # checksum cache. A cached or staged copy is used only when it matches the
 # checksum list of the release being installed.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
+# The fixture releases are not signed; tests/update-pipeline.sh covers
+# signatures (required by default).
+export NIRUX_SIGNATURES=warn
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT HUP INT TERM

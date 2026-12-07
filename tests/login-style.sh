@@ -6,6 +6,8 @@
 # nightly update records a changed file as a pending root step; the
 # passwordless path only ever uses the exact sudo grant.
 # Offline: nothing outside a temporary system root is touched.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)

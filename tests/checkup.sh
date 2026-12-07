@@ -2,6 +2,8 @@
 # The weekly checkup helper against a fixture root with stub tools: the due
 # rule, the report, three kept reports, clean-up by age that never follows
 # links, the Discord post without the URL in any argument, and webhook input.
+# shellcheck source=tests/hermetic.sh
+. "$(dirname "$0")/hermetic.sh"
 set -eu
 ROOT_DIR=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 HELPER=$ROOT_DIR/checkup/nirux-checkup
