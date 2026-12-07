@@ -52,6 +52,14 @@ PLAYED_LOG=$LOG
 export PATH PLAYED_LOG
 
 nirux() { sh "$SOURCE/nirux" "$@"; }
+# OUTPUT_HAS PATTERN COMMAND...: run COMMAND to the end into a file, then grep
+# it. In `nirux ... | grep -q` grep quits at the first match and nirux writes
+# on into a closed pipe; where SIGPIPE is ignored (a CI runner can start jobs
+# that way) every such write prints "printf: I/O error".
+output_has() {
+  oh_pattern=$1; shift
+  "$@" > "$TEST/output" && grep -q -- "$oh_pattern" "$TEST/output"
+}
 
 # The player runs in the background; wait for its line. A loaded CI runner can
 # take well over two seconds to start it, which made this test flaky ("got
@@ -76,20 +84,14 @@ nothing() {
   sleep 0.3
   [ ! -s "$LOG" ] || fail "$1: expected silence, played $(cat "$LOG")"
 }
-# Run a command that must stay silent, with one retry. On GitHub runners a
-# "printf: I/O error" now and then made reading sounds.toml come back empty,
-# so the defaults applied for that one call (a 2.5 s cooldown, a sound that
-# is off by default turned on). A sound right after a sound is always
-# rate-limited, and an "off" stays off, so the retry still has to be silent.
+# QUIET LABEL COMMAND...: run a command that must stay silent. There is no
+# retry: the "printf: I/O error" lines once blamed for empty reads of
+# sounds.toml came from this test's own `| grep -q` pipelines (see
+# output_has), and a retry hid a real fault, a clock that stepped back
+# between two plays letting a repeat through the rate limit.
 quiet() {
   label=$1; shift
   "$@"
-  sleep 0.3
-  if [ -s "$LOG" ]; then
-    printf 'note: %s: unexpected sound on the first try, retrying once\n' "$label" >&2
-    : > "$LOG"
-    "$@"
-  fi
   nothing "$label"
 }
 # Play and expect, with one retry. The feedback ticks failed now and then on
@@ -120,7 +122,7 @@ grep -q '^signal = "chat"' "$CONFIG" || fail 'new config has no Signal mapping'
 grep -q 'signal = chat' "$TEST/status" || fail 'status does not list app sounds'
 # The notifications note follows the real Do Not Disturb state.
 grep -q '^notifications: on · silent while Do Not Disturb is on$' "$TEST/status" || fail 'status notes DND wrongly while it is off'
-FAKE_DND=on nirux sounds status | grep -q '^notifications: on · silent now: Do Not Disturb is on$' || fail 'status does not say DND silences notifications now'
+output_has '^notifications: on · silent now: Do Not Disturb is on$' env FAKE_DND=on sh "$SOURCE/nirux" sounds status || fail 'status does not say DND silences notifications now'
 
 # Cooldown checks must not depend on how fast the runner is: a slow GitHub
 # runner took longer than the 2.5 s default between two plays ("same sound
@@ -302,22 +304,18 @@ nirux sounds play volume-up; expect 'tick after a clock step back' "$SOUNDS/volu
 # Held keys: one tick per rate_limit_ms per event (a long limit here, so a
 # slow runner cannot let the second tick through by taking longer than 80 ms).
 sed -i 's/^rate_limit_ms = .*/rate_limit_ms = 60000/' "$CONFIG"
-# GitHub runners now and then fail a read in the middle of a play ("printf:
-# I/O error"), and that once let the second tick through; a real rate limit
-# that never holds fails twice, so one retry keeps the check honest.
-held_ticks() {
-  rm -f "$SOUNDS"/.feedback-stamp-*
-  : > "$LOG"
-  nirux sounds play volume-down; nirux sounds play volume-down
-  sleep 0.3
-  i=0; while [ ! -s "$LOG" ] && [ "$i" -lt 300 ]; do i=$((i + 1)); sleep 0.05; done; sleep 0.3
-  [ "$(wc -l < "$LOG")" = 1 ]
-}
-if ! held_ticks; then
-  printf 'note: rate limit: %s ticks on the first try, retrying once\n' "$(wc -l < "$LOG")" >&2
-  sleep 0.5
-  held_ticks || fail 'rate limit let a second tick through'
-fi
+# A clock that stepped back a little right after a tick (its stamp is now a
+# second ahead) still holds the next tick back. Before, a step back of any
+# size, even 1 ms between two plays, let the repeat through.
+rm -f "$SOUNDS"/.feedback-stamp-*
+printf '%s\n' "$(($(date +%s%3N) + 1000))" > "$SOUNDS/.feedback-stamp-volume-down"
+nirux sounds play volume-down; nothing 'repeat after a small clock step back'
+rm -f "$SOUNDS"/.feedback-stamp-*
+: > "$LOG"
+nirux sounds play volume-down; nirux sounds play volume-down
+sleep 0.3
+i=0; while [ ! -s "$LOG" ] && [ "$i" -lt 300 ]; do i=$((i + 1)); sleep 0.05; done; sleep 0.3
+[ "$(wc -l < "$LOG")" = 1 ] || fail "rate limit let a second tick through ($(wc -l < "$LOG") ticks)"
 sed -i 's/^rate_limit_ms = .*/rate_limit_ms = 80/' "$CONFIG"
 rm -f "$SOUNDS"/.feedback-stamp-*
 : > "$LOG"
@@ -351,7 +349,7 @@ nirux sounds play shutdown; expect 'user shutdown.ogg' "$XDG_CONFIG_HOME/nirux/s
 sleep 0.1
 nirux sounds play volume-up --level 30; expect 'user tick beats the levels' "$XDG_CONFIG_HOME/nirux/sounds/volume-up.ogg"
 nirux sounds play screenshot; expect 'user screenshot.ogg' "$XDG_CONFIG_HOME/nirux/sounds/screenshot.ogg"
-nirux sounds list | grep -q 'screenshot .*(yours)' || fail 'list does not mark the user file'
+output_has 'screenshot .*(yours)' nirux sounds list || fail 'list does not mark the user file'
 rm -f "$XDG_CONFIG_HOME/nirux/sounds/"*.ogg
 reset_cooldowns
 
@@ -490,8 +488,8 @@ grep -q '^voice = true' "$CONFIG" || fail 'voice on did not set voice = true'
 grep -q 'voice battery-low' "$SOUNDS/battery-low.ogg" || fail 'voice on left the tone in place'
 [ ! -e "$SOUNDS/battery-low-2.ogg" ] || fail 'a tone variant stayed beside the voice'
 grep -q 'OggS volume-up' "$SOUNDS/volume-up.ogg" || fail 'voice on touched a sound without a voice'
-nirux sounds voice status | grep -q '^voice: on' || fail 'voice status'
-nirux sounds status | grep -q '^voice: on (2 events speak' || fail "status voice line: $(nirux sounds status | grep '^voice')"
+output_has '^voice: on' nirux sounds voice status || fail 'voice status'
+output_has '^voice: on (2 events speak' nirux sounds status || fail "status voice line: $(grep '^voice' "$TEST/output")"
 # A web notification from Teams (APP@SITE from NIRUNOTIFY) speaks; another
 # site and an older APP-only name keep the notification sound.
 nirux sounds play notification --app 'Helium@teams.cloud.microsoft'; expect 'teams site' "$SOUNDS/teams.ogg"
@@ -505,7 +503,7 @@ quiet 'excluded app behind a site' nirux sounds play notification --app 'spotify
 # A site entry in [sounds.apps] wins over the built-in Teams sound.
 nirux sounds app teams.cloud.microsoft off > /dev/null
 grep -q '^"teams.cloud.microsoft" = "off"$' "$CONFIG" || fail 'a site entry is not a quoted key'
-nirux sounds status | grep -q '^  teams.cloud.microsoft = off' || fail 'status does not list the site entry'
+output_has '^  teams.cloud.microsoft = off' nirux sounds status || fail 'status does not list the site entry'
 
 quiet 'site entry off' nirux sounds play notification --app 'Helium@teams.cloud.microsoft'
 nirux sounds app teams.cloud.microsoft remove > /dev/null

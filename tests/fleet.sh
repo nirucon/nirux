@@ -1,6 +1,7 @@
 #!/bin/sh
-# nirux fleet against fake ssh, tailscale and curl: host discovery, status
-# parsing, offline and no-access hosts, relogin detection, --json, the
+# nirux fleet against fake ssh, tailscale, curl, df and the process table
+# (hermetic: the result does not depend on the machine it runs on): host
+# discovery, status parsing, offline and no-access hosts, relogin detection, --json, the
 # [fleet] configuration, host selection for update, and setup.
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
@@ -103,11 +104,41 @@ printf '%s\n' "$*" >> "$FAKE/keygen.log"
 while [ $# -gt 0 ]; do case "$1" in -f) f=$2; shift 2 ;; *) shift ;; esac; done
 printf 'private\n' > "$f"; printf 'ssh-ed25519 AAAA test\n' > "$f.pub"
 KEYGEN
+# This machine is "ygg" whatever it is really called, so a test host that is
+# named like one of the fake hosts cannot turn a probe into a local one.
+cat > "$TEST/bin/uname" <<'UNAME'
+#!/bin/sh
+[ "$*" != -n ] || { echo ygg; exit 0; }
+for real in /usr/bin/uname /bin/uname; do [ ! -x "$real" ] || exec "$real" "$@"; done
+exit 1
+UNAME
+printf '#!/bin/sh\necho ygg\n' > "$TEST/bin/hostname"
 chmod +x "$TEST/bin/"*
-export PATH="$TEST/bin:$PATH" HOME="$TEST/home"
-unset XDG_CONFIG_HOME NIRUX_PREFIX
-mkdir -p "$HOME"
+# Hermetic environment. The machine running the test may itself run NIRUX:
+# its programs (nirulock in ~/.local/bin, say) must not answer the probes'
+# `command -v`, so PATH is the fakes plus the system directories, with every
+# NIRUX program left out. Nothing of the caller's NIRUX, XDG or display
+# environment leaks in either.
+mkdir -p "$TEST/sys"
+for dir in /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin; do
+  [ -d "$dir" ] || continue
+  # The first directory wins, as in PATH; ln skips the names already linked.
+  ln -s "$dir"/* "$TEST/sys/" 2>/dev/null || :
+done
+rm -f "$TEST/sys/"niru* "$TEST/sys/"nplay*
+for v in $(env | sed -n 's/^\(NIRUX_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_CONFIG_DIRS XDG_DATA_DIRS \
+  DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS SSH_AUTH_SOCK
+export PATH="$TEST/bin:$TEST/sys" HOME="$TEST/home" XDG_RUNTIME_DIR="$TEST/run" LC_ALL=C TZ=UTC
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
 nirux() { sh "$SOURCE/nirux" "$@"; }
+# OUTPUT_HAS PATTERN COMMAND...: run COMMAND to the end into a file, then grep
+# it; `nirux ... | grep -q` would leave nirux writing into a closed pipe.
+output_has() {
+  oh_pattern=$1; shift
+  "$@" > "$TEST/output" && grep -q -- "$oh_pattern" "$TEST/output"
+}
 
 # A NIRUX host: generation VERSION, optional running programs. The fake nirux
 # logs its arguments and "updates" by switching to generation $FAKE/new.
@@ -371,13 +402,13 @@ nirux fleet status > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail "status with pe
 [ "$(setlog delta)" = 'niructl [config] [set] [idle.screensaver_timeout] [7] [--yes]' ] || { cat "$TEST/out"; fail "pending not delivered: $(setlog delta)"; }
 grep -q '== delta: idle.screensaver_timeout = 7 (waiting since it was offline)' "$TEST/out" || fail "delivery message"
 [ ! -f "$HOME/.local/share/nirux/fleet-pending" ] || fail "delivered settings still waiting"
-nirux fleet pending | grep -q 'No settings are waiting' || fail "pending after delivery"
+output_has 'No settings are waiting' nirux fleet pending || fail "pending after delivery"
 nirux fleet set idle.x 1 delta > /dev/null 2>&1 < /dev/null || fail "set delta"
 printf 'delta\tidle.y\t2\t1\n' > "$HOME/.local/share/nirux/fleet-pending"
-nirux fleet pending clear delta | grep -q 'Cleared the waiting settings for delta' || fail "pending clear"
+output_has 'Cleared the waiting settings for delta' nirux fleet pending clear delta || fail "pending clear"
 [ ! -f "$HOME/.local/share/nirux/fleet-pending" ] || fail "pending clear left a file"
 [ ! -f "$FAKE/violations" ] || fail "a remote command contained shell syntax: $(cat "$FAKE/violations")"
 nirux fleet bogus > /dev/null 2>&1 && fail "unknown fleet command accepted"
-nirux fleet --help | grep -q 'nirux fleet update HOST' || fail "fleet help"
-nirux --help | grep -q 'nirux fleet' || fail "usage lists fleet"
+output_has 'nirux fleet update HOST' nirux fleet --help || fail "fleet help"
+output_has 'nirux fleet' nirux --help || fail "usage lists fleet"
 echo 'fleet: OK'

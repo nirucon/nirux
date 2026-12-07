@@ -412,8 +412,11 @@ sounds_stamp_ok() {
     case "$sounds_prev" in ''|*[!0-9]*) sounds_prev=0 ;; esac
     # A clock that stepped back (NTP, a VM, resume) leaves a stamp in the
     # future; that must not silence every sound until the clock catches up.
+    # A stamp less than the limit ahead is still a sound that just played
+    # (the clock stepped back by less than the limit since), so it still
+    # holds a repeat back, for at most twice the limit.
     sounds_age=$((sounds_now - sounds_prev))
-    [ "$sounds_age" -ge 0 ] && [ "$sounds_age" -lt "$sounds_cd" ] && return 1
+    [ "$sounds_age" -gt "$((0 - sounds_cd))" ] && [ "$sounds_age" -lt "$sounds_cd" ] && return 1
   fi
   mkdir -p "$(dirname "$sounds_stamp")" 2>/dev/null || :
   printf '%s\n' "$sounds_now" > "$sounds_stamp" 2>/dev/null || :
