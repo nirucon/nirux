@@ -1,4 +1,6 @@
 #!/bin/sh
+# Variables read by the sourced nirux library:
+# shellcheck disable=SC2034
 # The btrfs snapshot before package changes (system_snapshot in
 # src/10-packages.sh): only on a root file system niruboot made (btrfs with
 # @snapshots at /.snapshots, no snapper), once per run, the newest three

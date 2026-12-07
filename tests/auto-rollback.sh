@@ -1,4 +1,6 @@
 #!/bin/sh
+# Variables read by the sourced nirux library:
+# shellcheck disable=SC2034
 # Automatic rollback (docs/design/nirux-core.md, section 5) with the real
 # nirux and nirux-core: two logins die before NIRUWM's session is healthy,
 # and the third goes back to the previous program generation together with
