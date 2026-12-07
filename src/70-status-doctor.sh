@@ -372,7 +372,7 @@ doctor() {
     case "${doctor_nl_mode:-manual}" in
       manual) say 'night light: manual (Super+N)' ;;
       *)
-        if doctor_watcher_running 'nightlight watch'; then
+        if doctor_watcher_running 'nightlight watch' || doctor_session_part nightlight; then
           say "night light: $doctor_nl_mode schedule running"
         else
           say "night light: $doctor_nl_mode schedule set but its watcher is not running"

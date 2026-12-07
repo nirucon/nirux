@@ -173,6 +173,16 @@ doctor_watcher_running() {
   done
   return 1
 }
+# Whether the session daemon of NIRUWM 0.40.0 and later (`niructl session`)
+# runs a part (e.g. "nightlight") on this display, or another process it
+# found doing it already.
+doctor_session_part() {
+  [ -x "$BIN/niructl" ] || return 1
+  dsp_line=$("$BIN/niructl" session status 2>/dev/null | grep -E "^  $1: " | head -n1)
+  [ -n "$dsp_line" ] || return 1
+  case "$dsp_line" in *'not used here'*) return 1 ;; esac
+  return 0
+}
 install_battery_rule() {
   if ! has_battery_limit; then
     remove_system "$ROOT$BATTERY_RULE"

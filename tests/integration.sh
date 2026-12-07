@@ -1293,6 +1293,20 @@ grep -q 'needs a terminal to confirm, or --yes' "$fix_dir/noyes.log" || fail 'do
 # --yes alone is refused, and an unknown option too.
 ( doctor --yes ) >/dev/null 2>&1 && fail 'doctor accepted --yes without --fix'
 ( doctor --frobnicate ) >/dev/null 2>&1 && fail 'doctor accepted an unknown option'
+# NIRUWM 0.40 runs the night light in `niructl session`: the doctor counts
+# a part the session daemon runs (or waits for) as running, and not one it
+# leaves out; an older niructl without `session` counts as not running.
+sess_dir=$TEST/doctor-session
+mkdir -p "$sess_dir/bin"
+printf '#!/bin/sh\n[ "$1 $2" = "session status" ] || exit 2\ncat "$(dirname "$0")/status"\n' > "$sess_dir/bin/niructl"
+chmod +x "$sess_dir/bin/niructl"
+printf 'session daemon: running (pid 9)\n  nightlight: mode gradual, 6500 K\n  place: not used here\n' > "$sess_dir/bin/status"
+( BIN=$sess_dir/bin; doctor_session_part nightlight ) || fail 'doctor missed the night light in the session daemon'
+( BIN=$sess_dir/bin; doctor_session_part place ) && fail 'doctor counted a part the session daemon leaves out'
+printf 'session daemon: not running on this display\n' > "$sess_dir/bin/status"
+( BIN=$sess_dir/bin; doctor_session_part nightlight ) && fail 'doctor counted a session daemon that is not running'
+printf '#!/bin/sh\nexit 2\n' > "$sess_dir/bin/niructl"
+( BIN=$sess_dir/bin; doctor_session_part nightlight ) && fail 'doctor counted an older niructl without session'
 # A supported but unwritable charge limit is offered as the battery fix.
 ( export NIRUX_TEST_BATTERY=1 NIRUX_TEST_BATTERY_WRITABLE=0; doctor_battery_writable ) && fail 'unwritable battery limit reported as writable'
 ( export NIRUX_TEST_BATTERY_WRITABLE=1; doctor_battery_writable ) || fail 'writable battery limit reported as unwritable'

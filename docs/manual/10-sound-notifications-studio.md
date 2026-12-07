@@ -565,6 +565,21 @@ niructl powerprofile auto     # apply the profile for the current power source n
 niructl powerprofile status   # also shows auto=, auto_target= and hold=
 ```
 
+### Frugal mode on battery
+
+On battery a laptop goes easy on itself (NIRUWM 0.40.0 and later): the bar's media title stops scrolling, the screensaver shows the still dark scene, the lock screen a still scene, and the compositor (picom) stops, so no shadows or transparency. When the charger comes back, everything returns. Studio mode wins: while it is on, the compositor is left to it.
+
+```toml
+[battery]
+frugal = true            # false: keep everything as it is on battery
+```
+
+```sh
+niructl frugal           # on or off, and why
+```
+
+Desktops (no battery of their own) never use it. An older bar, screensaver or lock screen simply keeps moving.
+
 ## Battery charge limit
 
 A laptop that is mostly plugged in lasts longer when the battery is not kept at 100 %. NIRUX stops charging at 80 % by default:

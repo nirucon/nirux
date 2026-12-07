@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p4-session)
+
+- `nirux doctor` counts the night light as running when NIRUWM 0.40's
+  session daemon (`niructl session`) runs it, as well as a separate
+  `niructl nightlight watch`.
+- Manual: the session daemon (troubleshooting), frugal mode on battery,
+  lock before suspend through a logind delay inhibitor, and the display
+  and night-light watchers as parts of the session daemon.
+
 ## 0.12.430 (2026-12-07)
 
 - 0.12.428 was published without its checksum list (SHA256SUMS), so no
