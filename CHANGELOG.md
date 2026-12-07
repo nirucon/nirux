@@ -2,6 +2,53 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.13.0 (2026-12-07)
+
+- Update core in Rust: nirux-core (about 0.8 MB, static) does the heavy
+  part of an update for nirux: four parallel downloads with retries and
+  resume, zstd deltas, SHA-256 and minisign checks, staging and the
+  atomic switch of the generation, and gc. Program files are kept once
+  in a content store (othala: 805 MB to 426 MB). nirux keeps every
+  command and does the work itself without the core (NIRUX_CORE=off).
+- Automatic rollback: after two logins in a row on a new generation that
+  never reached a healthy session (NIRUWM session 0.32.0 marks one after
+  30 s), the next login goes back to the previous generation with the
+  update's configuration snapshot; the nightly update skips that
+  release. NIRUX_AUTO_ROLLBACK=0 turns it off. On a NIRUBOOT btrfs
+  install a read-only snapshot of / is taken before OS packages change
+  (newest three kept; NIRUX_SYSTEM_SNAPSHOT=0 turns it off).
+- Release signatures are required: a release without a valid
+  SHA256SUMS.minisig is refused and the current installation kept.
+  NIRUX_SIGNATURES=warn accepts an unsigned release with a warning.
+- Fleet: nirux peer-cache serve hands release files to the other NIRUX
+  machines on the tailnet by checksum (NIRUX_MIRROR=peer:HOST, GitHub as
+  fallback); nirux fleet --json adds session health, LAN and NPLAY
+  fields; NIRUSTORE 0.2.0 has a Fleet view; nirurel 0.2.0 rolls out
+  canary first with a health gate.
+- An idle desktop sleeps: NIRUWM 0.41.0, NIRUBAR 0.38.0 and NIRUNOTIFY
+  0.12.0 wake only when something changes (bar about 3.7 to 0.1 wakeups
+  a second, niruwm about 1 to almost none, niruidle 5 to 0.02,
+  nirunotify 2.2 to 0.1), and device events are filtered in the kernel.
+- Lock before sleep: guarded again at once after an elogind wake; a
+  killed locker's readiness marker is removed; on Void, zzz and zzz -Z
+  lock every NIRUX session first (/etc/zzz.d hook).
+- NIRUWM 0.41.0 for power users: focus and swap by direction, back and
+  forth between workspaces, marks (Super+Alt+K), binding modes and
+  chords (shown in the bar's layout module), resize by direction and
+  niructl subscribe --json. No existing binding changed; new defaults
+  only take free keys and never shadow your own. NIRUBAR 0.38.0 adds an
+  optional rootname module (xsetroot -name).
+- One key standard across the apps (NIRUKIT 0.6.0): ? or F1 shows every
+  key, Esc closes the top layer, Ctrl+Q or Ctrl+W quits, / or Ctrl+F
+  finds, plus a HiDPI scale (NIRU_UI_SCALE, ui_scale in appearance.toml,
+  Xft.dpi). In NIRUFM 0.10.0, NIRUEDITVIEW 0.5.0, NIRUNOTE 1.2.0,
+  NIRUSYS 0.2.0, NIRUSETTINGS 0.5.1, NIRUSTORE 0.2.0, NIRULAUNCHER
+  0.26.0, NIRULOCK 0.39.0, NIRUNOTIFY 0.12.0 and NIRUSCREENSAVER 0.22.0.
+- NIRULAUNCHER 0.26.0: nirulauncher --dmenu (and the nirudmenu link) is
+  a drop-in for dmenu and rofi -dmenu in scripts.
+- Tests run in a HOME of their own and never touch the real
+  installation.
+
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR
