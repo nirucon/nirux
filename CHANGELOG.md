@@ -2,30 +2,6 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased (p45-sleep)
-
-- Void: `zzz` and `zzz -Z` lock first. They write to the kernel directly
-  and skip elogind, so NIRUWM's lock before sleep was never asked. NIRUX
-  installs `/etc/zzz.d/suspend/50-nirux-lock` (Void only, with the other
-  system files of an install or update; removed by uninstall), which runs
-  `niructl lock --reason suspend` as the user of every running NIRUX
-  session and waits at most about 5 s. Tested in a Void VM with real
-  `zzz` and `zzz -Z`; `tests/zzz-lock.sh` covers it offline.
-## Unreleased (p5-launcher)
-
-- Manual: the launcher chapter documents the suite's standard keys in the
-  launcher (`F1` or `?` help, Escape closes the top layer, `Ctrl+Q`/`Ctrl+W`
-  quit, `Ctrl+F` find) and `nirulauncher --dmenu`, the drop-in for `dmenu`
-  and `rofi -dmenu` in scripts (NIRULAUNCHER 0.26.0).
-## Unreleased (p5-kit)
-
-- Manual: the key standard of the NIRUX apps (`?`/`F1` help, `Esc` closes
-  the top layer, `Ctrl+Q`/`Ctrl+W`, `/`/`Ctrl+F` find) in Getting started,
-  the HiDPI scale (`NIRU_UI_SCALE`, the new `ui_scale` in `appearance.toml`,
-  `Xft.dpi`), and the new keys of NIRUFM, NIRUEDITVIEW, NIRUNOTE, NIRUSYS,
-  NIRUSETTINGS and NIRUSTORE (NIRUKIT 0.6.0); NIRUNOTE's Follow NIRUX
-  follows the window manager's theme.
-
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR
@@ -57,54 +33,6 @@ Earlier releases are described in their release notes and commit messages.
   shows volume and microphone at once. Flaky tests fixed in NIRUBAR,
   NIRULAUNCHER, NIRUSCREENSAVER, nirux-ipc and NPLAY (X servers that
   reset between test clients, pipelined replies).
-## Unreleased (p6-core)
-
-Version 0.13.0. Roadmap phase 6: an update core in Rust, automatic rollback
-and btrfs snapshots. See docs/design/nirux-core.md.
-
-- **nirux-core** (`core/`, a static program of about 0.8 MB that ships in the
-  release and in every generation's `bin/`) does the heavy part of an
-  update: parallel downloads (four at a time) with retries and resume, the
-  `zstd --patch-from` deltas, SHA-256 and minisign checks with the same key
-  and rules as before, staging and the atomic switch of the generation, and
-  gc. `nirux` keeps every command, key, config key and file format, calls
-  the core when it is there and does the work itself otherwise
-  (`NIRUX_CORE=off`), so the first update from an older NIRUX works as
-  before and brings the core along.
-- **Content store.** Program files are kept once in
-  `~/.local/share/nirux/store/<sha256>` and generations link to them. The
-  first update adopts the installed generations without changing a byte;
-  on othala's real installation (8 generations and the asset cache) that
-  is 805 MB before and 426 MB after.
-- **JSON progress** for NIRUSTORE: `nirux-core fetch --json`, or
-  `NIRUX_PROGRESS=FILE` while `nirux update` runs.
-- **Automatic rollback.** After two logins in a row on a new generation that
-  never reached a healthy session (NIRUWM session 0.32.0 marks one after 30
-  seconds), the next login goes back to the previous generation together
-  with the configuration snapshot of the update, and says so. It never goes
-  back without that snapshot. The nightly update skips the release it went
-  back from. `NIRUX_AUTO_ROLLBACK=0` turns it off.
-- **btrfs snapshots.** On a NIRUBOOT btrfs install (`@snapshots` at
-  `/.snapshots`, no snapper) a read-only snapshot of `/` is taken before OS
-  packages change, once per run; the newest three are kept. Elsewhere
-  nothing happens. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
-- `nirux uninstall` removes the store with the generations.
-- Tests: Rust unit and integration tests against a local HTTP server,
-  `tests/auto-rollback.sh`, `tests/core-upgrade.sh`,
-  `tests/system-snapshot.sh`, and the update tests again through the core
-  in CI. `tools/update-budget.sh` compares a run through the core
-  (`NIRUX_CORE`, `LATENCY`).
-## Unreleased (p6-fleet)
-
-- Peer cache: `nirux peer-cache serve` hands the release files a machine
-  already has to the other NIRUX machines on the tailnet, read-only, on its
-  Tailscale address only, by checksum only. `NIRUX_MIRROR=peer:HOST nirux
-  update` takes files from there first; every file must still match the
-  signed checksum list of the release, and any failure falls back to
-  GitHub. `nirurel rollout` uses it for hosts on one LAN.
-- `nirux fleet --json` adds `session_seconds`, `session_ok_seconds_ago`,
-  `lan` (an opaque LAN name) and `playing` (NPLAY) per online host, for
-  the canary rollout and the fleet dashboards.
 
 ## 0.12.430 (2026-12-07)
 
