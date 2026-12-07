@@ -25,12 +25,22 @@ The cheat sheet calls `Super+Ctrl+N` "Show workspace N too (toggle)", but in NIR
 
 On Swedish, German and similar layouts `/` is `Shift+7`, so `Super+/` cannot be pressed apart from the workspace 7 key: `Super+7` stays workspace 7, and the cheat sheet is on `Super+F1`.
 
+`Super+Backspace` goes back to the workspace you were on before, on whichever screen it is; pressed again it returns. To make the key of the workspace already shown do the same (`Super+3` twice goes back, as in i3), set this in `config.toml`:
+
+```toml
+[monitors]
+back_and_forth = true
+```
+
 From a terminal or a script (N is 1 to 10):
 
 ```sh
 niructl tag 3          # go to workspace 3 on the focused screen
+niructl tag back       # the previous workspace
 niructl status         # the running window manager and the current workspace
 ```
+
+To follow workspace changes in a script without polling, see `niructl subscribe` below.
 
 ## See every workspace at once: Super+E
 
@@ -67,6 +77,26 @@ niructl do --list          # every action it accepts (--json for scripts)
 
 It refuses `shell`, `start` and `quit` (it never starts an arbitrary program or ends the
 session) and does nothing while the screen is locked. NIRUDICTATE's voice commands use it.
+
+### Follow the desktop from a script
+
+`niructl subscribe --json` prints one line of JSON for every change: the workspace, the
+focused window, a window that opens, closes or changes its title, screens, the layout,
+the binding mode, the lock screen, studio, frugal and presenting. It starts with the
+current state. Name events to get only those:
+
+```sh
+niructl subscribe --json workspace focus
+```
+
+```json
+{"event":"workspace","monitor":"eDP-1","workspace":3,"name":"3","desktop":2,"focused":true}
+{"event":"focus","window":23068679,"class":"kitty","title":"~"}
+```
+
+It waits for the X server to report a change and never polls, so a script that listens
+all day costs nothing while nothing happens. Every event and field is listed in NIRUWM's
+`docs/REFERENCE.md`.
 
 ## Move windows between workspaces
 

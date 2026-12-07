@@ -168,13 +168,17 @@ niructl display list           # display profiles
 niructl audio sources          # microphones
 niructl lock --manual          # lock as Super+Escape does
 niructl keys --markdown        # the keys in effect, as Markdown
+niructl focus left             # by direction, on to the next screen at the edge
+niructl mark goto a            # the window marked a
+niructl tag back               # the previous workspace
+niructl subscribe --json       # desktop events as JSON lines, for scripts
 ```
 
 ### All niructl commands
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.40.0). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.41.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -224,6 +228,13 @@ without arguments to print it.
 - `niructl present on [--pid PID]|off|status`
 - `niructl powerprofile status|list|set NAME|next|auto|watch`
 - `niructl do ACTION [ARG...]|do goto MONITOR TAG [WINDOW]|do --list [--json]`
+- `niructl focus left|right|up|down`
+- `niructl swap left|right|up|down`
+- `niructl resize left|right|up|down`
+- `niructl tag back`
+- `niructl mark set|goto|swap [X]|clear [X]|list [--json]`
+- `niructl keymode NAME|default|status`
+- `niructl subscribe [--json] [EVENT...]`
 - `niructl pip toggle|corner`
 - `niructl lock [--manual|--silent|--reason NAME]`
 - `niructl screensaver`
