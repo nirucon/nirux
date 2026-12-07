@@ -53,7 +53,7 @@ Only PAM authentication of the process owner unlocks. NIRUX installs the PAM ser
 
 `Super+Shift+Escape` (or `niructl suspend`) starts NIRULOCK, waits for its verified readiness (`_NIRU_LOCK_READY`), keeps the lock visible for three seconds, checks that the same lock window is still there and only then asks logind to suspend. Repeated presses are merged, and unlocking during those three seconds cancels the suspend. If the lock cannot grab the keyboard, the suspend is refused, so the machine never sleeps unlocked.
 
-For other suspends (lid close, a suspend from elsewhere) the session's sleep-lock helper locks first with reason `suspend`. It runs by default; `START_SLEEP_LOCK=0` in `~/.config/niruwm/session.conf` turns it off (restart the session after changing it).
+For other suspends (lid close, a suspend from elsewhere) the session daemon locks first with reason `suspend`. It holds a logind delay inhibitor, so the machine waits until the lock is ready before it sleeps (NIRUWM 0.40.0 and later; `systemd-inhibit --list` shows it as `NIRU ... Lock before suspend`). When the lock fails, the session log says so and a critical notification tells you, and the sleep is not held up. It runs by default, with systemd-logind and with elogind; `START_SLEEP_LOCK=0` in `~/.config/niruwm/session.conf` turns it off (restart the session after changing it).
 
 With several monitors the screensaver draws its clock, panel and away time in the middle of each monitor, and it stays above the bars and every other window (NIRUSCREENSAVER 0.15.0 and later; before that it was centred across all monitors and the bars could show through).
 

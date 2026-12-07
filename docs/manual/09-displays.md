@@ -187,7 +187,7 @@ A profile leaves a screen off on purpose with `[[profile.off]]` and `name = "eDP
 
 ## The display watcher
 
-`niruwm-session` starts `niructl display watch`, which waits for RandR and kernel events (and reads the lid while it can matter) instead of polling. It does the automatic switching when that is on; otherwise, when the screens change, it applies the startup profile if that fits, or else moves windows that ended up off-screen back to a connected display. You rarely run it yourself:
+The session daemon `niructl session` (NIRUWM 0.40.0 and later; see [The session daemon](13-troubleshooting.md#the-session-daemon)) watches the displays; `niructl display watch` does the same on its own. It waits for RandR and kernel events (and reads the lid while it can matter) instead of polling. It does the automatic switching when that is on; otherwise, when the screens change, it applies the startup profile if that fits, or else moves windows that ended up off-screen back to a connected display. You rarely run it yourself:
 
 ```sh
 niructl display watch --once           # print each output as enabled or disabled, then exit
@@ -258,7 +258,7 @@ niructl nightlight off
 niructl nightlight toggle
 niructl nightlight temperature 3000    # 1000 to 10000 K, now
 niructl nightlight apply               # apply what the schedule wants now
-niructl nightlight watch               # follow the schedule (the session starts it)
+niructl nightlight watch               # follow the schedule alone (the session daemon does it)
 ```
 
 Night light uses `gammastep` and needs a location: `[nightlight] latitude` and `longitude`, or the top-level `weather_latitude` and `weather_longitude`.

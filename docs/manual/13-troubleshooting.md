@@ -49,6 +49,16 @@ row to its settings view or diagnostic command.
 tail -f ~/.local/state/niruwm/session.log
 ```
 
+## The session daemon
+
+Since NIRUWM 0.40.0 one small background process, `niructl session`, does the session's quiet work: the night light schedule, the power profile that follows the charger, the display profiles, places, frugal mode on battery, and locking before the machine sleeps. It sleeps until something happens (a screen, the charger, the network, a config edit, the clock) and replaces five helpers of older versions.
+
+```sh
+niructl session status    # each part: running, waiting (another process does it) or not used here
+```
+
+The session starts it at login, stops it at logout and starts it again after an update. The older commands (`niructl nightlight watch`, `powerprofile watch`, `display watch`, `place watch`) still run one part on their own; a part never runs twice. `nirux doctor` counts either as running.
+
 ## Check a configuration file
 
 ```sh
