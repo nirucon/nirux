@@ -3290,7 +3290,7 @@ asset_cache_keep() {
 # be served as another's. Until signatures are required, a release without
 # one is accepted with a warning; an invalid signature is always refused.
 # docs/design/update-pipeline.md
-NIRUX_SIGN_KEY=''
+NIRUX_SIGN_KEY='RWT7TCSW92jNNjVh3oqwgGI+Vp81AP2/nVKU9IMlSkb+jwOhdZXWK3pW'
 NIRUX_SIGNATURES_DEFAULT=warn
 signature_policy() {
   case "${NIRUX_SIGNATURES:-$NIRUX_SIGNATURES_DEFAULT}" in
