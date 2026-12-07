@@ -99,10 +99,15 @@ Everything the panel shows is read on this computer; slow sources are read in th
 | `Home` / `End` | First / last row |
 | Mouse wheel, click | Scroll, activate a row |
 | `Enter` | Open or run the selected row |
-| `Escape` | Close (or cancel a prompt) |
+| `F1`, or `?` while the search field is empty | Show the keys of the open view |
+| `Escape` | Close the top layer: the keys, a prompt, then the launcher |
+| `Ctrl+Q`, `Ctrl+W` | Quit |
+| `Ctrl+F` | Back to the search field (it is always active) |
 | `Backspace`, `Ctrl+Backspace` | Delete a character, a word |
 | `Ctrl+P` | Pin or unpin the row as a favourite |
 | `Ctrl+S` | Save an application or command row as a NIRU Action |
+
+These are the keys every NIRUX app shares. `/` stays text here, because it starts a file search, and in the quick note, the OpenCode prompt and web search `?` is always text. NIRUPANEL, the overview and window hints also quit on `Ctrl+Q` and `Ctrl+W`.
 
 Dead keys compose (`´` then `e` gives `é`), AltGr levels follow the XKB layout, and Swedish letters work. Every view paints at once: rows that need a provider show "…" until they arrive, and `Enter` pressed before that acts on the best match so far.
 
@@ -356,6 +361,7 @@ The view lists the chapters and headings of the installed manual and searches ac
 --themes  --displays  --power  --timing  --input
 --wifi  --wired  --bluetooth  --tailscale  --sound  --microphone
 --clip  --share  --share-pair  --health  --agent  --note  --hints  --demos
+--dmenu [OPTIONS]
 ```
 
 `--overview` is the workspace overview on `Super+E` (see [Workspaces](03-workspaces-monitors-scratchpads.md)); until NIRULAUNCHER 0.14.0 it was another name for `--windows`.
@@ -374,6 +380,46 @@ Non-interactive helpers for scripts:
 | `--version` | The version |
 | `--apps --query TEXT --launch-best` | Starts the app TEXT clearly names and prints `launched<TAB>Name`; otherwise opens Apps with TEXT typed and prints `shown` |
 | `--note --stdin` | Saves standard input as a quick note in the inbox, without a window; prints the inbox path |
+
+## Use the launcher in scripts (dmenu mode)
+
+`nirulauncher --dmenu` (also installed as `nirudmenu` by a standalone install) replaces `dmenu` and `rofi -dmenu` in scripts. It reads lines from standard input, shows them in the launcher's window and prints the chosen line. Escape exits with status 1, so a script can stop there:
+
+```sh
+choice=$(printf 'Lock\nLog out\nReboot\n' | nirulauncher --dmenu -p 'Session:') || exit
+pass=$(nirulauncher --dmenu --password -p 'Password:' < /dev/null)
+files=$(ls | nirulauncher --dmenu --multi)
+```
+
+Matching is the launcher's: every word must match, closer matches come first and accents are folded; lines that match equally well keep their input order. The window opens at once and long input (100 000 lines) arrives while you type.
+
+| Keys | Action |
+|---|---|
+| `Enter` | Print the selected line, or the typed text when nothing matches |
+| `Shift+Enter` | Print the typed text |
+| `Ctrl+Enter` | Print the line and stay open (with `--multi`: mark it) |
+| `Ctrl+Space`, `Ctrl+A` | With `--multi`: mark the line, mark every shown line |
+| `F1`, `?` | Show the keys |
+| `Escape`, `Ctrl+C`, `Ctrl+Q`, `Ctrl+W` | Cancel (status 1) |
+
+| Option | Meaning |
+|---|---|
+| `-p TEXT` | Prompt |
+| `-l N` | Rows in the list |
+| `-i`, `--case-sensitive` | Case-insensitive (the default), case-sensitive |
+| `--multi` (`-multi-select`) | Mark several lines and print them all |
+| `--password` | Hide the typed text and print it |
+| `--index`, `--format FMT` | Print the index; rofi's `-format` (`s`, `i`, `d`, `q`, `f`, `F`) |
+| `-m N` or `-m NAME` | Monitor by number (0 is the primary) or RandR name; otherwise the one with the pointer |
+| `-b` | At the bottom of the monitor |
+| `--selected-row N`, `--select TEXT` | Preselect a line |
+| `--filter TEXT` | Start with text typed |
+| `--mesg TEXT` | A message in the footer |
+| `--no-custom` | Only lines from the list |
+| `--auto-select` | Choose the only remaining line by itself |
+| `--sep C` | Line separator (`\0` for NUL) |
+
+Options work with one dash or two. dmenu's and rofi's colour, font and theme options are accepted and ignored: the look is the NIRUX theme. dmenu's one-line horizontal bar, `-w` embedding and rofi's other modes are not supported. `nirulauncher --dmenu --help` lists everything; the NIRULAUNCHER README has the full compatibility table. NIRULOCK closes an open menu before it locks.
 
 ## Configure the launcher
 
