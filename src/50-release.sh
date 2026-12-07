@@ -263,6 +263,7 @@ apply_target_release() {
   install_battery_rule
   install_keyboard_rule
   install_void_udev_replay
+  install_void_zzz_lock
   say 'Activating the new program generation...'
   wn_previous=$(installed_version)
   [ ! -f "$WORK/download/nirux/CHANGELOG.md" ] ||

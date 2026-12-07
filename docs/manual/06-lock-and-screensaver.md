@@ -55,6 +55,8 @@ Only PAM authentication of the process owner unlocks. NIRUX installs the PAM ser
 
 For other suspends (lid close, a suspend from elsewhere) the session daemon locks first with reason `suspend`. It holds a logind delay inhibitor, so the machine waits until the lock is ready before it sleeps (NIRUWM 0.40.0 and later; `systemd-inhibit --list` shows it as `NIRU ... Lock before suspend`). When the lock fails, the session log says so and a critical notification tells you, and the sleep is not held up. It runs by default, with systemd-logind and with elogind; `START_SLEEP_LOCK=0` in `~/.config/niruwm/session.conf` turns it off (restart the session after changing it).
 
+On Void, `zzz` and `zzz -Z` write to the kernel directly and skip elogind, so the session daemon is not told. NIRUX installs a hook, `/etc/zzz.d/suspend/50-nirux-lock`, that locks every NIRUX session with reason `suspend` before `zzz` sleeps or hibernates. It waits at most about 5 seconds for the lock, so the sleep is never held up for long. `loginctl suspend` and `loginctl hibernate` go through elogind and lock as above.
+
 With several monitors the screensaver draws its clock, panel and away time in the middle of each monitor, and it stays above the bars and every other window (NIRUSCREENSAVER 0.15.0 and later; before that it was centred across all monitors and the bars could show through).
 
 A lock started while the screensaver is up (`niructl lock`, `Super+Shift+Escape`, a lid close) closes the screensaver first. Before NIRUWM 0.23.1 the screensaver kept the pointer, so such a lock failed.
