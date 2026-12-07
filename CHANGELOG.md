@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.429 (2026-12-07)
+
+- 0.12.428 was published without its checksum list (SHA256SUMS), so no
+  machine could install it. 0.12.429 is the same release with the list
+  restored and signed; what is new is described under 0.12.428 (GUI apps
+  as generations, much smaller signed updates, nirux handoff, NIRUKIT
+  0.5.0).
+
 ## 0.12.428 (2026-12-07)
 
 - Apps update and roll back with NIRUX: 18 GUI apps and extras are now
