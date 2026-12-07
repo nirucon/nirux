@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p4-bar)
+
+- Manual: NIRUBAR is now one process for every monitor (NIRUBAR 0.37.0 with
+  NIRUWM 0.40.0) that follows monitor changes in place; mirrored screens
+  share one bar and an `xrandr --setmonitor` split gets two.
+
 ## 0.12.430 (2026-12-07)
 
 - 0.12.428 was published without its checksum list (SHA256SUMS), so no

@@ -4,7 +4,7 @@ NIRUBAR is the status bar: one bar per monitor with workspace cells, status modu
 
 ## How the bar works
 
-NIRUWM starts one NIRUBAR per monitor at login. Each bar has its own workspace cells (the ten workspaces of that monitor) and its own clock. The bar reads its settings from the `[bar]` table of the shared file `~/.config/niruwm/config.toml`; colours and font come from the active NIRUX theme.
+NIRUWM starts NIRUBAR at login: one process that draws a bar on every monitor and follows monitors as they are plugged in, removed or rearranged, without restarting. Mirrored screens share one bar, and a wide screen split with `xrandr --setmonitor` gets two. Each bar has its own workspace cells (the ten workspaces of that monitor) and its own clock. The bar reads its settings from the `[bar]` table of the shared file `~/.config/niruwm/config.toml`; colours and font come from the active NIRUX theme.
 
 The mouse works the same way in every module:
 
