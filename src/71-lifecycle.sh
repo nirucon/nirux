@@ -64,6 +64,7 @@ uninstall() {
   if [ -f "$EXTRAS_SELECTED" ]; then
     # The loop's status is its last test; a missing extra must not end uninstall.
     extras_left=$(extras_table | while read -r name _repo _version _sha; do
+      [ "$(extras_class "$name")" != app ] || continue
       if extras_installed_version "$name" >/dev/null 2>&1; then printf '%s ' "$name"; fi
     done) || extras_left=
   fi
@@ -80,9 +81,24 @@ uninstall() {
   remove_greeters
   boot_look_remove
   sleep_remove
-  for program in $PROGRAMS; do
-    if [ -L "$BIN/$program" ] && [ "$(readlink "$BIN/$program")" = "$STATE/current/bin/$program" ]; then rm -f "$BIN/$program"; fi
+  # Every front link into the generations goes, core programs and apps.
+  for front in "$BIN"/*; do
+    [ -L "$front" ] || continue
+    if [ "$(readlink "$front")" = "$STATE/current/bin/${front##*/}" ]; then rm -f "$front"; fi
   done
+  # The apps' links and system files.
+  if [ -f "$STATE/app-links" ]; then
+    while read -r app_link; do
+      case "$(readlink "${XDG_DATA_HOME:-$HOME/.local/share}/${app_link#share/}" 2>/dev/null || :)" in
+        "$STATE/current/"*) rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/${app_link#share/}" ;;
+      esac
+    done < "$STATE/app-links"
+    rm -f "$STATE/app-links"
+  fi
+  if [ -f "$STATE/app-root-files" ]; then
+    while read -r app_root; do [ -z "$app_root" ] || app_remove_root "$ROOT$app_root"; done < "$STATE/app-root-files"
+    rm -f "$STATE/app-root-files"
+  fi
   if [ -f "$HOME/.xinitrc" ] && owned "$HOME/.xinitrc"; then rm -f "$HOME/.xinitrc"; fi
   localsend_remove_managed
   opencode_remove_managed
@@ -201,6 +217,10 @@ rollback() {
   switch_link current "$previous"
   switch_link previous "$current"
   sync_front_links
+  # The apps' desktop entries, icons and system files follow the restored
+  # generation; one from before apps lived in generations gets their earlier
+  # files back.
+  apps_after_switch
   # NIRULOGIN is a system entry point, not only a user-prefix generation
   # binary. Keep the real greeter in step with the generation being restored.
   if [ -x "$STATE/current/bin/nirulogin" ] && as_root test -w /usr/local/bin; then
@@ -321,6 +341,9 @@ install_or_update() {
       sh "$WORK/download/nirux/nirux" _apply 2; then
       die 'target installer apply failed; current installation kept'
     fi
+    # A release from before apps lived in generations (a downgrade) does not
+    # know the apps; their earlier files come back.
+    [ -d "$STATE/current/apps" ] || apps_after_switch
     return 0
   fi
   browser_install

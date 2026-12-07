@@ -14,6 +14,9 @@ mkdir -p "$HOME/.local/bin" "$T/prefix/bin" "$T/tmp"
 STATE=$T/prefix/share/nirux
 STUDIO_TUNE_MARK=$STATE/studio-tuning
 EXTRAS_SELECTED=$STATE/extras-selected
+# A sourced nirux cannot find the manifest beside itself; the pins are there.
+# shellcheck disable=SC2034 # read by extras_manifest in the sourced nirux
+EXTRAS_MANIFEST=$SOURCE/manifest
 fail() { echo "FAIL: $1" >&2; exit 1; }
 # Keep a reaper or /opt/REAPER of the machine running the test out of it.
 PATH=$HOME/.local/bin:/usr/bin:/bin

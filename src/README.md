@@ -23,11 +23,12 @@ was edited by hand or not rebuilt.
 | `23-config-install` | Config upgrades (night light, bar, picom) and `install_config` |
 | `30-fetch` | Display manager choice, downloads, checksums, release files |
 | `31-browser-addon` | Bonjourr start page |
-| `32-extras` | `nirux extras` |
+| `32-extras` | `nirux extras`, extras pins read from the manifest, vendor installers |
 | `33-update-power` | `nirux update-shutdown` and `update-reboot` |
 | `40-browser-apps` | Helium, hardware video, LocalSend, OpenCode, app choices |
 | `41-icons-policy` | Papirus icons and the wallpaper set choice |
 | `50-release` | Staging, activating and cleaning release generations |
+| `53-apps` | Apps in program generations: staging, links, system files, migration |
 | `51-owned-files` | Ownership checks for files NIRUX writes |
 | `52-wallpapers` | Login wallpaper, `nirux layout`, `nirux wallpapers` |
 | `60-system-rules` | Wi-Fi rule, checkup, login picture, keyring PAM lines |

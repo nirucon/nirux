@@ -346,6 +346,10 @@ required_missing_packages() {
   for required_pkg in $(packages_for "$OS"); do
     distribution_package_present "$required_pkg" || say "$required_pkg"
   done
+  # And what the selected apps need (mpv for NPLAY, ufw for NIRUSEC).
+  for required_pkg in $(apps_packages "$OS"); do
+    distribution_package_present "$required_pkg" || say "$required_pkg"
+  done
   return 0
 }
 

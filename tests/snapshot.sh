@@ -183,13 +183,15 @@ snap_names | grep -q -- '-0\.12\.243-to-0\.13\.0\.tar\.gz$' || fail 'the target 
 cat > "$TEST/extras.sh" <<'EXTRAS'
 NIRUX_LIBRARY=1
 . "$SOURCE/nirux"
+# A sourced nirux cannot find the manifest beside itself; the pins are there.
+EXTRAS_MANIFEST=$SOURCE/manifest
 mkdir -p "$STATE"; printf 'nirudictate\n' > "$EXTRAS_SELECTED"
 extras_installed_version() { cat "$TEST/dictate-version"; }
 extras_install_one() { echo "installed $1" >> "$TEST/extras.log"; }
 extras_update
 EXTRAS
 rm -rf "$SNAPS"
-extras_pin=$(sh -c 'NIRUX_LIBRARY=1; . "$1"; extras_row nirudictate' sh "$SOURCE/nirux" | awk '{print $3}')
+extras_pin=$(sh -c 'NIRUX_LIBRARY=1; EXTRAS_MANIFEST=$2; . "$1"; extras_row nirudictate' sh "$SOURCE/nirux" "$SOURCE/manifest" | awk '{print $3}')
 printf '%s\n' "$extras_pin" > "$TEST/dictate-version"
 sh "$TEST/extras.sh" > "$TEST/out" 2>&1
 [ ! -d "$SNAPS" ] || fail 'a current extras round must not take a snapshot'

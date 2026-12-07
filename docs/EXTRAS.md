@@ -30,19 +30,27 @@ nirux extras uninstall niruflow --purge  # also its data, where the extra suppor
 
 `select` records a preference in
 `~/.local/share/nirux/extras-selected` without installing anything. Use
-`nirux extras status` to see pinned, installed and selected versions. NIRUBAR's
-suite-update module intentionally tracks the core generation only; it does not
-poll each extra's GitHub repository. `install`
-installs a compiled extra from its prebuilt release bundle
-(`NAME-VERSION-x86_64-linux.tar.gz`, built on Debian 12) when the pin
-carries the bundle's SHA-256 and the computer is x86_64 with the glibc the
-bundle needs (2.34 or newer): the download is verified against the pin before it is unpacked, and
-the bundle's `install.sh --prebuilt` installs it without cargo. In every
-other case (no bundle, a download or checksum failure, another
-architecture, musl, an older glibc, a failing prebuilt installer, or
-`NIRUX_EXTRAS_FROM_SOURCE=1`) it downloads the pinned source tag, verifies
-its SHA-256 before extraction, and runs that project's own installer. `update` updates only selected extras to the
-versions pinned by the installed NIRUX release.
+`nirux extras status` to see pinned, installed and selected versions.
+
+Every extra is pinned in the NIRUX `manifest`, one line after the core
+components:
+
+```
+nirunote 1.0.0 app repo=nirunote sums=<SHA-256 of SHA256SUMS> source=<SHA-256>
+nirusys 0.1.2 app repo=nirusys bundle=<SHA-256 of the bundle> source=<SHA-256>
+nirusid 0.1.2 vendor repo=nirusid source=<SHA-256>
+```
+
+An **app** lives in the program generations: `install` builds a new
+generation of the installed release with it, `nirux update` stages the
+selected apps of each release, and `nirux rollback` takes them back with
+their desktop entries, icons, data folders and system files. Its files come
+from its release and are checked against the pin (the pinned `SHA256SUMS`,
+or the pinned prebuilt bundle and its `MANIFEST`); no installer script is
+run. A **vendor** extra keeps its own installer, run from the pinned source
+(NIRUX AUDIO from its pinned prebuilt bundle when it can). The design is in
+[docs/design/gui-generations.md](design/gui-generations.md). Change a pin with
+`nirurel pin REPO --apply`.
 
 Vendor installers can ask for sudo and may install runtime packages; review their
 output. In a terminal they ask before installing packages as usual. Without a
@@ -54,16 +62,14 @@ sudo (each failed attempt counts toward `pam_faillock`, and three lock the
 account, screen lock included, for ten minutes). NIRUX never deletes an
 extra's user data as part of unselecting it.
 
-`uninstall` downloads the same pinned source, runs the extra's own
-`uninstall.sh` and unselects it. Every extra keeps its user data on a normal
-uninstall; `--purge` is passed on to the uninstallers that support it (NPLAY,
-NIRUAMP, NIRUPRES, NIRUFLOW, NIRUREMOTE, NIRUDICTATE). Uninstall extras before
+`uninstall` removes an app with a new generation without it (its data stays;
+`--purge` runs the app's own `uninstall.sh --purge` from the pinned source),
+and runs a vendor extra's own `uninstall.sh`. Uninstall vendor extras before
 `nirux uninstall`, which removes the `nirux` command itself.
 
 NIRUAMP depends on NPLAY and is a frontend only. `nirux extras install niruamp`
-installs or updates the pinned NPLAY release first. NPLAY remains usable alone
-and NIRUAMP cannot run without it. The dependency is enforced by the NIRUX extras
-installer and by NIRUAMP's own installer check.
+selects NPLAY too, and both join the generation together. NPLAY remains usable
+alone and NIRUAMP cannot run without it.
 
 NIRUDICTATE starts its background service in the running session when it is
 installed (also over SSH, from the session's environment), and the NIRUX
@@ -77,10 +83,10 @@ does not install; without it the agent shortcut is simply not taken. The
 opencode window it opens lives in NIRUWM scratchpad 9 (Super+Alt+9, NIRUWM
 0.17.9+), so keep slot 9 free for it.
 
-## Why outside the manifest
+## Why in the manifest, but not in every generation
 
-The core manifest is reserved for components that form the NIRUX desktop and
-whose releases are verified as one coherent set. Extras have independent release
-cadences and larger optional dependency trees. Keeping them in a separate table
-lets NIRUX present them as suite members without making every desktop install
-carry an editor, a presentation application or a media player.
+The manifest pins one coherent set: the core components, which every
+installation has, and the extras, which only the computers that select them
+get. Extras have their own release cadence and larger optional dependency
+trees, so a desktop install never carries an editor, a presentation
+application or a media player it did not ask for.

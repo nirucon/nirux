@@ -217,7 +217,8 @@ nirux update-reboot --no-power   # run the updates, keep the machine running
 
 These run in a terminal so the sudo and package prompts stay visible. They update
 the distribution (`apt-get full-upgrade`, `pacman -Syu` or `xbps-install -Suy`),
-then run `nirux update`, then `nirux extras update` when extras are selected, and
+then run `nirux update` (which brings the selected apps), then `nirux extras update`
+when extras are selected (vendor extras), and
 only power off or restart when every step succeeded. They never force a shutdown.
 `--yes` skips the final confirmation. The same actions are in NIRU Actions and Quick
 Settings (*Update and restart*, *Update and shut down*), and `niructl update-reboot`
@@ -423,8 +424,8 @@ The **HEALTH** column says `ok`, or lists what needs a look:
 `--json` has the same under `health` for each online host. `NIRUX_FLEET_DISK_WARN`
 changes the disk threshold (percent).
 
-`nirux fleet update` runs `nirux update`, and `nirux extras update` where extras are
-selected, over `ssh -t`, so each host's sudo prompt appears in your terminal. It never
+`nirux fleet update` runs `nirux update` (apps included), and `nirux extras update`
+where extras are selected, over `ssh -t`, so each host's sudo prompt appears in your terminal. It never
 logs anyone out or locks a session.
 
 `nirux fleet setup` creates `~/.ssh/id_ed25519` if you have none, runs `ssh-copy-id`

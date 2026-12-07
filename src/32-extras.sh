@@ -1,34 +1,41 @@
-# One extra per line: NAME REPO VERSION SOURCE_SHA256 [BUNDLE_SHA256].
-# SOURCE_SHA256 pins the source archive of tag vVERSION (the uninstaller and
-# the source build). The optional BUNDLE_SHA256 pins the prebuilt release
-# asset REPO-VERSION-x86_64-linux.tar.gz, which installs in seconds without
-# cargo (see extras_prebuilt).
+# The extras are pinned in the manifest, one line each after the core
+# components (docs/design/gui-generations.md):
+#   NAME VERSION app repo=REPO (sums=SHA256|bundle=SHA256) source=SHA256
+#   NAME VERSION vendor repo=REPO source=SHA256 [bundle=SHA256]
+# `app` extras live in program generations (src/53-apps.sh); `vendor` extras
+# are installed by their own installer from the pinned source (or the pinned
+# prebuilt bundle), as before. The manifest is the one of this nirux: beside
+# the script (a checkout, a staged target) or the active generation's.
+extras_manifest() {
+  if [ -n "${EXTRAS_MANIFEST:-}" ]; then say "$EXTRAS_MANIFEST"; return 0; fi
+  em_fallback=
+  for em_file in "$(dirname "$0")/manifest" "$STATE/current/manifest"; do
+    [ -f "$em_file" ] || continue
+    [ -n "$em_fallback" ] || em_fallback=$em_file
+    if [ "$(awk '$1 == "suite" {print $2}' "$em_file")" = "$VERSION" ]; then say "$em_file"; return 0; fi
+  done
+  [ -z "$em_fallback" ] || say "$em_fallback"
+}
+# NAME REPO VERSION SOURCE_SHA256 [BUNDLE_SHA256], the row format the extras
+# commands use. Only vendor extras carry a bundle: an app never runs an
+# installer.
 extras_table() {
-  cat <<'EOF'
-nirunote nirunote 1.0.0 b76c2c10a60ec1a5b9563372f356b3203d9ca04aa90c81b6a92d95466b51b988
-nirupres nirupres 3.1.0 52e1b4518b1898d441008f6fed340bc2a9f098de13e8b13df947021f53248808
-nplay nplay 2.0.2 f22caba40677ef239f59062fdff6878421ccf3256f7f283f27ec24a533ab5177
-niruamp niruamp 0.7.1 09435eb6cefc58633e5930dcca5de3f612db96415feb2ebc34fc65b441587d1a
-niruflow niruflow 1.1.0 6b230974dfe4e63d3883fc19e2833893cbe26d8d2a686069d34ad8675eb3678c
-nirusec nirusec 0.3.3 90149dee6aa1c8746603e8c305a2368e11c7556c5afdab0d11da8d503374d3e7
-nirugame nirugame 0.3.2 b18748a30dc0bca7af2aaa96b29030775f5bc38432e523635a97eaabe4e16525
-niruremote niruremote 0.2.0 64571f661be436c1fb69b72439f7af69802d87c83ac1652c49b84f0cfd80f784
-nirudictate nirudictate 0.4.0 759cd574286b97291ac7f35cc923a1596deac0de3f92c9515e408fb8c46e7b21
-docker-stacks docker-stacks 1.0.1 e6abbfe0edb1c9424e52e691d54ca9bf409fbdc6845706e83a8ccd95456a87e6
-niruprodrive niruprodrive 0.2.0 68a4f51d05b824e46e51fa9fa75fef25726140acd5bb0f5b795751a4d8cc2dd6
-nirutoday nirutoday 0.2.0 bae37d7a4b75fa0a3c3cd59e21acd4b436c712e22ca1e5262fcd59ff5d2dc459
-nirusid nirusid 0.1.2 a8562916380acdd0c0008ae18e21baabff9fbf3d33880d0061b542678ff46594
-nirusys nirusys 0.1.2 e17d7899eeefb44901b53fe256d90ff5398b3620fc5892aa3c6500f88750e102 4699951f1261e0dce9798498d385eaa0e0cfaa2174026d469358afd63506b7f5
-nirusettings nirusettings 0.4.2 c8df15e726323317e6cd6d76bef5bb824a55731c2a029c11777d6401220c861e 3877781fec2f5f53132c14b83ee918c838aedfd32e6efcca544c26250c1eb25c
-nirustore nirustore 0.1.3 264592fbb969ac9b00d3eb3dba23c42f73aa91dd98c6e0970379a6c633ca1073 5d166768a3bf0a1612497bcb7094da0a348fc7dd402e753200101c7f89f67154
-nirux-thegame nirux-thegame 0.3.1 20c24f6793d26c7ed9baf21e19fef2477b2cfbcbcb95f6f348c64036b9077229 90c155c9a19e07a571f0aa042869dd469246e06237162629768297b0f52837b1
-nirux-ii nirux-ii 0.2.1 15b0709c6b3387de3027a3a33c41e9daac1e08dbc09eaae688ac6021532e8af6 b7df4875379502bcaf9484c1d0b23b2d6f48801f522bf5c3a68871054a35b2ee
-nirux-iii nirux-iii 0.1.1 3553db74b0ad28f185244c642af7e789b12c652912ef2f21f16df7143da0506a 7354a44c0c0e341b56365cfbee1f76f69147d26d074f4a164304fcee213b43cd
-nirux-iv nirux-iv 0.1.1 7f4b29a0936222d1a557f39be4fff209c337e8de38ea296f093013ce62d24078 32d71ec32d3be1cc08e3209da7e795df606a3a39698eb0316f24d30f6214cf4e
-nirux-audio nirux-audio 0.15.0 d01f73f373be24a72f65f2c83a8ad24efd64a937618a9670b0d11b5ad345047c 7dfcb57bf252382e17d392b41a51a5b2bd9a88b11bb1b4bdd3e43efe574c6b74
-reaper-suite reaper 1.5.0 e14df7369dd9d35f32e30cde646f177ecd49f1e5241f10b194988ac214d497e2
-nirux-reapertheme nirux-reapertheme 0.3.1 7ba68579196595f570af4b36260ccf30afd810bf422470b46dde15b6448fea6e a8b9705777950f1a2589f32fd2e29dc652d5ac415dbef43487e07e0b7db424ce
-EOF
+  et_m=$(extras_manifest)
+  [ -n "$et_m" ] || return 0
+  awk 'NF > 2 && ($3 == "app" || $3 == "vendor") {
+    repo = $1; src = "-"; bundle = ""
+    for (i = 4; i <= NF; i++) {
+      eq = index($i, "="); k = substr($i, 1, eq - 1); v = substr($i, eq + 1)
+      if (k == "repo") repo = v; else if (k == "source") src = v; else if (k == "bundle" && $3 == "vendor") bundle = v
+    }
+    print $1, repo, $2, src (bundle == "" ? "" : " " bundle)
+  }' "$et_m"
+}
+# app or vendor; empty for a name the manifest does not class.
+extras_class() {
+  ec_m=$(extras_manifest)
+  [ -n "$ec_m" ] || return 0
+  mf_class "$ec_m" "$1"
 }
 # Extras that left the suite. Each is removed once with the uninstaller of
 # its last pinned source: NIRUORG was replaced by NIRUFM (0.12.317).
@@ -75,6 +82,13 @@ extras_select() {
   grep -qxF "$name" "$EXTRAS_SELECTED" 2>/dev/null || printf '%s\n' "$name" >> "$EXTRAS_SELECTED"
   LC_ALL=C sort -u "$EXTRAS_SELECTED" -o "$EXTRAS_SELECTED" 2>/dev/null || :
 }
+# An app and the apps it needs (NIRUAMP plays through NPLAY).
+extras_select_app() {
+  extras_select "$1"
+  for esa_need in $(app_spec_builtin "$1" 2>/dev/null | awk '$1 == "needs" {print $2}'); do
+    extras_select "$esa_need"
+  done
+}
 extras_unselect() {
   [ -f "$EXTRAS_SELECTED" ] || return 0
   awk -v n="$1" '$1 != n' "$EXTRAS_SELECTED" > "$EXTRAS_SELECTED.tmp.$$" &&
@@ -84,6 +98,13 @@ extras_unselect() {
 }
 extras_installed_version() {
   name=$1
+  # An app is what the active generation holds; once apps live in
+  # generations, a plain file of the same name is not it.
+  if [ -d "$STATE/current/apps" ] && [ "$(extras_class "$name")" = app ]; then
+    [ -f "$STATE/current/apps/$name" ] || return 1
+    awk 'NR == 1 {print $2}' "$STATE/current/apps/$name"
+    return 0
+  fi
   bin=
   if [ -x "$HOME/.local/bin/$name" ]; then bin=$HOME/.local/bin/$name
   elif command -v "$name" >/dev/null 2>&1; then bin=$(command -v "$name")
@@ -188,7 +209,33 @@ extras_uninstall() {
     esac
   done
   [ -n "$names" ] || die 'usage: nirux extras uninstall NAME... [--purge]'
+  # Apps leave with a new generation that does not hold them (nirux rollback
+  # brings them back); their data stays unless --purge runs the app's own
+  # uninstaller for it.
+  eu_apps=
   for name in $names; do
+    extras_row "$name" >/dev/null || die "unknown extra: $name"
+    [ "$(extras_class "$name")" = app ] || continue
+    eu_apps="$eu_apps $name"
+    extras_unselect "$name"
+  done
+  if [ -n "$eu_apps" ]; then
+    apps_rebuild
+    say "Removed$eu_apps from the active generation; nirux rollback brings them back."
+  fi
+  for name in $names; do
+    case " $eu_apps " in
+      *" $name "*)
+        [ -n "$purge" ] || continue
+        extras_fetch "$name"
+        if [ -f "$src/uninstall.sh" ]; then
+          extras_sudo_shim "$tmp"
+          ( cd "$src" && extras_consent && PATH="$EXTRAS_SHIM_PATH$HOME/.local/bin:$PATH" bash ./uninstall.sh --purge ) ||
+            say "the $name uninstaller could not remove all of its data"
+        fi
+        rm -rf "$tmp"
+        continue ;;
+    esac
     extras_row "$name" >/dev/null || die "unknown extra: $name"
     extras_fetch "$name"
     [ -f "$src/uninstall.sh" ] || { rm -rf "$tmp"; die "$repo $version has no uninstaller; see its README"; }
@@ -254,17 +301,13 @@ extras_prebuilt() {
 extras_install_one() {
   name=$1
   extras_row "$name" >/dev/null || die "unknown extra: $name"
-  # NIRUAMP is a graphical frontend, not a player. Keep the music pair coherent
-  # by installing/updating NPLAY first when NIRUAMP is requested.
-  # POSIX sh has no local variables: the recursive call below overwrites every
-  # variable of this function, so nothing may be read before it and used after.
-  if [ "$name" = niruamp ]; then
-    nplay_pin=$(extras_row nplay | awk '{print $3}')
-    nplay_now=$(extras_installed_version nplay 2>/dev/null || :)
-    if [ "$nplay_now" != "$nplay_pin" ]; then
-      extras_install_one nplay || die 'NIRUAMP requires NPLAY; NPLAY installation failed'
-    fi
-    name=niruamp
+  if [ "$(extras_class "$name")" = app ]; then
+    extras_select_app "$name"
+    apps_rebuild
+    installed=$(extras_installed_version "$name" 2>/dev/null || :)
+    [ -n "$installed" ] || die "$name could not be installed"
+    say "Installed $name $installed"
+    return 0
   fi
   if ! extras_prebuilt "$name"; then
     [ -z "$tmp" ] || rm -rf "$tmp"
@@ -286,7 +329,23 @@ extras_install() {
     set -- $(awk '{print $1}' "$EXTRAS_SELECTED" 2>/dev/null || :)
   fi
   [ "$#" -gt 0 ] || die 'select an extra first, or name one: nirux extras install niruflow'
-  for name in "$@"; do extras_install_one "$name"; done
+  # All apps asked for go into one new generation.
+  ei_apps=
+  for name in "$@"; do
+    extras_row "$name" >/dev/null || die "unknown extra: $name"
+    if [ "$(extras_class "$name")" = app ]; then extras_select_app "$name"; ei_apps="$ei_apps $name"; fi
+  done
+  if [ -n "$ei_apps" ]; then
+    apps_rebuild
+    for name in $ei_apps; do
+      installed=$(extras_installed_version "$name" 2>/dev/null || :)
+      [ -n "$installed" ] || die "$name could not be installed"
+      say "Installed $name $installed"
+    done
+  fi
+  for name in "$@"; do
+    [ "$(extras_class "$name")" = app ] || extras_install_one "$name"
+  done
 }
 extras_update() {
   extras_retire
@@ -302,11 +361,19 @@ extras_update() {
   [ -z "$extras_pending" ] || snapshot_guard extras '' '' "extras update:$extras_pending"
   while read -r name; do
     [ -n "$name" ] || continue
+    [ "$(extras_class "$name")" != app ] || continue
     row=$(extras_row "$name") || continue
     pinned=$(printf '%s\n' "$row" | awk '{print $3}')
     installed=$(extras_installed_version "$name" 2>/dev/null || :)
     if [ "$installed" = "$pinned" ]; then say "$name $installed is current"; else extras_install_one "$name"; fi
   done < "$EXTRAS_SELECTED"
+  # The apps normally arrive with nirux update; this makes the active
+  # generation match the selection when it does not (an older host, a
+  # selection changed by hand).
+  eu_m=$STATE/current/manifest
+  if [ -L "$STATE/current" ] && [ -n "$(awk 'NF > 2 && $3 == "app"' "$eu_m" 2>/dev/null)" ]; then
+    apps_rebuild
+  fi
   studio_tune
   studio_defaults
 }

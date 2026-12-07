@@ -99,6 +99,7 @@ status() {
   if [ -f "$EXTRAS_SELECTED" ] && [ -s "$EXTRAS_SELECTED" ]; then
     say "extras selected: $(tr '\n' ' ' < "$EXTRAS_SELECTED")"
   fi
+  gen_apps_status || result=1
   if [ -L "$STATE/current" ]; then say "generation: $(readlink "$STATE/current")"; fi
   if manual_path=$(manual_dir 2>/dev/null); then say "manual: $manual_path (nirux manual)"; fi
   # Installed and running can differ after an update. Report it without
@@ -232,6 +233,8 @@ doctor() {
   [ "$DOCTOR_FIX" = 0 ] || lock
   DOCTOR_FIXES=
   result=0
+  # The apps' links are put back from the active generation.
+  if [ "$DOCTOR_FIX" = 1 ] && [ -d "$STATE/current/apps" ]; then apps_sync_links; fi
   status || result=1
   say "selected prefix: $PREFIX"
   case ":$PATH:" in

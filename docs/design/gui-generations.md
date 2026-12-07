@@ -129,8 +129,11 @@ generations/RELEASE-ID/
 The integration facts per app (which files, of which kind) are a small
 table in `src/32-extras.sh` (`app_spec`), the same way `stage_component_assets`
 names the assets of core components. A release may ship a `nirux-app` file
-(same line format) that takes precedence, so the facts can move into the app
-repositories without another nirux change:
+(same line format, as a per-file asset listed in `SHA256SUMS` or at the top
+of a bundle) whose file lines take precedence, so the facts can move into the
+app repositories without another nirux change. `pkg` and `needs` stay in the
+nirux table: they decide what is selected and provisioned before anything is
+downloaded.
 
 ```
 bin nirusec                       program, verified with --version

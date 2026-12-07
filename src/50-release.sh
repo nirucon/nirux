@@ -25,8 +25,10 @@ stage_component_assets() {
     *) release_files "$component" "$component_version" "$component" ;;
   esac
 }
+# Core components: the two-field lines. Extras (a class in the third field)
+# are staged by apps_stage_all, only when selected.
 manifest_components() {
-  awk '$1 != "schema" && $1 != "suite" {print $1}' "$WORK/download/nirux/manifest"
+  awk '$1 != "schema" && $1 != "suite" && NF == 2 {print $1}' "$WORK/download/nirux/manifest"
 }
 verify_staged_version() {
   staged_program=$1
@@ -76,6 +78,8 @@ stage_components() {
       *) verify_staged_version "$component" "$component_version" ;;
     esac
   done
+  # The selected apps join the generation (and are verified) here too.
+  apps_stage_all "$WORK/download/nirux/manifest" "$WORK/generation"
 }
 stage_target_release() {
   [ "$1" = 1 ] || die "unsupported staging protocol: $1"
@@ -395,8 +399,14 @@ activate() {
     switch_link current "$legacy"
   fi
   old=$(readlink "$STATE/current")
+  # Every generation built by this installer says which apps it holds, even
+  # none; a generation without apps/ predates apps in generations.
+  mkdir -p "$WORK/generation/apps"
+  # System files of the apps first: when sudo fails, nothing is switched.
+  apps_root_sync "$WORK/generation"
   generation=$STATE/generations/$RELEASE-${WORK##*.}
   mv "$WORK/generation" "$generation"
+  apps_adopt_legacy "$generation" "$old"
   # These front links stay constant; current is the single activation point.
   # Use the staged generation rather than this installer's old PROGRAMS list so
   # a component added by the target release is linked on the first update.
@@ -409,6 +419,9 @@ activate() {
   switch_link previous "$old"
   switch_link current "$generation"
   sync_front_links
+  apps_sync_links
+  apps_configs
+  apps_post "$old"
   say "Activated NIRUX $RELEASE. Previous generation retained for nirux rollback."
   gc_generations "${NIRUX_KEEP_GENERATIONS:-5}" 0 || :
 }
@@ -453,6 +466,13 @@ gc_generations() {
     fi
     gc_removed=$((gc_removed + 1))
   done
+  # The files apps had before they moved into generations are needed only
+  # while a generation from before is left to roll back to.
+  if [ "$gc_dry" != 1 ] && [ -d "$STATE/legacy-apps" ]; then
+    gc_pre=0
+    for gc_gen in "$gc_dir"/*/; do [ -d "${gc_gen}apps" ] || gc_pre=1; done
+    [ "$gc_pre" = 1 ] || rm -rf "$STATE/legacy-apps"
+  fi
   if [ "$gc_dry" = 1 ]; then
     say "Would remove $gc_removed of $gc_seen generations; $gc_kept kept."
   elif [ "$gc_removed" -gt 0 ]; then

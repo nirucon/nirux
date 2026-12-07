@@ -14,6 +14,9 @@ export NIRUX_WALLPAPERS=default
 export NIRUX_APPS=pinned
 # A Helium installed on the test computer (a distribution package) is not ours.
 export NIRUX_SYSTEM_BROWSER=none
+# Never run a reaper-suite of the computer the tests run on (tests/studio-tune.sh
+# covers the tuning with a fake one).
+export NIRUX_STUDIO_TUNE=0
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT/etc/pam.d" "$NIRUX_SYSTEM_ROOT/usr/share/xsessions"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY
@@ -972,38 +975,11 @@ HOME=$extras_test/home XDG_STATE_HOME=$extras_test/state "$SOURCE/nirux" extras 
 grep -q 'niruflow' "$extras_test/list" || fail 'extras list omitted niruflow'
 ! grep -q 'niruorg' "$extras_test/list" || fail 'the retired niruorg is still listed'
 grep -q 'nirudictate' "$extras_test/list" || fail 'extras list omitted nirudictate'
-# NIRUAMP installs a stale NPLAY first through a recursive call; POSIX sh has no
-# locals, so the outer call must not reuse NPLAY's row afterwards (0.12.217 bug:
-# NPLAY was installed twice and NIRUAMP never).
+grep -q 'nirusys' "$extras_test/list" || fail 'extras list omitted the app nirusys'
+# Vendor extras (an installer of their own) are still installed from the
+# pinned source; app extras are covered by tests/app-generations.sh.
 # Extras installers run with bash; minimal CI images (Void) have none.
 if command -v bash >/dev/null 2>&1; then
-for extra in nplay:1.0.0 niruamp:2.0.0; do
-  extra_name=${extra%:*}; extra_version=${extra#*:}
-  mkdir -p "$extras_test/src/$extra_name-$extra_version"
-  cat > "$extras_test/src/$extra_name-$extra_version/install.sh" <<EOF
-mkdir -p "\$HOME/.local/bin"
-printf '#!/bin/sh\necho "$extra_name $extra_version"\n' > "\$HOME/.local/bin/$extra_name"
-chmod +x "\$HOME/.local/bin/$extra_name"
-echo "$extra_name" >> "\$HOME/install-order"
-EOF
-  tar -czf "$extras_test/$extra_name.tar.gz" -C "$extras_test/src" "$extra_name-$extra_version"
-done
-(
-  HOME=$extras_test/home STATE=$extras_test/state
-  # shellcheck disable=SC2034 # read by extras_select in the sourced installer
-  EXTRAS_SELECTED=$STATE/extras-selected
-  extras_fixture=$extras_test
-  extras_table() {
-    printf 'nplay nplay 1.0.0 %s\n' "$(sha256sum "$extras_fixture/nplay.tar.gz" | awk '{print $1}')"
-    printf 'niruamp niruamp 2.0.0 %s\n' "$(sha256sum "$extras_fixture/niruamp.tar.gz" | awk '{print $1}')"
-  }
-  fetch() { cp "$extras_fixture/$(basename "$(dirname "$(dirname "$(dirname "$(dirname "$1")")")")").tar.gz" "$2"; }
-  # shellcheck disable=SC2034 # read by extras_install_one in the sourced installer
-  extras_sudo_shim() { EXTRAS_SHIM_PATH=; }
-  extras_install_one niruamp >/dev/null 2>&1
-) || fail 'installing NIRUAMP with a stale NPLAY failed'
-[ "$(cat "$extras_test/home/install-order" 2>/dev/null | tr '\n' ' ')" = 'nplay niruamp ' ] || fail "NIRUAMP dependency install order wrong: $(cat "$extras_test/home/install-order" 2>/dev/null | tr '\n' ' ')"
-grep -qx niruamp "$extras_test/state/extras-selected" || fail 'NIRUAMP was not selected after installing'
 # Without a terminal the vendor installer is told that asking for the extra
 # was the consent; `extras uninstall` runs the extra's own uninstaller with
 # --purge passed on, then forgets the selection.

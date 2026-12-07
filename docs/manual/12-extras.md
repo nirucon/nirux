@@ -6,7 +6,7 @@ Extras are optional NIRU applications with their own repositories and release ca
 
 All extras are native programs drawn directly on X11, like the core suite: NIRUNOTE, NIRUPRES and NIRUFLOW are no longer Python and Qt, NPLAY is no longer Python, and NIRUAMP, NIRUSEC, NIRUGAME and NIRUDICTATE no longer use a GPU toolkit. They open in a few hundredths of a second and use about 8 to 20 MB. Updating an extra from an older version replaces the old install and keeps your files and settings.
 
-A normal `nirux install` or `nirux update` never installs an extra. You ask for each one by name. Every NIRUX release pins one version of each extra, together with the SHA-256 of its source archive and, for most compiled extras, the SHA-256 of a prebuilt bundle.
+A normal `nirux install` never installs an extra: you ask for each one by name. Every NIRUX release pins one version of each extra in its `manifest`, beside the core components, together with the SHA-256 of what is downloaded. Most extras are *apps*: once selected, they live in the program generations like the core suite, so `nirux update` brings them to their pins and `nirux rollback` takes them back. A few are *vendor* extras that keep their own installer (see [Apps and vendor extras](#apps-and-vendor-extras)).
 
 | Extra | Pinned | What it is | Status |
 |---|---|---|---|
@@ -42,37 +42,47 @@ nirux extras status                    # the same table
 nirux extras install niruflow          # install one (or several: install nplay niruamp)
 nirux extras install                   # install every selected extra
 nirux extras update                    # bring selected extras to the pinned versions
-nirux extras select niruflow           # remember a choice without installing
+nirux extras select niruflow           # remember a choice; an app arrives with the next update
 nirux extras unselect niruflow         # stop updating it; nothing is removed
-nirux extras uninstall niruflow        # the extra's own uninstaller; keeps its data
+nirux extras uninstall niruflow        # remove it; keeps its data
 nirux extras uninstall niruflow --purge
 ```
 
-What happens on `install`:
+What happens on `install` for an app:
 
-1. When the pin has a prebuilt bundle and the computer is x86_64 with glibc, NIRUX downloads the bundle from the extra's GitHub release (`NAME-VERSION-x86_64-linux.tar.gz`), checks its SHA-256 against the pin and runs the bundle's `install.sh --prebuilt`. Nothing is compiled, so this takes seconds. Otherwise NIRUX downloads the pinned source tag, checks its SHA-256 and runs that project's own `install.sh`, which may build with cargo. A source archive that does not match its pin stops with "nothing changed".
-2. It checks that the command works (`NAME --version`) and marks the extra as selected in `~/.local/share/nirux/extras-selected`.
+1. It is selected (with the apps it needs: NIRUAMP brings NPLAY) in `~/.local/share/nirux/extras-selected`.
+2. NIRUX builds a new program generation of the installed release: the active one plus the app. The app's files come from its GitHub release, checked against the pin before anything is used: the release's `SHA256SUMS` (pinned itself) for apps that publish single files, or the prebuilt bundle `NAME-VERSION-x86_64-linux.tar.gz` and the checksum of every file in its `MANIFEST`. No installer script is run. Every program must report the pinned version.
+3. The new generation is activated with the one switch every update uses. The app's desktop entry, icon, MIME type or data folder are links in `~/.local/share` that point into the active generation, so they change together with the program.
 
-### Prebuilt or built from source
+`nirux update` stages the selected apps of the new release in the same way, and an app whose version did not change is copied from the installed generation instead of downloaded. `nirux rollback` takes the apps back to the previous generation, desktop entries included. `uninstall` (also spelled `remove`) activates a generation without the app and unselects it; its data stays, and `--purge` also runs the app's own `uninstall.sh --purge` from the pinned source for its data (NPLAY, NIRUAMP, NIRUPRES, NIRUFLOW, NIRUREMOTE, docker-stacks and NIRUTODAY support it).
 
-These extras install prebuilt by default: nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirusys, nirusettings, nirustore, nirux-audio and nirux-reapertheme. Their release workflow builds them once on Debian 12, so one bundle runs on Debian 12 and 13, Arch and Void: it needs glibc 2.34 or newer. NIRUNOTE, NIRUPRES, NPLAY, NIRUAMP, NIRUFLOW, NIRUSEC, NIRUGAME, NIRUREMOTE, NIRUDICTATE, docker-stacks, niruprodrive and NIRUTODAY already download their own checked release programs, reaper-suite is scripts only, and NIRUSID is built on the computer because it links the system's libsidplayfp.
+A few apps need more than files in your home:
 
-NIRUX builds from the pinned source instead, with the same result, when:
+- **NIRUSEC** installs its privileged helper (`/usr/local/libexec/nirusec-helper`) and PolicyKit action, and **NIRUREMOTE** a copy in `/usr/local/bin` (for SSH peers), with sudo. These system files follow the active generation too: a rollback puts the earlier ones back.
+- **NPLAY** needs mpv and **NIRUSEC** ufw and PolicyKit: the update installs them with the other runtime packages (the nightly update leaves them for the next `nirux update`, as it does with every root step).
+- **NPLAY** gets `~/.config/nplay/config.ini` from its example once, when you have none.
 
-- the bundle cannot be downloaded, does not match its pin or is incomplete;
-- the computer is not x86_64, has no glibc (Void musl) or an older glibc than the bundle needs;
-- the prebuilt installer fails;
-- you ask for it: `NIRUX_EXTRAS_FROM_SOURCE=1 nirux extras install nirux-audio` (the same works for `nirux extras update`).
+An app whose release cannot be used (a checksum that does not match its pin, a download that fails) never stops a NIRUX update: the installed version stays, and the update says so.
 
-A downloaded bundle is never run before its checksum matches the pin, and its installer checks every file against the bundle's `MANIFEST` again before it copies anything.
+The bar's update module tracks the NIRUX release; the apps come with it. `nirux extras update` is still there for vendor extras and makes the active generation match the selection.
 
-`update` only touches selected extras whose installed version differs from the pin, and takes a NIRUX snapshot first when anything will be installed. `uninstall` (also spelled `remove`) runs the extra's own `uninstall.sh` from the same pinned source and unselects it. Every extra keeps your data on a normal uninstall; `--purge` is passed to the uninstallers that support it (NPLAY, NIRUAMP, NIRUPRES, NIRUFLOW, NIRUREMOTE, NIRUDICTATE, docker-stacks, niruprodrive, NIRUTODAY). Uninstall extras before `nirux uninstall`, which removes the `nirux` command itself.
+### Apps and vendor extras
 
-The bar's update module tracks the core NIRUX release only, not each extra. After `nirux update`, run `nirux extras update` to follow the new pins.
+Apps (in program generations): nirunote, nirupres, nplay, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first ten publish single static programs; the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+
+Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
+
+- **NIRUSID** is built on the computer because it links the system's libsidplayfp.
+- **reaper-suite** installs REAPER and tunes the system for realtime audio.
+- **NIRUX AUDIO** installs plugins into `~/.clap`, `~/.vst3` and `~/.lv2` and files into the REAPER folder. It installs its prebuilt bundle (checked against the pin) when the computer is x86_64 with glibc, and builds from the pinned source otherwise or with `NIRUX_EXTRAS_FROM_SOURCE=1`.
+- **NIRUDICTATE** starts its background service and is published as a glibc bundle with its own checksum file.
+- **niruprodrive** downloads Proton's Drive command-line program (about 100 MB) and starts its tray service.
+
+Each can become an app once its release publishes single files.
 
 ### Consent and sudo
 
-Extra installers may install runtime packages and ask for `sudo`; read their output.
+Vendor installers may install runtime packages and ask for `sudo`; read their output.
 
 - **In a terminal** the installer asks before installing packages, as usual.
 - **Without a terminal** (a deployment script, a graphical update) nobody can answer, so NIRUX sets `NIRUX_ASSUME_YES=1`: asking NIRUX for the extra is the consent.
