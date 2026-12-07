@@ -2,6 +2,38 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.12.431 (2026-12-07)
+
+- One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR
+  0.37.0 (nirubar --all-monitors) for all screens, and it follows
+  monitor changes in place instead of restarting. Screens come from
+  RandR 1.5 monitors: mirrored outputs are one screen, an xrandr
+  --setmonitor split gives two. Two monitors at idle: 8.6 MB and 8
+  threads instead of 17.7 MB and 17.
+- One session daemon: niructl session replaces five helpers (night
+  light, power profile, display and place watchers, lock before sleep)
+  and sleeps until something happens; on a laptop at idle 0.03 wakeups a
+  second and 3.3 MB instead of 1.0 and 26 MB. It locks the screen before
+  suspend through a logind delay inhibitor (systemd-logind and elogind).
+  niructl session status shows each part; nirux doctor counts its night
+  light as running.
+- Frugal mode on battery ([battery] frugal, on by default on a laptop):
+  the bar title stops scrolling, the screensaver and lock screen stay
+  still and the compositor stops; all of it returns on AC. niructl
+  frugal shows the state.
+- nirux-ipc 0.2.0 is the one registry of the X11 names NIRUX programs
+  share. niructl waits for the window manager's acknowledgements on X
+  events (wait_ack) instead of polling: layout save 11.9 to 1.4 ms, lock
+  until the lock window is up 46.8 to 32.2 ms. NIRULOCK 0.38.0,
+  NIRUNOTIFY 0.11.0 and NIRULAUNCHER 0.25.0 use it; names and formats
+  are unchanged, so old and new programs work together.
+- NIRULAUNCHER 0.25.0 drops zbus: Wi-Fi and wired control use nirudbus,
+  NIRUWM's small D-Bus client (binary 6.69 MB to 4.88 MB).
+- Fixes: a bar that starts after another bar already reads PipeWire
+  shows volume and microphone at once. Flaky tests fixed in NIRUBAR,
+  NIRULAUNCHER, NIRUSCREENSAVER, nirux-ipc and NPLAY (X servers that
+  reset between test clients, pipelined replies).
+
 ## 0.12.430 (2026-12-07)
 
 - 0.12.428 was published without its checksum list (SHA256SUMS), so no
