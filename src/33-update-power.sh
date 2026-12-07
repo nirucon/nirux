@@ -97,6 +97,7 @@ update_power_step() {
   update_power_log "ok: $*"
 }
 update_power_system() {
+  system_snapshot upgrade
   case "$1" in
     debian)
       update_power_step as_root apt-get update || return 1

@@ -1,0 +1,22 @@
+[package]
+name = "nirux-core"
+version = "0.1.0"
+edition = "2021"
+description = "The NIRUX update core: fetch, verify, store, stage and activate program generations"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "nirux-core"
+path = "src/main.rs"
+
+[dependencies]
+sha2 = "0.10"
+minisign-verify = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

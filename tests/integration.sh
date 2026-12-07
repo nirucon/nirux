@@ -1197,6 +1197,10 @@ operation uninstall --purge >/dev/null 2>&1 || :
 TEST_OS=arch; PREFIX=$TEST/failure; BIN=$PREFIX/bin; STATE=$PREFIX/share/nirux
 operation install_or_update install --no-packages --browser none --display-manager startx --release "$VERSION"
 before=$(readlink "$STATE/current")
+# With nirux-core (NIRUX_CORE) the content store would supply the good copy;
+# without it the corrupt download has to happen. (The target installer stages
+# with the state of NIRUX_PREFIX.)
+rm -rf "$STATE/store" "$NIRUX_PREFIX/share/nirux/store"
 say corrupt >> "$FIXTURE/nirulock/$lock_version/nirulock"
 set +e
 (set -e; install_or_update update --no-packages --release 99.0.0) > "$TEST/failure.log" 2>&1

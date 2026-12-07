@@ -147,6 +147,48 @@ not_installed() {
     esac
   done
 }
+# ── A btrfs snapshot before package changes ────────────────────────────────
+# On a root file system niruboot made (btrfs, with the @snapshots subvolume
+# mounted at /.snapshots), a read-only snapshot of / is taken once per run
+# before NIRUX installs, removes or upgrades distribution packages, and the
+# newest three NIRUX snapshots (/.snapshots/nirux-*) are kept. Anywhere else,
+# and where snapper manages /.snapshots, nothing happens. A snapshot that
+# fails warns; the package change goes on. NIRUX_SYSTEM_SNAPSHOT=0 turns it
+# off. To go back: boot a live system, or rename the subvolumes (see
+# docs/manual).
+SYSTEM_SNAPSHOT_KEEP=3
+SYSTEM_SNAPSHOT_TAKEN=0
+system_snapshot_dir() {
+  ssd_root=${NIRUX_SNAPSHOT_ROOT:-/}
+  command -v btrfs >/dev/null 2>&1 && command -v findmnt >/dev/null 2>&1 || return 1
+  [ "$(findmnt -n -o FSTYPE --mountpoint "$ssd_root" 2>/dev/null)" = btrfs ] || return 1
+  ssd_dir=${ssd_root%/}/.snapshots
+  [ "$(findmnt -n -o FSTYPE --mountpoint "$ssd_dir" 2>/dev/null)" = btrfs ] || return 1
+  case ",$(findmnt -n -o OPTIONS --mountpoint "$ssd_dir" 2>/dev/null)," in
+    *,subvol=/@snapshots,*|*,subvol=@snapshots,*) ;;
+    *) return 1 ;;
+  esac
+  [ ! -e "$ROOT/etc/snapper/configs/root" ] || return 1
+  say "$ssd_dir"
+}
+system_snapshot() { # REASON
+  [ "$SYSTEM_SNAPSHOT_TAKEN" = 0 ] && [ "${NIRUX_SYSTEM_SNAPSHOT:-1}" != 0 ] || return 0
+  [ "$NIRUX_AUTO" != 1 ] || return 0
+  ss_dir=$(system_snapshot_dir) || return 0
+  SYSTEM_SNAPSHOT_TAKEN=1
+  ss_name=nirux-$(date +%Y%m%d-%H%M%S)-$(printf '%s' "$1" | tr -cd 'a-z0-9-')
+  if ! as_root btrfs subvolume snapshot -r "${NIRUX_SNAPSHOT_ROOT:-/}" "$ss_dir/$ss_name" >/dev/null 2>&1; then
+    say 'nirux: warning: no btrfs snapshot could be taken before the package change; going on' >&2
+    return 0
+  fi
+  say "Snapshot of the system before the package change: $ss_dir/$ss_name"
+  # The names start with the time, so the oldest sort first.
+  for ss_old in $(find "$ss_dir" -mindepth 1 -maxdepth 1 -name 'nirux-[0-9]*' 2>/dev/null | LC_ALL=C sort -r |
+    sed "1,${SYSTEM_SNAPSHOT_KEEP}d"); do
+    as_root btrfs subvolume delete "$ss_old" >/dev/null 2>&1 ||
+      say "nirux: warning: could not remove the old snapshot $ss_old" >&2
+  done
+}
 install_packages() {
   install_only=0
   if [ "$#" -gt 0 ]; then
@@ -186,6 +228,7 @@ install_packages() {
   # Package names are fixed above; splitting this list is intentional.
   # shellcheck disable=SC2086
   case "$OS" in arch|void) pkgs=$(not_installed $pkgs) ;; esac
+  if [ -n "$pkgs" ] || [ "$install_only" = 0 ]; then system_snapshot packages; fi
   # shellcheck disable=SC2086
   case "$OS" in
     arch)
@@ -275,6 +318,7 @@ sidplayfp_aur_helper() {
 }
 sidplayfp_aur_makepkg() {
   # The PKGBUILD lists neither perl (pod2man) nor the autotools it runs.
+  system_snapshot packages
   as_root pacman -S --needed --noconfirm base-devel git libsidplayfp alsa-lib mpg123 libpulse autoconf automake gettext pkgconf perl || return 1
   aur_build=$(mktemp -d "${TMPDIR:-/tmp}/nirux-sidplayfp.XXXXXX") || return 1
   # A login shell puts /usr/bin/core_perl (pod2man) on PATH.
@@ -398,6 +442,7 @@ retire_packages() {
   fi
   if [ "${NIRUX_PACKAGES_DRY_RUN:-0}" = 1 ]; then say "would remove replaced packages:$rp_list"; return 0; fi
   say "Removing packages NIRUX no longer uses:$rp_list"
+  system_snapshot packages
   # shellcheck disable=SC2086 # fixed package names, one per word
   case "$OS" in
     arch) as_root pacman -R --noconfirm $rp_list || say 'could not remove them; they are harmless and can stay' ;;

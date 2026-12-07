@@ -85,6 +85,7 @@ current settings and shows the same notification. Fix the line, then
 |---|---|
 | A new release is installed but nothing changed | Log out and back in. A running window manager is never replaced by an update. `nirux status` says when the running WM is from an old generation. |
 | Something broke after an update | `nirux rollback`, then log in again. Configuration: `nirux restore latest --dry-run`, then `nirux restore latest`. See [Keeping NIRUX up to date](11-updates.md). |
+| *NIRUX went back to the previous version* at login | Two logins on the new release did not reach a working session, so NIRUX returned to the previous programs and the configuration from before the update ([Automatic rollback](11-updates.md#automatic-rollback)). The details are in `~/.local/share/nirux/session/log`. `nirux update` tries the new release again. |
 | A configuration change did nothing | `niruwm --check-config`, then `niructl reload` (or `Super+Shift+R`). |
 | The bar is missing or wrong | `niructl restart-bar`. `niructl bar show` if it was hidden with `Super+Alt+B`. |
 | The screen went back to the login screen | Read the session log. A deliberate quit is logged as `quit requested ...`, a crash as `niruwm stopped with status N ... starting it again`. After a crash NIRUWM restarts with the open windows; only four crashes within a minute end the session. |

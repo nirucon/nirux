@@ -56,7 +56,13 @@ sha() { sha256sum "$1" | cut -d ' ' -f1; }
 fetched() { awk -v f="$1" '$3 == f && $4 != "missing"' "$LOG" | wc -l; }
 asked() { awk -v f="$1" '$3 == f' "$LOG" | wc -l; }
 bytes() { awk '$4 != "missing" {s += $4} END {print s + 0}' "$LOG"; }
-new_work() { WORK=$TEST/work-$1; rm -rf "$WORK"; mkdir -p "$WORK/download"; : > "$LOG"; }
+# With nirux-core (NIRUX_CORE) every step starts without the content store;
+# it is rebuilt from the generations and the asset cache, which is what the
+# shell looks at.
+new_work() {
+  WORK=$TEST/work-$1; rm -rf "$WORK" "$STATE/store"; mkdir -p "$WORK/download"; : > "$LOG"
+  find "$STATE/generations" -name .nirux-store -delete 2>/dev/null || :
+}
 # A program: an ELF header and incompressible bytes; the next version changes
 # a few bytes, like a rebuild after a small library fix.
 program() { { printf '\177ELF'; head -c 400000 /dev/urandom; } > "$1"; chmod +x "$1"; }
@@ -128,7 +134,8 @@ ln -sfn "$STATE/generations/g1" "$STATE/current"
 new_work a2
 release_files niruwm 1.0.0 niruwm niructl >/dev/null 2>&1
 [ "$(asked SHA256SUMS.minisig)" = 0 ] || fail 'a signature was fetched although nothing downloads'
-rm -rf "$STATE/generations" "$STATE/current"
+# With nirux-core (NIRUX_CORE) the content store keeps what the generations had.
+rm -rf "$STATE/generations" "$STATE/current" "$STATE/store"
 
 # A3. Missing: a warning while signatures are not required, refused when they are.
 rm -f "$R/SHA256SUMS.minisig"
@@ -165,9 +172,10 @@ new_work a6
 if (release_files niruwm 1.0.0 niruwm) 2> "$TEST/err" >/dev/null; then fail 'the signature of another release was accepted'; fi
 grep -q 'belongs to another release' "$TEST/err" || fail "unclear refusal: $(cat "$TEST/err")"
 
-# A7. No tool to check with: a warning, refused when required.
+# A7. No tool to check with: a warning, refused when required. (nirux-core
+#     checks signatures itself and always has the tool.)
 sign "$R" niruwm 1.0.0
-(
+[ "${NIRUX_CORE:-off}" != off ] || (
   minisig_verify() { return 2; }
   new_work a7
   release_files niruwm 1.0.0 niruwm 2> "$TEST/err" >/dev/null

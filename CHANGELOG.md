@@ -33,6 +33,43 @@ Earlier releases are described in their release notes and commit messages.
   shows volume and microphone at once. Flaky tests fixed in NIRUBAR,
   NIRULAUNCHER, NIRUSCREENSAVER, nirux-ipc and NPLAY (X servers that
   reset between test clients, pipelined replies).
+## Unreleased (p6-core)
+
+Version 0.13.0. Roadmap phase 6: an update core in Rust, automatic rollback
+and btrfs snapshots. See docs/design/nirux-core.md.
+
+- **nirux-core** (`core/`, a static program of about 0.8 MB that ships in the
+  release and in every generation's `bin/`) does the heavy part of an
+  update: parallel downloads (four at a time) with retries and resume, the
+  `zstd --patch-from` deltas, SHA-256 and minisign checks with the same key
+  and rules as before, staging and the atomic switch of the generation, and
+  gc. `nirux` keeps every command, key, config key and file format, calls
+  the core when it is there and does the work itself otherwise
+  (`NIRUX_CORE=off`), so the first update from an older NIRUX works as
+  before and brings the core along.
+- **Content store.** Program files are kept once in
+  `~/.local/share/nirux/store/<sha256>` and generations link to them. The
+  first update adopts the installed generations without changing a byte;
+  on othala's real installation (8 generations and the asset cache) that
+  is 805 MB before and 426 MB after.
+- **JSON progress** for NIRUSTORE: `nirux-core fetch --json`, or
+  `NIRUX_PROGRESS=FILE` while `nirux update` runs.
+- **Automatic rollback.** After two logins in a row on a new generation that
+  never reached a healthy session (NIRUWM session 0.32.0 marks one after 30
+  seconds), the next login goes back to the previous generation together
+  with the configuration snapshot of the update, and says so. It never goes
+  back without that snapshot. The nightly update skips the release it went
+  back from. `NIRUX_AUTO_ROLLBACK=0` turns it off.
+- **btrfs snapshots.** On a NIRUBOOT btrfs install (`@snapshots` at
+  `/.snapshots`, no snapper) a read-only snapshot of `/` is taken before OS
+  packages change, once per run; the newest three are kept. Elsewhere
+  nothing happens. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
+- `nirux uninstall` removes the store with the generations.
+- Tests: Rust unit and integration tests against a local HTTP server,
+  `tests/auto-rollback.sh`, `tests/core-upgrade.sh`,
+  `tests/system-snapshot.sh`, and the update tests again through the core
+  in CI. `tools/update-budget.sh` compares a run through the core
+  (`NIRUX_CORE`, `LATENCY`).
 
 ## 0.12.430 (2026-12-07)
 

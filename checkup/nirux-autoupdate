@@ -208,6 +208,31 @@ doctor_failures() {
 
 # ---- system packages (root, the distribution's own tools) --------------------
 
+# A read-only btrfs snapshot of / before the upgrade, on a root file system
+# niruboot made (the @snapshots subvolume mounted at /.snapshots, no snapper),
+# keeping the newest three NIRUX snapshots; the same rule as `nirux update`
+# (system_snapshot in src/10-packages.sh). Elsewhere it does nothing.
+system_snapshot() {
+  [ -z "$R" ] && have btrfs && have findmnt || return 0
+  [ "$(findmnt -n -o FSTYPE --mountpoint / 2>/dev/null)" = btrfs ] || return 0
+  [ "$(findmnt -n -o FSTYPE --mountpoint /.snapshots 2>/dev/null)" = btrfs ] || return 0
+  case ",$(findmnt -n -o OPTIONS --mountpoint /.snapshots 2>/dev/null)," in
+    *,subvol=/@snapshots,*|*,subvol=@snapshots,*) ;;
+    *) return 0 ;;
+  esac
+  [ ! -e /etc/snapper/configs/root ] || return 0
+  name=nirux-$(date +%Y%m%d-%H%M%S)-nightly
+  if btrfs subvolume snapshot -r / "/.snapshots/$name" >> "$WORK/log" 2>&1; then
+    log "snapshot /.snapshots/$name"
+  else
+    warn System 'no btrfs snapshot could be taken before the upgrade'
+    return 0
+  fi
+  for old in $(find /.snapshots -mindepth 1 -maxdepth 1 -name 'nirux-[0-9]*' | LC_ALL=C sort -r | sed '1,3d'); do
+    btrfs subvolume delete "$old" >> "$WORK/log" 2>&1 || log "could not remove $old"
+  done
+}
+
 system_upgrade() {
   case $(distro) in
     debian)
@@ -339,6 +364,7 @@ run() {
   log "user $USER_NAME, NIRUX $NIRUX"
 
   # 1. System packages, as root.
+  system_snapshot
   if system_upgrade; then add System "packages upgraded"
   else
     warn System "the package upgrade failed (see the log)"

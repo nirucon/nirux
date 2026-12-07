@@ -4,6 +4,11 @@
 #
 #   sh tools/update-budget.sh FROM TO [BEFORE_NIRUX]
 #
+# With NIRUX_CORE=PATH (a built nirux-core) a third run downloads through the
+# core: one parallel plan for every component (stage_prefetch). LATENCY=SECONDS
+# makes every request of the fake server wait that long, like the round trips
+# to GitHub, so the times compare sequential and parallel downloads.
+#
 # A host runs NIRUX FROM and updates to TO. The download sequence of an update
 # (nirux release files, its optional assets twice, the manual, every core
 # component) runs against a fake release server, once with BEFORE_NIRUX (the
@@ -91,7 +96,7 @@ awk 'NF == 2 && $1 != "schema" && $1 != "suite"' "$B/manifest" | while read -r r
   files=$(component_files "$repo")
   case "$repo" in nirulock) files="$files pam-arch pam-debian pam-void" ;; nirudemo) files="$files nirudemo-music.tar" ;;
     nirufm|nirueditview) files="$files $repo.desktop $repo.svg" ;; niruterm) files="$files niruterm.desktop niruterm.svg" ;;
-    niruclip) files="$files niruclip-edit.desktop niruclip.svg" ;; esac
+    niruclip) files="$files niruclip-edit.desktop niruclip.svg" ;; nirulink) files="$files nirulink-browser nirulink-extension.crx" ;; esac
   for s in "$BEFORE" "$AFTER"; do mkdir -p "$s/$repo/$ver"; done
   if [ "$old" = "$ver" ]; then
     for f in $files; do
@@ -128,11 +133,13 @@ done
 url=${url%%\?*}; rel=${url#https://github.com/nirucon/}; repo=${rel%%/*}; rel=${rel#*/releases/download/v}
 ver=${rel%%/*}; file=${rel#*/}
 [ -f "$SERVER/$repo/$ver/$file" ] || exit 22
+[ "${LATENCY:-0}" = 0 ] || sleep "$LATENCY"
 printf '%s %s %s\n' "$repo" "$file" "$(wc -c < "$SERVER/$repo/$ver/$file")" >> "$LOG"
 cp "$SERVER/$repo/$ver/$file" "$out"
 CURL
 chmod +x "$T/bin/curl"
-run_update() { # LABEL SERVER NIRUX
+run_update() { # LABEL SERVER NIRUX [CORE]
+  [ ! -d "$T/run" ] || chmod -R u+w "$T/run"
   rm -rf "$T/run"; mkdir -p "$T/run/prefix/share"
   cp -R "$HOST" "$T/run/prefix/share/nirux"
   # The archives of release FROM, as the host downloaded them.
@@ -141,9 +148,10 @@ run_update() { # LABEL SERVER NIRUX
   done
   ln -s "$T/run/prefix/share/nirux/generations/g1" "$T/run/prefix/share/nirux/current"
   : > "$T/run/log"
+  started=$(date +%s.%N)
   (
     export HOME=$T/run/home NIRUX_PREFIX=$T/run/prefix NIRUX_LIBRARY=1 NIRUX_MIRROR=none NIRUX_FETCH_ATTEMPTS=1
-    export PATH="$T/bin:$PATH" SERVER=$2 LOG=$T/run/log
+    export PATH="$T/bin:$PATH" SERVER=$2 LOG=$T/run/log NIRUX_CORE=${4:-off}
     mkdir -p "$HOME"
     # shellcheck disable=SC1090
     . "$3"
@@ -155,14 +163,17 @@ run_update() { # LABEL SERVER NIRUX
       done
     done
     release_optional_file nirux "$TO" nirux-manual.tar.xz
+    [ -z "${4:-}" ] || stage_prefetch
     for c in $(awk 'NF == 2 && $1 != "schema" && $1 != "suite" {print $1}' "$WORK/download/nirux/manifest"); do
       stage_component_assets "$c" "$(awk -v n="$c" '$1 == n {print $2}' "$WORK/download/nirux/manifest")"
     done
-  ) >/dev/null 2>&1 || { echo "$1: the update failed"; tail -5 "$T/run/log"; exit 1; }
-  awk -v l="$1" '{ s += $3; if ($3 > 100000) big = big sprintf("    %-28s %9d  %s\n", $1 " " $2, $3, "") }
-    END { printf "%-44s %6.2f MB\n%s", l, s / 1048576, big }' "$T/run/log"
+  ) > "$T/run/out" 2>&1 || { echo "$1: the update failed"; tail -5 "$T/run/out"; exit 1; }
+  seconds=$(awk -v a="$started" -v b="$(date +%s.%N)" 'BEGIN {printf "%.1f", b - a}')
+  awk -v l="$1" -v t="$seconds" '{ s += $3; n++; if ($3 > 100000) big = big sprintf("    %-28s %9d  %s\n", $1 " " $2, $3, "") }
+    END { printf "%-44s %6.2f MB in %d requests, %s s\n%s", l, s / 1048576, n, t, big }' "$T/run/log"
 }
 BEFORE_NIRUX=${3:-$B/nirux}
 echo
 run_update "before (installer $TO, real assets)" "$BEFORE" "$BEFORE_NIRUX"
 run_update "after (this checkout, update pipeline)" "$AFTER" "$SOURCE/nirux"
+[ -z "${NIRUX_CORE:-}" ] || run_update "core (this checkout with nirux-core)" "$AFTER" "$SOURCE/nirux" "$NIRUX_CORE"

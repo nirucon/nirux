@@ -240,6 +240,7 @@ tailscale_setup() {
   [ "${NIRUX_TEST_AS_ROOT:-0}" = 1 ] && return 0
   if ! command -v tailscale >/dev/null 2>&1; then
     say 'Installing Tailscale...'
+    system_snapshot packages
     case "$OS" in
       void) as_root xbps-install -Sy tailscale ;;
       arch) as_root pacman -S --needed --noconfirm tailscale ;;
