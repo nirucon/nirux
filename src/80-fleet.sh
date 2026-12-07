@@ -131,6 +131,30 @@ if [ -n "$wm" ] && command -v loginctl >/dev/null 2>&1; then
       awk -v u="$(id -un)" -v s="$sid" '$3 == u && $4 == "seat0" && $1 != s { n++ } END { print n + 0 }')" ;;
   esac
 fi
+# For a canary rollout (nirurel): how long the running NIRUWM process has run
+# and when the session last wrote its session-ok marker; for the dashboards:
+# what NPLAY plays.
+if [ -n "$wm" ]; then
+  echo "session_age=$(ps -o etimes= -p "$wm" 2>/dev/null | tr -d ' ')"
+  bus=$(tr '\0' '\n' < "${NIRUX_FLEET_PROC:-/proc}/$wm/environ" 2>/dev/null | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p' | head -n 1)
+  if [ -n "$bus" ] && command -v playerctl >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 &&
+     [ "$(DBUS_SESSION_BUS_ADDRESS=$bus timeout 2 playerctl -p nplay status 2>/dev/null)" = Playing ]; then
+    echo "playing=$(DBUS_SESSION_BUS_ADDRESS=$bus timeout 2 playerctl -p nplay metadata --format '{{artist}} - {{title}}' 2>/dev/null | head -n 1 | cut -c 1-120)"
+  fi
+fi
+# The session-ok marker: nirux-core writes the generation of every login that
+# came up healthy to session/good. It counts only for the active generation.
+good=$HOME/.local/share/nirux/session/good
+if [ -n "$gen" ] && [ -f "$good" ] && [ "$(tail -n 1 "$good" 2>/dev/null)" = "${gen##*/}" ]; then
+  echo "session_ok=$(stat -c %Y "$good" 2>/dev/null)"
+fi
+# An opaque name for the LAN this host is on (its default gateway's address
+# and MAC, hashed): hosts with the same name can share downloads (peer cache).
+gw=$(ip -4 route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "via") { print $(i + 1); exit } }')
+if [ -n "$gw" ]; then
+  mac=$(ip -4 neigh show "$gw" 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "lladdr") { print $(i + 1); exit } }')
+  [ -z "$mac" ] || echo "lan=$(printf '%s %s' "$gw" "$mac" | sha256sum | cut -c 1-12)"
+fi
 lock=ok
 if [ ! -x "${gen:-/nonexistent}/bin/nirulock" ] && ! command -v nirulock >/dev/null 2>&1; then lock=no-nirulock
 elif [ ! -f "${NIRUX_FLEET_PAM:-/etc/pam.d/nirulock}" ]; then lock=no-pam
@@ -443,6 +467,14 @@ fleet_print_json() {
         "$(sounds_json_string "$(fleet_health "$dsk" "$dfr" "$fai" "$stl" "$lok")")" "$(fleet_json_value num "$dsk")" \
         "$(fleet_json_value num "$dfr")" "$(fleet_json_value num "$fai")" "$(fleet_json_value num "$stl")" \
         "$(fleet_json_value str "$lok")"
+      # Read from the probe itself, so the row format stays as it is.
+      fleet_sa=$(fleet_num "$(fleet_field "$h" session_age)")
+      fleet_sok=$(fleet_num "$(fleet_field "$h" session_ok)")
+      fleet_rnow=$(fleet_num "$(fleet_field "$h" now)")
+      if [ -n "$fleet_sok" ] && [ -n "$fleet_rnow" ]; then fleet_sok=$((fleet_rnow - fleet_sok)); else fleet_sok=; fi
+      printf ',"session_seconds":%s,"session_ok_seconds_ago":%s,"lan":%s,"playing":%s' \
+        "$(fleet_json_value num "$fleet_sa")" "$(fleet_json_value num "$fleet_sok")" \
+        "$(fleet_json_value str "$(fleet_field "$h" lan | tr -cd '0-9a-f')")" "$(fleet_json_value str "$(fleet_field "$h" playing)")"
     fi
     printf '}'
     fleet_sep=,

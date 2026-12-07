@@ -92,6 +92,32 @@ cat > "$TEST/bin/loginctl" <<'LOGINCTL'
 [ -n "${FAKE_HOST_DIR:-}" ] && [ -f "$FAKE_HOST_DIR/sessions" ] && cat "$FAKE_HOST_DIR/sessions"
 exit 0
 LOGINCTL
+# Session age, LAN and NPLAY per fake host (nirurel's canary and the dashboards).
+cat > "$TEST/bin/ps" <<'PS'
+#!/bin/sh
+for pid; do :; done
+if [ -n "${FAKE_HOST_DIR:-}" ] && [ -f "$FAKE_HOST_DIR/etimes.$pid" ]; then cat "$FAKE_HOST_DIR/etimes.$pid"; exit 0; fi
+for real in /usr/bin/ps /bin/ps; do [ ! -x "$real" ] || exec "$real" "$@"; done
+exit 1
+PS
+cat > "$TEST/bin/ip" <<'IP'
+#!/bin/sh
+[ -n "${FAKE_HOST_DIR:-}" ] && [ -f "$FAKE_HOST_DIR/gw" ] || exit 0
+read -r gw mac < "$FAKE_HOST_DIR/gw"
+case "$*" in
+  '-4 route show default') printf 'default via %s dev eth0 proto dhcp\n' "$gw" ;;
+  "-4 neigh show $gw") printf '%s dev eth0 lladdr %s REACHABLE\n' "$gw" "$mac" ;;
+esac
+IP
+cat > "$TEST/bin/playerctl" <<'PLAYERCTL'
+#!/bin/sh
+[ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -n "${FAKE_HOST_DIR:-}" ] && [ -f "$FAKE_HOST_DIR/playing" ] || exit 1
+case "$*" in
+  '-p nplay status') echo Playing ;;
+  '-p nplay metadata --format {{artist}} - {{title}}') cat "$FAKE_HOST_DIR/playing" ;;
+  *) exit 1 ;;
+esac
+PLAYERCTL
 cat > "$TEST/bin/ssh-copy-id" <<'COPY'
 #!/bin/sh
 printf '%s\n' "$*" >> "$FAKE/copy.log"
@@ -199,6 +225,17 @@ printf 'nirusec\nnplay\n' > "$FAKE/hosts/bravo/home/.local/share/nirux/extras-se
 export NIRUX_FLEET_PROC=$FAKE/proc NIRUX_FLEET_PAM=$FAKE/pam-nirulock
 mkdir -p "$FAKE/proc/101" "$FAKE/proc/201"; : > "$FAKE/pam-nirulock"
 printf '7\n' > "$FAKE/proc/101/sessionid"; printf '9\n' > "$FAKE/proc/201/sessionid"
+# alpha's session has run 10 minutes and wrote its session-ok marker after
+# it started; NPLAY plays there. alpha and bravo share a LAN.
+printf '600\n' > "$FAKE/hosts/alpha/etimes.101"; printf '50\n' > "$FAKE/hosts/bravo/etimes.201"
+mkdir -p "$FAKE/hosts/alpha/home/.local/share/nirux/session" "$FAKE/hosts/bravo/home/.local/share/nirux/session"
+printf '0.12.242-x\n0.12.243-x\n' > "$FAKE/hosts/alpha/home/.local/share/nirux/session/good"
+touch -d "@$(($(date +%s) - 590))" "$FAKE/hosts/alpha/home/.local/share/nirux/session/good"
+# bravo's last healthy login was on another generation: no marker for it.
+printf '0.12.241-x\n' > "$FAKE/hosts/bravo/home/.local/share/nirux/session/good"
+printf 'DISPLAY=:0\0DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus\0' > "$FAKE/proc/101/environ"
+printf 'Wardruna - Helvegen\n' > "$FAKE/hosts/alpha/playing"
+printf '192.168.1.1 3c:7c:3f:aa:bb:cc\n' > "$FAKE/hosts/alpha/gw"; cp "$FAKE/hosts/alpha/gw" "$FAKE/hosts/bravo/gw"
 printf '7 1000 %s seat0 tty7\n' "$(id -un)" > "$FAKE/hosts/alpha/sessions"
 printf '#!/bin/sh\n' > "$A/nirulock"; chmod +x "$A/nirulock"
 run_program alpha 104 niruidle "$A/niruidle"; run_program bravo 204 niruidle "$OLD/niruidle"
@@ -255,7 +292,13 @@ bh = b["health"]
 assert bh["disk_percent"] == 95 and bh["failed_units"] == 1 and bh["stale_sessions"] == 1, bh
 assert bh["lock"] == "no-nirulock" and "health" not in h["carol"]
 assert isinstance(a["uptime_seconds"], int) and isinstance(a["updated_seconds_ago"], int)
+assert a["session_seconds"] == 600 and 585 <= a["session_ok_seconds_ago"] <= 600, a
+assert a["playing"] == "Wardruna - Helvegen" and b["playing"] is None, (a["playing"], b["playing"])
+assert a["lan"] and len(a["lan"]) == 12 and a["lan"] == b["lan"] and "3c:7c" not in json.dumps(d), (a["lan"], b["lan"])
+assert b["session_seconds"] == 50 and b["session_ok_seconds_ago"] is None
+assert "lan" not in h["carol"] and "playing" not in h["delta"]
 PY
+nirux fleet --json > "$TEST/json2" && python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$TEST/json2" || fail "nirux fleet --json"
 
 # --- configuration -----------------------------------------------------------
 mkdir -p "$HOME/.config/nirux"

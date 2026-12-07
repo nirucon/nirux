@@ -445,6 +445,14 @@ The **HEALTH** column says `ok`, or lists what needs a look:
 `--json` has the same under `health` for each online host. `NIRUX_FLEET_DISK_WARN`
 changes the disk threshold (percent).
 
+For each online host `--json` (also `nirux fleet --json`) adds `session_seconds`
+(how long the running NIRUWM has run), `session_ok_seconds_ago` (when a login on the
+active generation last came up healthy, from the session-ok record in
+`~/.local/share/nirux/session/good`; `null` when there is none), `lan` (an opaque name
+for the host's local network: hosts with the same name share a LAN; it is a hash,
+not an address) and `playing` (what NPLAY plays, `null` when nothing plays).
+`nirurel rollout`, NIRUSTORE's fleet view and the kitchen panel read them.
+
 `nirux fleet update` runs `nirux update` (apps included), and `nirux extras update`
 where extras are selected, over `ssh -t`, so each host's sudo prompt appears in your terminal. It never
 logs anyone out or locks a session.
@@ -462,6 +470,30 @@ exclude = ["proxmox"]             # never listed
 ```
 
 `NIRUX_FLEET_TIMEOUT` sets the SSH connect timeout in seconds (default 5).
+
+### Download once: the peer cache
+
+```sh
+nirux peer-cache serve                        # on the machine that has the update (30 minutes)
+NIRUX_MIRROR=peer:othala nirux update         # on the others
+```
+
+A machine that is up to date can hand the release files it already has to the
+other NIRUX machines on your tailnet, so an update is downloaded from GitHub once
+and the rest comes over the local network. `nirux peer-cache serve` listens only on
+this machine's Tailscale address (port 47833, `--port` changes it), read-only, and
+gives out only release files: the programs of its installed generations and the
+asset cache, each only by its SHA-256. It stops after `--for SECONDS` (default 1800).
+It needs `python3`. The NIRUX programs and apps come from the peer; extras are
+still downloaded from GitHub.
+
+The peer is only a transport, never trusted for content. The checksum list and its
+signature still come from the release, and a file from the peer is used only when its
+checksum is the one that signed list names. When the peer is offline, does not have a
+file or sends something else, that file comes from GitHub (and the GitLab mirror after
+that) as usual; a peer that failed is not asked again in the same run.
+`nirurel rollout` starts the server and sets `NIRUX_MIRROR=peer:HOST` itself for hosts
+on the same LAN.
 
 ### The fleet, live: nirux fleet top
 
@@ -792,6 +824,7 @@ fails there after its retries, NIRUX tries the public backup mirror on GitLab.co
 | Variable | Effect |
 |---|---|
 | `NIRUX_MIRROR=none` | Never use the mirror |
+| `NIRUX_MIRROR=peer:HOST[:PORT]` | Ask another NIRUX machine on the tailnet first (`nirux peer-cache serve` there); the GitLab mirror stays the fallback |
 | `NIRUX_MIRROR_GITLAB=NAME` | Another GitLab namespace (default `rudolfsson`) |
 | `NIRUX_FETCH_ATTEMPTS`, `NIRUX_MIRROR_ATTEMPTS` | Download attempts on GitHub (8) and on the mirror (3) |
 
