@@ -206,6 +206,22 @@ jobs:
           fi
           rm -rf previous check
           ls -l $(cat deltas.list)
+      - name: Checksum list
+        run: |
+          set -eu
+          cp /tmp/release-assets/niruwallpaper/niruwallpaper.desktop /tmp/release-assets/niruwallpaper/niruwallpaper.png .
+          cp /tmp/release-assets/nirudisplay/nirudisplay.desktop /tmp/release-assets/nirudisplay/nirudisplay.png .
+          cp /tmp/release-assets/niruthemeselector/niruthemeselector.desktop /tmp/release-assets/niruthemeselector/niruthemeselector.png .
+          # Every published file, the zstd copies and deltas included; nirurel
+          # signs this list after CI (SHA256SUMS.minisig).
+          sha256sum nirux manifest config.example.toml appearance.example.toml \
+            nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-sounds.tar.xz \
+            nirux-manual.tar.xz nirux-integration.tar.xz CHANGELOG.md \
+            niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png \
+            niruthemeselector.desktop niruthemeselector.png \
+            $(cat deltas.list) > SHA256SUMS
+          sha256sum -c --strict --quiet SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -ge 17
       - uses: softprops/action-gh-release@v2
         with:
           files: |
