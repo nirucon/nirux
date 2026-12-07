@@ -162,7 +162,10 @@ fixture nirudemo "$demo_version" nirudemo
 fixture nirufm "$fm_version" nirufm nirufm.desktop nirufm.svg
 fixture nirueditview "$viewer_version" nirueditview nirueditview.desktop nirueditview.svg
 fixture niruterm "$term_version" niruterm niruprompt niruterm.desktop niruterm.svg
-fixture nirulink "$link_version" nirulink
+# NIRULINK 0.2.0 and later add the browser host and the packed extension.
+# shellcheck disable=SC2046 # one argument per program
+fixture nirulink "$link_version" $(component_files nirulink "$link_version")
+printf 'Cr24 placeholder\n' > "$FIXTURE/nirulink/$link_version/nirulink-extension.crx"
 # The NIRUX music: two placeholder songs in the archive layout NIRUDEMO ships.
 mkdir -p "$TEST/music-build/music"
 printf 'OggS' > "$TEST/music-build/music/nirux-1-ginnungagap.ogg"

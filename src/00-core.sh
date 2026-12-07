@@ -139,7 +139,7 @@ usage() {
   say "       nirux snapshot [--note TEXT] | snapshot list | restore [ID|latest] [--dry-run]"
   say "       nirux backup [status|setup|now|list [HOST]|restore [HOST|FILE] [--to DIR]|off]"
   say "       nirux migrate from HOST [--dry-run|--yes]"
-  say "       nirux handoff [HOST [--dry-run] [--json] [--workspace N] [--only LIST] [--except LIST] [--keep] [--detach-remote] [--timeout SECONDS]] | handoff trust HOST|--list|--remove HOST"
+  say "       nirux handoff [HOST [--dry-run] [--json] [--workspace N] [--only LIST] [--except LIST] [--keep] [--detach-remote] [--max-size MB] [--timeout SECONDS]] | handoff trust HOST|--list|--remove HOST"
   say "       nirux manual [TOPIC] | manual --list | manual --path"
   say "       nirux checkup [--dry-run] | last | status | enable | disable | discord set|test"
   say "       nirux autoupdate [status|last|enable|disable|run-now]"

@@ -51,6 +51,11 @@ whats_new_record() {
     changelog_highlights "$wn_log" "$wn_from" "$wn_to"
   } > "$WHATS_NEW.$$" && mv -f "$WHATS_NEW.$$" "$WHATS_NEW" || rm -f "$WHATS_NEW.$$"
 }
+# One more line for the what's-new of this update (after whats_new_record).
+whats_new_add() {
+  [ -f "$WHATS_NEW" ] && [ "$(sed -n 's/^version //p' "$WHATS_NEW" | head -n 1)" = "$VERSION" ] || return 0
+  grep -qxF "$1" "$WHATS_NEW" || say "$1" >> "$WHATS_NEW" || :
+}
 whats_new_lines() {
   sed '1,2d' "$WHATS_NEW" 2>/dev/null || :
 }

@@ -576,6 +576,7 @@ apps_after_switch() {
   apps_sync_links
   apps_root_sync "$STATE/current"
   apps_restore_legacy
+  nirulink_browser_sync "$(readlink -f "$STATE/previous" 2>/dev/null || :)"
 }
 # Build a new generation of the installed release that holds exactly the
 # selected apps, and activate it (nirux extras install/uninstall/update).

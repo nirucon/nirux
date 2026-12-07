@@ -57,7 +57,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux sync push HOST...\|--all [ITEM...]` | Copy settings from this machine (`--yes`, `--dry-run`) |
 | `nirux sync pull HOST [ITEM...]` | Copy settings from another machine to this one |
 | `nirux sync items` | The items `sync` knows, with their paths |
-| `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines with their content and the clipboard (`--dry-run`, `--json`, `--workspace N`, `--only LIST`, `--except LIST`, `--keep`, `--detach-remote`, `--timeout SECONDS`; chapter 11) |
+| `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines with their content and the clipboard (`--dry-run`, `--json`, `--workspace N`, `--only LIST`, `--except LIST`, `--keep`, `--detach-remote`, `--max-size MB`, `--timeout SECONDS`; chapter 11) |
 | `nirux handoff trust HOST\|--list\|--remove HOST` | Pair with HOST for handoff (once, on both machines), list or end pairings |
 | `nirux uninstall [--purge]` | Remove NIRUX; `--purge` also removes its configuration and state |
 

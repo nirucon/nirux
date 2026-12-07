@@ -67,8 +67,9 @@ sha() { sha256sum "$1" | cut -d ' ' -f1; }
 core_fixture() {
   repo=$1; ver=$2; dir=$FIXTURE/$repo/$ver
   mkdir -p "$dir"
-  for program in $(component_files "$repo"); do make_binary "$dir/$program" "$program" "$ver"; done
+  for program in $(component_files "$repo" "$ver"); do make_binary "$dir/$program" "$program" "$ver"; done
   case "$repo" in
+    nirulink) printf 'Cr24 placeholder\n' > "$dir/nirulink-extension.crx" ;;
     nirulock)
       for os in arch void; do printf 'auth include system-auth\naccount include system-auth\n' > "$dir/pam-$os"; done
       printf 'auth include common-auth\naccount include common-account\n' > "$dir/pam-debian" ;;
@@ -184,6 +185,10 @@ if git -C "$SOURCE" cat-file -e 4d1ce6c:nirux 2>/dev/null; then
   git -C "$SOURCE" show 4d1ce6c:nirux | sed "s/^VERSION=.*/VERSION=98.0.0/" > "$FIXTURE/nirux/98.0.0/nirux"
   chmod +x "$FIXTURE/nirux/98.0.0/nirux"
   git -C "$SOURCE" show 4d1ce6c:manifest | sed "s/^suite .*/suite 98.0.0/" > "$FIXTURE/nirux/98.0.0/manifest"
+  # Its core components where they differ from today's (NIRUWM before 0.39.0).
+  awk 'NF == 2 && $1 != "schema" && $1 != "suite" {print $1, $2}' "$FIXTURE/nirux/98.0.0/manifest" | while read -r repo ver; do
+    [ -d "$FIXTURE/$repo/$ver" ] || core_fixture "$repo" "$ver"
+  done
   cp "$SOURCE/config.example.toml" "$SOURCE/appearance.example.toml" "$FIXTURE/nirux/98.0.0/"
   terminal_archive "$FIXTURE/nirux/98.0.0/nirux-terminal.tar.xz"
   integration_archive "$FIXTURE/nirux/98.0.0/nirux-integration.tar.xz"

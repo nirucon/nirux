@@ -559,6 +559,7 @@ nirux handoff void3 --only music,terminal   # only these kinds of programs
 nirux handoff void3 --except clipboard      # everything but these
 nirux handoff void3 --keep          # leave void3's music playing
 nirux handoff void3 --detach-remote # terminals with tmux: the folder only
+nirux handoff void3 --max-size 500  # allow up to 500 MB of files (default 200)
 nirux handoff trust void3           # pair with void3 (once, on both machines)
 ```
 
@@ -610,12 +611,56 @@ the ones you have land on the last.
   `clipboard_max_kib = 1024` the size limit, `clipboard_entropy = off` turns the
   random-word test off and `clipboard_deny = word, word` holds back text with
   these words.
+- **Files** the programs name (the song, the note, a document): before any program
+  starts, each is compared with the file at the same place in your home folder
+  here. The same file (as with Nextcloud or Syncthing) does not move. A missing
+  one is fetched to its own place, unless a part of its path is hidden
+  (`~/.config/...`, `~/.ssh/...`): those go to the handoff folder. A different
+  version is fetched to `~/Downloads/handoff/HOST/` under the same path, and your
+  own file stays as it is (a name taken by yet another version gets ` (2)`, ` (3)`
+  and so on). Nothing here is ever overwritten. The program then opens the copy
+  that came over. Together the files may be at most 200 MB; a file over the limit
+  is skipped and the message names `--max-size MB`, which raises it for one
+  handoff.
+- **Helium:** its windows come back with their tabs, pinned tabs, tab groups and
+  the active tab, each window on its workspace and screen. When Helium runs here
+  it opens them itself; when it does not, it is started with the first window.
+  Only web and file addresses travel (without user names or passwords); browser
+  pages, private windows and their titles stay on HOST. This needs the NIRULINK
+  extension in Helium, which NIRUX installs (see below); without it each window
+  opens as a new window with its addresses, and pinned tabs, groups and the
+  active tab are lost (the handoff says so).
 - **Other programs** start again in their place, without their content.
 
 The kinds for `--only` and `--except`: `music`, `terminal`, `notes`, `files`,
-`browser`, `documents`, `presentations`, `clipboard` and `other`. Files themselves,
-browser tabs and the NIRUFM folders follow in later versions. `--lock-source`,
-`--back` and `--allow-locked` are not there yet and say so.
+`browser`, `documents`, `presentations`, `clipboard` and `other`. The NIRUFM
+folders follow in a later version. `--lock-source`, `--back` and `--allow-locked`
+are not there yet and say so.
+
+### The NIRULINK extension in Helium
+
+NIRUX installs it for you, for your account and without sudo or the browser's
+developer mode. `nirux install` and every `nirux update` (and `nirux rollback`)
+run, once the new program generation is active:
+
+```sh
+nirulink-browser install --host ~/.local/bin/nirulink-browser \
+  --crx ~/.local/share/nirux/current/share/nirulink/nirulink-extension.crx
+```
+
+It writes two small files in Helium's user data directory,
+`~/.config/net.imput.helium`: `NativeMessagingHosts/net.nirucon.nirulink.json`
+(the helper Helium starts for the extension) and `External Extensions/` with the
+packed extension and its version. A file that is already right is left alone, so
+an update that changes nothing costs nothing. When the files are new or the
+version changed, the update says so once, and what's new reminds you: **restart
+Helium once** and it installs (or updates) the extension, enabled, without a
+prompt. The extension may only read your tabs and talk to its helper: no access
+to page content, no network. You can remove it in Helium like any extension, and
+then it stays removed. Without Helium nothing is written; the first update after
+Helium is installed registers it. A program generation without the browser part
+(a rollback to an older NIRUX) and `nirux uninstall` remove the two files with
+`nirulink-browser install --remove`.
 
 ### Pairing
 
@@ -645,9 +690,12 @@ What is sent: the window layout, that is the screens and workspaces and for each
 window its program, command line, title, workspace and place; what the programs
 above hand over (song, queue, folders, the note's name and cursor, a tmux session's
 name); and the clipboard after the secret check. Window titles, command lines and
-these states can contain file or page names. What is never sent: terminal
-scrollback, unsaved note text, clipboard contents that look secret, passwords or
-keys. Only files under your home folder that a program names can ever be offered. A paired machine can
+these states can contain file or page names; Helium's tab addresses and titles; and
+the files the programs name, each checked against its size and checksum. What is
+never sent: terminal scrollback, unsaved note text, clipboard contents that look
+secret, private browser windows, passwords or keys. Only regular files under your
+home folder that a program names can ever be offered, and the target never writes
+one over its own file or to a hidden path such as `~/.ssh/authorized_keys`. A paired machine can
 start programs that are installed here, as you, which is why you only pair machines
 you own. For defence in depth, the tailnet policy can allow port 47832 only between
 your own machines (`autogroup:member` to `autogroup:self:47832`).

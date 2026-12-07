@@ -173,6 +173,7 @@ sign "$R" niruwm 1.0.0
   release_files niruwm 1.0.0 niruwm 2> "$TEST/err" >/dev/null
   grep -q 'cannot check the signature' "$TEST/err" || fail 'no warning without a verifier'
   new_work a7r
+  # shellcheck disable=SC2034 # read by release_files
   if (NIRUX_SIGNATURES=require; release_files niruwm 1.0.0 niruwm) 2>/dev/null >/dev/null; then
     fail 'accepted without a verifier although required'
   fi
@@ -180,6 +181,7 @@ sign "$R" niruwm 1.0.0
 
 # A8. No key embedded: no signature is asked for.
 (
+  # shellcheck disable=SC2034 # read by release_files
   NIRUX_SIGN_KEY=
   new_work a8
   release_files niruwm 1.0.0 niruwm >/dev/null 2>&1

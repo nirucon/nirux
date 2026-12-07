@@ -3,10 +3,15 @@ manifest_version() {
   valid_version "$value" || die "invalid manifest entry: $1"
   say "$value"
 }
+# component_files NAME [VERSION]: the programs a core component installs into
+# the generation's bin/. Without VERSION, the newest layout.
 component_files() {
   case "$1" in
     niruwm) say "niruwm niructl niruidle niruwm-session niruclipboard nirugestured" ;;
     niruterm) say "niruterm niruprompt" ;;
+    nirulink)
+      if [ -z "${2:-}" ] || version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser"
+      else say nirulink; fi ;;
     *) say "$1" ;;
   esac
 }
@@ -21,6 +26,12 @@ stage_component_assets() {
     nirueditview) release_files nirueditview "$component_version" nirueditview nirueditview.desktop nirueditview.svg ;;
     niruterm) release_files niruterm "$component_version" niruterm niruprompt niruterm.desktop niruterm.svg ;;
     niruclip) release_files niruclip "$component_version" niruclip niruclip-edit.desktop niruclip.svg ;;
+    nirulink)
+      if version_at_least "$component_version" "$NIRULINK_BROWSER_SINCE"; then
+        release_files nirulink "$component_version" nirulink nirulink-browser nirulink-extension.crx
+      else
+        release_files nirulink "$component_version" nirulink
+      fi ;;
     nirux) : ;;
     *) release_files "$component" "$component_version" "$component" ;;
   esac
@@ -53,12 +64,13 @@ stage_components() {
     [ "$component" = nirux ] && continue
     component_version=$(manifest_version "$component")
     stage_component_assets "$component" "$component_version"
-    for staged_program in $(component_files "$component"); do
+    for staged_program in $(component_files "$component" "$component_version"); do
       staged_source=$WORK/download/$component/$staged_program
       [ -f "$staged_source" ] || die "release $component $component_version is missing $staged_program"
       install -m 755 "$staged_source" "$WORK/generation/bin/$staged_program"
     done
   done
+  nirulink_stage_crx
   cp "$WORK/download/nirux/manifest" "$WORK/generation/manifest"
   stage_manual "$stage_suite"
   [ -f "$WORK/download/nirulock/pam-$OS" ] || die "release nirulock is missing pam-$OS"
@@ -258,6 +270,7 @@ apply_target_release() {
   activate
   keyboard_after_update
   [ "$operation" != update ] || whats_new_record "$wn_previous" "$VERSION"
+  [ "${NIRULINK_BROWSER_WROTE:-0}" != 1 ] || whats_new_add "$NIRULINK_BROWSER_NOTE"
   webapps_apply "${NIRUX_APPLY_WEBAPPS:-}" "${NIRUX_APPLY_NEXTCLOUD:-}"
   start_selected_dm
   APPLY_OK=1
@@ -422,6 +435,7 @@ activate() {
   apps_sync_links
   apps_configs
   apps_post "$old"
+  nirulink_browser_sync "$old"
   say "Activated NIRUX $RELEASE. Previous generation retained for nirux rollback."
   gc_generations "${NIRUX_KEEP_GENERATIONS:-5}" 0 || :
 }
