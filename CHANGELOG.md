@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p5-launcher)
+
+- Manual: the launcher chapter documents the suite's standard keys in the
+  launcher (`F1` or `?` help, Escape closes the top layer, `Ctrl+Q`/`Ctrl+W`
+  quit, `Ctrl+F` find) and `nirulauncher --dmenu`, the drop-in for `dmenu`
+  and `rofi -dmenu` in scripts (NIRULAUNCHER 0.26.0).
+
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR
