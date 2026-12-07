@@ -28,6 +28,10 @@ export NIRUX_WALLPAPERS=default
 export NIRUX_APPS=pinned
 # A Helium installed on the test computer (a distribution package) is not ours.
 export NIRUX_SYSTEM_BROWSER=none
+# This checkout's release is a local fixture without a signature: accept that
+# with a warning. The real component releases are still verified (a signature
+# that is there must be valid under warn too).
+export NIRUX_SIGNATURES=warn
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT/etc/pam.d" "$TEST/release"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY
