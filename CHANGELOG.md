@@ -6,8 +6,9 @@ Earlier releases are described in their release notes and commit messages.
 
 - Manual: the suite's key standard (`?`/`F1` help, `Esc`, `Ctrl+Q`/`Ctrl+W`,
   `/`/`Ctrl+F` where there is a search) in NIRUSID, NIRUSEC, NIRUGAME,
-  niruprodrive, NIRUTODAY, NIRUFLOW, the NIRUDICTATE panel and NIRU Login
-  (F1 only; the login screen keeps its typing keys), NIRUKIT 0.6.0.
+  niruprodrive, NIRUTODAY, NIRUFLOW, the NIRUDICTATE panel, NIRU Display,
+  NIRU Theme Selector, NIRU Wallpaper and NIRU Login (F1 only; the login
+  screen keeps its typing keys), NIRUKIT 0.6.0.
 
 ## 0.12.431 (2026-12-07)
 

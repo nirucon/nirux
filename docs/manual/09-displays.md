@@ -35,8 +35,9 @@ Every screen has a **stable number**, shown in the canvas, the screen list and *
 | `Ctrl+Z` | Undo a draft change |
 | `Ctrl+S` | Save as... |
 | `0` | Fit the canvas |
-| `F1` | Help |
-| `Esc` / `Q` | Close |
+| `?` / `F1` | Show the keys (in the profile name field `?` types; `F1` always works) |
+| `Esc` | Close the top layer: cancel a drag, clear the focus, revert this window's preview, then close |
+| `Q`, `Ctrl+Q` / `Ctrl+W` | Close (asks first during a preview or with unsaved changes) |
 | `Enter` / `Esc` during a preview | Keep / revert it |
 
 With the mouse: the wheel over the canvas zooms, the middle button pans, a click on a profile loads it and a double-click loads and previews it.
