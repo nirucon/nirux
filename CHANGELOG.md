@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (p45-sleep)
+
+- Void: `zzz` and `zzz -Z` lock first. They write to the kernel directly
+  and skip elogind, so NIRUWM's lock before sleep was never asked. NIRUX
+  installs `/etc/zzz.d/suspend/50-nirux-lock` (Void only, with the other
+  system files of an install or update; removed by uninstall), which runs
+  `niructl lock --reason suspend` as the user of every running NIRUX
+  session and waits at most about 5 s. Tested in a Void VM with real
+  `zzz` and `zzz -Z`; `tests/zzz-lock.sh` covers it offline.
+
 ## 0.12.431 (2026-12-07)
 
 - One bar process for every monitor: NIRUWM 0.40.0 starts one NIRUBAR

@@ -35,6 +35,7 @@ was edited by hand or not rebuilt.
 | `60-system-rules` | Wi-Fi rule, checkup, login picture, keyring PAM lines |
 | `61-greeters` | NIRU Login, SDDM, LightDM, startx |
 | `62-hardware` | User dirs, backlight, touchpad, battery, Void fixes, Tailscale |
+| `64-zzz-lock` | Void: the `/etc/zzz.d/suspend` hook that locks NIRUX sessions before `zzz` |
 | `66-keyboard` | `nirux keyboard`: QMK/VIA keyboard lighting, its udev rule and session watcher (Python) |
 | `70-status-doctor` | Services, `nirux status`, `nirux doctor` |
 | `71-lifecycle` | Uninstall, repair, reset, rollback, install and update |

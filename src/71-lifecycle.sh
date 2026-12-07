@@ -398,6 +398,7 @@ install_or_update() {
   install_battery_rule
   install_keyboard_rule
   install_void_udev_replay
+  install_void_zzz_lock
   activate
   keyboard_after_update
   webapps_apply "$WEBAPPS_EFFECTIVE" "$WEBAPPS_NEXTCLOUD"

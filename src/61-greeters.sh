@@ -270,6 +270,7 @@ remove_greeters() {
   remove_sleep_hook
   remove_void_elogind_activation
   remove_void_udev_replay
+  remove_void_zzz_lock
   remove_passwd_keyring_pam
   remove_system "$ROOT$TOUCHPAD_RULE"
   remove_system "$ROOT$BATTERY_RULE"
