@@ -134,7 +134,7 @@ cp "$TEST/nirux-manual.tar.xz" "$TEST/release-asset"
   > "$WORK/download/nirux/SHA256SUMS"
 # An unsigned fixture release: no SHA256SUMS.minisig, accepted with a warning.
 fetch() { case $1 in *.minisig) return 1 ;; esac; cp "$TEST/release-asset" "$2"; }
-NIRUX_SIGNATURES=warn
+export NIRUX_SIGNATURES=warn
 stage_manual 0.0.1
 [ -f "$WORK/generation/manual/README.md" ] || problem 'manual not staged into the generation'
 [ ! -w "$WORK/generation/manual/README.md" ] || [ "$(id -u)" = 0 ] || problem 'staged manual is writable'
