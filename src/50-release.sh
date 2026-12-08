@@ -55,6 +55,10 @@ stage_core() {
   release_optional_file nirux "$1" nirux-core
   sc_core=$WORK/download/nirux/nirux-core
   [ -f "$sc_core" ] || return 0
+  # A download is not executable (umask), and the question below would fail
+  # with "permission denied": every installation made by the shell then went
+  # on without its core, and nirux-core never bootstrapped itself.
+  chmod 755 "$sc_core" 2>/dev/null || :
   if [ "$("$sc_core" protocol 2>/dev/null || :)" != "$NIRUX_CORE_PROTOCOL" ]; then
     say 'nirux: warning: the nirux-core of this release does not run here; the shell does its work' >&2
     return 0
