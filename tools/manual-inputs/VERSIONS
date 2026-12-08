@@ -1,10 +1,10 @@
 # Inputs of the generated manual sections (tools/manual-gen.sh --refresh)
-niruwm 0.41.0
-nirubar 0.38.0
+niruwm 0.41.1
+nirubar 0.38.1
 nirufetch 0.3.0
-nirulauncher 0.26.0
-nirulock 0.39.0
-nirunotify 0.12.0
-niruscreensaver 0.22.0
+nirulauncher 0.26.1
+nirulock 0.39.1
+nirunotify 0.12.1
+niruscreensaver 0.22.1
 nirushare 0.4.1
-config.example.toml af4365a7ce6dbed9fe9d0e089733bfae2a6c861e78b7f6cc91577ad797183a17
+config.example.toml e5023248e54a2971923fa91d2aa10b5a516fe6a8a85408e46ffcb557f4c65cfb

@@ -88,12 +88,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.13.1 `keyboard.example.toml` |
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.13.1 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.13.1 `login.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.38.0 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.26.0 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.12.0 `config.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.38.1 `weather.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.26.1 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.12.1 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.39.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.22.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.39.1 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.22.1 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2057,6 +2057,7 @@ palette = true
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `prompt_echo` | `"count"` | How the prompt echoes the password: "count" shows one * per character (the default); "pulse" shows a fixed row of eight cells with one li... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
+| `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the lock looks as it does on the charger. |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
 | `[pause_music]` | `enabled` | `true` |  |
 | `[pause_music]` | `folder` | `"~/Music/SID"          (a whole HVSC is fine)` (commented example) | Searched recursively (directory entries only, at most 1.5 s, in the background). |
@@ -2144,6 +2145,11 @@ prompt_echo = "count"
 # screen in a shared place does not name the machine.
 show_hostname = false
 
+# On battery (NIRUWM's frugal mode) the lock looks as it does on the charger.
+# true shows a still scene on battery instead: an animated layout becomes
+# minimal, without the spectrum or quotes, and with reduced motion.
+battery_saver = false
+
 # Optional: use a specific runic font. The runic layout omits its ornament if
 # no rune font is available; it never draws missing-glyph boxes.
 # rune_font_path = "/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"
@@ -2214,6 +2220,7 @@ focus = "5a5a60"
 | `(top level)` | `dismiss_on_motion` | `false` | A key or click always dismisses the screen. |
 | `(top level)` | `reduced_motion` | `false` | The screen fades in from black over 300 ms; true shows it at once, stops the photo drift and crossfade, and moves the dark line once a mi... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
+| `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the chosen scene runs as on the charger. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2306,6 +2313,10 @@ reduced_motion = false
 # Show the machine's hostname under the clock. Off by default, so a screen in
 # a shared place does not name the machine.
 show_hostname = false
+
+# On battery (NIRUWM's frugal mode) the chosen scene runs as on the charger.
+# true shows the still dark scene on battery instead, without music.
+battery_saver = false
 
 [palette]
 background = "000000"
