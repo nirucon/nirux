@@ -60,7 +60,10 @@ on, the update installs it, and whenever the active generation has no working
 core, the first command that needs it fetches the core of that same release,
 checks it exactly as an update does (the signed `SHA256SUMS`, then the file's
 checksum) and adds it to the generation; a check that fails changes nothing.
-`NIRUX_CORE_HEAL=0` turns this off.
+Its message says what was checked: "signature and checksum checked" only
+when the signature was verified; under `NIRUX_SIGNATURES=warn` an unsigned
+release (or one no tool here can verify) says "checksum checked" and why the
+signature was not. `NIRUX_CORE_HEAL=0` turns this off.
 
 **The content store.** With the core, every program file is kept once in
 `~/.local/share/nirux/store/`, named by its SHA-256, and each generation

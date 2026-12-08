@@ -103,6 +103,10 @@ The first run builds the base image. The exit status is 0 when the gate
 passed, 1 when a metric regressed and 2 when the measurement could not be
 completed (the work folder is then kept, with the VM's serial log, the
 install log, the probe's log and a screenshot of the screen at the failure).
+Any failure before the comparison (a missing tool, a failed build or copy)
+is a 2, never a 1, so `nirurel` does not report it as a regression. When
+`/var/tmp/nirux-perf/pw` (the VM's login password) is missing, the gate
+builds the base image again before it measures.
 Every result is also saved in `/var/tmp/nirux-perf/results/`.
 
 ### Reading the result

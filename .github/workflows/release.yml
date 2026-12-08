@@ -212,6 +212,9 @@ jobs:
               old=$(sha256sum "$dir/$f" | cut -d ' ' -f1)
               test "$old" = "$(awk -v n="$f" '$2 == n {print $1}' "$dir/SHA256SUMS")"
               [ "$old" != "$(sha256sum "$f" | cut -d ' ' -f1)" ] || continue
+              # Two earlier releases with the same file give the same delta:
+              # make and list it once.
+              ! grep -qx "$f.from-$old.zst" deltas.list || continue
               z --patch-from="$dir/$f" "$f" -o "$f.from-$old.zst"
               zstd -q -d -f --patch-from="$dir/$f" "$f.from-$old.zst" -o check && cmp -s check "$f"
               printf '%s\n' "$f.from-$old.zst" >> deltas.list
@@ -254,6 +257,7 @@ jobs:
             $(cat deltas.list) > SHA256SUMS
           sha256sum -c --strict --quiet SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -ge 19
+          test -z "$(awk '{print $2}' SHA256SUMS | sort | uniq -d)" || { echo "::error::SHA256SUMS lists a file twice"; exit 1; }
       - name: Check the release files
         run: |
           set -eu

@@ -226,9 +226,13 @@ minisig_names() { # SIGNATURE REPO VERSION
 }
 # Check DIR/SHA256SUMS of release REPO VERSION (assets under URL BASE) against
 # its signature, once per list: before the first file of it is downloaded.
+# RS_STATE tells what happened: signed (checked now), cached (checked
+# before), unsigned (accepted under warn), unchecked (no tool), nokey.
 release_signature() { # DIR BASE REPO VERSION
+  RS_STATE=nokey
   [ -n "$NIRUX_SIGN_KEY" ] || return 0
   rs_sum=$(sha256sum "$1/SHA256SUMS" | cut -d ' ' -f1)
+  RS_STATE=cached
   [ "$(cat "$1/.signature-checked" 2>/dev/null || :)" != "$rs_sum" ] || return 0
   rs_policy=$(signature_policy)
   rm -f "$1/SHA256SUMS.minisig"
@@ -240,6 +244,7 @@ release_signature() { # DIR BASE REPO VERSION
     else
       say "nirux: warning: $3 $4 is not signed; accepted (NIRUX_SIGNATURES=warn)" >&2
       say "$rs_sum" > "$1/.signature-checked"
+      RS_STATE=unsigned
       return 0
     fi
   fi
@@ -247,10 +252,12 @@ release_signature() { # DIR BASE REPO VERSION
   minisig_verify "$NIRUX_SIGN_KEY" "$1/SHA256SUMS" "$1/SHA256SUMS.minisig" || rs_rc=$?
   case "$rs_rc" in
     0) minisig_names "$1/SHA256SUMS.minisig" "$3" "$4" ||
-         die "the signature of $3 $4 belongs to another release; current installation kept" ;;
+         die "the signature of $3 $4 belongs to another release; current installation kept"
+       RS_STATE=signed ;;
     2) [ "$rs_policy" != require ] ||
          die "cannot check the signature of $3 $4: install minisign (or OpenSSL 3)"
-       say "nirux: warning: cannot check the signature of $3 $4 (install minisign)" >&2 ;;
+       say "nirux: warning: cannot check the signature of $3 $4 (install minisign)" >&2
+       RS_STATE=unchecked ;;
     *) die "the signature of $3 $4 is not valid; current installation kept" ;;
   esac
   say "$rs_sum" > "$1/.signature-checked"

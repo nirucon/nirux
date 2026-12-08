@@ -30,19 +30,30 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# Until the comparison, any failure (set -e included) is a broken setup, not
+# a regression: exit 2, so nirurel does not report "regressed".
+PHASE=setup
+trap 'rc=$?; [ "$PHASE" = compare ] || [ "$rc" = 0 ] || exit 2' EXIT
 trap 'exit 2' INT TERM
 perf_need qemu-system-x86_64 qemu-img systemd-run git cargo
 BASELINE=$PERF_HERE/baseline.json
 SUITE=$(sed -n 's/^suite //p' "$PERF_REPO/manifest")
 sh "$PERF_REPO/tools/build.sh" --check >/dev/null || { echo 'run tools/build.sh first' >&2; exit 2; }
 PROBE=$(perf_probe) || exit 2
-[ -f "$PERF_BASE" ] || sh "$PERF_HERE/base-image.sh" || exit 2
+# The base image and its login password belong together: without the
+# password the gate cannot log in, so a lone image is built again.
+if [ ! -f "$PERF_BASE" ]; then
+  sh "$PERF_HERE/base-image.sh" || exit 2
+elif [ ! -s "$PERF_DIR/pw" ]; then
+  perf_say "$PERF_DIR/pw is missing; building the base image again"
+  sh "$PERF_HERE/base-image.sh" --force || exit 2
+fi
 
 W=$(mktemp -d "$PERF_DIR/run.XXXXXX")
 # shellcheck disable=SC2317 # called from the traps
 cleanup() { [ "$KEEP" = 1 ] || rm -rf "$W"; }
 trap 'cleanup; exit 2' INT TERM
-trap cleanup EXIT
+trap 'rc=$?; cleanup; [ "$PHASE" = compare ] || [ "$rc" = 0 ] || exit 2' EXIT
 S=$W/share
 mkdir -p "$S/nirux" "$W/runs"
 perf_say "NIRUX $SUITE from $PERF_REPO (work dir $W)"
@@ -104,6 +115,7 @@ if [ "$UPDATE" = 1 ]; then
 fi
 if [ "$COMPARE" != 1 ] || [ ! -f "$BASELINE" ]; then cat "$W/result.json"; exit 0; fi
 rc=0
+PHASE=compare
 "$S/nirux-perf" compare "$BASELINE" "$W/result.json" || rc=$?
 perf_say "result: $PERF_DIR/last-result.json"
 exit "$rc"

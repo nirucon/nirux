@@ -385,6 +385,7 @@ echo 'update-pipeline: login picture OK'
   [ -x "$G/bin/nirux-core" ] && [ "$(stat -c %a "$G/bin/nirux-core")" = 755 ] || fail 'the healed core is not mode 755'
   [ "$(readlink "$BIN/nirux-core")" = "$STATE/current/bin/nirux-core" ] || fail 'the healed core has no front link'
   [ "$(fetched SHA256SUMS.minisig)" = 1 ] || fail 'heal did not check the signature'
+  grep -q 'installed (signature and checksum checked)' "$TEST/heal-err" || fail "heal did not say the signature was checked: $(cat "$TEST/heal-err")"
   nirux_core_find && [ "$NIRUX_CORE_BIN" = "$STATE/current/bin/nirux-core" ] || fail 'the healed core is not found'
   # D4. Present: nothing is asked.
   : > "$LOG"
@@ -400,6 +401,12 @@ echo 'update-pipeline: login picture OK'
   # D7. A command that needs the core heals first.
   ( nirux_core_need 'nirux test' 2> "$TEST/heal-err" ) || fail "nirux_core_need did not heal: $(cat "$TEST/heal-err")"
   [ -x "$G/bin/nirux-core" ] || fail 'nirux_core_need left the core missing'
+  # D8. Unsigned under NIRUX_SIGNATURES=warn: installed, and the message says
+  # the signature was not checked.
+  rm -f "$G/bin/nirux-core" "$H/SHA256SUMS.minisig"; NIRUX_CORE_BIN=
+  ( NIRUX_SIGNATURES=warn; nirux_core_heal 2> "$TEST/heal-err" ) || fail "heal under warn failed: $(cat "$TEST/heal-err")"
+  ! grep -q 'signature and checksum checked' "$TEST/heal-err" || fail 'an unsigned heal claimed a checked signature'
+  grep -q 'installed (checksum checked; the release is not signed' "$TEST/heal-err" || fail "an unsigned heal did not say so: $(cat "$TEST/heal-err")"
 ) || exit 1
 echo 'update-pipeline: missing nirux-core healed from the signed release OK'
 echo 'PASS: update pipeline (signatures, deltas, fallbacks, login picture, core heal)'

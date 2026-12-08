@@ -63,6 +63,7 @@ nirux_core_heal() {
     NIRUX_MIRROR_ATTEMPTS=1
     nirux_core_heal_fetch "$ch_work"
   ) || ch_rc=$?
+  ch_sig=$(cat "$ch_work/.heal-signature" 2>/dev/null || :)
   if [ "$ch_rc" = 0 ]; then
     chmod 755 "$ch_work/nirux-core" 2>/dev/null || :
     if [ "$("$ch_work/nirux-core" protocol 2>/dev/null || :)" = "$NIRUX_CORE_PROTOCOL" ] &&
@@ -79,7 +80,13 @@ nirux_core_heal() {
   rm -f "$ch_gen/bin/.nirux-core.$$"
   NIRUX_CORE_BIN=
   if [ "$ch_rc" = 0 ]; then
-    say "nirux: nirux-core of NIRUX $VERSION installed (signature and checksum checked)." >&2
+    case "$ch_sig" in
+      signed|cached) ch_how='signature and checksum checked' ;;
+      unsigned) ch_how='checksum checked; the release is not signed (NIRUX_SIGNATURES=warn)' ;;
+      unchecked) ch_how='checksum checked; signature not checked (no minisign or OpenSSL 3)' ;;
+      *) ch_how='checksum checked; signature not checked' ;;
+    esac
+    say "nirux: nirux-core of NIRUX $VERSION installed ($ch_how)." >&2
     return 0
   fi
   say 'nirux: could not install nirux-core now; the next nirux command that needs it tries again.' >&2
@@ -91,6 +98,7 @@ nirux_core_heal_fetch() { # DIR
   awk '$2 == "nirux-core" {found = 1} END {exit !found}' "$1/SHA256SUMS" ||
     die "NIRUX $VERSION has no nirux-core in its release"
   release_signature "$1" "$chf_base" nirux "$VERSION"
+  say "${RS_STATE:-}" > "$1/.heal-signature"
   if ! asset_cache_take "$1" nirux-core; then
     release_fetch "$1" "$chf_base" nirux-core "$1/nirux-core" \
       "$(sums_lookup "$1/SHA256SUMS" nirux-core)" || exit 1
