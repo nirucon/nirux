@@ -134,6 +134,7 @@ cp "$TEST/nirux-manual.tar.xz" "$TEST/release-asset"
   > "$WORK/download/nirux/SHA256SUMS"
 # The shell's own download path, stubbed below: a nirux-core given through
 # NIRUX_CORE (the core job's run of this test) would fetch from the network.
+# shellcheck disable=SC2034 # read by the nirux functions sourced above
 NIRUX_CORE=off NIRUX_CORE_BIN=
 # An unsigned fixture release: no SHA256SUMS.minisig, accepted with a warning.
 fetch() { case $1 in *.minisig) return 1 ;; esac; cp "$TEST/release-asset" "$2"; }
