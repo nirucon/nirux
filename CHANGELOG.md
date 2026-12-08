@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- Performance gate (`tools/perf`, manual chapter 17): the suite measured in
+  an x240-class VM (2 slow cores, 4 GiB, Void) against a stored baseline,
+  as an optional release step (`nirurel suite --perf`). It installs the
+  candidate's own release files.
+- nirux-core is installed on new machines again: the downloaded core was not
+  executable, so the shell did all the work everywhere.
+- The keyboard watcher (`nirux-keyboard`) wakes once a minute instead of
+  every 2 s while no VIA keyboard is connected (udev events still wake it at
+  once when one is plugged in).
+
 ## 0.13.2 (2026-12-08)
 
 - Rust core for keyboard, fleet and extras: nirux keyboard (the lighting

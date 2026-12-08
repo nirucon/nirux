@@ -4,9 +4,11 @@
 # metric with tools/perf/baseline.json. Exit 0 passed, 1 regressed, 2 broken.
 #
 #   tools/perf/gate.sh [--runs N] [--update-baseline] [--keep] [--no-compare]
-#                      [--after SCRIPT]
-# --after runs SCRIPT as root in the VM after each measurement (diagnostics;
-# its output is in the work folder, kept).
+#                      [--before SCRIPT] [--after SCRIPT]
+# --before runs SCRIPT as root in the VM after the install, before the
+# measurements (to try a change of an installed program; never for a
+# release); --after runs SCRIPT as root after each measurement (diagnostics).
+# Their output is in the work folder, which is then kept.
 #
 # Run it on othala (KVM, docker); nirurel suite --perf runs it there over SSH.
 # The first run builds the base image (tools/perf/base-image.sh, 20 to 30
@@ -14,7 +16,7 @@
 set -eu
 # shellcheck source=tools/perf/lib.sh
 . "$(CDPATH='' cd -- "$(dirname "$0")" && pwd)/lib.sh"
-RUNS=3 UPDATE=0 KEEP=0 COMPARE=1 AFTER=
+RUNS=3 UPDATE=0 KEEP=0 COMPARE=1 AFTER='' BEFORE=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --runs) RUNS=${2:?--runs needs a number}; shift ;;
@@ -22,7 +24,8 @@ while [ $# -gt 0 ]; do
     --keep) KEEP=1 ;;
     --no-compare) COMPARE=0 ;;
     --after) AFTER=${2:?--after needs a script}; KEEP=1; shift ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    --before) BEFORE=${2:?--before needs a script}; KEEP=1; shift ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -51,10 +54,12 @@ if git -C "$PERF_REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 else
   tar -C "$PERF_REPO" --exclude=./tools/perf/probe/target -cf - . | tar -xf - -C "$S/nirux"
 fi
+sh "$PERF_HERE/candidate.sh" "$S/release" || exit 2
 cp "$PERF_HERE/guest.sh" "$S/guest.sh"
 cp "$PROBE" "$S/nirux-perf"
 cp "$PERF_DIR/pw" "$S/pw"
 [ -z "$AFTER" ] || cp "$AFTER" "$S/after.sh"
+[ -z "$BEFORE" ] || cp "$BEFORE" "$S/before.sh"
 qemu-img create -q -f qcow2 -b "$PERF_BASE" -F qcow2 "$W/disk.qcow2"
 
 perf_say 'installing the checkout in the VM'
@@ -87,6 +92,9 @@ done
 mkdir -p "$PERF_DIR/results"
 cp "$W/result.json" "$PERF_DIR/results/$SUITE-$(date +%Y%m%d-%H%M).json"
 cp "$W/result.json" "$PERF_DIR/last-result.json"
+if [ "$UPDATE" = 1 ] && [ -n "$BEFORE" ]; then
+  echo 'performance gate: no baseline from a run with --before' >&2; exit 2
+fi
 if [ "$UPDATE" = 1 ]; then
   old=; [ -f "$BASELINE" ] && old="--old $BASELINE"
   # shellcheck disable=SC2086

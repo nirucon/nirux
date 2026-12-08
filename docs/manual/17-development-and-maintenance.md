@@ -53,6 +53,13 @@ test user's password through XTEST, follows the session to its first frames,
 lets it settle, measures memory and wakeups, opens the launcher and the panel,
 and writes its result to the shared folder. Then the VM powers off.
 
+The install uses the candidate's own release files: `tools/perf/candidate.sh`
+packs the installer, manifest, nirux-core and the data archives from the
+checkout the way the release workflow does, and the VM is given them in place
+of the published release of the same version (unsigned, so the install runs
+with `NIRUX_SIGNATURES=warn`). The other suite programs come from their
+releases, at the versions the manifest pins.
+
 ### When it runs
 
 The VM needs KVM and docker, so it runs on othala, which is on only while the
@@ -81,6 +88,9 @@ On othala, in the nirux checkout:
     tools/perf/gate.sh --keep              keep the work folder (logs, screenshots)
     tools/perf/gate.sh --after FILE        run the shell script FILE as root in the VM
                                            after each measurement (diagnostics)
+    tools/perf/gate.sh --before FILE       run FILE as root in the VM after the install,
+                                           before measuring: try a changed program
+                                           (never for a release or a baseline)
     tools/perf/base-image.sh --force       build the base image again (20 to 30 min)
 
 or from any host with nirurel:

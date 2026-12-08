@@ -20,9 +20,42 @@ case "$mode" in
       i=$((i + 1)); [ "$i" -gt 90 ] && break; sleep 1
     done
     pw=$(cat "$S/pw")
-    su - niru -c "cd ~/Git/nirux && NIRUX_SUDO_PASSWORD='$pw' ./nirux install --browser none --localsend no" \
+    env=
+    if [ -f "$S/release/.suite" ]; then
+      # The candidate's release files (tools/perf/candidate.sh) stand in for
+      # the published release of its version: a curl first on PATH serves
+      # them and passes every other URL to the real curl. They are not
+      # signed, and the update core would download past curl.
+      # (Not under /run: a tmpfs that may be mounted noexec.)
+      mkdir -p /var/lib/nirux-perf/bin
+      cat > /var/lib/nirux-perf/bin/curl <<'CURL'
+#!/bin/sh
+url= out= prev=
+for a in "$@"; do
+  case "$prev" in -o|--output) out=$a ;; esac
+  case "$a" in https://github.com/nirucon/nirux/releases/download/v*) url=$a ;; esac
+  prev=$a
+done
+if [ -n "$url" ]; then
+  u=${url%%\?*}; f=${u##*/}; v=${u#*/releases/download/v}; v=${v%%/*}
+  if [ "$v" = "$(cat /run/nirux-perf/release/.suite)" ]; then
+    echo "$f" >> /run/nirux-perf/served.log
+    [ -f "/run/nirux-perf/release/$f" ] || exit 22
+    if [ -n "$out" ]; then cp "/run/nirux-perf/release/$f" "$out"; else cat "/run/nirux-perf/release/$f"; fi
+    exit 0
+  fi
+fi
+exec /usr/bin/curl "$@"
+CURL
+      chmod 755 /var/lib/nirux-perf/bin/curl
+      env='PATH=/var/lib/nirux-perf/bin:$PATH NIRUX_SIGNATURES=warn NIRUX_CORE=off NIRUX_MIRROR=none'
+    fi
+    su - niru -c "cd ~/Git/nirux && $env NIRUX_SUDO_PASSWORD='$pw' ./nirux install --browser none --localsend no" \
       < /dev/null > "$S/install.log" 2>&1
     echo $? > "$S/install.rc"
+    # Experiments (tools/perf/gate.sh --before FILE): change the installed
+    # system before it is measured, as root.
+    [ ! -f "$S/before.sh" ] || sh "$S/before.sh" > "$S/before.log" 2>&1
     ;;
   measure)
     rm -f "$S/probe.rc" "$S/result.json"
