@@ -275,6 +275,7 @@ without arguments to print it.
 | `nirushot`, `niruclip` | See [Screenshots and recording](07-screenshots-and-recording.md) |
 | `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
 | `nirudisplay`, `niruwallpaper`, `niruthemeselector` | Graphical; see [Displays](09-displays.md) and [Themes and wallpapers](08-themes-and-wallpapers.md) |
+| `nirusettings` | `[SECTION]`, `--show ID` (the window at one setting, selected), `--list [SECTION] [--json]`, `--get ID`, `--set ID VALUE` (a switch such as `nirux:autoupdate` takes `on` or `off`), `--reset ID`; see [NIRUSETTINGS](12-extras.md#nirusettings-settings) |
 
 ## See also
 

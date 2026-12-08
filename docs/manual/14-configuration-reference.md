@@ -57,13 +57,15 @@ and `theme_dir`). `Super+A` has the same tools: **Undo the last settings change*
 **Settings history**, **Settings that differ from the defaults** and **Reset bar
 configuration**.
 
+NIRUSETTINGS (`nirusettings`, an extra) shows every file below as settings you change with the arrow keys, checks each value the way the program does and writes only the line that changed: `nirusettings --show ID` opens it at one setting (`nirusettings --list` prints the IDs). Its System section covers the NIRUX files of the next table too.
+
 ## Other configuration files
 
-These are not generated from an example file. The chapters describe them.
+These are not generated from an example file. The chapters describe them; NIRUSETTINGS' System section shows the keys of `fleet.toml`, `snapshots.toml`, `sync.toml`, `backup.toml` and `browser.toml`.
 
 | File | Chapter |
 |---|---|
-| `~/.config/nirux/fleet.toml`, `snapshots.toml`, `sync.toml` | [Keeping NIRUX up to date](11-updates.md) |
+| `~/.config/nirux/fleet.toml`, `snapshots.toml`, `sync.toml`, `backup.toml` | [Keeping NIRUX up to date](11-updates.md) |
 | `~/.config/nirux/browser.toml` (`[browser] hardware_video`) | [Keeping NIRUX up to date](11-updates.md#hardware-video-in-helium) |
 | `nirux widevine on\|off` (kept in `~/.local/share/nirux/widevine-policy`) | [Keeping NIRUX up to date](11-updates.md#netflix-and-other-protected-video-in-helium) |
 | `~/.config/nirux/sounds/EVENT.ogg` | [Sound, notifications and studio mode](10-sound-notifications-studio.md) |
