@@ -28,9 +28,6 @@ Earlier releases are described in their release notes and commit messages.
 - The keys view lists Binding modes in NIRUWM's order (NIRULAUNCHER
   0.26.1). Tests across the suite run in a process group of their own
   and leave no processes behind.
-
-## Unreleased (a-keyboard)
-
 - `nirux keyboard` is part of nirux-core now, in Rust, instead of a Python
   program inside the `nirux` script: the same commands, output, JSON,
   configuration and keyboard behaviour, without Python. `nirux keyboard
@@ -40,9 +37,6 @@ Earlier releases are described in their release notes and commit messages.
 - nirux-core 0.2.0, protocol 2 (the `keyboard` command). `nirux keyboard`
   says so when the installed nirux-core is missing or older; `nirux update`
   brings the new one.
-
-## Unreleased (a-fleet)
-
 - `nirux fleet` and the peer cache are now part of nirux-core (Rust,
   protocol 2): the same commands, table, `nirux fleet --json` (byte for
   byte), fleet.toml, fleet-known and fleet-pending. `nirux fleet --json` on
@@ -56,9 +50,6 @@ Earlier releases are described in their release notes and commit messages.
 - `nirux fleet`, `nirux peer-cache` and the fleet-wide part of `nirux sync`
   say clearly when nirux-core is missing or too old instead of failing
   quietly.
-
-## Unreleased (a-extras)
-
 - `nirux extras` runs in nirux-core (protocol 2): the same commands,
   output, exit status and state files, but `nirux extras update` and
   `nirux extras install NAME...` download the archives of all vendor
