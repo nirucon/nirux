@@ -35,7 +35,6 @@ jobs:
       - run: sh tests/picom-backend.sh
       - run: sh tests/studio-tune.sh
       - run: sh tests/studio-defaults.sh
-      - run: sh tests/keyboard.sh
       - run: sh tests/extras-prebuilt.sh
       - run: sh tests/app-generations.sh
       - run: sh tests/nirulink-browser.sh
@@ -66,12 +65,14 @@ jobs:
         run: |
           cargo build --release --locked --target x86_64-unknown-linux-musl
           ls -l target/x86_64-unknown-linux-musl/release/nirux-core
-          test "$(target/x86_64-unknown-linux-musl/release/nirux-core protocol)" = 1
+          test "$(target/x86_64-unknown-linux-musl/release/nirux-core protocol)" = "$(sed -n 's/^NIRUX_CORE_PROTOCOL=//p' ../src/29-nirux-core.sh)"
       - name: Update tests through nirux-core
         run: |
           export NIRUX_CORE=$PWD/core/target/x86_64-unknown-linux-musl/release/nirux-core NIRUX_FETCH_BACKOFF=0
           for t in update-pipeline asset-cache app-generations integration; do sh "tests/$t.sh"; done
           sh tests/auto-rollback.sh "$NIRUX_CORE"
+      - name: nirux keyboard (nirux-core keyboard, fake keyboards)
+        run: sh tests/keyboard.sh "$PWD/core/target/x86_64-unknown-linux-musl/release/nirux-core"
   distros:
     runs-on: ubuntu-latest
     strategy:

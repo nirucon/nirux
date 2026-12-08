@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (a-keyboard)
+
+- `nirux keyboard` is part of nirux-core now, in Rust, instead of a Python
+  program inside the `nirux` script: the same commands, output, JSON,
+  configuration and keyboard behaviour, without Python. `nirux keyboard
+  status` answers in about 12 ms instead of 53 ms, and the session helper
+  (`nirux-keyboard`) uses about 1 MB of memory instead of 19.5 MB. A watcher
+  from the previous version restarts into the new one after the update.
+- nirux-core 0.2.0, protocol 2 (the `keyboard` command). `nirux keyboard`
+  says so when the installed nirux-core is missing or older; `nirux update`
+  brings the new one.
+
 ## 0.13.1 (2026-12-07)
 
 - The suite's key standard in eleven more apps (NIRUKIT 0.6.0): ? or F1

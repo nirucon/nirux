@@ -24,11 +24,15 @@ an update that has to be fast and exact:
 - **session**: the login health check behind automatic rollback (section 5).
 - **status**: generations, store and disk use, session health, as text or
   JSON (`--json`) for NIRUSTORE.
+- **keyboard**: `nirux keyboard`, the QMK/VIA keyboard lighting and its
+  session watcher (section 9).
 
 The shell `nirux` keeps its command line, its messages and the distribution
 glue (packages, PAM, greeters, system files, apps' integration). It calls
-nirux-core when it is installed and speaks protocol 1 (`nirux-core
-protocol`), and otherwise does the same work itself, exactly as before.
+nirux-core when it is installed and speaks the protocol it knows (`nirux-core
+protocol`; 2 since `keyboard`), and otherwise does the same work itself,
+exactly as before. `nirux keyboard` is the exception: it has no shell
+version and says so when the core is missing or too old.
 
 ### Why a crate in the nirux repository
 
@@ -192,6 +196,12 @@ goes on. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
   generation keeps its bytes, and disk use is measured.
 - `tests/system-snapshot.sh`: the btrfs rules with fake `findmnt` and
   `btrfs`.
+- `tests/keyboard.sh [CORE]`: `nirux keyboard` end to end through the shell
+  wrapper and the core, with fake keyboards (a pseudo-terminal per
+  `/dev/hidrawN` and a responder that answers like QMK), fake sysfs, proc,
+  udev, xprop, pactl and dbus-monitor. The parsers (descriptor, TOML, JSON,
+  D-Bus) and the colour and look rules are Rust tests in
+  `core/src/keyboard/`.
 
 ## 8. Measurements (othala, 2026-12-07)
 
@@ -220,3 +230,34 @@ goes on. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
   roadmap's estimate of about 70 MB assumed that most programs stay the same
   between releases; on othala two neighbouring releases differ in most
   programs, so two generations share less.
+
+## 9. nirux keyboard
+
+Until 0.13.1 `nirux keyboard` was a Python program inside the shell script
+(about 2300 lines, run with `python3 -I -`). It is now `nirux-core
+keyboard` (`core/src/keyboard/`): the same subcommands, options, text and
+JSON output, exit codes, state files (`keyboard-saved.json`,
+`keyboard-off`, the watcher's lock and state in the runtime directory) and
+VIA packets. The shell keeps the udev rule and its probe helper, the hook
+that pokes the watcher after an update, and a wrapper that execs the core
+with `NIRUX_KB_SELF` (the script the watcher restarts into after an
+update), `NIRUX_KB_VERSION` and `NIRUX_KB_RULE`. Before the old program
+was removed, both ran the same 78 commands on the same fake keyboards and
+configurations: the output, exit codes, the 1236 packets sent and the
+keyboards' state were identical, and so was the watcher's log over the
+whole end-to-end test.
+
+The only new dependency is `libc` (system call bindings, already in the
+build through `sha2`). Measured on othala:
+
+| | Python | nirux-core |
+|---|---|---|
+| `nirux keyboard status` (shell included) | 53 ms | 12 ms |
+| the program alone | about 43 ms | 0.4 ms |
+| the watcher's memory (RSS) | 19.5 MB | 1.0 MB |
+| `nirux-core` binary | 820 KB (357 KB zst) | 1156 KB (505 KB zst) |
+
+The shell itself takes about 10 ms to read the script; the watcher wakes up
+as before (every two seconds while a keyboard is connected, otherwise on
+events).
+
