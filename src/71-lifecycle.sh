@@ -400,6 +400,8 @@ install_or_update() {
   install_void_udev_replay
   install_void_zzz_lock
   activate
+  # A generation the installer of NIRUX 0.13.2 left without nirux-core gets it.
+  nirux_core_heal || :
   keyboard_after_update
   webapps_apply "$WEBAPPS_EFFECTIVE" "$WEBAPPS_NEXTCLOUD"
   start_selected_dm

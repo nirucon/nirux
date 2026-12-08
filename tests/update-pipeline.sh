@@ -350,4 +350,56 @@ echo "update-pipeline: deltas OK (a $FULL_BYTES byte program updated for $DELTA_
     fail 'the login picture did not come from the wallpaper archive'
 )
 echo 'update-pipeline: login picture OK'
-echo 'PASS: update pipeline (signatures, deltas, fallbacks, login picture)'
+# ── D. A generation without nirux-core (the installer of 0.13.2) ───────────
+# shellcheck disable=SC2034 # the variables are read by the sourced functions
+(
+  # The core under test (NIRUX_CORE) would stand in for the healed one.
+  NIRUX_CORE='' STATE=$TEST/heal-state BIN=$TEST/heal-bin VERSION=9.9.1 NIRUX_CORE_BIN='' ASSET_CACHE=$TEST/heal-state/cache/assets
+  G=$STATE/generations/9.9.1-x
+  mkdir -p "$G/bin" "$BIN"
+  printf 'schema 1\nsuite 9.9.1\n' > "$G/manifest"
+  printf '#!/bin/sh\necho NIRUX 9.9.1\n' > "$G/bin/nirux"; chmod 755 "$G/bin/nirux"
+  ln -s "$G" "$STATE/current"
+  ln -s "$STATE/current/bin/nirux" "$BIN/nirux"
+  H=$FIXTURE/nirux/9.9.1
+  mkdir -p "$H"
+  printf '#!/bin/sh\n[ "$1" = protocol ] && echo %s\n' "$NIRUX_CORE_PROTOCOL" > "$H/nirux-core"
+  chmod 644 "$H/nirux-core"
+  printf 'x\n' > "$H/manifest"
+  sums "$H"
+  # D1. Another key's signature: refused, nothing changes.
+  sign "$H" nirux 9.9.1 other
+  : > "$LOG"
+  ! nirux_core_heal 2>/dev/null || fail 'heal accepted a release signed with another key'
+  [ ! -e "$G/bin/nirux-core" ] && [ ! -e "$BIN/nirux-core" ] || fail 'a refused heal left a core behind'
+  [ "$(fetched nirux-core)" = 0 ] || fail 'heal downloaded the core before the signature was checked'
+  # D2. A signed list, but the file does not match it: refused.
+  sign "$H" nirux 9.9.1
+  cp "$H/nirux-core" "$TEST/heal-good"; printf '# changed\n' >> "$H/nirux-core"
+  ! nirux_core_heal 2>/dev/null || fail 'heal accepted a core that does not match the signed list'
+  [ ! -e "$G/bin/nirux-core" ] || fail 'a core with a wrong checksum was installed'
+  cp "$TEST/heal-good" "$H/nirux-core"
+  # D3. Valid: installed executable in the active generation, with its front link.
+  : > "$LOG"
+  nirux_core_heal 2> "$TEST/heal-err" || fail "heal failed: $(cat "$TEST/heal-err")"
+  [ -x "$G/bin/nirux-core" ] && [ "$(stat -c %a "$G/bin/nirux-core")" = 755 ] || fail 'the healed core is not mode 755'
+  [ "$(readlink "$BIN/nirux-core")" = "$STATE/current/bin/nirux-core" ] || fail 'the healed core has no front link'
+  [ "$(fetched SHA256SUMS.minisig)" = 1 ] || fail 'heal did not check the signature'
+  nirux_core_find && [ "$NIRUX_CORE_BIN" = "$STATE/current/bin/nirux-core" ] || fail 'the healed core is not found'
+  # D4. Present: nothing is asked.
+  : > "$LOG"
+  nirux_core_heal 2>/dev/null || fail 'heal failed with the core in place'
+  [ ! -s "$LOG" ] || fail 'heal downloaded with the core in place'
+  # D5. Another release than this script's: left alone.
+  rm -f "$G/bin/nirux-core"; NIRUX_CORE_BIN=
+  ( VERSION=9.9.2; ! nirux_core_heal 2>/dev/null ) || fail 'heal changed a generation of another release'
+  [ ! -s "$LOG" ] || fail 'heal downloaded for a generation of another release'
+  # D6. NIRUX_CORE=off and NIRUX_CORE_HEAL=0 turn it off.
+  ( NIRUX_CORE=off; ! nirux_core_heal 2>/dev/null ) || fail 'NIRUX_CORE=off still heals'
+  ( NIRUX_CORE_HEAL=0; ! nirux_core_heal 2>/dev/null ) || fail 'NIRUX_CORE_HEAL=0 still heals'
+  # D7. A command that needs the core heals first.
+  ( nirux_core_need 'nirux test' 2> "$TEST/heal-err" ) || fail "nirux_core_need did not heal: $(cat "$TEST/heal-err")"
+  [ -x "$G/bin/nirux-core" ] || fail 'nirux_core_need left the core missing'
+) || exit 1
+echo 'update-pipeline: missing nirux-core healed from the signed release OK'
+echo 'PASS: update pipeline (signatures, deltas, fallbacks, login picture, core heal)'

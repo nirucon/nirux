@@ -305,6 +305,8 @@ apply_target_release() {
   [ ! -f "$WORK/download/nirux/CHANGELOG.md" ] ||
     install -m 444 "$WORK/download/nirux/CHANGELOG.md" "$WORK/generation/CHANGELOG.md" || :
   activate
+  # A generation the installer of NIRUX 0.13.2 left without nirux-core gets it.
+  nirux_core_heal || :
   keyboard_after_update
   [ "$operation" != update ] || whats_new_record "$wn_previous" "$VERSION"
   [ "${NIRULINK_BROWSER_WROTE:-0}" != 1 ] || whats_new_add "$NIRULINK_BROWSER_NOTE"

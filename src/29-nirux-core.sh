@@ -29,7 +29,73 @@ nirux_core_find() {
 nirux_core_need() {
   nirux_core_find && return 0
   [ "${NIRUX_CORE:-}" != off ] || die "$1 needs nirux-core, and NIRUX_CORE=off turns it off"
+  nirux_core_heal && nirux_core_find && return 0
   die "$1 needs nirux-core (protocol $NIRUX_CORE_PROTOCOL), which is missing or too old here; run: nirux update"
+}
+# ── A generation without its core ──────────────────────────────────────────
+# The installer of NIRUX 0.13.2 never made the downloaded nirux-core
+# executable, so no generation of it got its core, while keyboard, fleet and
+# extras had already moved into it. When the active generation belongs to the
+# release of this script and has no working core, the release's own
+# nirux-core is fetched and checked exactly as an update checks it (the
+# signed SHA256SUMS, then the file's checksum), then added to the generation.
+# A check that fails changes nothing. NIRUX_CORE_HEAL=0 turns this off.
+nirux_core_heal() {
+  [ "${NIRUX_CORE:-}" != off ] && [ "${NIRUX_CORE_HEAL:-1}" != 0 ] || return 1
+  [ "$(id -u)" != 0 ] || return 1
+  ch_gen=$(readlink -f "$STATE/current" 2>/dev/null) || return 1
+  [ -d "$ch_gen/bin" ] && [ -w "$ch_gen/bin" ] && [ -f "$ch_gen/manifest" ] || return 1
+  [ "$(awk '$1 == "suite" {print $2}' "$ch_gen/manifest")" = "$VERSION" ] || return 1
+  ch_core=$ch_gen/bin/nirux-core
+  if [ -f "$ch_core" ] && [ -x "$ch_core" ] &&
+     [ "$("$ch_core" protocol 2>/dev/null || :)" = "$NIRUX_CORE_PROTOCOL" ]; then
+    return 0
+  fi
+  ch_work=$(mktemp -d "$STATE/.core-heal.XXXXXX" 2>/dev/null) || return 1
+  say "nirux: NIRUX $VERSION is missing its nirux-core here; fetching the signed one of the release..." >&2
+  ch_rc=0
+  # A subshell: a failed check ends only this attempt (die), and never removes
+  # a sudo password file of the caller. Few download attempts: this may run
+  # at login, offline.
+  (
+    SUDO_SECRET_BORROWED=1
+    NIRUX_FETCH_ATTEMPTS=${NIRUX_CORE_HEAL_ATTEMPTS:-2}
+    NIRUX_MIRROR_ATTEMPTS=1
+    nirux_core_heal_fetch "$ch_work"
+  ) || ch_rc=$?
+  if [ "$ch_rc" = 0 ]; then
+    chmod 755 "$ch_work/nirux-core" 2>/dev/null || :
+    if [ "$("$ch_work/nirux-core" protocol 2>/dev/null || :)" = "$NIRUX_CORE_PROTOCOL" ] &&
+       install -m 755 "$ch_work/nirux-core" "$ch_gen/bin/.nirux-core.$$" &&
+       mv -f "$ch_gen/bin/.nirux-core.$$" "$ch_core"; then
+      # The front link every program of a generation has.
+      [ -e "$BIN/nirux-core" ] || [ -L "$BIN/nirux-core" ] ||
+        ln -s "$STATE/current/bin/nirux-core" "$BIN/nirux-core" 2>/dev/null || :
+    else
+      ch_rc=1
+    fi
+  fi
+  rm -rf "$ch_work"
+  rm -f "$ch_gen/bin/.nirux-core.$$"
+  NIRUX_CORE_BIN=
+  if [ "$ch_rc" = 0 ]; then
+    say "nirux: nirux-core of NIRUX $VERSION installed (signature and checksum checked)." >&2
+    return 0
+  fi
+  say 'nirux: could not install nirux-core now; the next nirux command that needs it tries again.' >&2
+  return 1
+}
+nirux_core_heal_fetch() { # DIR
+  chf_base=https://github.com/nirucon/nirux/releases/download/v$VERSION
+  fetch "$chf_base/SHA256SUMS" "$1/SHA256SUMS" || exit 1
+  awk '$2 == "nirux-core" {found = 1} END {exit !found}' "$1/SHA256SUMS" ||
+    die "NIRUX $VERSION has no nirux-core in its release"
+  release_signature "$1" "$chf_base" nirux "$VERSION"
+  if ! asset_cache_take "$1" nirux-core; then
+    release_fetch "$1" "$chf_base" nirux-core "$1/nirux-core" \
+      "$(sums_lookup "$1/SHA256SUMS" nirux-core)" || exit 1
+  fi
+  verify "$1" nirux-core
 }
 # Hand the rest of the command to nirux-core: it takes over this process
 # (a signal reaches it directly) unless a sudo password file is still to be

@@ -53,6 +53,15 @@ configuration, the session). Without `nirux-core`, or with `NIRUX_CORE=off`,
 `nirux` does everything itself as before, so the first update from an older
 NIRUX works the usual way and brings the core along.
 
+**A missing core.** The installer of NIRUX 0.13.2 left `nirux-core` out of the
+generation (the download was not made executable), so `nirux keyboard`,
+`nirux fleet` and `nirux extras` stopped with "needs nirux-core". From 0.13.3
+on, the update installs it, and whenever the active generation has no working
+core, the first command that needs it fetches the core of that same release,
+checks it exactly as an update does (the signed `SHA256SUMS`, then the file's
+checksum) and adds it to the generation; a check that fails changes nothing.
+`NIRUX_CORE_HEAL=0` turns this off.
+
 **The content store.** With the core, every program file is kept once in
 `~/.local/share/nirux/store/`, named by its SHA-256, and each generation
 links to it. A program that did not change between two generations takes no
@@ -885,6 +894,7 @@ fails there after its retries, NIRUX tries the public backup mirror on GitLab.co
 | `NIRUX_SIGNATURES=warn` | Accept an unsigned release with a warning (an invalid signature is still refused) |
 | `NIRUX_DELTAS=0` | Always download whole programs, never deltas or compressed copies |
 | `NIRUX_CORE=off` | Do every update step in `nirux` itself, without `nirux-core` (`NIRUX_CORE=PATH` uses another core) |
+| `NIRUX_CORE_HEAL=0` | Never fetch a missing `nirux-core` for the active generation |
 | `NIRUX_JOBS=N` | Downloads at a time in the core (4) |
 | `NIRUX_PROGRESS=FILE` | The core appends its progress to FILE as JSON lines (one event per line), for programs such as NIRUSTORE |
 | `NIRUX_AUTO_ROLLBACK=0` | No automatic rollback after two failed logins |

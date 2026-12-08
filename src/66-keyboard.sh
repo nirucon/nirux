@@ -80,7 +80,30 @@ keyboard_after_update() {
   [ -z "$ROOT" ] || return 0
   [ "$(id -u)" != 0 ] || return 0
   [ -x "$BIN/nirux" ] || return 0
-  "$BIN/nirux" keyboard hook </dev/null >/dev/null 2>&1 || :
+  if [ -n "${DISPLAY:-}" ]; then
+    "$BIN/nirux" keyboard hook </dev/null >/dev/null 2>&1 || :
+    return 0
+  fi
+  # Over SSH (a rollout) there is no DISPLAY. A running watcher is told
+  # through its lock; when none runs (NIRUX 0.13.2 could not start one), it
+  # starts on the display of this user's running NIRUWM.
+  kau_display='' kau_xauth='' kau_bus=''
+  for kau_pid in $(pgrep -u "$(id -u)" -x niruwm 2>/dev/null); do
+    kau_env=$(tr '\0' '\n' < "/proc/$kau_pid/environ" 2>/dev/null) || continue
+    kau_display=$(say "$kau_env" | sed -n 's/^DISPLAY=//p' | head -n 1)
+    [ -n "$kau_display" ] || continue
+    kau_xauth=$(say "$kau_env" | sed -n 's/^XAUTHORITY=//p' | head -n 1)
+    kau_bus=$(say "$kau_env" | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p' | head -n 1)
+    break
+  done
+  if [ -z "$kau_display" ]; then
+    "$BIN/nirux" keyboard hook </dev/null >/dev/null 2>&1 || :
+    return 0
+  fi
+  set -- DISPLAY="$kau_display"
+  [ -z "$kau_xauth" ] || set -- "$@" XAUTHORITY="$kau_xauth"
+  [ -z "$kau_bus" ] || set -- "$@" DBUS_SESSION_BUS_ADDRESS="$kau_bus"
+  env "$@" "$BIN/nirux" keyboard hook </dev/null >/dev/null 2>&1 || :
 }
 
 # The nirux-core that runs `nirux keyboard`: NIRUX_CORE (a path, for tests),
@@ -97,6 +120,11 @@ keyboard_core() { # SELF
     fi
     [ -n "$kc_found" ] || kc_found="$kc_candidate (protocol ${kc_protocol:-unknown})"
   done
+  # A generation of NIRUX 0.13.2 has no core: fetch the release's own.
+  if nirux_core_heal >&2; then
+    say "$STATE/current/bin/nirux-core"
+    return 0
+  fi
   if [ -n "$kc_found" ]; then
     die "nirux keyboard needs nirux-core protocol $NIRUX_CORE_PROTOCOL, but $kc_found does not speak it; run nirux update"
   fi
