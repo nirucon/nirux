@@ -159,14 +159,7 @@ impl Session {
             let notice = self.dir.join("notice");
             if let Ok(text) = fs::read_to_string(&notice) {
                 let _ = Command::new("notify-send")
-                    .args([
-                        "-a",
-                        "NIRUX",
-                        "-t",
-                        "0",
-                        "NIRUX went back to the previous version",
-                        text.trim(),
-                    ])
+                    .args(rollback_notice_args(text.trim()))
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -254,6 +247,32 @@ impl Session {
         self.log(&format!("rolled back to {now}"));
         Ok(now)
     }
+}
+
+/// The notification after an automatic rollback: an automatic change like
+/// frugal mode (category `x-nirux.auto`), but it stays until it is closed
+/// and is never switched off by `[notices] auto_changes`. Its action opens
+/// the manual's section on updates and rollback.
+pub fn rollback_notice_args(text: &str) -> Vec<String> {
+    [
+        "-a",
+        "NIRUX",
+        "-c",
+        "x-nirux.auto",
+        "-t",
+        "0",
+        "-h",
+        "string:x-nirux-open:nirux manual rollback",
+        "-h",
+        "string:x-nirux-open-label:What happened…",
+        "NIRUX went back to the previous version",
+    ]
+    .iter()
+    .map(|a| a.to_string())
+    .chain(std::iter::once(format!(
+        "{text}\nTo turn the automatic rollback off, set NIRUX_AUTO_ROLLBACK=0 in the session's environment."
+    )))
+    .collect()
 }
 
 fn file_name(p: &Path) -> String {
@@ -367,5 +386,15 @@ mod tests {
         s.begin(2).unwrap();
         assert_eq!(s.health().pending, 3);
         let _ = fs::remove_dir_all(&st);
+    }
+
+    #[test]
+    fn the_rollback_notice_names_the_manual_and_how_to_turn_it_off() {
+        let args = rollback_notice_args("NIRUX 1.0.0 is back.");
+        assert!(args.windows(2).any(|w| w == ["-c", "x-nirux.auto"]));
+        assert!(args.contains(&"string:x-nirux-open:nirux manual rollback".to_string()));
+        let body = args.last().unwrap();
+        assert!(body.starts_with("NIRUX 1.0.0 is back.\n"));
+        assert!(body.contains("NIRUX_AUTO_ROLLBACK=0"));
     }
 }
