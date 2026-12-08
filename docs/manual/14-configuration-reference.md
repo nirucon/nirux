@@ -161,6 +161,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[brightness]` | `step` | `5` |  |
 | `[battery]` | `charge_limit` | `80` | Stop charging at this percentage, which is kinder to the battery when the laptop is mostly plugged in. |
 | `[battery]` | `frugal` | `true` (commented example) | Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the compositor stops; all of it returns on AC. |
+| `[notices]` | `auto_changes` | `true` (commented example) |  |
 | `[monitors]` | `workspaces` | `10` |  |
 | `[monitors]` | `master_ratios` | `[0.55, 0.65, 0.45]` (commented example) | Per-workspace tiling state written by NIRUWM after Super+H/L or Super+I/D: |
 | `[monitors]` | `nmasters` | `[1, 2, 1]` (commented example) |  |
@@ -476,6 +477,14 @@ charge_limit = 80
 # stay still too only with their own battery_saver = true. `niructl frugal`
 # shows the state. On by default on a laptop.
 # frugal = true
+
+# ── Notices ─────────────────────────────────────────────────────────────────
+# When NIRUX changes something by itself (frugal mode, the power profile, the
+# night light's evening and morning) it says so in a notification with a
+# Settings… button. false changes quietly. (A comment: older NIRUWM versions
+# reject new keys.)
+# [notices]
+# auto_changes = true
 
 # ── Monitors ────────────────────────────────────────────────────────────────
 # Automatic by default: every connected screen gets its own ten workspaces,

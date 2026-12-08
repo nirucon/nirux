@@ -28,7 +28,7 @@ The mouse works the same way in every module:
 | `battery` | The power profile selector |
 | `network` | Choose a Wi-Fi network |
 | `updates` | Check now; upgrade the system in a terminal; update NIRUX in a terminal |
-| `notifications` | Clear all; Do Not Disturb on or off |
+| `notifications` | The notification centre; clear all; Do Not Disturb on or off |
 | `pulse` | A system monitor (`btop`, `htop` or `top`) in a terminal |
 
 Volume steps from the wheel stop at 100 % and unmute on the way up, and quick wheel turns are added up rather than lost.
@@ -69,8 +69,8 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `tasks` | Running or waiting NIRU/OpenCode tasks (`niructl task list`) | Recent states; footer opens NIRU Actions | |
 | `agent` | OpenCode entry | Opens a one-line prompt (`nirulauncher --agent`) | |
 | `nirusec` | NIRUSEC state mark (an extra) | Opens `nirusec` | |
-| `dnd` | Bell or slashed bell | Toggles Do Not Disturb | Right: Quick Settings |
-| `notifications` | NIRUNOTIFY history count | Recent notifications | |
+| `dnd` | Bell or slashed bell | Toggles Do Not Disturb | Middle: the notification centre; right: Quick Settings |
+| `notifications` | NIRUNOTIFY history count | Recent notifications | Right: the notification centre |
 | `scratchpad` | A terminal mark while a scratchpad exists, with a count for several; accent while one is shown; `!` when one asks for attention | Panel with one row per scratchpad; click a row to show or hide it | Right: the default scratchpad |
 | `dictation` | NIRUDICTATE: red `●` recording, `…` transcribing, `AI` in agent mode; nothing when idle or not installed | | Right: stop and insert. Middle: NIRUDICTATE settings |
 | `privacy` | A red `●` while an app uses the microphone, a camera or NIRUCLIP screen recording; nothing otherwise. The panel names the apps (`microphone: NIRUDICTATE`, `camera: cheese`) | Status | |

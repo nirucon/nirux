@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- The notification centre (NIRUNOTIFY `--center`; the bar, NIRUPANEL and
+  `niructl notifications` open it): the session's notifications grouped by
+  app, with Open, Dismiss, Clear all and Do Not Disturb.
+- NIRUX says on screen when it changes something by itself: frugal mode,
+  the automatic power profile, the night light's evening and morning
+  (NIRUWM), and the automatic rollback (nirux-core), each with a
+  **Settings…** or **What happened…** button. `[notices] auto_changes =
+  false` in `~/.config/niruwm/config.toml` keeps the first three quiet.
+- Manual: chapters 4, 10, 11, 14 and 16.
+
 ## 0.13.2 (2026-12-08)
 
 - Rust core for keyboard, fleet and extras: nirux keyboard (the lighting

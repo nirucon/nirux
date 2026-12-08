@@ -276,18 +276,74 @@ The full reference, including how the sounds are generated, is [docs/SOUNDS.md](
 NIRUNOTIFY is the notification service. It shows themed popups in the top-right corner of the focused screen (the one NIRUWM has focus on, where you are working), never takes keyboard focus, and keeps a history in memory (the last 100). Popups are suppressed while the screen is locked. Any program can send one with `notify-send`.
 
 - Click a popup to run its default action, or to close it when it has none.
-- The bar's `notifications` module shows the history count; click it for recent notifications.
+- The bar's `notifications` module shows the history count; click it for recent notifications, right-click it for the notification centre.
 - With several screens, each popup and the OSD go to the focused screen at the moment they appear, below that screen's bar. Visible popups move along when the next one arrives on another screen. Plugging in or removing a screen, or docking, moves them at once.
 - `monitor` in `~/.config/nirunotify/config.toml` changes the choice: empty or `"focused"` (default), `"pointer"` (the screen under the pointer), `"primary"`, or an output name such as `"HDMI-1"` to keep them on one screen.
 
 ```sh
 notify-send "Hello" "Body"
 nirunotify --history          # recent notifications
+nirunotify --center           # open or close the notification centre
+nirunotify --open ID          # what a notification is about, as the centre's Open
+nirunotify --forget ID        # drop one notification from the history
 nirunotify --count            # how many are visible
 nirunotify --dismiss ID       # close one popup
 nirunotify --clear            # clear the history
 nirunotify --check-config
 ```
+
+### The notification centre
+
+The notification centre lists what NIRUNOTIFY showed since you logged in,
+newest first and grouped by app, with the time of each. Open it with:
+
+- a right click on the bar's `notifications` module, a middle click on the
+  `dnd` bell, or **Notification centre…** in the notifications panel;
+- the notifications card or a notification found by the search in
+  NIRUPANEL (`Super+Space`);
+- `nirunotify --center` or `niructl notifications`. The same command closes
+  it again.
+
+| Keys | Action |
+|---|---|
+| `Up`, `Down`, `Home`, `End`, `PageUp`, `PageDown` | Move |
+| `Enter` | Open what the notification is about: its default action while the app still listens, or for a NIRUX notice its setting |
+| `Delete` | Dismiss it (it leaves the history) |
+| `Ctrl+L` | Clear all |
+| `D` | Do Not Disturb on or off |
+| `Esc`, `Ctrl+Q`, `Ctrl+W` | Close |
+
+A click selects a notification and a second click opens it; a right click
+dismisses it. **Do not disturb** and **Clear all** are buttons at the top.
+The centre is a window of its own that exists only while it is open; it
+updates by itself when a notification comes, without polling. The history
+stays in memory and ends with the session.
+
+### When NIRUX changes something by itself
+
+When NIRUX changes something without being asked, it says so once in a
+notification, with where to change it and a **Settings…** button that opens
+that setting in NIRU Settings:
+
+| Change | Notification | Setting |
+|---|---|---|
+| Frugal mode on or off with the charger | *Frugal mode on: on battery* and what it switched off | Window manager, Battery and power (`[battery] frugal`) |
+| The power profile follows the charger | *Power profile power-saver: on battery* | Window manager, Battery and power (`[battery] auto_profile`) |
+| The night light's evening and morning (fixed and gradual modes) | *Night light: evening*, *Night light off for the day* | Window manager, Night light (`[nightlight] mode`); `Super+N` switches it for now |
+| An automatic rollback after two failed logins | *NIRUX went back to the previous version*, with **What happened…** | See [Automatic rollback](11-updates.md#automatic-rollback) |
+
+What one plug or unplug changes is one notification. While the screen is
+locked it waits in the "While you were away" card. To change quietly
+instead (the session log still says it), in `~/.config/niruwm/config.toml`:
+
+```toml
+[notices]
+auto_changes = false
+```
+
+This does not silence the rollback notice: that one stays until you close it.
+Other programs cannot borrow the **Settings…** button for anything else:
+NIRUNOTIFY only opens NIRU Settings, the launcher and the manual that way.
 
 ### While you were away
 
@@ -308,7 +364,7 @@ niructl dnd off
 niructl dnd status
 ```
 
-`niructl dnd` uses NIRUNOTIFY (`nirunotify --dnd on|off|toggle|status`) and falls back to Dunst when NIRUNOTIFY is not running. While DND is on, popups and notification sounds stop; critical notifications get through only if `critical_ignore_dnd = true`. The bar's `dnd` module (a bell) toggles DND on left click.
+`niructl dnd` uses NIRUNOTIFY (`nirunotify --dnd on|off|toggle|status`) and falls back to Dunst when NIRUNOTIFY is not running. While DND is on, popups and notification sounds stop; critical notifications get through only if `critical_ignore_dnd = true`. The bar's `dnd` module (a bell) toggles DND on left click and opens the notification centre on middle click.
 
 ### Configure notifications
 
@@ -552,6 +608,8 @@ profile yourself (`niructl powerprofile set`, the bar or the launcher) holds unt
 plug or unplug. Studio mode wins while it is on (on battery it leaves the profile alone
 unless `[studio] power_profile_battery` names one), and when it ends the profile for the
 current power source comes back. Desktops (no battery of their own) are left alone.
+Each change by itself is said in a notification (see
+[When NIRUX changes something by itself](#when-nirux-changes-something-by-itself)).
 
 ```toml
 [battery]
@@ -578,7 +636,7 @@ frugal = true            # false: keep everything as it is on battery
 niructl frugal           # on or off, and why
 ```
 
-Desktops (no battery of their own) never use it. An older bar, screensaver or lock screen simply keeps moving.
+Desktops (no battery of their own) never use it. An older bar, screensaver or lock screen simply keeps moving. Frugal mode says in a notification when it turns on or off (see [When NIRUX changes something by itself](#when-nirux-changes-something-by-itself)).
 
 ## Battery charge limit
 

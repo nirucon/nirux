@@ -315,7 +315,8 @@ ends normally) counts as healthy. After **two logins in a row** on a new
 generation that never got that far, the third login switches to the previous
 generation, restores the configuration snapshot that the update took before it
 changed anything (after a safety snapshot of what is there now), and starts
-the old programs. A notice at that login says what happened, and
+the old programs. A notice at that login says what happened (it stays
+until you close it; **What happened…** opens this section), and
 `~/.local/share/nirux/session/log` keeps the details.
 
 It never goes back without that snapshot: programs from before an update must
