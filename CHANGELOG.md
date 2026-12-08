@@ -2,6 +2,33 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.13.2 (2026-12-08)
+
+- Rust core for keyboard, fleet and extras: nirux keyboard (the lighting
+  and its watcher), nirux fleet, the peer cache and nirux extras now run
+  in nirux-core (protocol 2) instead of embedded Python and awk, with
+  the same commands, output, JSON and files. nirux keyboard status takes
+  about 12 ms instead of 53 ms and the keyboard helper about 1 MB
+  instead of 19.5 MB; nirux fleet --json about 85 ms instead of 280 ms;
+  vendor extras download in parallel through the content store. These
+  commands no longer need Python.
+- Fix: the suite's own apps (NIRUSETTINGS, NIRUNOTE, NIRUSYS, NIRUSTORE,
+  NIRUTODAY, NIRUGAME, NIRUFLOW, NIRUSEC and the others linked from
+  NIRUX generations) are listed in the launcher again (NIRULAUNCHER
+  0.26.1).
+- Battery saver is now opt-in for the screensaver and the lock screen:
+  on battery they keep their full look; battery_saver = true in
+  screensaver.toml or lock.toml (or NIRU Settings > Screensaver and Lock
+  screen) brings back the still scenes (NIRUSCREENSAVER 0.22.1, NIRULOCK
+  0.39.1, NIRUSETTINGS 0.5.2).
+- Shared IPC and uevent: NIRUWM 0.41.1, NIRUBAR 0.38.1 and NIRUNOTIFY
+  0.12.1 take the kernel uevent socket and the shared root property
+  names from nirux-ipc 0.3.0 instead of copied code; no change in
+  behaviour.
+- The keys view lists Binding modes in NIRUWM's order (NIRULAUNCHER
+  0.26.1). Tests across the suite run in a process group of their own
+  and leave no processes behind.
+
 ## Unreleased (a-keyboard)
 
 - `nirux keyboard` is part of nirux-core now, in Rust, instead of a Python
