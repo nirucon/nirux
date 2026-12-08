@@ -8,6 +8,8 @@ set -eu
 # The fixture releases are not signed; tests/update-pipeline.sh covers
 # signatures (required by default).
 export NIRUX_SIGNATURES=warn
+# This tests the shell's fetch(); nirux-core has its own downloader and tests.
+export NIRUX_CORE=off
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT HUP INT TERM

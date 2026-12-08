@@ -567,7 +567,7 @@ niructl powerprofile status   # also shows auto=, auto_target= and hold=
 
 ### Frugal mode on battery
 
-On battery a laptop goes easy on itself (NIRUWM 0.40.0 and later): the bar's media title stops scrolling, the screensaver shows the still dark scene, the lock screen a still scene, and the compositor (picom) stops, so no shadows or transparency. When the charger comes back, everything returns. Studio mode wins: while it is on, the compositor is left to it.
+On battery a laptop goes easy on itself (NIRUWM 0.40.0 and later): the bar's media title stops scrolling and the compositor (picom) stops, so no shadows or transparency. The screensaver and the lock screen keep their full look on battery; to save more, switch on their battery saver (`battery_saver = true` in `~/.config/niruui/screensaver.toml` or `lock.toml`, or NIRU Settings > Screensaver and Lock screen): the screensaver then shows the still dark scene (NIRUSCREENSAVER 0.22.1) and the lock screen a still scene (NIRULOCK 0.39.1). When the charger comes back, everything returns. Studio mode wins: while it is on, the compositor is left to it.
 
 ```toml
 [battery]

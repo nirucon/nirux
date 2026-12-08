@@ -246,9 +246,10 @@ step = 5
 # `niructl battery status` tells. `niructl battery full` charges to 100 % once,
 # until the next login.
 charge_limit = 80
-# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling, the
-# screensaver and lock screen stay still, and the compositor stops; all of it
-# returns on AC. `niructl frugal` shows the state. On by default on a laptop.
+# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the
+# compositor stops; all of it returns on AC. The screensaver and lock screen
+# stay still too only with their own battery_saver = true. `niructl frugal`
+# shows the state. On by default on a laptop.
 # frugal = true
 
 # ── Monitors ────────────────────────────────────────────────────────────────

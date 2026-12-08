@@ -158,7 +158,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[brightness]` | `device` | `""` | Empty uses brightnessctl's default device; step is the up/down percentage. |
 | `[brightness]` | `step` | `5` |  |
 | `[battery]` | `charge_limit` | `80` | Stop charging at this percentage, which is kinder to the battery when the laptop is mostly plugged in. |
-| `[battery]` | `frugal` | `true` (commented example) | Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling, the screensaver and lock screen stay still, and the compositor sto... |
+| `[battery]` | `frugal` | `true` (commented example) | Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the compositor stops; all of it returns on AC. |
 | `[monitors]` | `workspaces` | `10` |  |
 | `[monitors]` | `master_ratios` | `[0.55, 0.65, 0.45]` (commented example) | Per-workspace tiling state written by NIRUWM after Super+H/L or Super+I/D: |
 | `[monitors]` | `nmasters` | `[1, 2, 1]` (commented example) |  |
@@ -469,9 +469,10 @@ step = 5
 # `niructl battery status` tells. `niructl battery full` charges to 100 % once,
 # until the next login.
 charge_limit = 80
-# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling, the
-# screensaver and lock screen stay still, and the compositor stops; all of it
-# returns on AC. `niructl frugal` shows the state. On by default on a laptop.
+# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the
+# compositor stops; all of it returns on AC. The screensaver and lock screen
+# stay still too only with their own battery_saver = true. `niructl frugal`
+# shows the state. On by default on a laptop.
 # frugal = true
 
 # ── Monitors ────────────────────────────────────────────────────────────────
