@@ -330,7 +330,7 @@ Wi-Fi works through NetworkManager or standalone `wpa_supplicant`; iwd and ConnM
 
 ### Keybinding cheat sheet
 
-`Super+/` or `Super+F1` lists every key in effect: NIRUWM's defaults, your own `[[keys]]` (with their `description`) and keys other programs register. It is grouped.
+`Super+/` or `Super+F1` lists every key in effect: NIRUWM's defaults, your own `[[keys]]` (with their `description`) and keys other programs register. It is grouped in NIRUWM's order: **Binding modes** (the key that enters a mode, such as `Super+Alt+R` for resize, and each mode's own keys, shown as `Resize mode: H`) come right after Floating windows, before the apps' own groups (NIRULAUNCHER 0.26.1). A mode's own keys are shown, not run: they only work inside the mode.
 
 | Keys | Action |
 |---|---|
