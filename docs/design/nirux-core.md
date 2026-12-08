@@ -24,11 +24,17 @@ an update that has to be fast and exact:
 - **session**: the login health check behind automatic rollback (section 5).
 - **status**: generations, store and disk use, session health, as text or
   JSON (`--json`) for NIRUSTORE.
+- **extras**: the logic of `nirux extras` (section 9): manifest rows,
+  selection, installed versions, the pinned archives of vendor extras
+  (fetched in parallel through the store), their installers and
+  uninstallers, and the extras that left the suite.
 
 The shell `nirux` keeps its command line, its messages and the distribution
 glue (packages, PAM, greeters, system files, apps' integration). It calls
-nirux-core when it is installed and speaks protocol 1 (`nirux-core
-protocol`), and otherwise does the same work itself, exactly as before.
+nirux-core when it is installed and speaks the protocol the script knows
+(`nirux-core protocol`, 2 since `extras`), and otherwise does the same work
+itself, exactly as before. `nirux extras` is the exception: it has no shell
+path any more and says so when no usable core is installed.
 
 ### Why a crate in the nirux repository
 
@@ -220,3 +226,66 @@ goes on. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
   roadmap's estimate of about 70 MB assumed that most programs stay the same
   between releases; on othala two neighbouring releases differ in most
   programs, so two generations share less.
+
+## 9. nirux extras
+
+`nirux-core extras [--state DIR] [--manifest FILE] [--selected FILE]
+[--sudo-path DIRS] COMMAND` holds what `src/32-extras.sh` did in awk and
+shell: the rows of the manifest (`table`, `row`, `class`, `classify`), the
+selection file (`select`, `unselect`, sorted like `LC_ALL=C sort -u`), the
+installed version (the active generation's `apps/NAME` for an app, else the
+last field of the first line of `NAME --version`), `list`, `pending`, and
+the vendor work: `install`, `update`, `uninstall [--purge]` and `retire`.
+Output, messages and exit status are the shell's (a failure prints
+`nirux: MESSAGE` and exits 1, like `die`); the state files are the same.
+
+**Boundary.** The shell keeps what needs the shell or the distribution:
+
+- the sudo shim for vendor installers (`extras_sudo_shim`): it needs the
+  password NIRUX may hold in a shell variable, so the shell makes one shim
+  directory per command and passes its PATH prefix as `--sudo-path`;
+- apps in program generations: selecting the apps an app needs
+  (`app_spec_builtin`) and `apps_rebuild`; `uninstall --apps-only`
+  validates the arguments, unselects the apps and names them, the shell
+  rebuilds the generation, then `uninstall` runs the vendor uninstallers
+  (and an app's own uninstaller with `--purge`);
+- the safety snapshot before an update that installs (`pending` tells),
+  `studio_tune` and `studio_defaults` after it;
+- `extras_selected`, a one-line read of the selection file that the REAPER
+  steps of `nirux update` also use.
+
+The installers run as before: `bash ./install.sh` in the unpacked tree,
+with the shim and `~/.local/bin` first on PATH and `NIRUX_ASSUME_YES=1`
+when standard input is not a terminal. Work directories are
+`$TMPDIR/nirux-extra.XXXXXX` (0700) and are removed on every path.
+
+**Downloads.** A vendor extra comes from GitHub's source archive of its tag
+or, on x86_64 with glibc and a `bundle=` pin, from its prebuilt bundle
+(the glibc floor in its `MANIFEST`, `NIRUX_EXTRAS_FROM_SOURCE=1`,
+`NIRUX_EXTRAS_ARCH`; every fallback to the source as before). Both are
+checked against the SHA-256 the signed manifest pins, so no signature is
+fetched for them under any `NIRUX_SIGNATURES` policy: GitHub makes the
+source archives, which therefore carry none (nirusid and reaper-suite are
+built from source, nirudictate and niruprodrive install from their source,
+the nirux-audio bundle is pinned the same way). The archive goes through
+the content store: a partial download resumes, a verified archive is
+unpacked straight from its blob, and one the store still has (until the
+next `gc`) costs one checksum instead of a download.
+
+`install` and `update` first fetch every archive they will need (the
+first choice of each: bundle or source) on `NIRUX_JOBS` workers, then run
+the installers one after the other, in the order and with the messages of
+the shell (the "Downloading" line is printed where the shell printed it).
+A failed or mismatching download is reported when its extra's turn comes,
+so the extras before it are installed exactly as they were. A fallback to
+the source after a failing bundle is fetched at that point.
+
+**Tests.** Rust unit tests in `core/src/extras.rs` (manifest parsing on
+the real manifest, selection, versions, work directories, arguments) and
+`extras_fetch_together_then_install_in_order` in `core/tests/core.rs`;
+`tests/extras-core.sh` runs `nirux extras` end to end against a local HTTP
+server (install, list, update unchanged and changed, failures, uninstall,
+retire); `tests/extras-prebuilt.sh`, `tests/integration.sh` and
+`tests/snapshot.sh` use a fake `curl` (`tests/fake-release.sh`). Without
+`NIRUX_CORE` they skip the extras cases (and check the message that
+`nirux extras` needs the core).

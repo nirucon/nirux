@@ -1007,39 +1007,33 @@ fn usage() -> Res<u8> {
     Ok(2)
 }
 
-/// `nirux-core extras [OPTIONS] COMMAND ARGS...`: the options come before
-/// the command; everything after it belongs to the command.
+/// `nirux-core extras [OPTIONS] COMMAND ARGS...`: the options (with a
+/// value each) may stand anywhere; every other word belongs to the command.
 pub fn main(argv: &[String], default_state: PathBuf) -> Res<u8> {
     let mut state = default_state;
     let mut manifest: Option<PathBuf> = None;
     let mut selected: Option<PathBuf> = None;
     let mut sudo_path = String::new();
-    let mut i = 0;
-    let value = |i: usize, flag: &str| -> Res<String> {
-        argv.get(i + 1)
-            .cloned()
-            .ok_or_else(|| Fail::new(format!("missing value for {flag}")))
-    };
-    while i < argv.len() {
-        match argv[i].as_str() {
-            "--state" => state = PathBuf::from(value(i, "--state")?),
-            "--manifest" => {
-                let v = value(i, "--manifest")?;
-                manifest = (!v.is_empty()).then(|| PathBuf::from(v));
-            }
-            "--selected" => {
-                let v = value(i, "--selected")?;
-                selected = (!v.is_empty()).then(|| PathBuf::from(v));
-            }
-            "--sudo-path" => sudo_path = value(i, "--sudo-path")?,
-            _ => break,
+    let mut words: Vec<String> = Vec::new();
+    let mut it = argv.iter();
+    while let Some(a) = it.next() {
+        let mut value = || {
+            it.next()
+                .cloned()
+                .ok_or_else(|| Fail::new(format!("missing value for {a}")))
+        };
+        match a.as_str() {
+            "--state" => state = PathBuf::from(value()?),
+            "--manifest" => manifest = Some(value()?).filter(|v| !v.is_empty()).map(PathBuf::from),
+            "--selected" => selected = Some(value()?).filter(|v| !v.is_empty()).map(PathBuf::from),
+            "--sudo-path" => sudo_path = value()?,
+            _ => words.push(a.clone()),
         }
-        i += 2;
     }
-    let Some(cmd) = argv.get(i) else {
+    let Some(cmd) = words.first() else {
         return usage();
     };
-    let rest = &argv[i + 1..];
+    let rest = &words[1..];
     let x = Extras::new(state, manifest, selected, sudo_path);
     let one = || rest.first().filter(|_| rest.len() == 1).cloned();
     match cmd.as_str() {

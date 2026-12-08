@@ -48,6 +48,8 @@ nirux extras uninstall niruflow        # remove it; keeps its data
 nirux extras uninstall niruflow --purge
 ```
 
+`nirux extras` is run by nirux-core, the update core every NIRUX generation carries. When several vendor extras need an update, their archives download together (four at a time) before the installers run one after the other; an archive checked once stays in the content store until the next update cleans it, so installing the same version again needs no download. Without nirux-core (`NIRUX_CORE=off`, or a NIRUX older than 0.13.0) `nirux extras` stops with "nirux extras needs nirux-core"; run `nirux update` first.
+
 What happens on `install` for an app:
 
 1. It is selected (with the apps it needs: NIRUAMP brings NPLAY) in `~/.local/share/nirux/extras-selected`.

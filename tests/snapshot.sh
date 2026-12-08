@@ -196,7 +196,8 @@ extras_update
 EXTRAS
 mkdir -p "$TEST/server/releases"
 extras_pin=1.0.0
-game_sha=$(. "$SOURCE/tests/fake-release.sh"; FAKE_RELEASES=$TEST/server/releases; fake_extra "$TEST/server" game "$extras_pin")
+# shellcheck source=tests/fake-release.sh
+game_sha=$(. "$SOURCE/tests/fake-release.sh"; fake_release_server "$TEST/server"; fake_extra "$TEST/server" game "$extras_pin")
 printf 'game %s vendor repo=game source=%s\n' "$extras_pin" "$game_sha" > "$TEST/extras-manifest"
 rm -rf "$SNAPS"
 mkdir -p "$HOME/.local/bin"

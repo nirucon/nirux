@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (a-extras)
+
+- `nirux extras` runs in nirux-core (protocol 2): the same commands,
+  output, exit status and state files, but `nirux extras update` and
+  `nirux extras install NAME...` download the archives of all vendor
+  extras at once (four at a time) before the installers run one after
+  the other, and a no-change `nirux extras update` checks 8 extras
+  without a shell loop per extra. Verified archives go through the
+  content store: a reinstall before the next gc downloads nothing, and a
+  broken download resumes. Pinned archives are checked against the
+  manifest as before and never need a signature of their own.
+- `nirux extras` needs nirux-core (every generation since 0.13.0 has it);
+  without one it says so instead of falling back to the shell.
+
 ## 0.13.1 (2026-12-07)
 
 - The suite's key standard in eleven more apps (NIRUKIT 0.6.0): ? or F1

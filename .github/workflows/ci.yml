@@ -12,7 +12,7 @@ jobs:
       - name: nirux is built from src/
         run: sh tools/build.sh --check
       - run: sh -n nirux && sh -n terminal/nirux-theme-hook && for script in tests/*.sh; do sh -n "$script"; done
-      - run: docker run --rm -v "$PWD":/src:ro koalaman/shellcheck:stable -S warning -s sh /src/nirux /src/tests/integration.sh /src/tests/display-manager.sh /src/tests/runtime-state.sh /src/tests/config-smoke.sh /src/tests/startx-smoke.sh /src/tests/release-smoke.sh /src/tests/browser-smoke.sh /src/tests/sounds-contract.sh /src/tests/fetch-retry.sh /src/tests/asset-cache.sh /src/tests/release-missing.sh /src/tests/fleet.sh /src/tests/peer-cache.sh /src/tests/stale.sh /src/tests/snapshot.sh /src/tests/sync.sh /src/tests/manual.sh /src/tests/session-restart.sh /src/tests/checkup.sh /src/tests/autoupdate.sh /src/tests/hwvideo.sh /src/tests/widevine.sh /src/tests/nightlight-gradual.sh /src/tests/keyring-pam.sh /src/tests/login-style.sh /src/tests/picom-backend.sh /src/tests/backup.sh /src/tests/studio-tune.sh /src/tests/studio-defaults.sh /src/tests/keyboard.sh /src/tests/extras-prebuilt.sh /src/tests/app-generations.sh /src/tests/update-pipeline.sh /src/tests/nirulink-browser.sh /src/tests/auto-rollback.sh /src/tests/system-snapshot.sh /src/tests/core-upgrade.sh /src/tests/zzz-lock.sh /src/tests/hermetic.sh /src/checkup/nirux-checkup /src/checkup/nirux-autoupdate /src/checkup/nirux-sleep /src/tools/manual-gen.sh /src/tools/build.sh /src/terminal/nirux-theme-hook
+      - run: docker run --rm -v "$PWD":/src:ro koalaman/shellcheck:stable -S warning -s sh /src/nirux /src/tests/integration.sh /src/tests/display-manager.sh /src/tests/runtime-state.sh /src/tests/config-smoke.sh /src/tests/startx-smoke.sh /src/tests/release-smoke.sh /src/tests/browser-smoke.sh /src/tests/sounds-contract.sh /src/tests/fetch-retry.sh /src/tests/asset-cache.sh /src/tests/release-missing.sh /src/tests/fleet.sh /src/tests/peer-cache.sh /src/tests/stale.sh /src/tests/snapshot.sh /src/tests/sync.sh /src/tests/manual.sh /src/tests/session-restart.sh /src/tests/checkup.sh /src/tests/autoupdate.sh /src/tests/hwvideo.sh /src/tests/widevine.sh /src/tests/nightlight-gradual.sh /src/tests/keyring-pam.sh /src/tests/login-style.sh /src/tests/picom-backend.sh /src/tests/backup.sh /src/tests/studio-tune.sh /src/tests/studio-defaults.sh /src/tests/keyboard.sh /src/tests/extras-prebuilt.sh /src/tests/extras-core.sh /src/tests/fake-release.sh /src/tests/app-generations.sh /src/tests/update-pipeline.sh /src/tests/nirulink-browser.sh /src/tests/auto-rollback.sh /src/tests/system-snapshot.sh /src/tests/core-upgrade.sh /src/tests/zzz-lock.sh /src/tests/hermetic.sh /src/checkup/nirux-checkup /src/checkup/nirux-autoupdate /src/checkup/nirux-sleep /src/tools/manual-gen.sh /src/tools/build.sh /src/terminal/nirux-theme-hook
       - run: sh tests/integration.sh
       - run: sh tests/sounds-contract.sh
       - run: sh tests/fetch-retry.sh
@@ -66,13 +66,21 @@ jobs:
         run: |
           cargo build --release --locked --target x86_64-unknown-linux-musl
           ls -l target/x86_64-unknown-linux-musl/release/nirux-core
-          test "$(target/x86_64-unknown-linux-musl/release/nirux-core protocol)" = 1
-      - name: Update tests through nirux-core
+          test "$(target/x86_64-unknown-linux-musl/release/nirux-core protocol)" = "$(sed -n 's/^NIRUX_CORE_PROTOCOL=//p' ../nirux)"
+      - name: Update and extras tests through nirux-core
         run: |
           export NIRUX_CORE=$PWD/core/target/x86_64-unknown-linux-musl/release/nirux-core NIRUX_FETCH_BACKOFF=0
-          for t in update-pipeline asset-cache app-generations integration; do sh "tests/$t.sh"; done
+          for t in update-pipeline asset-cache app-generations integration extras-prebuilt extras-core snapshot; do sh "tests/$t.sh"; done
           sh tests/auto-rollback.sh "$NIRUX_CORE"
+      # nirux extras lives in nirux-core: the distribution jobs test it with
+      # this build (one small file, kept for a day).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nirux-core
+          path: core/target/x86_64-unknown-linux-musl/release/nirux-core
+          retention-days: 1
   distros:
+    needs: core
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -98,10 +106,17 @@ jobs:
               ;;
           esac
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nirux-core
+          path: /tmp/nirux-core
       - name: Regression tests with the distribution shell
         run: sh tests/integration.sh
       - name: Extras from prebuilt bundles, with the source fallback
-        run: sh tests/extras-prebuilt.sh
+        shell: sh
+        run: |
+          chmod +x /tmp/nirux-core/nirux-core
+          NIRUX_CORE=/tmp/nirux-core/nirux-core NIRUX_FETCH_BACKOFF=0 sh tests/extras-prebuilt.sh
       - name: Full vanilla dependency installation
         shell: sh
         run: |
