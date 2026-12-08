@@ -110,21 +110,30 @@ desktop notification, through NIRUNOTIFY when it runs:
 
 - app name `NIRUX`, category `x-nirux.auto`, low urgency, 6 s;
 - summary: what changed ("Frugal mode on: on battery");
-- body: how to change it ("Settings › Power › Frugal mode");
-- action `settings` opens `nirusettings --show ID`.
+- body: how to change it;
+- hint `x-nirux-open` = `nirusettings --show ID` (label hint
+  `x-nirux-open-label`, default "Settings…"): NIRUNOTIFY makes it a button and
+  runs it itself, also from the centre after the sender is gone. Only
+  `nirusettings`, `nirulauncher` and `nirux manual` with plain arguments are
+  allowed there.
+
+IDs: frugal mode `niruwm:battery.frugal`, the automatic power profile
+`niruwm:battery.auto_profile`, night light `niruwm:nightlight.mode`. The
+automatic rollback is not a config key (`NIRUX_AUTO_ROLLBACK`): its button
+opens `nirux manual rollback`.
 
 Sent once per transition (never on every poll), and not while the screen is
 locked (NIRUNOTIFY's away card collects it). Covered: frugal mode on battery,
 night light start and end of a gradual change, the automatic power profile,
-an automatic rollback after a failed update. One setting turns these notices
-off (`notices.auto_changes`, default on). The bar shows its existing hint for
+an automatic rollback after a failed update. One setting turns the frugal, power and night
+light notices off (`[notices] auto_changes` in NIRUWM's config, default on). The bar shows its existing hint for
 frugal mode; nothing else on the bar changes.
 
 ## 6. Notification centre
 
-- NIRUNOTIFY keeps its history in memory (as today, 100 entries, now with
-  time, urgency and whether the sender is still waiting for an action). No
-  history is written to disk unless `history.persist = true`.
+- NIRUNOTIFY keeps its history in memory only (as today, 100 entries, now
+  with time, urgency and whether the sender still listens for an action).
+  Nothing is written to disk.
 - `nirunotify --center` toggles a centre window: newest first, grouped by
   app, with the time, do not disturb, **Clear all** and per row **Open**
   (invokes the default action when the sender still listens) and **Dismiss**.
