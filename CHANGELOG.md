@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.14.2 (2026-12-08)
+
+- NIRUX AUDIO 0.17.0: NIRUKEYS plays the Salamander Grand Piano by
+  default when its sample pack is installed (nirux-audio piano install,
+  about 113 MB, SHA-256 checked) and the modelled grand otherwise. Saved
+  projects and presets keep their instrument.
+
 ## 0.14.1 (2026-12-08)
 
 - Phase 8 as described under 0.14.0, now published: the 0.14.0 tag
