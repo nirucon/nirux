@@ -29,15 +29,26 @@ const PROBE: &str = include_str!("fleet-probe.sh");
 const LOCK: &str = include_str!("fleet-lock.sh");
 
 macro_rules! say {
-    ($($t:tt)*) => {{
-        let mut o = io::stdout().lock();
-        let _ = writeln!(o, $($t)*);
-    }};
+    ($($t:tt)*) => {
+        out_line(&format!($($t)*))
+    };
 }
 macro_rules! esay {
-    ($($t:tt)*) => {{
-        let _ = writeln!(io::stderr().lock(), $($t)*);
-    }};
+    ($($t:tt)*) => {
+        err_line(&format!($($t)*))
+    };
+}
+
+/// One line on standard output; a closed pipe is not an error here.
+fn out_line(s: &str) {
+    let mut o = io::stdout().lock();
+    let _ = o.write_all(s.as_bytes());
+    let _ = o.write_all(b"\n");
+}
+fn err_line(s: &str) {
+    let mut o = io::stderr().lock();
+    let _ = o.write_all(s.as_bytes());
+    let _ = o.write_all(b"\n");
 }
 
 fn die<T>(msg: impl Into<String>) -> Res<T> {
@@ -134,24 +145,36 @@ pub fn toml_list(file: &Path, table: &str, want: &str) -> Vec<String> {
     out
 }
 
-/// awk's `S + 0`: the number at the start of S, 0 when there is none.
-fn awk_num(s: &str) -> f64 {
+/// awk's `S + 0` in thousandths: the number at the start of S, 0 when
+/// there is none (versions and load averages need no more).
+fn awk_milli(s: &str) -> i64 {
     let t = s.trim_start();
-    let b = t.as_bytes();
-    let mut i = 0;
-    if i < b.len() && (b[i] == b'-' || b[i] == b'+') {
-        i += 1;
+    let (neg, t) = match t.as_bytes().first() {
+        Some(b'-') => (true, &t[1..]),
+        Some(b'+') => (false, &t[1..]),
+        _ => (false, t),
+    };
+    let mut v: i64 = 0;
+    let mut it = t.bytes().peekable();
+    while let Some(c) = it.peek().copied().filter(u8::is_ascii_digit) {
+        v = v.saturating_mul(10).saturating_add((c - b'0') as i64);
+        it.next();
     }
-    while i < b.len() && b[i].is_ascii_digit() {
-        i += 1;
-    }
-    if i < b.len() && b[i] == b'.' {
-        i += 1;
-        while i < b.len() && b[i].is_ascii_digit() {
-            i += 1;
+    v = v.saturating_mul(1000);
+    if it.peek() == Some(&b'.') {
+        it.next();
+        let mut scale = 100;
+        while let Some(c) = it.peek().copied().filter(u8::is_ascii_digit) {
+            v = v.saturating_add((c - b'0') as i64 * scale);
+            scale /= 10;
+            it.next();
         }
     }
-    t[..i].parse().unwrap_or(0.0)
+    if neg {
+        -v
+    } else {
+        v
+    }
 }
 
 /// Is version A older than B (`fleet_older`)?
@@ -159,8 +182,8 @@ pub fn older(a: &str, b: &str) -> bool {
     let x: Vec<&str> = a.split('.').collect();
     let y: Vec<&str> = b.split('.').collect();
     for i in 0..x.len().max(y.len()) {
-        let p = awk_num(x.get(i).copied().unwrap_or(""));
-        let q = awk_num(y.get(i).copied().unwrap_or(""));
+        let p = awk_milli(x.get(i).copied().unwrap_or(""));
+        let q = awk_milli(y.get(i).copied().unwrap_or(""));
         if p < q {
             return true;
         }
@@ -1664,12 +1687,9 @@ impl Fleet {
                     let p = self.probes.get(&r.host).cloned().unwrap_or_default();
                     let cores = p.field("cores");
                     let load = p.field("load");
-                    let l = awk_num(if load.is_empty() { "0" } else { &load });
-                    let mut c = awk_num(if cores.is_empty() { "1" } else { &cores });
-                    if c < 1.0 {
-                        c = 1.0;
-                    }
-                    let pct = (l * 100.0 / c) as i64;
+                    let l = awk_milli(if load.is_empty() { "0" } else { &load });
+                    let c = awk_milli(if cores.is_empty() { "1" } else { &cores }).max(1000);
+                    let pct = l * 100 / c;
                     let hist = self.history.entry(r.host.clone()).or_default();
                     hist.push(pct);
                     if hist.len() > samples {
@@ -2148,11 +2168,7 @@ mod json {
                     {
                         self.i += 1;
                     }
-                    std::str::from_utf8(&self.b[start..self.i])
-                        .ok()?
-                        .parse::<f64>()
-                        .ok()
-                        .map(|_| J::Num)
+                    (self.b[start..self.i].iter().any(u8::is_ascii_digit)).then_some(J::Num)
                 }
                 _ => None,
             }
@@ -2236,6 +2252,10 @@ mod tests {
         assert!(older("0.9", "0.10"));
         assert!(!older("1.0.0", "0.99"));
         assert!(older("0.13", "0.13.1"));
+        assert_eq!(awk_milli("1.97"), 1970);
+        assert_eq!(awk_milli(" 12abc"), 12000);
+        assert_eq!(awk_milli("-0.5"), -500);
+        assert_eq!(awk_milli("x"), 0);
         assert_eq!(
             latest_tag("{\"tag_name\": \"v0.12.243\", \"name\": \"x\"}"),
             "0.12.243"

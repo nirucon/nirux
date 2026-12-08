@@ -22,13 +22,21 @@ an update that has to be fast and exact:
 - **gc**: the generations `nirux gc` keeps (current, previous, running, the
   N newest), then the store files nothing links to any more.
 - **session**: the login health check behind automatic rollback (section 5).
+- **fleet**: `nirux fleet` (status, `--json`, update, setup, set, pending,
+  top), the probes of all hosts in parallel threads, and the online rows
+  `nirux sync` uses (`fleet rows`, `fleet self`). Same output, `--json` shape,
+  fleet.toml, fleet-known and fleet-pending as the shell version.
+- **peer-cache**: the peer cache server and client (docs/design/peer-cache.md).
 - **status**: generations, store and disk use, session health, as text or
   JSON (`--json`) for NIRUSTORE.
 
 The shell `nirux` keeps its command line, its messages and the distribution
 glue (packages, PAM, greeters, system files, apps' integration). It calls
-nirux-core when it is installed and speaks protocol 1 (`nirux-core
+nirux-core when it is installed and speaks protocol 2 (`nirux-core
 protocol`), and otherwise does the same work itself, exactly as before.
+Protocol 2 adds `fleet` and `peer-cache`, which have no shell fallback:
+`nirux fleet`, `nirux peer-cache` and the fleet-wide part of `nirux sync`
+stop with a clear message when the core is missing or older.
 
 ### Why a crate in the nirux repository
 
@@ -181,6 +189,11 @@ goes on. `NIRUX_SYSTEM_SNAPSHOT=0` turns it off.
   `tests/app-generations.sh` and `tests/integration.sh` run twice in CI: with the shell, and with
   `NIRUX_CORE` set to the built core. The signature, delta, cache and app
   generation cases are the same for both.
+- `tests/fleet.sh`, `tests/peer-cache.sh` and the fleet-wide part of
+  `tests/sync.sh` need `NIRUX_CORE` (they skip without it): the shell's
+  command line on fake hosts (an ssh shim), with the core doing the work.
+  Rust unit tests cover the parsers, the table and JSON, the peer cache's
+  address rules and requests, and a loopback server and client.
 - `tests/auto-rollback.sh`: the real `nirux` script and the core, two
   crashed logins, a configuration migrated by the update restored with the
   programs.

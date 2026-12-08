@@ -533,8 +533,8 @@ and the rest comes over the local network. `nirux peer-cache serve` listens only
 this machine's Tailscale address (port 47833, `--port` changes it), read-only, and
 gives out only release files: the programs of its installed generations and the
 asset cache, each only by its SHA-256. It stops after `--for SECONDS` (default 1800).
-It needs `python3`. The NIRUX programs and apps come from the peer; extras are
-still downloaded from GitHub.
+The server is part of nirux-core, so it needs nothing else. The NIRUX programs and
+apps come from the peer; extras are still downloaded from GitHub.
 
 The peer is only a transport, never trusted for content. The checksum list and its
 signature still come from the release, and a file from the peer is used only when its

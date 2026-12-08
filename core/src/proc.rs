@@ -7,7 +7,6 @@ use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::PathBuf;
 use std::process::{Command, ExitStatus, Stdio};
-use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -33,14 +32,12 @@ pub fn code(s: ExitStatus) -> i32 {
     s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0))
 }
 
-fn reader<R: Read + Send + 'static>(mut r: R) -> mpsc::Receiver<Vec<u8>> {
-    let (tx, rx) = mpsc::channel();
+fn reader(mut r: Box<dyn Read + Send>) -> thread::JoinHandle<Vec<u8>> {
     thread::spawn(move || {
         let mut buf = Vec::new();
         let _ = r.read_to_end(&mut buf);
-        let _ = tx.send(buf);
-    });
-    rx
+        buf
+    })
 }
 
 /// Run CMD with INPUT on its standard input. MERGE puts standard error into
@@ -73,10 +70,16 @@ pub fn capture(mut cmd: Command, input: Vec<u8>, limit: Option<Duration>, merge:
         });
     }
     let out_rx = match merged {
-        Some(r) => Some(reader(r)),
-        None => child.stdout.take().map(reader),
+        Some(r) => Some(reader(Box::new(r))),
+        None => child
+            .stdout
+            .take()
+            .map(|o| reader(Box::new(o) as Box<dyn Read + Send>)),
     };
-    let err_rx = child.stderr.take().map(reader);
+    let err_rx = child
+        .stderr
+        .take()
+        .map(|e| reader(Box::new(e) as Box<dyn Read + Send>));
     let start = Instant::now();
     let mut nap = Duration::from_millis(1);
     let rc = loop {
@@ -97,11 +100,18 @@ pub fn capture(mut cmd: Command, input: Vec<u8>, limit: Option<Duration>, merge:
     };
     // A program that left a child behind holding the output open: what it
     // printed so far is not waited for longer than this.
-    let take = |rx: Option<mpsc::Receiver<Vec<u8>>>| {
-        rx.and_then(|r| r.recv_timeout(Duration::from_secs(2)).ok())
+    let joined = |h: Option<thread::JoinHandle<Vec<u8>>>| {
+        let h = h?;
+        let until = Instant::now() + Duration::from_secs(2);
+        while !h.is_finished() && Instant::now() < until {
+            thread::sleep(Duration::from_millis(5));
+        }
+        h.is_finished()
+            .then(|| h.join().ok())
+            .flatten()
             .map(|b| String::from_utf8_lossy(&b).into_owned())
-            .unwrap_or_default()
     };
+    let take = |h| joined(h).unwrap_or_default();
     Output {
         out: take(out_rx),
         err: take(err_rx),

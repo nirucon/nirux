@@ -13162,7 +13162,6 @@ install_or_update() {
 # Tailscale or [fleet] in ~/.config/nirux/fleet.toml, the probes of all hosts
 # in parallel, the table and --json, update, setup, set, pending and top.
 # What stays here is shared with nirux sync, backup and the update checks.
-FLEET_CONFIG=$NIRUX_CONFIG/fleet.toml
 # Settings waiting for a host that was offline: "HOST<TAB>KEY<TAB>VALUE<TAB>EPOCH".
 FLEET_PENDING=$STATE/fleet-pending
 FLEET_WORK=
