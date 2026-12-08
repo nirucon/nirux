@@ -36,6 +36,9 @@ all_present() { :; }
 internal_package_query all_present
 command -v getconf >/dev/null 2>&1 && getconf GNU_LIBC_VERSION >/dev/null 2>&1 ||
   { echo 'app-generations: skipped (prebuilt bundles need glibc)'; exit 0; }
+# Apps are added and removed with nirux extras, which lives in nirux-core.
+[ -n "${NIRUX_CORE:-}" ] && [ -x "$NIRUX_CORE" ] ||
+  { echo 'app-generations: skipped (nirux extras needs nirux-core: NIRUX_CORE=PATH)'; exit 0; }
 
 # The fake release server: release assets and source archives from FIXTURE,
 # every URL logged. The target installer runs in its own process and gets the

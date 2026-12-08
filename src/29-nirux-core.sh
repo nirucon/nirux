@@ -8,7 +8,7 @@
 # Without it (an installation from before it, a computer without curl, or
 # NIRUX_CORE=off) the shell below does the same work itself, so the first
 # update from an older NIRUX works exactly as before.
-NIRUX_CORE_PROTOCOL=1
+NIRUX_CORE_PROTOCOL=2
 NIRUX_CORE_BIN=
 # Which nirux-core to use: NIRUX_CORE (a path, for tests), the one the
 # release being installed brought, then the installed one.
