@@ -8,8 +8,9 @@ Earlier releases are described in their release notes and commit messages.
   output, exit status and state files, but `nirux extras update` and
   `nirux extras install NAME...` download the archives of all vendor
   extras at once (four at a time) before the installers run one after
-  the other, and a no-change `nirux extras update` checks 8 extras
-  without a shell loop per extra. Verified archives go through the
+  the other. With 8 vendor extras on a local test server: nothing to do
+  0.10 s to 0.02 s; all 8 changed 0.45 s to 0.13 s, and 2.9 s to 0.7 s
+  with 0.3 s per request. nirux-core grows by 82 KB (820 KB to 902 KB). Verified archives go through the
   content store: a reinstall before the next gc downloads nothing, and a
   broken download resumes. Pinned archives are checked against the
   manifest as before and never need a signature of their own.

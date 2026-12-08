@@ -280,6 +280,20 @@ A failed or mismatching download is reported when its extra's turn comes,
 so the extras before it are installed exactly as they were. A fallback to
 the source after a failing bundle is fetched at that point.
 
+**Measurements** (othala, 2026-12-08; 8 vendor extras with 1 MB source
+archives and trivial installers on a local HTTP server, median of 5 runs, 3
+with latency; the installer of 0.13.1 against this branch, both through the
+same curl):
+
+| `nirux extras update` | Shell (0.13.1) | nirux-core |
+|---|---|---|
+| nothing to do | 0.104 s | 0.021 s |
+| all 8 changed, no latency | 0.452 s | 0.126 s |
+| all 8 changed, 0.3 s per request | 2.865 s | 0.725 s |
+
+The binary grows from 820,008 to 901,992 bytes (357 KB to 390 KB as
+`nirux-core.zst`) for the extras logic; no crate was added.
+
 **Tests.** Rust unit tests in `core/src/extras.rs` (manifest parsing on
 the real manifest, selection, versions, work directories, arguments) and
 `extras_fetch_together_then_install_in_order` in `core/tests/core.rs`;
