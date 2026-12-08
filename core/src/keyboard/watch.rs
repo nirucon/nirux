@@ -139,6 +139,10 @@ fn spawn(cmd: Option<&[String]>, bus: Option<&str>) -> Option<Reader> {
 }
 
 /// Wait up to SECS for CHILD; true when it ended (and was reaped).
+/// Seconds between ticks while no keyboard is connected and udev events
+/// arrive (see the run loop).
+const IDLE_TICK: f64 = 60.0;
+
 fn wait_for(child: &mut Child, secs: f64) -> bool {
     let deadline = sys::monotonic() + secs;
     loop {
@@ -1266,7 +1270,14 @@ impl Watcher {
             self.take_flash_requests();
             if heavy || now >= self.next_tick || retries.iter().any(|r| *r <= now) {
                 self.tick();
-                self.next_tick = sys::monotonic() + e.tick;
+                // Without a keyboard to serve, udev events (a keyboard
+                // plugged in) and signals wake the watcher; the tick only
+                // has to notice a missed event, so it can be rare. Most
+                // computers never have a VIA keyboard: this keeps an idle
+                // laptop from waking every tick for nothing.
+                let idle = monitor.is_some() && self.slots.is_empty() && self.flash.is_none();
+                self.next_tick =
+                    sys::monotonic() + if idle { e.tick.max(IDLE_TICK) } else { e.tick };
             } else {
                 let polled = self.sensors.poll(now);
                 self.take_flash_requests();

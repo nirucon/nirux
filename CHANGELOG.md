@@ -13,6 +13,13 @@ Earlier releases are described in their release notes and commit messages.
   **Settings…** or **What happened…** button. `[notices] auto_changes =
   false` in `~/.config/niruwm/config.toml` keeps the first three quiet.
 - Manual: chapters 4, 10, 11, 14 and 16.
+- Performance gate (`tools/perf`, manual chapter 17): the suite measured in
+  an x240-class VM (2 slow cores, 4 GiB, Void) against a stored baseline,
+  as an optional release step (`nirurel suite --perf`). It installs the
+  candidate's own release files.
+- The keyboard watcher (`nirux-keyboard`) wakes once a minute instead of
+  every 2 s while no VIA keyboard is connected (udev events still wake it at
+  once when one is plugged in).
 
 ## 0.13.3 (2026-12-08)
 
