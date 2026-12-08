@@ -73,6 +73,7 @@ pub struct Summary {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Source {
+    Peer,
     Delta,
     Zst,
     Full,
@@ -81,6 +82,7 @@ enum Source {
 impl Source {
     fn name(self) -> &'static str {
         match self {
+            Source::Peer => "peer",
             Source::Delta => "delta",
             Source::Zst => "zst",
             Source::Full => "full",
@@ -597,6 +599,15 @@ fn get(
     inflight: &Mutex<HashSet<PathBuf>>,
 ) -> Res<(Source, u64)> {
     let url = |f: &str| ctx.net.release_url(&r.repo, &r.version, f);
+    // A NIRUX host on the tailnet that has the file already
+    // (NIRUX_MIRROR=peer:HOST); only its checksum makes it count.
+    if let Some(peer) = crate::peer::global() {
+        let tmp = ctx.store.temp(&job.sum);
+        if let Ok(len) = peer.fetch(&job.sum, &tmp) {
+            place(ctx, &tmp, job)?;
+            return Ok((Source::Peer, len));
+        }
+    }
     if ctx.deltas {
         // A delta against a blob the store has.
         if let Some((dname, base)) = list

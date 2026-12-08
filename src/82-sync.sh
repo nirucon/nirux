@@ -116,8 +116,7 @@ sync_args() {
 }
 # Online NIRUX fleet hosts other than this machine.
 sync_fleet_hosts() {
-  fleet_collect
-  fleet_note >&2
+  fleet_rows || exit 1
   awk -F '|' '$2 != 1 && $3 == "online" { print $1 }' "$FLEET_WORK/rows" | tr '\n' ' '
   awk -F '|' '$2 != 1 && $3 != "online" { print $1 "|" $3 }' "$FLEET_WORK/rows" > "$FLEET_WORK/sync.skipped"
 }
@@ -176,10 +175,11 @@ sync_status() {
   sync_prepare $SYNC_ITEMS
   : > "$FLEET_WORK/sync.skipped"
   if [ -z "$SYNC_HOSTS" ]; then
+    nirux_core_need 'nirux sync'
     say 'Checking the fleet...'
     SYNC_HOSTS=$(sync_fleet_hosts)
   else
-    fleet_tailscale >/dev/null 2>&1 && FLEET_SELF=$(awk -F '\t' '$1 == "self" { print $2; exit }' "$FLEET_WORK/peers") || :
+    FLEET_SELF=$(fleet_self)
   fi
   SYNC_LOCAL=_here
   sync_scan "$SYNC_LOCAL" 1 &
@@ -342,11 +342,12 @@ sync_push() {
   fleet_work
   sync_prepare $SYNC_ITEMS
   if [ "$SYNC_ALL" = 1 ]; then
+    nirux_core_need 'nirux sync'
     say 'Checking the fleet...'
     SYNC_HOSTS=$(sync_fleet_hosts)
     [ -n "$SYNC_HOSTS" ] || { say 'No other online NIRUX host to push to.'; return 0; }
   else
-    fleet_tailscale >/dev/null 2>&1 && FLEET_SELF=$(awk -F '\t' '$1 == "self" { print $2; exit }' "$FLEET_WORK/peers") || :
+    FLEET_SELF=$(fleet_self)
   fi
   SYNC_LOCAL=_here
   sync_scan "$SYNC_LOCAL" 1 &
@@ -426,7 +427,7 @@ sync_pull() {
   sync_h=$1
   fleet_work
   sync_prepare $SYNC_ITEMS
-  fleet_tailscale >/dev/null 2>&1 && FLEET_SELF=$(awk -F '\t' '$1 == "self" { print $2; exit }' "$FLEET_WORK/peers") || :
+  FLEET_SELF=$(fleet_self)
   sync_is_self "$sync_h" && die "$sync_h is this machine"
   SYNC_LOCAL=_here
   sync_scan "$SYNC_LOCAL" 1 &

@@ -14,6 +14,22 @@ Earlier releases are described in their release notes and commit messages.
   says so when the installed nirux-core is missing or older; `nirux update`
   brings the new one.
 
+## Unreleased (a-fleet)
+
+- `nirux fleet` and the peer cache are now part of nirux-core (Rust,
+  protocol 2): the same commands, table, `nirux fleet --json` (byte for
+  byte), fleet.toml, fleet-known and fleet-pending. `nirux fleet --json` on
+  six hosts: about 85 ms instead of 280 ms. Neither needs python3 any more.
+- The peer cache also hands out the content store's files, and updates made
+  by nirux-core ask the peer too (before only the shell's download path
+  did). The server keeps its rules: Tailscale address only, Tailscale peers
+  only, by checksum only, read-only, four transfers at a time.
+- `nirux fleet top`: the load graph column lines up with multibyte blocks,
+  and Ctrl+C quits like q with the terminal restored.
+- `nirux fleet`, `nirux peer-cache` and the fleet-wide part of `nirux sync`
+  say clearly when nirux-core is missing or too old instead of failing
+  quietly.
+
 ## 0.13.1 (2026-12-07)
 
 - The suite's key standard in eleven more apps (NIRUKIT 0.6.0): ? or F1

@@ -2,11 +2,15 @@
 # nirux fleet against fake ssh, tailscale, curl, df and the process table
 # (hermetic: the result does not depend on the machine it runs on): host
 # discovery, status parsing, offline and no-access hosts, relogin detection, --json, the
-# [fleet] configuration, host selection for update, and setup.
+# [fleet] configuration, host selection for update, setup, set and pending.
 # shellcheck source=tests/hermetic.sh
 . "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
+# nirux fleet is nirux-core's (core/src/fleet.rs): the shell is the oracle's
+# command line, the core does the work.
+CORE=${NIRUX_CORE:-}
+[ -n "$CORE" ] && [ -x "$CORE" ] || { echo 'fleet: skipped (set NIRUX_CORE to a built nirux-core)'; exit 0; }
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT HUP INT TERM
 FAKE=$TEST/fake
@@ -155,6 +159,7 @@ for dir in /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin; do
 done
 rm -f "$TEST/sys/"niru* "$TEST/sys/"nplay*
 for v in $(env | sed -n 's/^\(NIRUX_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+export NIRUX_CORE="$CORE"
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_CONFIG_DIRS XDG_DATA_DIRS \
   DISPLAY XAUTHORITY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS SSH_AUTH_SOCK
 export PATH="$TEST/bin:$TEST/sys" HOME="$TEST/home" XDG_RUNTIME_DIR="$TEST/run" LC_ALL=C TZ=UTC
@@ -456,4 +461,10 @@ output_has 'Cleared the waiting settings for delta' nirux fleet pending clear de
 nirux fleet bogus > /dev/null 2>&1 && fail "unknown fleet command accepted"
 output_has 'nirux fleet update HOST' nirux fleet --help || fail "fleet help"
 output_has 'nirux fleet' nirux --help || fail "usage lists fleet"
+# Without a nirux-core that knows fleet, a clear message instead of nothing.
+NIRUX_CORE=off nirux fleet > "$TEST/out" 2>&1 && fail "fleet without nirux-core must fail"
+grep -q 'nirux fleet needs nirux-core' "$TEST/out" || { cat "$TEST/out"; fail "no clear message without nirux-core"; }
+printf '#!/bin/sh\necho 1\n' > "$TEST/old-core"; chmod +x "$TEST/old-core"
+NIRUX_CORE=$TEST/old-core nirux fleet > "$TEST/out" 2>&1 && fail "fleet with an old nirux-core must fail"
+grep -q 'missing or too old' "$TEST/out" || { cat "$TEST/out"; fail "no clear message with an old nirux-core"; }
 echo 'fleet: OK'

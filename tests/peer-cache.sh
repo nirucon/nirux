@@ -1,20 +1,22 @@
 #!/bin/sh
 # The peer cache end to end, with two homes on this machine: a seed that runs
-# `nirux peer-cache serve` on loopback, and a client that updates with
-# NIRUX_MIRROR=peer:127.0.0.1:PORT. GitHub is a fake curl that logs every
-# download. Checked: files come from the peer, only by checksum, nothing but
+# `nirux peer-cache serve` on loopback, and a client that updates through
+# nirux-core with NIRUX_MIRROR=peer:127.0.0.1:PORT. GitHub is a fake curl that
+# logs every download. Checked: files come from the peer, only by checksum, nothing but
 # release files is served, a peer with wrong content or none at all falls
 # back to GitHub, and the server never listens outside loopback/Tailscale.
 # shellcheck source=tests/hermetic.sh
 . "$(dirname "$0")/hermetic.sh"
 set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
-command -v python3 >/dev/null 2>&1 || { echo 'peer-cache: skipped (no python3)'; exit 0; }
+# The server and the client are nirux-core's (core/src/peer.rs).
+CORE=${NIRUX_CORE:-}
+[ -n "$CORE" ] && [ -x "$CORE" ] || { echo 'peer-cache: skipped (set NIRUX_CORE to a built nirux-core)'; exit 0; }
 REAL_CURL=$(command -v curl) || { echo 'peer-cache: skipped (no curl)'; exit 0; }
 TEST=$(mktemp -d)
 SERVER=
 cleanup() {
-  [ -z "$SERVER" ] || kill "$SERVER" 2>/dev/null || :
+  [ -z "$SERVER" ] || { pkill -P "$SERVER" 2>/dev/null; kill "$SERVER" 2>/dev/null; } || :
   rm -rf "$TEST"
 }
 trap cleanup EXIT HUP INT TERM
@@ -40,6 +42,7 @@ cp "\$RELEASE_DIR/\$name" "\$out"
 CURL
 chmod +x "$TEST/bin/curl"
 for v in $(env | sed -n 's/^\(NIRUX_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+export NIRUX_CORE="$CORE" NIRUX_FETCH_BACKOFF=0
 unset XDG_STATE_HOME XDG_DATA_HOME XDG_CONFIG_HOME
 # The fixture releases are not signed; tests/update-pipeline.sh covers
 # signatures (required by default).
@@ -97,6 +100,13 @@ get "/sha256/$(sum "$TEST/release/niruwm")" && cmp -s "$TEST/got" "$TEST/release
 ! get "/sha256/../../secret" || fail 'a relative path was served'
 ! get "/" || fail 'a listing was served'
 
+# The shell's own download path asks through nirux-core peer-cache fetch:
+# 0 with the file in place, 4 when the peer does not have it.
+NIRUX_MIRROR=peer:127.0.0.1:$PORT "$CORE" peer-cache fetch "$(sum "$TEST/release/niruwm")" "$TEST/direct" &&
+  cmp -s "$TEST/direct" "$TEST/release/niruwm" && [ ! -e "$TEST/direct.peer" ] || fail 'peer-cache fetch'
+rc=0; NIRUX_MIRROR=peer:127.0.0.1:$PORT "$CORE" peer-cache fetch "$(sum "$SEED/secret")" "$TEST/direct2" || rc=$?
+[ "$rc" = 4 ] && [ ! -e "$TEST/direct2" ] || fail "peer-cache fetch of a file the peer lacks: $rc"
+
 # The client: the program and the archive come from the peer; nirubar, which
 # the peer has only in another build, from GitHub.
 (
@@ -117,7 +127,8 @@ get "/sha256/$(sum "$TEST/release/niruwm")" && cmp -s "$TEST/got" "$TEST/release
 # A peer that sends the wrong content: refused, not asked again, GitHub used.
 printf 'niruwm tampered\n' > "$SG/niruwm"
 (
-  export HOME=$TEST/client2 NIRUX_LIBRARY=1 NIRUX_MIRROR=peer:127.0.0.1:$PORT
+  # One download at a time, so "not asked again" has an order to check.
+  export HOME=$TEST/client2 NIRUX_LIBRARY=1 NIRUX_MIRROR=peer:127.0.0.1:$PORT NIRUX_JOBS=1
   mkdir -p "$HOME"
   . "$SOURCE/nirux"
   WORK=$TEST/work2
@@ -136,7 +147,7 @@ while kill -0 "$SERVER" 2>/dev/null; do
   sleep 0.1
 done
 SERVER=
-grep -q '^peer-cache: stopped after 4 files' "$TEST/serve.out" || fail "unexpected summary: $(tail -n 1 "$TEST/serve.out")"
+grep -q '^peer-cache: stopped after 5 files' "$TEST/serve.out" || fail "unexpected summary: $(tail -n 1 "$TEST/serve.out")"
 (
   export HOME=$TEST/client3 NIRUX_LIBRARY=1 NIRUX_MIRROR=peer:127.0.0.1:$PORT
   mkdir -p "$HOME"

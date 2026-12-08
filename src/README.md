@@ -21,7 +21,7 @@ was edited by hand or not rebuilt.
 | `21-wallpaper-bundle` | Pictures directory and the bundled wallpapers |
 | `22-terminal-sounds` | Terminal theme blocks and `nirux sounds` |
 | `23-config-install` | Config upgrades (night light, bar, picom) and `install_config` |
-| `29-nirux-core` | Finding and calling `nirux-core` (docs/design/nirux-core.md); the shell path stays the fallback |
+| `29-nirux-core` | Finding and calling `nirux-core` (docs/design/nirux-core.md); the shell path stays the fallback for updates, and fleet and the peer cache need it |
 | `30-fetch` | Display manager choice, downloads, checksums, release files |
 | `31-browser-addon` | Bonjourr start page |
 | `32-extras` | `nirux extras`, extras pins read from the manifest, vendor installers |
@@ -39,7 +39,7 @@ was edited by hand or not rebuilt.
 | `66-keyboard` | `nirux keyboard`: QMK/VIA keyboard lighting, its udev rule and the wrapper; the program is `nirux-core keyboard` (core/src/keyboard/) |
 | `70-status-doctor` | Services, `nirux status`, `nirux doctor` |
 | `71-lifecycle` | Uninstall, repair, reset, rollback, install and update |
-| `80-fleet` | `nirux fleet` |
+| `80-fleet` | `nirux fleet` (the command is nirux-core's, core/src/fleet.rs), helpers shared with sync |
 | `81-snapshot` | `nirux snapshot` and `nirux restore` |
 | `82-sync` | `nirux sync` |
 | `83-manual` | `nirux manual` |

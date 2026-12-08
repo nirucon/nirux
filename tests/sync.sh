@@ -123,9 +123,17 @@ grep -q '^Items: quotes$' "$TEST/out" && [ -z "$(row sid)" ] || fail 'item selec
 # Every fleet host, from [fleet] hosts (Tailscale is not running here).
 mkdir -p "$HOME/.config/nirux"
 printf '[fleet]\nhosts = ["alpha", "carol", "golf", "foxtrot"]\n' > "$HOME/.config/nirux/fleet.toml"
-nirux sync status > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'fleet-wide status failed'; }
-grep -q '^== alpha (NIRUX' "$TEST/out" && grep -q '^== carol: no SSH key access' "$TEST/out" &&
-  grep -q '^== golf: offline, skipped' "$TEST/out" && grep -q '^== foxtrot: no NIRUX, skipped' "$TEST/out" || { cat "$TEST/out"; fail 'fleet-wide status'; }
+# The fleet's hosts come from nirux-core (NIRUX_CORE); without it nirux
+# sync names the hosts itself and says the core is needed.
+if [ -n "${NIRUX_CORE:-}" ]; then
+  nirux sync status > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'fleet-wide status failed'; }
+  grep -q '^== alpha (NIRUX' "$TEST/out" && grep -q '^== carol: no SSH key access' "$TEST/out" &&
+    grep -q '^== golf: offline, skipped' "$TEST/out" && grep -q '^== foxtrot: no NIRUX, skipped' "$TEST/out" || { cat "$TEST/out"; fail 'fleet-wide status'; }
+else
+  NIRUX_CORE=off nirux sync status > "$TEST/out" 2>&1 && fail 'fleet-wide status without nirux-core must fail'
+  grep -q 'nirux sync needs nirux-core' "$TEST/out" || { cat "$TEST/out"; fail 'no clear message without nirux-core'; }
+  echo 'sync: fleet-wide status and push --all skipped (set NIRUX_CORE to run them)'
+fi
 nirux sync items > "$TEST/out"
 grep -q '^sid  *~/Music/SID' "$TEST/out" && grep -q 'Never synced: niruwm config.toml as a whole' "$TEST/out" || fail 'sync items'
 
@@ -161,9 +169,11 @@ BK=$(ls "$B/.local/state/nirux/sync-backups"/*-before-sync.tar.gz)
 # --all: every online NIRUX host of the fleet.
 printf 'Third.\n' > "$HOME/.config/niru/quotes.txt"
 printf '[fleet]\nhosts = ["alpha", "bravo", "carol", "golf"]\n' > "$HOME/.config/nirux/fleet.toml"
-nirux sync push --all quotes --yes > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'push --all failed'; }
-[ "$(cat "$A/.config/niru/quotes.txt")" = Third. ] && [ "$(cat "$B/.config/niru/quotes.txt")" = Third. ] || fail 'push --all'
-grep -q 'done: alpha bravo; failed: none' "$TEST/out" || { cat "$TEST/out"; fail 'push --all summary'; }
+if [ -n "${NIRUX_CORE:-}" ]; then
+  nirux sync push --all quotes --yes > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'push --all failed'; }
+  [ "$(cat "$A/.config/niru/quotes.txt")" = Third. ] && [ "$(cat "$B/.config/niru/quotes.txt")" = Third. ] || fail 'push --all'
+  grep -q 'done: alpha bravo; failed: none' "$TEST/out" || { cat "$TEST/out"; fail 'push --all summary'; }
+fi
 nirux sync push carol --yes > "$TEST/out" 2>&1
 grep -q 'carol: no SSH key access' "$TEST/out" || fail 'push to a host without access'
 nirux sync push foxtrot --yes > "$TEST/out" 2>&1
