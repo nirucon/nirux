@@ -178,7 +178,7 @@ niructl subscribe --json       # desktop events as JSON lines, for scripts
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.41.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.42.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -210,6 +210,7 @@ without arguments to print it.
 - `niructl brightness up|down|set N|status`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
 - `niructl compositor on|off|toggle|status`
+- `niructl notifications`
 - `niructl session [run] [--quiet] [--no-sleep-lock] [--only PARTS]|status`
 - `niructl frugal [status]`
 - `niructl timing show|set KEY MINUTES`

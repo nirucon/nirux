@@ -78,7 +78,7 @@ another key of your own is not used. The cheat sheet lists chords as `Super+X, T
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.41.1 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.42.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -86,7 +86,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 
 | Keys | Action |
 |---|---|
-| `Super+Space` | NIRUPANEL: apps, today, system, updates, media and switches |
+| `Super+Space` | NIRUPANEL: search everything, today, system, updates, media and switches |
 | `Super+A` | NIRU Actions: maintenance, diagnostics, contexts and OpenCode |
 | `Super+S` | Web search: type a phrase, Enter opens it |
 | `Super+V` | Clipboard history |

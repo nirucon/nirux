@@ -90,9 +90,9 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.13.3 `keyboard.example.toml` |
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.13.3 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.13.3 `login.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.38.1 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.26.1 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.12.1 `config.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.39.0 `weather.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.27.0 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
 | [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.39.1 `config.example.toml` |
 | [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.22.1 `config.example.toml` |
@@ -1815,7 +1815,7 @@ refresh_minutes = 30
 | `[files]` | `exclude` | `[".cache", ".local/share/Trash", ".git", "node_modules", ...` (commented example) | exclude replaces this built-in list: names anywhere, or paths below a root when they contain a slash; * and ? match like a shell glob. |
 | `[panel]` | `modules` | `["apps", "today", "system", "updates", "media", "clipboard",` (commented example) |  |
 | `[panel]` | `app_rows` | `2` (commented example) | "notifications", "computers", "toggles", "power", "keys"] |
-| `[panel]` | `search` | `["apps", "keys", "settings", "computers", "manual", "files"]` (commented example) |  |
+| `[panel]` | `search` | `["apps", "windows", "keys", "settings", "commands", "comp...` (commented example) |  |
 | `[panel.computers]` | `hosts` | `["othala", "niruxwork", "nirumac"]` (commented example) |  |
 | `[panel.computers]` | `hide` | `["homeassistant"]` (commented example) |  |
 | `[panel.computers]` | `rows` | `2` (commented example) |  |
@@ -1939,14 +1939,19 @@ terminal = ["kitty"]
 # `computers` your Tailscale computers (only when `tailscale` is installed);
 # `keys` lets the search find NIRUWM's key bindings. A list without a module
 # leaves it out. `search` is what the search field finds, shown in groups
-# where the cards and computers are: apps, keys, settings (the launcher's
-# settings and actions), computers, manual (topics of the NIRUX manual) and
-# files (the [files] search, from two letters on); [] finds apps only.
+# where the cards and computers are: apps, windows (open windows), keys,
+# settings (every NIRUSETTINGS setting and the launcher's settings and
+# actions), commands (the `nirux` and `niructl` commands of the manual),
+# computers, clipboard (NIRUCLIPBOARD's history), notifications
+# (NIRUNOTIFY's history), manual (topics of the NIRUX manual) and files (the
+# [files] search, from two letters on); [] finds apps only. A list you wrote
+# keeps exactly its groups.
 # [panel]
 # modules = ["apps", "today", "system", "updates", "media", "clipboard",
 #            "notifications", "computers", "toggles", "power", "keys"]
 # app_rows = 2
-# search = ["apps", "keys", "settings", "computers", "manual", "files"]
+# search = ["apps", "windows", "keys", "settings", "commands", "computers",
+#           "clipboard", "notifications", "manual", "files"]
 #
 # The computers module. Without `hosts` it shows this computer and the
 # peers of the same Tailscale user (online first); `hosts` picks names and
