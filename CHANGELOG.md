@@ -38,12 +38,14 @@ Earlier releases are described in their release notes and commit messages.
   extras at once (four at a time) before the installers run one after
   the other. With 8 vendor extras on a local test server: nothing to do
   0.10 s to 0.02 s; all 8 changed 0.45 s to 0.13 s, and 2.9 s to 0.7 s
-  with 0.3 s per request. nirux-core grows by 82 KB (820 KB to 902 KB). Verified archives go through the
+  with 0.3 s per request. nirux-core grows by about 82 KB for it. Verified archives go through the
   content store: a reinstall before the next gc downloads nothing, and a
   broken download resumes. Pinned archives are checked against the
   manifest as before and never need a signature of their own.
 - `nirux extras` needs nirux-core (every generation since 0.13.0 has it);
   without one it says so instead of falling back to the shell.
+- nirux-core 0.2.0 with keyboard, fleet, peer cache and extras is 1.48 MB
+  static (about 615 KB with zstd), up from 820 KB in NIRUX 0.13.1.
 
 ## 0.13.1 (2026-12-07)
 
