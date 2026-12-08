@@ -34,24 +34,59 @@ The launcher is one process per opening. It has no daemon, no index service and 
 | `updates` | The installed NIRUX, a newer release and the system package updates NIRUBAR counted, with **Update…** |
 | `media` | What NIRUAMP plays, with previous, play or pause and next, or **Open NIRUAMP** |
 | `clipboard` | The newest clipboard entries from NIRUCLIPBOARD; a click or `Enter` copies one back, a click on the title opens the clipboard view |
-| `notifications` | What NIRUNOTIFY showed since it started, newest first, and whether do not disturb is on |
+| `notifications` | What NIRUNOTIFY showed since it started, newest first, and whether do not disturb is on; a click opens the notification centre |
 | `computers` | Your computers on Tailscale: online or offline, the system, "this computer", when an offline one was last seen, and whether an online one is reached directly or through a relay (dropped when Tailscale is not installed) |
 | `toggles` | Do not disturb, night light, Wi-Fi and Bluetooth |
 | `power` | Lock, sleep, log out, restart and shut down; the last three ask once more |
 | `keys` | Lets the search find key bindings too |
 
-**Search.** Type to search everything at once. The apps that match stay in
-the tiles at the top; below them, where the cards and computers are, the rest
-shows in groups: key bindings, settings and actions, computers and manual
-topics on the left, files on the right (from two letters on; they fill in as
-they are found). Words match in any order, without regard to case or accents.
-`Up` and `Down` move through a group and on to the next, `Left` and `Right`
-cross to the other column, a click works too. `Enter` opens what has the
-focus: an app, a setting's view or action, a manual topic, a file. On a file,
-`Shift+Enter` or a middle click opens its folder and `Ctrl+C` or a right click
-copies its path. With nothing found, `Enter` hands the search to the launcher.
-`Esc` clears the search, then closes the panel. A click on Today opens
-NIRUTODAY, on System NIRUSYS or the health report.
+**Search.** Type to search everything at once. NIRUPANEL is the complete
+search of NIRUX: apps, open windows, every setting of NIRUSETTINGS, settings
+and actions, `nirux` and `niructl` commands, key bindings, computers,
+clipboard entries, notifications, manual topics and files.
+
+- **Top hit**: the best answer of all comes first, right under the search
+  field, and `Enter` takes it. It is the same answer the unified view
+  (`Super+Shift+P`) puts first and `nirulauncher --find` prints, because the
+  launcher, NIRUPANEL and NIRUSETTINGS share one search engine.
+- The apps that match stay in the tiles; below them, where the cards and
+  computers are, the rest shows in groups: windows, key bindings, settings
+  and actions, commands, computers, clipboard, notifications and manual
+  topics on the left, files on the right (from two letters on; they fill in
+  as they are found).
+- **Preview**: three lines at the bottom say more about the result that has
+  the focus or the pointer: a setting's current value and help, a file's
+  size, age and first lines, a window's program, a computer's address and
+  system, a notification's text, a manual topic's text. The line under the
+  panel says what `Enter` and the other keys do on it.
+
+Words match in any order, without regard to case or accents; a typo is still
+found from three letters. `Up` and `Down` move through a group and on to the
+next, `Left` and `Right` cross to the other column, a click works too.
+`Enter` opens what has the focus:
+
+| Result | `Enter` | Also |
+|---|---|---|
+| App | Starts it | |
+| Window | Switches to it | |
+| Setting | Opens NIRUSETTINGS at that setting (`nirusettings --show ID`) | `Ctrl+C` copies its id |
+| Setting or action of the launcher | Opens its view or runs it | |
+| Command | Asks once, then runs it in your terminal, which stays open; a command with arguments to fill in is copied instead | `Ctrl+C` copies it |
+| Key binding | Runs it, as if the key were pressed | |
+| Computer | `ssh NAME` in your terminal | see below |
+| Clipboard entry | Copies it back to the clipboard | |
+| Notification | Opens the notification centre | |
+| Manual topic | Opens the chapter at that heading | |
+| File | Opens it | `Shift+Enter` or a middle click opens its folder, `Ctrl+C` or a right click copies its path |
+
+With nothing found, `Enter` hands the search to the launcher. `Esc` clears
+the search, then closes the panel. A click on Today opens NIRUTODAY, on
+System NIRUSYS or the health report, on Notifications the notification
+centre.
+
+Every group is read once, in the background, right after the panel appears,
+so the first letter already finds them; results follow each key within a few
+milliseconds.
 
 **Computers.** The panel asks the local Tailscale daemon once when it opens;
 nothing runs at login and nothing connects in the background. It shows this
@@ -75,7 +110,8 @@ Choose the modules and their order, and the rows of apps (1 to 4):
 # ~/.config/nirulauncher/config.toml
 [panel]
 modules = ["apps", "today", "system", "updates", "media", "clipboard", "notifications", "computers", "toggles", "power", "keys"]
-search = ["apps", "keys", "settings", "computers", "manual", "files"]   # what the search finds; [] finds apps only
+search = ["apps", "windows", "keys", "settings", "commands", "computers",
+          "clipboard", "notifications", "manual", "files"]   # what the search finds; [] finds apps only
 app_rows = 2
 
 [panel.computers]
@@ -85,7 +121,10 @@ rows = 2       # rows of computers, 1 to 4
 ```
 
 A `modules` list you wrote yourself keeps exactly its modules: add
-`clipboard`, `notifications`, `computers` and `keys` to it to get them.
+`clipboard`, `notifications`, `computers` and `keys` to it to get them. The
+same holds for a `search` list: add `windows`, `commands`, `clipboard` and
+`notifications` to find those. NIRUSETTINGS has both lists under System ›
+NIRUPANEL.
 
 Everything the panel shows is read on this computer; slow sources are read in the background, so it opens at once. App icons come from the icon themes (PNG and SVG), drawn once and kept in `~/.cache/nirulauncher/icons/`; an app without one gets a letter tile. The launcher itself is unchanged.
 
