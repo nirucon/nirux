@@ -6,67 +6,67 @@
       "gate": false,
       "slack": 2.0,
       "tolerance_pct": 25.0,
-      "value": 23.5
+      "value": 10.8
     },
     "boot_to_greeter_ms": {
       "slack": 500.0,
       "tolerance_pct": 15.0,
-      "value": 3389.0
+      "value": 3676.0
     },
     "idle_wakeups_per_s": {
       "slack": 2.0,
       "tolerance_pct": 25.0,
-      "value": 3.7
+      "value": 1.8
     },
     "launcher_open_ms": {
       "slack": 50.0,
       "tolerance_pct": 20.0,
-      "value": 18.0
+      "value": 19.0
     },
     "login_to_bar_ms": {
       "slack": 400.0,
       "tolerance_pct": 15.0,
-      "value": 1364.0
+      "value": 1459.0
     },
     "login_to_wallpaper_ms": {
       "slack": 400.0,
       "tolerance_pct": 15.0,
-      "value": 1328.0
+      "value": 1405.0
     },
     "login_to_wm_ms": {
       "slack": 400.0,
       "tolerance_pct": 15.0,
-      "value": 1142.0
+      "value": 1171.0
     },
     "panel_open_ms": {
       "slack": 50.0,
       "tolerance_pct": 20.0,
-      "value": 15.0
+      "value": 18.0
     },
     "session_pss_mb": {
       "slack": 8.0,
       "tolerance_pct": 10.0,
-      "value": 167.5
+      "value": 165.5
     },
     "session_rss_mb": {
       "gate": false,
       "slack": 8.0,
       "tolerance_pct": 10.0,
-      "value": 334.9
+      "value": 319.1
     },
     "xorg_rss_mb": {
       "gate": false,
       "slack": 8.0,
       "tolerance_pct": 10.0,
-      "value": 116.7
+      "value": 116.6
     },
     "xorg_wakeups_per_s": {
       "slack": 2.0,
       "tolerance_pct": 25.0,
-      "value": 1.6
+      "value": 0.5
     }
   },
   "runs": 3,
-  "suite": "0.13.2",
+  "suite": "0.14.1",
   "vm": "x240 class: 2 vCPUs sharing 1.2 othala cores, 4 GiB, 1366x768, Void (niruboot laptop, unencrypted), no network"
 }
