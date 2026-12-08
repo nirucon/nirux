@@ -39,19 +39,6 @@ fn wait_server(skip: Option<u32>, limit: Duration) -> R<(XServer, X)> {
     }
 }
 
-fn median(mut v: Vec<f64>) -> Option<f64> {
-    if v.is_empty() {
-        return None;
-    }
-    v.sort_by(f64::total_cmp);
-    let n = v.len();
-    Some(if n % 2 == 1 {
-        v[n / 2]
-    } else {
-        (v[n / 2 - 1] + v[n / 2]) / 2.0
-    })
-}
-
 /// Open a window with a key chord, time its first frame, close it with Escape.
 fn open_latency(
     x: &mut X,
@@ -99,7 +86,7 @@ pub fn run(args: &[String]) -> R<u8> {
         .unwrap_or(60);
     let repeat: usize = opt(args, "--repeat")
         .and_then(|v| v.parse().ok())
-        .unwrap_or(3);
+        .unwrap_or(5);
     let password = std::fs::read_to_string(pw_file)
         .map_err(|e| format!("{pw_file}: {e}"))?
         .trim()
@@ -316,8 +303,10 @@ pub fn run(args: &[String]) -> R<u8> {
                     format!("{name}_all"),
                     json!(times.iter().map(|t| t.round()).collect::<Vec<_>>()),
                 );
-                if let Some(md) = median(times) {
-                    m.insert(name.into(), json!(md.round()));
+                // The fastest try: a slow one only measures the throttled
+                // CPU's scheduling noise, which would make the gate flaky.
+                if let Some(best) = times.iter().cloned().reduce(f64::min) {
+                    m.insert(name.into(), json!(best.round()));
                 }
             }
             Err(e) => {

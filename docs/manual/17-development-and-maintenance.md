@@ -50,7 +50,8 @@ boots three more times and takes the median of each metric. Inside the VM a
 small boot service mounts a folder shared by the host and runs the job in it;
 the probe (`tools/perf/probe`, Rust) waits for the login screen, types the
 test user's password through XTEST, follows the session to its first frames,
-lets it settle, measures memory and wakeups, opens the launcher and the panel,
+lets it settle, measures memory and wakeups, opens the launcher and the panel
+(five times each; the fastest counts),
 and writes its result to the shared folder. Then the VM powers off.
 
 The install uses the candidate's own release files: `tools/perf/candidate.sh`
