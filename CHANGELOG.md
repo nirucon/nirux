@@ -2,7 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## 0.14.0 (2026-12-08)
+## 0.14.1 (2026-12-08)
+
+- Phase 8 as described under 0.14.0, now published: the 0.14.0 tag
+  stopped before publishing because NIRUWM 0.42.0 bundled NIRUBAR 0.39.0
+  while NIRUX pins 0.39.1. NIRUWM 0.42.1 bundles NIRUBAR 0.39.1.
+
+## 0.14.0 (2026-12-08, tagged but not published; released as 0.14.1)
 
 - Phase 8 "it just works". Search and settings: NIRUPANEL (Super+Space)
   is the complete search (apps, files, settings, windows, commands,
