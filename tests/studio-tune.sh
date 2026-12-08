@@ -103,6 +103,8 @@ out=$(SUDO_SECRET_FILE='' SUDO_ASKPASS=/bin/false studio_tune)
 fake old 0
 extras_install_one() { SUDO_SECRET_BORROWED=${SUDO_SECRET_BORROWED:-0}; [ "$SUDO_SECRET_BORROWED" = 1 ] || rm -f "$SUDO_SECRET_FILE"; die 'checksum mismatch'; }
 extras_installed_version() { say 1.0.0; }
+# The pin as the manifest has it (nirux-core reads it on a real computer).
+extras_row() { awk -v n="$1" '$1 == n {print $1, "reaper", $2, "-"}' "$EXTRAS_MANIFEST"; }
 out=$(studio_tune 2>&1) || fail 'an old reaper-suite never fails the update'
 case "$out" in *"updating reaper-suite 1.0.0 to"*"could not be updated; skipped"*) ;; *) fail "old output: $out" ;; esac
 [ -f "$SUDO_SECRET_FILE" ] || fail 'the failed extras install did not remove the password file'

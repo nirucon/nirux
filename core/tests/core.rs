@@ -882,3 +882,148 @@ fn rollback_after_two_failed_logins() {
     let st = e.cmd(&["session", "status"]);
     assert!(String::from_utf8_lossy(&st.stdout).contains("\"rolled_back\":[\"2.0.0\"]"));
 }
+
+/// A vendor extra's source archive on the server (GitHub's archive URL): an
+/// installer that puts NAME reporting VERSION in ~/.local/bin. The pin.
+fn vendor_extra(e: &Env, name: &str, version: &str) -> String {
+    let tree = e.dir.join("trees").join(format!("{name}-{version}"));
+    fs::create_dir_all(&tree).unwrap();
+    fs::write(
+        tree.join("install.sh"),
+        format!(
+            "mkdir -p \"$HOME/.local/bin\"\nprintf '#!/bin/sh\\necho \"{name} {version}\"\\n' > \"$HOME/.local/bin/{name}\"\nchmod +x \"$HOME/.local/bin/{name}\"\necho \"{name} consent=$NIRUX_ASSUME_YES\" >> \"$HOME/installs\"\n"
+        ),
+    )
+    .unwrap();
+    let archive = e.dir.join(format!("{name}-{version}.tar.gz"));
+    let st = Command::new("tar")
+        .arg("-czf")
+        .arg(&archive)
+        .arg("-C")
+        .arg(e.dir.join("trees"))
+        .arg(format!("{name}-{version}"))
+        .status()
+        .unwrap();
+    assert!(st.success());
+    let data = fs::read(&archive).unwrap();
+    e.server.files.lock().unwrap().insert(
+        format!("/nirucon/{name}/archive/refs/tags/v{version}.tar.gz"),
+        data.clone(),
+    );
+    sha(&data)
+}
+
+#[test]
+fn extras_fetch_together_then_install_in_order() {
+    if !have("bash") || !have("tar") {
+        return;
+    }
+    let e = Env::new("extras");
+    e.server.behaviour.lock().unwrap().delay_ms = 200;
+    let names = ["alpha", "beta", "gamma", "delta"];
+    let mut manifest = String::from("suite 0.0.0\n");
+    for n in names {
+        let pin = vendor_extra(&e, n, "1.0.0");
+        manifest.push_str(&format!("{n} 1.0.0 vendor repo={n} source={pin}\n"));
+    }
+    // A pin that matches nothing the server has.
+    manifest.push_str(&format!(
+        "broken 1.0.0 vendor repo=broken source={}\n",
+        sha(b"x")
+    ));
+    vendor_extra(&e, "broken", "1.0.0");
+    let mf = e.dir.join("manifest");
+    fs::write(&mf, manifest).unwrap();
+    let tmp = e.dir.join("tmp");
+    fs::create_dir_all(&tmp).unwrap();
+    let run = |args: &[&str]| {
+        let mut a = vec!["extras", "--manifest", mf.to_str().unwrap()];
+        a.extend_from_slice(args);
+        let mut c = Command::new(BIN);
+        c.args(&a)
+            .arg("--state")
+            .arg(&e.state)
+            .env("HOME", e.dir.join("home"))
+            .env("TMPDIR", &tmp)
+            .env("NIRUX_CORE_GITHUB", e.server.base())
+            .env("NIRUX_MIRROR", "none")
+            .env("NIRUX_FETCH_BACKOFF", "0")
+            .env("NIRUX_FETCH_ATTEMPTS", "1")
+            .env("NIRUX_SIGNATURES", "require")
+            .stdin(std::process::Stdio::null());
+        c.output().unwrap()
+    };
+    let t = std::time::Instant::now();
+    let o = run(&["install", "alpha", "beta", "gamma", "delta"]);
+    ok(&o);
+    // Four archives of 200 ms each, fetched together.
+    assert!(
+        e.server.peak.load(Ordering::SeqCst) >= 3,
+        "parallel downloads"
+    );
+    assert!(
+        t.elapsed() < Duration::from_millis(700),
+        "took {:?}",
+        t.elapsed()
+    );
+    let out = String::from_utf8_lossy(&o.stdout);
+    let mut want = String::new();
+    for n in names {
+        want.push_str(&format!(
+            "Downloading {n} 1.0.0 ...\nInstalling {n} 1.0.0 (the vendor installer may ask for confirmation).\nInstalled {n} 1.0.0\n"
+        ));
+    }
+    assert_eq!(out, want);
+    let installs = fs::read_to_string(e.dir.join("home/installs")).unwrap();
+    assert_eq!(
+        installs,
+        "alpha consent=1\nbeta consent=1\ngamma consent=1\ndelta consent=1\n"
+    );
+    assert_eq!(
+        fs::read_to_string(e.state.join("extras-selected")).unwrap(),
+        "alpha\nbeta\ndelta\ngamma\n"
+    );
+    assert_eq!(
+        e.server.requests("SHA256SUMS.minisig"),
+        0,
+        "no signature for pins"
+    );
+    assert_eq!(
+        fs::read_dir(&tmp).unwrap().count(),
+        0,
+        "work directories removed"
+    );
+
+    // Current: nothing is fetched; listed in the selection's order.
+    e.server.clear_log();
+    let o = run(&["update"]);
+    ok(&o);
+    assert_eq!(
+        String::from_utf8_lossy(&o.stdout),
+        "alpha 1.0.0 is current\nbeta 1.0.0 is current\ndelta 1.0.0 is current\ngamma 1.0.0 is current\n"
+    );
+    assert!(e.server.log.lock().unwrap().is_empty());
+    let o = run(&["pending"]);
+    ok(&o);
+    assert!(o.stdout.is_empty());
+
+    // A pin mismatch ends the command before any installer runs.
+    let o = run(&["install", "broken"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&o.stderr),
+        "nirux: checksum mismatch for broken 1.0.0; nothing changed\n"
+    );
+    assert!(!e.dir.join("home/.local/bin/broken").exists());
+    let o = run(&["install", "nobody"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&o.stderr),
+        "nirux: unknown extra: nobody\n"
+    );
+    assert_eq!(
+        fs::read_dir(&tmp).unwrap().count(),
+        0,
+        "work directories removed"
+    );
+}

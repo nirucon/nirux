@@ -49,7 +49,7 @@ snapshot_roots() {
   snap_s=$(home_rel "${XDG_STATE_HOME:-$HOME/.local/state}" || say .local/state)
   for snap_p in niruwm niruui nirubar nirulauncher nirunotify nirulock niruscreensaver niruclip nirushot \
     niruwallpaper nirudisplay niruthemeselector nirux niru NIRU \
-    $(extras_table | awk '{ print $1 }'); do
+    $(awk 'NF > 2 && ($3 == "app" || $3 == "vendor") { print $1 }' "$(extras_manifest)" 2>/dev/null); do
     printf 'snapshot\t%s/%s\n' "$snap_c" "$snap_p"
   done
   for snap_p in picom.conf kitty/kitty.conf fish/config.fish; do printf 'snapshot\t%s/%s\n' "$snap_c" "$snap_p"; done

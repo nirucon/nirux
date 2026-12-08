@@ -981,19 +981,27 @@ rm -rf "$sysbrowser_test"
 
 extras_test=$TEST/extras
 mkdir -p "$extras_test/state" "$extras_test/home"
+if [ -n "${NIRUX_CORE:-}" ]; then
 HOME=$extras_test/home XDG_STATE_HOME=$extras_test/state "$SOURCE/nirux" extras list > "$extras_test/list"
 grep -q 'niruflow' "$extras_test/list" || fail 'extras list omitted niruflow'
 ! grep -q 'niruorg' "$extras_test/list" || fail 'the retired niruorg is still listed'
 grep -q 'nirudictate' "$extras_test/list" || fail 'extras list omitted nirudictate'
 grep -q 'nirusys' "$extras_test/list" || fail 'extras list omitted the app nirusys'
+else
+# The extras commands live in nirux-core: without it they say so and fail.
+if HOME=$extras_test/home XDG_STATE_HOME=$extras_test/state "$SOURCE/nirux" extras list > "$extras_test/list" 2>&1; then
+  fail 'extras list without nirux-core did not fail'
+fi
+grep -q 'nirux extras needs nirux-core' "$extras_test/list" || fail "extras without nirux-core: $(cat "$extras_test/list")"
+fi
 # Vendor extras (an installer of their own) are still installed from the
 # pinned source; app extras are covered by tests/app-generations.sh.
 # Extras installers run with bash; minimal CI images (Void) have none.
-if command -v bash >/dev/null 2>&1; then
+if command -v bash >/dev/null 2>&1 && [ -n "${NIRUX_CORE:-}" ]; then
 # Without a terminal the vendor installer is told that asking for the extra
 # was the consent; `extras uninstall` runs the extra's own uninstaller with
 # --purge passed on, then forgets the selection.
-mkdir -p "$extras_test/src/nirugame-3.0.0"
+mkdir -p "$extras_test/src/nirugame-3.0.0" "$extras_test/server/releases/nirugame/archive"
 cat > "$extras_test/src/nirugame-3.0.0/install.sh" <<'EOS'
 mkdir -p "$HOME/.local/bin"; printf '#!/bin/sh\necho "nirugame 3.0.0"\n' > "$HOME/.local/bin/nirugame"; chmod +x "$HOME/.local/bin/nirugame"
 echo "consent=${NIRUX_ASSUME_YES:-unset}" > "$HOME/consent"
@@ -1001,15 +1009,18 @@ EOS
 cat > "$extras_test/src/nirugame-3.0.0/uninstall.sh" <<'EOS'
 rm -f "$HOME/.local/bin/nirugame"; echo "args=$*" > "$HOME/uninstall-args"
 EOS
-tar -czf "$extras_test/nirugame.tar.gz" -C "$extras_test/src" nirugame-3.0.0
+tar -czf "$extras_test/server/releases/nirugame/archive/3.0.0.tar.gz" -C "$extras_test/src" nirugame-3.0.0
 (
   HOME=$extras_test/home STATE=$extras_test/state
-  # shellcheck disable=SC2034 # read by extras_select in the sourced installer
+  # shellcheck disable=SC2034 # read by extras_core in the sourced installer
   EXTRAS_SELECTED=$STATE/extras-selected
-  extras_fixture=$extras_test
-  extras_table() { printf 'nirugame nirugame 3.0.0 %s\n' "$(sha256sum "$extras_fixture/nirugame.tar.gz" | awk '{print $1}')"; }
-  fetch() { cp "$extras_fixture/nirugame.tar.gz" "$2"; }
-  # shellcheck disable=SC2034 # read by extras_install_one in the sourced installer
+  # shellcheck source=tests/fake-release.sh
+  . "$SOURCE/tests/fake-release.sh"
+  fake_release_server "$extras_test/server"
+  printf 'nirugame 3.0.0 vendor repo=nirugame source=%s\n' "$(sha256sum "$FAKE_RELEASES/nirugame/archive/3.0.0.tar.gz" | awk '{print $1}')" > "$extras_test/manifest"
+  # shellcheck disable=SC2034 # read by extras_manifest in the sourced installer
+  EXTRAS_MANIFEST=$extras_test/manifest
+  # shellcheck disable=SC2034 # read by extras_shim_open in the sourced installer
   extras_sudo_shim() { EXTRAS_SHIM_PATH=; }
   extras_install_one nirugame < /dev/null >/dev/null 2>&1
   grep -qx nirugame "$EXTRAS_SELECTED"

@@ -24,7 +24,7 @@ nirux_core_find() {
   done
   return 1
 }
-# For a command only nirux-core has (fleet, peer-cache, the fleet part of
+# For a command only nirux-core has (fleet, peer-cache, extras, the fleet part of
 # sync): stop with a clear message when it is missing or too old here.
 nirux_core_need() {
   nirux_core_find && return 0

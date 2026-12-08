@@ -182,24 +182,34 @@ sh "$TEST/apply.sh" > /dev/null 2>&1
 snap_names | grep -q -- '-0\.12\.243-to-0\.13\.0\.tar\.gz$' || fail 'the target did not take the snapshot'
 
 # --- extras update and reset-config ----------------------------------------------
+# A round that installs an extra starts with a snapshot; a current round
+# takes none. The extras logic is in nirux-core, so this needs one.
+if [ -n "${NIRUX_CORE:-}" ] && command -v bash >/dev/null 2>&1; then
 cat > "$TEST/extras.sh" <<'EXTRAS'
 NIRUX_LIBRARY=1
 . "$SOURCE/nirux"
-# A sourced nirux cannot find the manifest beside itself; the pins are there.
-EXTRAS_MANIFEST=$SOURCE/manifest
-mkdir -p "$STATE"; printf 'nirudictate\n' > "$EXTRAS_SELECTED"
-extras_installed_version() { cat "$TEST/dictate-version"; }
-extras_install_one() { echo "installed $1" >> "$TEST/extras.log"; }
+. "$SOURCE/tests/fake-release.sh"
+fake_release_server "$TEST/server"
+EXTRAS_MANIFEST=$TEST/extras-manifest
+mkdir -p "$STATE"; printf 'game\n' > "$EXTRAS_SELECTED"
 extras_update
 EXTRAS
+mkdir -p "$TEST/server/releases"
+extras_pin=1.0.0
+# shellcheck source=tests/fake-release.sh
+game_sha=$(. "$SOURCE/tests/fake-release.sh"; fake_release_server "$TEST/server"; fake_extra "$TEST/server" game "$extras_pin")
+printf 'game %s vendor repo=game source=%s\n' "$extras_pin" "$game_sha" > "$TEST/extras-manifest"
 rm -rf "$SNAPS"
-extras_pin=$(sh -c 'NIRUX_LIBRARY=1; EXTRAS_MANIFEST=$2; . "$1"; extras_row nirudictate' sh "$SOURCE/nirux" "$SOURCE/manifest" | awk '{print $3}')
-printf '%s\n' "$extras_pin" > "$TEST/dictate-version"
-sh "$TEST/extras.sh" > "$TEST/out" 2>&1
+mkdir -p "$HOME/.local/bin"
+printf '#!/bin/sh\necho "game %s"\n' "$extras_pin" > "$HOME/.local/bin/game"; chmod +x "$HOME/.local/bin/game"
+sh "$TEST/extras.sh" > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'a current extras round failed'; }
 [ ! -d "$SNAPS" ] || fail 'a current extras round must not take a snapshot'
-printf '0.0.1\n' > "$TEST/dictate-version"
-sh "$TEST/extras.sh" > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'extras update failed'; }
-snap_names | grep -q -- '-extras\.tar\.gz$' && grep -q "note extras update: nirudictate $extras_pin" "$SNAPS"/*-extras.manifest || fail 'extras snapshot'
+grep -qx "game $extras_pin is current" "$TEST/out" || { cat "$TEST/out"; fail 'the current extra was not reported'; }
+printf '#!/bin/sh\necho "game 0.0.1"\n' > "$HOME/.local/bin/game"
+sh "$TEST/extras.sh" > "$TEST/out" 2>&1 < /dev/null || { cat "$TEST/out"; fail 'extras update failed'; }
+snap_names | grep -q -- '-extras\.tar\.gz$' && grep -q "note extras update: game $extras_pin" "$SNAPS"/*-extras.manifest || fail 'extras snapshot'
+grep -qx "Installed game $extras_pin" "$TEST/out" || { cat "$TEST/out"; fail 'the extra was not updated'; }
+fi
 mkdir -p "$HOME/.local/share/nirux"; printf 'theme = "noir"\n' > "$HOME/.local/share/nirux/config.example.toml"
 nirux reset-config > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail 'reset-config failed'; }
 snap_names | grep -q -- '-reset-config\.tar\.gz$' || fail 'reset-config snapshot'

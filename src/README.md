@@ -24,7 +24,7 @@ was edited by hand or not rebuilt.
 | `29-nirux-core` | Finding and calling `nirux-core` (docs/design/nirux-core.md); the shell path stays the fallback for updates, and fleet and the peer cache need it |
 | `30-fetch` | Display manager choice, downloads, checksums, release files |
 | `31-browser-addon` | Bonjourr start page |
-| `32-extras` | `nirux extras`, extras pins read from the manifest, vendor installers |
+| `32-extras` | `nirux extras`: thin glue around `nirux-core extras` (sudo shim, apps in generations, snapshot, REAPER steps) |
 | `33-update-power` | `nirux update-shutdown` and `update-reboot` |
 | `40-browser-apps` | Helium, hardware video, LocalSend, OpenCode, app choices |
 | `41-icons-policy` | Papirus icons and the wallpaper set choice |

@@ -221,12 +221,7 @@ update_check_latest() {
 # "name version" for each selected extra whose installed version is not the pin.
 update_check_extras() {
   [ -f "$EXTRAS_SELECTED" ] || return 0
-  while read -r uce_name; do
-    [ -n "$uce_name" ] || continue
-    uce_pin=$(extras_row "$uce_name" 2>/dev/null | awk '{print $3}') || continue
-    [ -n "$uce_pin" ] || continue
-    [ "$(extras_installed_version "$uce_name" 2>/dev/null || :)" = "$uce_pin" ] || say "$uce_name $uce_pin"
-  done < "$EXTRAS_SELECTED"
+  extras_core pending 2>/dev/null || :
 }
 update_check_command() {
   uc_notify=0
