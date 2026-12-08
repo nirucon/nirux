@@ -2,24 +2,46 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased
+## 0.14.0 (2026-12-08)
 
-- The notification centre (NIRUNOTIFY `--center`; the bar, NIRUPANEL and
-  `niructl notifications` open it): the session's notifications grouped by
-  app, with Open, Dismiss, Clear all and Do Not Disturb.
+- Phase 8 "it just works". Search and settings: NIRUPANEL (Super+Space)
+  is the complete search (apps, files, settings, windows, commands,
+  fleet, manual, clipboard, notifications) with a Top hit, a preview and
+  actions; NIRULAUNCHER (Super+Shift+P) stays the quick picker, and both
+  rank with one suite search engine (NIRUKIT 0.7.0). `nirulauncher
+  --find` searches from the command line. No key binding changes
+  (NIRULAUNCHER 0.27.0, NIRUWM 0.42.0).
+- NIRUSETTINGS 0.6.1 is the one place for every setting: a System
+  section (updates, backup, snapshots, NIRUPANEL), the NIRUX switches,
+  `--show ID` to open a setting, and the same search engine.
+- Notification centre: `nirunotify --center` shows the session's
+  notifications grouped by app, with Open, Dismiss, Clear all and Do Not
+  Disturb; the bar, NIRUPANEL and `niructl notifications` open it
+  (NIRUNOTIFY 0.13.0, NIRUBAR 0.39.1, NIRUWM 0.42.0).
 - NIRUX says on screen when it changes something by itself: frugal mode,
   the automatic power profile, the night light's evening and morning
-  (NIRUWM), and the automatic rollback (nirux-core), each with a
-  **Settings…** or **What happened…** button. `[notices] auto_changes =
-  false` in `~/.config/niruwm/config.toml` keeps the first three quiet.
-- Manual: chapters 4, 10, 11, 14 and 16.
-- Performance gate (`tools/perf`, manual chapter 17): the suite measured in
-  an x240-class VM (2 slow cores, 4 GiB, Void) against a stored baseline,
-  as an optional release step (`nirurel suite --perf`). It installs the
-  candidate's own release files.
-- The keyboard watcher (`nirux-keyboard`) wakes once a minute instead of
-  every 2 s while no VIA keyboard is connected (udev events still wake it at
-  once when one is plugged in).
+  (NIRUWM 0.42.0) and the automatic rollback, each with a Settings… or
+  What happened… button. `[notices] auto_changes = false` in
+  `~/.config/niruwm/config.toml` keeps the first three quiet.
+- Fast everywhere: a performance gate measures every release in an
+  x240-class VM (time to greeter, login to WM, bar and wallpaper,
+  launcher and panel open, session memory, idle wakeups) against a
+  stored baseline (`nirurel suite --perf`, manual chapter 17). An idle
+  bar sleeps until the next minute (NIRUBAR 0.39.1), the keyboard
+  watcher wakes once a minute without a VIA keyboard, and the Polkit
+  agent no longer starts the accessibility bus at login (NIRUWM 0.42.0).
+- NIRUX AUDIO 0.16.0: thirty-one plugins, with NIRUUTIL (utility and
+  meters), NIRUREPAIR (denoise, hum, de-click, de-clip), NIRUSHAPE
+  (drawn shapes, trance gate, stutter), NIRUREF (loudness-matched
+  reference tracks) and NIRUKEYS (pianos, electric pianos, organ, tape
+  choir); new modes (NIRUCOMP multiband, NIRUEQ dynamic bells,
+  NIRUMASTER clipper, NIRUDARK spectral freeze), MIDI CC in VST3,
+  NIRUMASTERLAB delivery fixes, and an audio quality gate that every
+  release passes.
+- NIRUBAR 0.39.1: after presenting (or on battery with a long media
+  title) the bar no longer keeps "+N" modules in overflow beside empty
+  space; a still media title is cut to `media_width` and dropped modules
+  come back when there is room.
 
 ## 0.13.3 (2026-12-08)
 
