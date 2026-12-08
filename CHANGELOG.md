@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.13.3 (2026-12-08)
+
+- Fix: nirux keyboard, nirux fleet and nirux extras work again. The
+  installer of 0.13.2 never made the downloaded nirux-core executable,
+  so no machine got it; this update installs it.
+- A generation without a working nirux-core fetches the one of its own
+  release the first time a command needs it, checked like an update
+  (signed SHA256SUMS, then the checksum); NIRUX_CORE_HEAL=0 turns this
+  off.
+- An update over SSH starts the keyboard watcher on the running
+  session's display when none runs.
+
 ## 0.13.2 (2026-12-08)
 
 - Rust core for keyboard, fleet and extras: nirux keyboard (the lighting
