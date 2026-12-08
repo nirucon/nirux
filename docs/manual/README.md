@@ -29,6 +29,7 @@ from the launcher's Manual view. In NIRUNOTE, `Ctrl+G` goes to a heading.
 | 14 | [Configuration reference](14-configuration-reference.md) | Every configuration file and key (generated) |
 | 15 | [Key bindings](15-key-bindings.md) | Every default key binding (generated) |
 | 16 | [Command reference](16-commands.md) | `nirux` and `niructl` commands |
+| 17 | [Development and maintenance](17-development-and-maintenance.md) | The performance budget and its release gate (for developers) |
 
 ## Conventions
 

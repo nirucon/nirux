@@ -1,0 +1,19 @@
+[package]
+name = "nirux-perf"
+version = "0.1.0"
+edition = "2021"
+description = "Probe and bookkeeping of the NIRUX performance gate (tools/perf)"
+license = "MIT"
+publish = false
+
+[dependencies]
+libc = "0.2"
+serde_json = "1"
+x11rb = { version = "0.13", default-features = false, features = ["damage", "xtest"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
