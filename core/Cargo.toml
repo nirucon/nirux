@@ -13,6 +13,9 @@ path = "src/main.rs"
 [dependencies]
 sha2 = "0.10"
 minisign-verify = "0.2"
+# System call bindings for `keyboard` (poll, flock, inotify, signals); already
+# in the build through sha2, no code of its own.
+libc = "0.2"
 
 [profile.release]
 opt-level = 3

@@ -1,5 +1,6 @@
 #!/bin/sh
-# nirux keyboard: device detection from a fake sysfs tree, the VIA packet
+# nirux keyboard (nirux-core keyboard): device detection from a fake sysfs
+# tree, the VIA packet
 # bytes, the HSV conversion, the theme look saved to the keyboard's flash only
 # when it changed, the modes (screensaver, lock, studio, game) without a
 # single flash write, hot-plug, a silent wireless receiver, a keyboard without
@@ -8,7 +9,10 @@
 # The Keychron status lights (0.12.412): a fake REAPER state file and process,
 # a fake `pactl subscribe`, notifications from a fake `dbus-monitor --binary`,
 # a fake camera open, their priorities and rate limits, and a VIA keyboard
-# that is not a Keychron, which must ignore all four.
+# that is not a Keychron, which must ignore all four. The unit checks (the
+# descriptor test, HSV, the configuration, D-Bus, do not disturb, the REAPER
+# state, the runtime directory) are Rust tests in core/src/keyboard/.
+#   sh tests/keyboard.sh [NIRUX-CORE]   (default: NIRUX_CORE, then core/target)
 # shellcheck source=tests/hermetic.sh
 . "$(dirname "$0")/hermetic.sh"
 set -eu
@@ -26,7 +30,13 @@ fail() {
   for f in watch watch2; do [ ! -f "$T/$f.log" ] || sed "s/^/  $f: /" "$T/$f.log" >&2; done
   exit 1
 }
-command -v python3 >/dev/null 2>&1 || { echo 'SKIP: python3 is missing'; exit 0; }
+command -v python3 >/dev/null 2>&1 || { echo 'SKIP: python3 is missing (the fake keyboards)'; exit 0; }
+CORE=${1:-${NIRUX_CORE:-}}
+for c in "$CORE" "$SOURCE/core/target/x86_64-unknown-linux-musl/release/nirux-core" "$SOURCE/core/target/release/nirux-core"; do
+  [ -n "$c" ] && [ -x "$c" ] && { CORE=$c; break; }
+done
+[ -n "$CORE" ] && [ -x "$CORE" ] || { echo 'keyboard: skipped (give the path of a built nirux-core)'; exit 0; }
+export NIRUX_CORE="$CORE"
 
 # The runtime directory is a fake /run/user/UID ($T/runuser stands in for
 # /run/user), so a shell without XDG_RUNTIME_DIR (SSH) can be tried too.
@@ -39,14 +49,10 @@ export HOME="$T/home" XDG_RUNTIME_DIR="$RUNDIR" NIRUX_KB_SYSFS="$T/sys" NIRUX_KB
 export NIRUX_KB_PROC="$T/proc" NIRUX_KB_RULE="$T/rule" NIRUX_KB_TICK=0.2 NIRUX_KB_TIMEOUT=0.3
 export NIRUX_KB_SELF="$T/prefix/bin/nirux" NIRUX_KB_XPROP='' NIRUX_KB_RUN_USER="$T/runuser" PATH=/usr/bin:/bin
 unset XDG_CONFIG_HOME XDG_STATE_HOME DISPLAY
-mkdir -p "$HOME/.config/niruwm" "$RUNDIR" "$T/dev" "$T/proc" "$T/sys/class/hidraw"
+mkdir -p "$HOME/.config/niruwm" "$HOME/.config/nirux" "$RUNDIR" "$T/dev" "$T/proc" "$T/sys/class/hidraw"
 chmod 700 "$RUNDIR"
 printf 'theme = "niru-nord"\n' > "$HOME/.config/niruwm/config.toml"
 SAVED=$HOME/.local/state/nirux/keyboard-saved.json
-
-# The Python program, for the unit checks.
-sed -n "/<<'NIRUX_KEYBOARD_PY'$/,/^NIRUX_KEYBOARD_PY$/p" "$SOURCE/nirux" | sed '1d;$d' > "$T/kb.py"
-[ -s "$T/kb.py" ] || fail 'the keyboard program is in nirux'
 
 # A D-Bus Notify call as dbus-monitor --binary writes it (little endian).
 cat > "$T/dbusmsg.py" <<'PY'
@@ -99,189 +105,9 @@ if __name__ == '__main__':
     sys.stdout.buffer.write(out)
 PY
 
-# 1. Units: the descriptor test, HSV, the accent, effect names, config.
-python3 -I - "$T/kb.py" "$SOURCE/keyboard.example.toml" <<'PY' || fail 'unit checks'
-import importlib.util, os, sys
-spec = importlib.util.spec_from_file_location('kb', sys.argv[1])
-kb = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(kb)
-# QMK raw HID: Usage Page (0xFF60), Usage (0x61), Collection, ...
-via = bytes.fromhex('0660ff0961a101097515002600ff95208102096215002600ff95209102c0')
-boot = bytes.fromhex('05010906a101050719e029e71500250175019508810295017508810305081901'
-                     '290595057501910295017503910395067508150025650507190029658100c0')
-assert kb.is_via(via), 'VIA descriptor'
-assert not kb.is_via(boot), 'boot keyboard descriptor'
-assert kb.is_via(bytes.fromhex('0b610060ffa101c0')), 'extended usage'
-assert not kb.is_via(bytes.fromhex('0660ff0962a101c0')), 'other vendor usage'
-assert kb.rgb_to_hsv((255, 0, 0)) == (0, 255, 255)
-assert kb.rgb_to_hsv((0, 255, 0)) == (85, 255, 255)
-assert kb.rgb_to_hsv((0, 0, 255)) == (171, 255, 255)
-assert kb.rgb_to_hsv((255, 255, 255)) == (0, 0, 255)
-assert kb.rgb_to_hsv((0, 0, 0)) == (0, 0, 0)
-assert kb.rgb_to_hsv((128, 64, 0))[0] == 21
-# Theme accents: grey becomes the NIRUX amber, pale ones are lifted.
-assert kb.led_color('5a5a60') == kb.led_color('e8a848') == (26, 216), kb.led_color('5a5a60')
-assert kb.led_color('88c0d0') == (137, 172), kb.led_color('88c0d0')
-assert kb.led_color('a63d2f') == (5, 219), kb.led_color('a63d2f')
-assert kb.led_color('ff0000') == (0, 255)
-# Effect names on a Keychron and on another QMK keyboard.
-d = kb.Device('hidraw1', 0x3434, 0x1611, '', 'K1')
-d.kind = 'rgb_matrix'
-assert d.effect_number('breathing') == (2, None)
-assert d.effect_number('Cycle Left Right') == (5, None)
-assert d.effect_number('rainbow') == (5, None)
-assert d.effect_number(7) == (7, None)
-g = kb.Device('hidraw2', 0xfeed, 0x0001, '', 'Other')
-g.kind = 'rgb_matrix'
-n, note = g.effect_number('breathing')
-assert n == 1 and note, 'unknown effects fall back to solid'
-# The configuration: defaults, inheritance, bad values reported.
-cfgdir = os.path.join(os.environ['HOME'], '.config', 'nirux')
-os.makedirs(cfgdir, exist_ok=True)
-with open(os.path.join(cfgdir, 'keyboard.toml'), 'w') as fh:
-    fh.write('[keyboard]\nfollow_modes = true # c\n[keyboard.theme]\neffect = "breathing"\nbrightness = 90\n'
-             '[keyboard.lock]\nbrightness = 12\n[keyboard.game]\nspeed = 300\nwobble = 1\n[colour]\n')
-c = kb.Config()
-assert c.looks['normal']['brightness'] == 90 and c.looks['normal']['effect'] == 'breathing'
-assert c.looks['lock'] == {'color': 'theme', 'effect': 'breathing', 'brightness': 12, 'speed': 64}, c.looks['lock']
-assert c.looks['studio']['effect'] == 'solid'
-assert any('speed in [keyboard.game]' in p for p in c.problems) and any('wobble' in p for p in c.problems), c.problems
-assert any('[colour]' in p for p in c.problems), c.problems
-os.unlink(os.path.join(cfgdir, 'keyboard.toml'))
-# The example file: valid, and the same as having no file.
-with open(sys.argv[2]) as src, open(os.path.join(cfgdir, 'keyboard.toml'), 'w') as fh:
-    fh.write(src.read())
-c = kb.Config()
-assert c.problems == [], c.problems
-example = (c.enabled, c.follow_modes, c.games, c.looks)
-os.unlink(os.path.join(cfgdir, 'keyboard.toml'))
-c = kb.Config()
-assert example == (c.enabled, c.follow_modes, c.games, c.looks), 'example = defaults'
-# Modes: the lock wins, then the screensaver, studio mode, a game.
-c = kb.Config()
-assert kb.mode_from({'nirulock', 'niruscreensaver'}, True, c) == 'lock'
-assert kb.mode_from({'niruscreensaver', 'nirux-ii'}, True, c) == 'screensaver'
-assert kb.mode_from({'nirux-ii'}, True, c) == 'studio'
-assert kb.mode_from({'nirux-ii'}, False, c) == 'game'
-assert kb.mode_from(set(), False, c) == 'normal'
-assert kb.studio_from('_NIRUWM_STUDIO(UTF8_STRING) = "on"')
-assert not kb.studio_from('_NIRUWM_STUDIO(UTF8_STRING) = "off"')
-# Status lights: the lock, then recording, armed, mic, camera, then the modes.
-st = {'recording': 'r', 'armed': 'a', 'mic': 'm', 'camera': 'c'}
-assert kb.light_from('lock', st, c) == 'lock'
-assert kb.light_from('screensaver', st, c) == 'recording'
-assert kb.light_from('studio', {'armed': 'a', 'mic': 'm', 'camera': 'c'}, c) == 'armed'
-assert kb.light_from('game', {'mic': 'm', 'camera': 'c'}, c) == 'mic'
-assert kb.light_from('screensaver', {'camera': 'c'}, c) == 'camera'
-assert kb.light_from('studio', {}, c) == 'studio'
-assert kb.light_from('normal', {'camera': None}, c) == 'normal'
-assert kb.PRIORITY[:7] == ('flash', 'lock', 'recording', 'armed', 'mic', 'camera', 'screensaver')
-assert kb.flash_allowed('vma', 'recording') and kb.flash_allowed('vma', 'lock')
-assert not kb.flash_allowed('critical', 'recording') and not kb.flash_allowed('mic', 'lock')
-assert kb.flash_allowed('critical', 'armed') and kb.flash_allowed('critical', 'screensaver')
-frames = kb.flash_frames('vma', c)
-assert len(frames) == 6 and [f[0]['color'] for f in frames] == ['ff0000', 'ffffff'] * 3, frames
-assert sum(t for _, t in frames) < 2.5
-pulse = kb.flash_frames('critical', c)
-assert pulse[0][0]['color'] == 'theme' and max(f[0]['brightness'] for f in pulse) == 255
-assert sum(t for _, t in pulse) < 1.0
-assert kb.flash_frames('mic', c)[0][0]['brightness'] == 255
-# Switches: mic_glow off keeps the flash but not the glow.
-with open(os.path.join(cfgdir, 'keyboard.toml'), 'w') as fh:
-    fh.write('[keyboard]\nmic_glow = false\ncamera_lamp = false\nflash_gap = 1\nrecording_lamp = 3\n'
-             '[keyboard.camera]\ncolor = "00ff00"\n')
-c2 = kb.Config()
-assert not c2.lamp('mic') and c2.lamp('mic-flash') and not c2.lamp('camera') and c2.lamp('recording')
-assert c2.flash_gap == 10 and any('flash_gap' in p for p in c2.problems), c2.problems
-assert any('recording_lamp must be true or false' in p for p in c2.problems), c2.problems
-assert c2.looks['camera']['color'] == '00ff00' and c2.looks['camera']['brightness'] == 70
-assert kb.light_from('normal', {'mic': 'm', 'camera': 'c'}, c2) == 'normal'
-os.unlink(os.path.join(cfgdir, 'keyboard.toml'))
-# Notifications: VMA from NIRUTODAY, other critical ones, the rest nothing.
-assert kb.flash_kind('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2) == 'vma'
-assert kb.flash_kind('NIRUTODAY', 'SMHI: Storm', 2) == 'critical'
-assert kb.flash_kind('Battery', 'Low', 2) == 'critical'
-assert kb.flash_kind('NIRUTODAY', 'VMA \u00b7 x', 1) is None
-sys.path.insert(0, os.path.dirname(sys.argv[1]))
-import dbusmsg
-blob = dbusmsg.message('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2) + dbusmsg.message('App', 'Hi', None)
-msgs, rest = kb.dbus_split(blob[:-3])
-assert len(msgs) == 1 and len(rest) == len(blob) - 3 - len(dbusmsg.message('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2))
-msgs, rest = kb.dbus_split(blob)
-assert rest == b'' and [kb.notify_call(*m) for m in msgs] == [('NIRUTODAY', 'VMA \u00b7 Uddevalla', 2), ('App', 'Hi', 1)]
-try:
-    kb.dbus_split(b'garbage that is not d-bus')
-    raise AssertionError('garbage is refused')
-except kb.DBusError:
-    pass
-# Do not disturb: asked on NIRUNOTIFY's socket; critical_ignore_dnd lets them through.
-import socket, threading
-sock_path = os.path.join(os.environ['XDG_RUNTIME_DIR'], 'nirunotify-%d.sock' % os.getuid())
-srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-srv.bind(sock_path)
-srv.listen(4)
-def serve():
-    for _ in range(2):
-        conn, _a = srv.accept()
-        conn.recv(64)
-        conn.sendall(b'dnd on\n')
-        conn.close()
-threading.Thread(target=serve, daemon=True).start()
-assert kb.notify_dnd()
-os.makedirs(os.path.join(os.environ['HOME'], '.config', 'nirunotify'), exist_ok=True)
-with open(os.path.join(os.environ['HOME'], '.config', 'nirunotify', 'config.toml'), 'w') as fh:
-    fh.write('critical_ignore_dnd = true\n')
-assert not kb.notify_dnd()
-srv.close()
-os.unlink(sock_path)
-assert not kb.notify_dnd()
-# The REAPER state: only with a live REAPER process of ours.
-proc = os.environ['NIRUX_KB_PROC']
-state = kb.reaper_state_path()
-assert state == os.path.join(os.environ['XDG_RUNTIME_DIR'], 'nirux-reaper-%d.state' % os.getuid())
-with open(state, 'w') as fh:
-    fh.write('recording 777\n')
-assert kb.reaper_state() == (None, 777), 'no such process: off'
-os.makedirs(os.path.join(proc, '777'))
-with open(os.path.join(proc, '777', 'comm'), 'w') as fh:
-    fh.write('reaper\n')
-assert kb.reaper_state() == ('recording', 777)
-with open(os.path.join(proc, '777', 'comm'), 'w') as fh:
-    fh.write('bash\n')
-assert kb.reaper_state() == (None, 777), 'a reused pid is not REAPER'
-with open(state, 'w') as fh:
-    fh.write('garbage\n')
-assert kb.reaper_state() == (None, None)
-os.unlink(state)
-import shutil as _sh
-_sh.rmtree(os.path.join(proc, '777'))
-PY
-
-# 1b. The runtime directory without XDG_RUNTIME_DIR (a shell over SSH):
-# /run/user/UID when it is the user's own 0700 directory, else /tmp.
-python3 -I - "$T/kb.py" "$T/rtu" <<'PY' || fail 'runtime directory checks'
-import importlib.util, os, sys
-spec = importlib.util.spec_from_file_location('kb', sys.argv[1])
-kb = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(kb)
-base = sys.argv[2]
-uid = os.getuid()
-mine = os.path.join(base, str(uid))
-env = os.environ
-assert kb.runtime_dir() == env['XDG_RUNTIME_DIR'], 'XDG_RUNTIME_DIR wins'
-del env['XDG_RUNTIME_DIR']
-env['NIRUX_KB_RUN_USER'] = base
-assert kb.runtime_dir() == '/tmp', 'no /run/user/UID: /tmp'
-os.makedirs(mine, mode=0o755)
-os.chmod(mine, 0o755)
-assert kb.runtime_dir() == '/tmp', 'a directory others can read is not used'
-os.chmod(mine, 0o700)
-assert kb.runtime_dir() == mine, kb.runtime_dir()
-os.rmdir(mine)
-os.makedirs(os.path.join(base, 'real'), mode=0o700)
-os.symlink(os.path.join(base, 'real'), mine)
-assert kb.runtime_dir() == '/tmp', 'a symlink is not followed'
-PY
+# 1. Without a nirux-core that speaks this script's protocol: a clear error.
+out=$(NIRUX_CORE=/bin/true sh "$SOURCE/nirux" keyboard status 2>&1) && fail 'keyboard runs without a core'
+printf '%s' "$out" | grep -q 'needs nirux-core protocol' || fail "an old core is named: $out"
 
 # A fake keyboard: MODE is keychron (rgb_matrix on channel 3), silent (a
 # receiver whose keyboard is away) or nolight (VIA without lighting).

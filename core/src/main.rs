@@ -11,6 +11,7 @@
 
 mod fetch;
 mod generation;
+mod keyboard;
 mod net;
 mod report;
 mod session;
@@ -25,8 +26,9 @@ use util::{env_or, Fail, Res};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The command-line contract with the shell; raised only when it changes
-/// incompatibly. The shell checks it before it uses this program.
-pub const PROTOCOL: u32 = 1;
+/// incompatibly or grows a command the shell relies on (2: `keyboard`).
+/// The shell checks it before it uses this program.
+pub const PROTOCOL: u32 = 2;
 
 const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core fetch [--state DIR] (--work DIR --plan FILE | --dir DIR [--out DIR] --repo R --version V [--pin SHA256] [--optional] FILE...)
@@ -35,7 +37,8 @@ const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core activate [--state DIR] [--bin DIR] --generation DIR [--no-adopt]
        nirux-core gc [--state DIR] [--keep N] [--dry-run]
        nirux-core status [--state DIR] [--json]
-       nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status";
+       nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status
+       nirux-core keyboard [status|theme|on|off|set ...|mode LOOK|effects|hook|watch] [--json] [--quiet]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -78,6 +81,10 @@ fn usage() -> Res<u8> {
 }
 
 fn run(argv: Vec<String>) -> Res<u8> {
+    // `nirux keyboard`: its own command line, exactly the shell's.
+    if argv.first().map(String::as_str) == Some("keyboard") {
+        return Ok(keyboard::main(argv[1..].to_vec()));
+    }
     let mut a = Args { rest: argv, i: 0 };
     let Some(cmd) = a.next() else { return usage() };
     let mut state = default_prefix().join("share/nirux");
