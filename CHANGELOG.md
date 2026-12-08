@@ -2,6 +2,22 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.14.3 (2026-12-08)
+
+- NIRUX AUDIO 0.17.1: no clicks when NIRUMASTERLAB Weight, NIRUBEAT Tape
+  or NIRUVERB Swell move (smoothed and crossfaded); load-tolerant CPU
+  cost tests.
+- NIRUWM 0.42.2: on Void the session waits at most 0.4 s for the default
+  audio output before the window manager starts (was up to about 1.5 s);
+  bundles NIRUBAR 0.39.2.
+- NIRUBAR 0.39.2: the bar and its panels set WM_CLASS nirubar/Nirubar.
+- The nirux-core repair says "signature and checksum checked" only when
+  the signature was verified; under NIRUX_SIGNATURES=warn it says what
+  was not checked.
+- Release files: each delta is made and listed in SHA256SUMS once.
+  Performance gate: rebuilds its base image when the VM password is
+  missing and exits 2 (not 1) when setup fails.
+
 ## 0.14.2 (2026-12-08)
 
 - NIRUX AUDIO 0.17.0: NIRUKEYS plays the Salamander Grand Piano by
