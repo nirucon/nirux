@@ -10,8 +10,11 @@
 //! computer cannot use the core for this (the shell then does it itself).
 
 mod fetch;
+mod fleet;
 mod generation;
 mod net;
+mod peer;
+mod proc;
 mod report;
 mod session;
 mod sig;
@@ -26,7 +29,7 @@ use util::{env_or, Fail, Res};
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The command-line contract with the shell; raised only when it changes
 /// incompatibly. The shell checks it before it uses this program.
-pub const PROTOCOL: u32 = 1;
+pub const PROTOCOL: u32 = 2;
 
 const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core fetch [--state DIR] (--work DIR --plan FILE | --dir DIR [--out DIR] --repo R --version V [--pin SHA256] [--optional] FILE...)
@@ -35,7 +38,9 @@ const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core activate [--state DIR] [--bin DIR] --generation DIR [--no-adopt]
        nirux-core gc [--state DIR] [--keep N] [--dry-run]
        nirux-core status [--state DIR] [--json]
-       nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status";
+       nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status
+       nirux-core fleet [--state DIR] [--config DIR] [status|--json|update|setup|set|top|pending|rows|self] ...
+       nirux-core peer-cache [--state DIR] serve [--port PORT] [--for SECONDS] [--until-stdin-closes] | fetch SUM OUT";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -80,6 +85,12 @@ fn usage() -> Res<u8> {
 fn run(argv: Vec<String>) -> Res<u8> {
     let mut a = Args { rest: argv, i: 0 };
     let Some(cmd) = a.next() else { return usage() };
+    // Commands with a command line of their own (the shell's, unchanged).
+    match cmd.as_str() {
+        "fleet" => return fleet::main(&a.rest[1..], default_prefix().join("share/nirux")),
+        "peer-cache" => return peer::main(&a.rest[1..], default_prefix().join("share/nirux")),
+        _ => {}
+    }
     let mut state = default_prefix().join("share/nirux");
     let mut bin = default_prefix().join("bin");
     let mut json = false;

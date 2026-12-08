@@ -8,7 +8,7 @@
 # Without it (an installation from before it, a computer without curl, or
 # NIRUX_CORE=off) the shell below does the same work itself, so the first
 # update from an older NIRUX works exactly as before.
-NIRUX_CORE_PROTOCOL=1
+NIRUX_CORE_PROTOCOL=2
 NIRUX_CORE_BIN=
 # Which nirux-core to use: NIRUX_CORE (a path, for tests), the one the
 # release being installed brought, then the installed one.
@@ -23,6 +23,20 @@ nirux_core_find() {
     return 0
   done
   return 1
+}
+# For a command only nirux-core has (fleet, peer-cache, the fleet part of
+# sync): stop with a clear message when it is missing or too old here.
+nirux_core_need() {
+  nirux_core_find && return 0
+  [ "${NIRUX_CORE:-}" != off ] || die "$1 needs nirux-core, and NIRUX_CORE=off turns it off"
+  die "$1 needs nirux-core (protocol $NIRUX_CORE_PROTOCOL), which is missing or too old here; run: nirux update"
+}
+# Hand the rest of the command to nirux-core: it takes over this process
+# (a signal reaches it directly) unless a sudo password file is still to be
+# removed when this script ends.
+nirux_core_exec() {
+  if [ -z "${SUDO_SECRET:-}" ] && [ -z "${SUDO_SECRET_FILE:-}" ]; then exec "$NIRUX_CORE_BIN" "$@"; fi
+  "$NIRUX_CORE_BIN" "$@"
 }
 # nirux_core ARGS: 0 done; 1 it failed and said why; 3 the shell does it.
 nirux_core() {
