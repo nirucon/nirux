@@ -92,7 +92,7 @@ desktop mode. After that comes one line per change:
 
 | Event | When |
 |---|---|
-| `workspace` | A screen shows another workspace, or gets the focus |
+| `workspace` | A screen shows another workspace, or gets the focus (with its layout, master ratio and count, and Scroll width) |
 | `layout` | The layout, master ratio, master count or Scroll column width changes |
 | `window` | A window opens, closes, gets the focus, changes its title, moves, asks for attention, floats or goes fullscreen (`change`) |
 | `tabs` | The tabs of a monocle or deck workspace change; an empty list when the layout changes away |
@@ -107,7 +107,7 @@ niructl subscribe --events workspace,layout
 
 ```json
 {"event":"hello","version":1,"state":{"monitors":[{"index":0,"name":"DP-1","workspace":3,"layout":"tile","master_ratio":0.55,"master_count":1,"scroll":null,"focused":true,"tabs":[]}],"focused":"0x2a00007",...}}
-{"event":"workspace","monitor":0,"workspace":4,"layout":"scroll","name":"DP-1","focused":true}
+{"event":"workspace","monitor":0,"workspace":4,"layout":"scroll","master_ratio":0.55,"master_count":1,"scroll":{"column_width":"1/2","columns":3,"visible_columns":2,"offset":0},"name":"DP-1","focused":true}
 {"event":"layout","monitor":0,"workspace":4,"layout":"scroll","master_ratio":0.55,"master_count":1,"scroll":{"column_width":"1/2","columns":3,"visible_columns":2,"offset":0}}
 ```
 
