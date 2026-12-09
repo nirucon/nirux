@@ -17,7 +17,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [niruflow](#niruflow-maintenance-and-cleanup) | 1.0.0 | Local maintenance and automation | alpha |
 | [nirusec](#nirusec-firewall-and-security-overview) | 0.3.2 | Firewall, ports, updates, firmware and security overview | alpha |
 | [nirugame](#nirugame-game-launcher) | 0.3.0 | Steam games, ROMs from your folders and RetroArch, and native games, with box art and optional SID music | alpha |
-| [niruremote](#niruremote-remote-desktop) | 0.2.0 | Graphical remote desktop over Tailscale and SSH | alpha |
+| [niruremote](#niruremote-remote-desktop) | 0.3.0 | Remote desktop over Tailscale and SSH: native viewer with sound, clipboard and files, own desktops, saved RDP, VNC and SSH connections | alpha |
 | [nirudictate](#nirudictate-local-dictation) | 0.4.0 | Local speech-to-text dictation, voice commands, and voice messages to opencode | alpha |
 | [docker-stacks](#docker-stacks-docker-in-the-terminal) | 1.0.1 | Docker Compose stacks, containers, images, volumes and networks in the terminal | beta |
 | [niruprodrive](#niruprodrive-proton-drive-backup-and-sharing) | 0.1.6 | Proton Drive backups per computer, sending, fetching and links, with a tray cloud | alpha |
@@ -60,7 +60,7 @@ What happens on `install` for an app:
 
 A few apps need more than files in your home:
 
-- **NIRUSEC** installs its privileged helper (`/usr/local/libexec/nirusec-helper`) and PolicyKit action, and **NIRUREMOTE** a copy in `/usr/local/bin` (for SSH peers), with sudo. These system files follow the active generation too: a rollback puts the earlier ones back.
+- **NIRUSEC** installs its privileged helper (`/usr/local/libexec/nirusec-helper`) and PolicyKit action, and **NIRUREMOTE** copies of `niruremote` and `niruremote-desktop` in `/usr/local/bin` (for SSH peers; the viewer `niruremote-viewer` stays in your home), with sudo. These system files follow the active generation too: a rollback puts the earlier ones back.
 - **NPLAY** needs mpv and **NIRUSEC** ufw and PolicyKit: the update installs them with the other runtime packages (the nightly update leaves them for the next `nirux update`, as it does with every root step).
 - **NPLAY** gets `~/.config/nplay/config.ini` from its example once, when you have none.
 
@@ -70,7 +70,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first ten publish single static programs; the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first ten publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 

@@ -7374,8 +7374,11 @@ app_spec_builtin() {
       say 'root se.nirucon.nirusec.policy /usr/share/polkit-1/actions/se.nirucon.nirusec.policy 644'
       say 'pkg debian ufw pkexec'; say 'pkg arch ufw polkit'; say 'pkg void ufw polkit' ;;
     niruremote)
-      # An SSH peer runs it without ~/.local/bin on its PATH.
-      say 'bin niruremote'; say 'root niruremote /usr/local/bin/niruremote 755' ;;
+      # An SSH peer runs niruremote (and the own-desktop helper beside it)
+      # without ~/.local/bin on its PATH; the viewer runs on this machine.
+      say 'bin niruremote'; say 'bin niruremote-viewer'; say 'bin niruremote-desktop'
+      say 'root niruremote /usr/local/bin/niruremote 755'
+      say 'root niruremote-desktop /usr/local/bin/niruremote-desktop 755' ;;
     docker-stacks) say 'bin docker-stacks' ;;
     nirusys|nirustore|nirux-thegame|nirux-ii|nirux-iii|nirux-iv)
       say "bin prebuilt/$1"; say "desktop assets/$1.desktop"; say "icon assets/$1.svg" ;;
@@ -10330,6 +10333,23 @@ doctor_apply_fixes() {
   return "$fix_failed"
 }
 
+# The bar's layout and mode icons (Material Design glyphs of a Nerd Font):
+# NIRUBAR takes each from any installed font that has it, and shows a
+# letter when none has. Warn when no font covers them.
+doctor_bar_icons() {
+  command -v fc-list >/dev/null 2>&1 || return 0
+  dbi_missing=
+  for dbi_cp in f0bd8 f05af f0335 f0638; do
+    [ -n "$(fc-list ":charset=$dbi_cp" file 2>/dev/null | head -n 1)" ] || dbi_missing="$dbi_missing $dbi_cp"
+  done
+  if [ -z "$dbi_missing" ]; then
+    say 'bar icons: an installed Nerd Font covers the layout and mode icons'
+    return 0
+  fi
+  say "bar icons: no installed font has the glyphs${dbi_missing} (layout and mode icons show letters); install a Nerd Font (Debian/Arch: JetBrainsMono Nerd Font, Void: nerd-fonts-symbols-ttf) or run nirux update"
+  return 1
+}
+
 doctor() {
   DOCTOR_FIX=0
   DOCTOR_YES=0
@@ -10356,6 +10376,7 @@ doctor() {
   for tool in startx Xorg xauth dbus-run-session fc-match fish brightnessctl gammastep notify-send; do
     if command -v "$tool" >/dev/null 2>&1; then say "available $tool"; else say "missing $tool"; result=1; fi
   done
+  doctor_bar_icons || :
   # The release's own package list, on a distribution NIRUX supports.
   if OS=$( (distro) 2>/dev/null ) && [ -n "$OS" ]; then
     doctor_missing=$(required_missing_packages | tr '\n' ' ' | sed 's/ $//')

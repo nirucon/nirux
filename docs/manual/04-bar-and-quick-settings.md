@@ -99,7 +99,7 @@ The `wifi` module is added automatically after `network` when a Wi-Fi adapter ex
 
 ```toml
 [bar]
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 follow_default_modules = true
 ```
 
@@ -437,7 +437,7 @@ settings history. `Super+A` → **Reset bar configuration** does the same after 
 
 ## Troubleshooting the bar
 
-- **Icons show as boxes.** The font has no Nerd Font glyphs. Install one or set `icons = false`.
+- **Icons show as boxes or letters.** An icon the bar font lacks is taken from any installed font that has it (NIRUBAR 0.41.1); when no font has it, a layout or mode shows its first letter instead. `nirux doctor` says when no installed font covers the layout and mode icons. Install a Nerd Font (JetBrainsMono Nerd Font, or `nerd-fonts-symbols-ttf` on Void) or set `icons = false`.
 - **The bar is not transparent.** picom is not running, or `transparent = false`.
 - **A module is missing.** Its provider is absent, or the name is misspelled (see stderr in the session log). Run `nirubar --check-config`.
 - **The bar runs an old version after an update.** Run `niructl restart-bar`.

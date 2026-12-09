@@ -49,8 +49,11 @@ app_spec_builtin() {
       say 'root se.nirucon.nirusec.policy /usr/share/polkit-1/actions/se.nirucon.nirusec.policy 644'
       say 'pkg debian ufw pkexec'; say 'pkg arch ufw polkit'; say 'pkg void ufw polkit' ;;
     niruremote)
-      # An SSH peer runs it without ~/.local/bin on its PATH.
-      say 'bin niruremote'; say 'root niruremote /usr/local/bin/niruremote 755' ;;
+      # An SSH peer runs niruremote (and the own-desktop helper beside it)
+      # without ~/.local/bin on its PATH; the viewer runs on this machine.
+      say 'bin niruremote'; say 'bin niruremote-viewer'; say 'bin niruremote-desktop'
+      say 'root niruremote /usr/local/bin/niruremote 755'
+      say 'root niruremote-desktop /usr/local/bin/niruremote-desktop 755' ;;
     docker-stacks) say 'bin docker-stacks' ;;
     nirusys|nirustore|nirux-thegame|nirux-ii|nirux-iii|nirux-iv)
       say "bin prebuilt/$1"; say "desktop assets/$1.desktop"; say "icon assets/$1.svg" ;;

@@ -218,6 +218,23 @@ doctor_apply_fixes() {
   return "$fix_failed"
 }
 
+# The bar's layout and mode icons (Material Design glyphs of a Nerd Font):
+# NIRUBAR takes each from any installed font that has it, and shows a
+# letter when none has. Warn when no font covers them.
+doctor_bar_icons() {
+  command -v fc-list >/dev/null 2>&1 || return 0
+  dbi_missing=
+  for dbi_cp in f0bd8 f05af f0335 f0638; do
+    [ -n "$(fc-list ":charset=$dbi_cp" file 2>/dev/null | head -n 1)" ] || dbi_missing="$dbi_missing $dbi_cp"
+  done
+  if [ -z "$dbi_missing" ]; then
+    say 'bar icons: an installed Nerd Font covers the layout and mode icons'
+    return 0
+  fi
+  say "bar icons: no installed font has the glyphs${dbi_missing} (layout and mode icons show letters); install a Nerd Font (Debian/Arch: JetBrainsMono Nerd Font, Void: nerd-fonts-symbols-ttf) or run nirux update"
+  return 1
+}
+
 doctor() {
   DOCTOR_FIX=0
   DOCTOR_YES=0
@@ -244,6 +261,7 @@ doctor() {
   for tool in startx Xorg xauth dbus-run-session fc-match fish brightnessctl gammastep notify-send; do
     if command -v "$tool" >/dev/null 2>&1; then say "available $tool"; else say "missing $tool"; result=1; fi
   done
+  doctor_bar_icons || :
   # The release's own package list, on a distribution NIRUX supports.
   if OS=$( (distro) 2>/dev/null ) && [ -n "$OS" ]; then
     doctor_missing=$(required_missing_packages | tr '\n' ' ' | sed 's/ $//')
