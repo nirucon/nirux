@@ -114,6 +114,7 @@ perfile_app() { # NAME VERSION [assets-prefix]
   case "$1" in
     nplay) make_binary "$dir/nplay" NPLAY "$2"; printf '[general]\nvolume = 70\n' > "$dir/config.example.ini" ;;
     niruamp) make_binary "$dir/niruamp" NIRUAMP "$2" ;;
+    niruspot) make_binary "$dir/niruspot" NIRUSPOT "$2" ;;
     nirusec)
       make_binary "$dir/nirusec" NIRUSEC "$2"
       printf '[Desktop Entry]\nType=Application\nName=NIRUSEC\nExec=nirusec\nIcon=nirusec\n' > "$dir/nirusec.desktop"
@@ -153,6 +154,7 @@ bundle_app() { # NAME VERSION: REPO-VERSION-x86_64-linux.tar.gz with a MANIFEST
 }
 perfile_app nplay 2.0.0
 perfile_app niruamp 1.0.0
+perfile_app niruspot 0.1.0
 source_archive niruamp 1.0.0
 perfile_app nirusec 1.0.0
 perfile_app appone 1.0.0
@@ -179,10 +181,10 @@ nirux_release() { # RELEASE APP:VERSION...
   integration_archive "$dir/nirux-integration.tar.xz"
   checksums "$dir"
 }
-nirux_release "$VERSION" nplay:2.0.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.0.0
-nirux_release 99.0.0 nplay:2.0.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.1.0
+nirux_release "$VERSION" nplay:2.0.0 niruspot:0.1.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.0.0
+nirux_release 99.0.0 nplay:2.0.0 niruspot:0.1.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.1.0
 # 99.1.0 pins a NIRUAMP checksum list that does not match its release.
-nirux_release 99.1.0 nplay:2.0.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.1.0
+nirux_release 99.1.0 nplay:2.0.0 niruspot:0.1.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.1.0
 sed -i 's/^\(niruamp .* sums=\)[0-9a-f]*/\1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/' "$FIXTURE/nirux/99.1.0/manifest"
 checksums "$FIXTURE/nirux/99.1.0"
 
@@ -227,7 +229,8 @@ gen1=$(readlink "$STATE/current")
 [ "$gen1" != "$gen0" ] || fail 'installing apps did not activate a new generation'
 [ "$(readlink "$STATE/previous")" = "$gen0" ] || fail 'the generation without the apps is not the rollback target'
 grep -qx nplay "$EXTRAS_SELECTED" || fail 'NIRUAMP did not select the NPLAY it needs'
-for app in nplay:2.0.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.0.0; do
+# NPLAY brings its Spotify engine NIRUSPOT along.
+for app in nplay:2.0.0 niruspot:0.1.0 niruamp:1.0.0 nirusec:1.0.0 appone:1.0.0 nirusettings:1.0.0; do
   [ "$(gen_version "${app%:*}")" = "${app#*:}" ] || fail "${app%:*} is not in the generation"
   [ "$(readlink "$BIN/${app%:*}")" = "$STATE/current/bin/${app%:*}" ] || fail "${app%:*} has no front link"
 done
