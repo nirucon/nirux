@@ -223,6 +223,7 @@ It includes, among others:
 - power profiles, layouts with their shortcuts, theme selection and a compositor toggle;
 - **Layouts**, which opens NIRULAYOUT, the layout picker with live diagrams (see [Pick a layout with NIRULAYOUT](02-windows-and-layouts.md#pick-a-layout-with-nirulayout));
 - **Modes**, which opens the Modes view (see [Modes](#modes));
+- **Remote**, which opens the Remote view (see [Remote](#remote));
 - NIRU Wallpaper, and the optional colour wallpaper packs when NIRUX is installed;
 - settings history: undo the last settings change, the history list, what differs from the defaults, and resetting the bar;
 - focus and presentation work modes with a timer, workspace recipes;
@@ -353,6 +354,30 @@ The Modes view lists the desktop's modes from `niructl mode list --json`: Normal
 
 NIRUWM decides between modes, so two never fight over Do Not Disturb or the power profile: Studio turns on by itself while REAPER runs and wins over a mode you chose. With an older NIRUWM the view says that modes are not available and suggests `nirux update`. Studio mode itself is described in [Sound, notifications and studio mode](10-sound-notifications-studio.md).
 
+## Remote
+
+*(NIRULAUNCHER 0.29.0 and later, with NIRUREMOTE 0.3)*
+
+The Remote view connects to another computer through NIRUREMOTE. Open it with `nirulauncher --remote`, the **Remote** row of NIRU Actions (`Super+A`, type `remote`), or **Remote desktop…** at the top of the Tailscale view (`nirulauncher --tailscale`). Without NIRUREMOTE it shows one row that says how to install it (`nirux extras install niruremote`).
+
+- **Saved connections** come first, grouped by their group (**Saved**, **Saved · Work**, ...), each with its target, kind and, for a NIRUX computer on the tailnet, its state.
+- **Tailnet** lists the other computers with the state NIRUREMOTE reports, ready ones first: **ready**, **locked** (you see its lock screen; nothing is unlocked for you), **RDP**, **VNC**, **no session** (nobody logged in; an own desktop still works), **update needed**, **not installed**, **SSH denied**, **Wayland, unsupported** and **offline** (with when it was last seen). It also shows what each offers: **my screen**, **own desktop**, RDP, VNC or SSH.
+- The list of the last open shows at once. NIRUREMOTE's lists replace it, and the tailnet is checked again in the background (the footer says *Checking the machines…*). `Ctrl+R` or **Check the machines again** checks again. Type to filter.
+
+Keys:
+
+| Key | Does |
+|---|---|
+| `Enter` | Connect with the row's default kind: a saved connection as saved; a ready or locked computer shows its screen; a computer without a session gets an own desktop; RDP and VNC computers connect over RDP or VNC. A row with nothing to connect to (offline, update needed) opens its choices instead |
+| `Ctrl+Enter`, `Shift+Enter`, `Right` | The row's choices: **my screen**, each **monitor** or **all monitors**, **own desktop**, RDP, VNC, SSH, **Edit…**, **Remove**, **Save as a connection…** and **Copy the address**. `Esc` goes back |
+| `Ctrl+R` | Check the machines again |
+
+**My screen** shows the desktop as it is on that computer. **Own desktop** starts a separate desktop there in the size of your window; it keeps running when you close the window, and connecting again returns to it.
+
+**Add connection…** (and **Edit…**, **Save as a connection…**) is a short form in the search line: name, group, target (a host name, `user@host` or an address), protocol (`Tab` cycles NIRUX, RDP, VNC and SSH), kind (`Tab`: screen or desktop), user and password, as the protocol needs them. `Enter` goes to the next field, `Esc` cancels. The password is shown as `*`, kept in memory only and handed to NIRUREMOTE on standard input, which keeps it in your login keyring (unlocked when you log in, so connecting never asks). An empty password when you edit keeps the saved one. **Remove** asks for a second `Enter`.
+
+The launcher only shows and starts things: NIRUREMOTE does the connecting (over Tailscale and SSH; nothing listens on a port), and the computer you connect to shows a notification when a session starts and ends. See [NIRUREMOTE: remote desktop](12-extras.md#niruremote-remote-desktop).
+
 ## Settings views
 
 Each settings view is a front end over the same `niructl`, `nirux` and system providers the rest of NIRUX uses. A missing or too old provider shows "unavailable" instead of pretending.
@@ -364,7 +389,7 @@ Each settings view is a front end over the same `niructl`, `nirux` and system pr
 | `--wifi` | Wi-Fi: radio, connected network, saved and scanned networks. `Enter` connects or disconnects, `Ctrl+R` rescans. Passwords are typed into the launcher and never put in a command line or log |
 | `--wired` | Wired Ethernet: link, address, speed; connect or disconnect one interface (NetworkManager), read-only otherwise |
 | `--bluetooth` | Bluetooth devices and power |
-| `--tailscale` | Tailscale peers |
+| `--tailscale` | Tailscale peers, with **Remote desktop…** first when NIRUREMOTE is installed |
 | `--displays` | Display profiles with preview, keep and revert, rotation |
 | `--power` | Power profiles |
 | `--themes` | Theme list; `Enter` applies |
@@ -416,6 +441,7 @@ The view lists the chapters and headings of the installed manual and searches ac
 --themes  --displays  --power  --timing  --input
 --wifi  --wired  --bluetooth  --tailscale  --sound  --microphone
 --clip  --share  --share-pair  --health  --agent  --note  --hints  --demos  --modes
+--remote
 --dmenu [OPTIONS]
 ```
 
