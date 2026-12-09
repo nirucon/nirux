@@ -410,6 +410,9 @@ presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "upd
 microphone_visibility = "always" # "always" or "muted"
 # The desktop mode icon: "always", or "active" to hide it while the mode is normal.
 # mode_visibility = "always"
+# The layout icon: "classic" (one icon and the layout's name) or "per-layout"
+# (each layout's own glyph; needs a Nerd Font 3, else the classic icon).
+# layout_icon = "classic"
 # Left: information. Right: mute. Scroll: gain (never unmutes).
 # Middle: input selector (nirulauncher --microphone).
 # Workspace labels. Numbered labels are the default.

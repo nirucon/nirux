@@ -53,7 +53,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 |---|---|---|---|
 | `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour) | Switch to that workspace | Scroll: next or previous workspace |
 | `tabs` | While the screen shows a monocle or deck workspace: its windows as tabs where the window title goes. The focused tab sits on the active workspace colour with an accent line; long titles end in `…`; a window without a title shows its class. Hidden otherwise | Focus that window | Middle: close that window. Scroll: the previous or next tab |
-| `layout` | Current NIRUWM layout with its icon; Scroll adds its column width (`scroll 1/2`). A binding mode follows it, as `tile [resize]` | The quick list: every layout with its icon, name and key, the current one marked; in Scroll also the column widths 1/3, 1/2, 2/3 and full, and one or two columns | Scroll: next or previous layout. Right: NIRULAYOUT (the quick list when it is not installed) |
+| `layout` | Current NIRUWM layout: one icon and its name (`layout_icon = "per-layout"` shows each layout's own icon); Scroll adds its column width (`scroll 1/2`). A binding mode follows it, as `tile [resize]` | The quick list: every layout with its icon, name and key, the current one marked; in Scroll also the column widths 1/3, 1/2, 2/3 and full, and one or two columns | Scroll: next or previous layout. Right: NIRULAYOUT (the quick list when it is not installed) |
 | `media` | Playing title with a progress hairline; long titles scroll | Track information | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
 | `volume` | Output level or mute | Information | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
 | `microphone` | Input mute and gain (not a recording indicator) | Information | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
@@ -413,6 +413,7 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `graph_width` | `24` | Width of the `pulse` graph, characters |
 | `update_check_minutes` | `30` | Minutes between package update checks |
 | `microphone_visibility` | `"always"` | `"muted"` hides a healthy, unmuted input |
+| `layout_icon` | `"classic"` | `"classic"` shows one icon (Font Awesome th-large) and the layout's name; `"per-layout"` shows each layout's own glyph (needs a Nerd Font 3) and falls back to the classic icon where no font has it (NIRUBAR 0.41.2, NIRUWM 0.43.2) |
 | `mode_visibility` | `"always"` | `"active"` hides the mode icon while the mode is normal; another value warns and behaves as `"always"` (NIRUWM 0.43 and NIRUBAR 0.40) |
 | `battery`, `network`, `wifi` | `true` | Switch those modules off without editing `modules` |
 | `disk_warn` | `90` | Percent used (1 to 99) at which the `disk` module appears |
@@ -437,7 +438,7 @@ settings history. `Super+A` → **Reset bar configuration** does the same after 
 
 ## Troubleshooting the bar
 
-- **Icons show as boxes or letters.** An icon the bar font lacks is taken from any installed font that has it (NIRUBAR 0.41.1); when no font has it, a layout or mode shows its first letter instead. `nirux doctor` says when no installed font covers the layout and mode icons. Install a Nerd Font (JetBrainsMono Nerd Font, or `nerd-fonts-symbols-ttf` on Void) or set `icons = false`.
+- **Icons show as boxes.** The bar's default icons are Font Awesome 4 glyphs, which every Nerd Font and the plain Font Awesome package have; an icon the bar font lacks is taken from any installed font that has it. A per-layout or per-mode glyph no font has falls back to the classic layout or mode icon, never to a letter (NIRUBAR 0.41.2). `nirux doctor` says when no installed font covers the bar icons. Install Font Awesome or a Nerd Font (JetBrainsMono Nerd Font, or `nerd-fonts-symbols-ttf` on Void) or set `icons = false`.
 - **The bar is not transparent.** picom is not running, or `transparent = false`.
 - **A module is missing.** Its provider is absent, or the name is misspelled (see stderr in the session log). Run `nirubar --check-config`.
 - **The bar runs an old version after an update.** Run `niructl restart-bar`.

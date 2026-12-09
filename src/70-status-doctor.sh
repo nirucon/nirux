@@ -224,15 +224,22 @@ doctor_apply_fixes() {
 doctor_bar_icons() {
   command -v fc-list >/dev/null 2>&1 || return 0
   dbi_missing=
-  for dbi_cp in f0bd8 f05af f0335 f0638; do
+  # The bar's default icons are Font Awesome 4 glyphs (th-large, clock,
+  # crosshairs, users, desktop, headphones, gamepad).
+  for dbi_cp in f009 f017 f05b f0c0 f108 f025 f11b; do
     [ -n "$(fc-list ":charset=$dbi_cp" file 2>/dev/null | head -n 1)" ] || dbi_missing="$dbi_missing $dbi_cp"
   done
-  if [ -z "$dbi_missing" ]; then
-    say 'bar icons: an installed Nerd Font covers the layout and mode icons'
-    return 0
+  if [ -n "$dbi_missing" ]; then
+    say "bar icons: no installed font has the glyphs${dbi_missing} (the bar shows empty icons); install Font Awesome or a Nerd Font (Debian/Arch: JetBrainsMono Nerd Font, Void: nerd-fonts-symbols-ttf) or run nirux update"
+    return 1
   fi
-  say "bar icons: no installed font has the glyphs${dbi_missing} (layout and mode icons show letters); install a Nerd Font (Debian/Arch: JetBrainsMono Nerd Font, Void: nerd-fonts-symbols-ttf) or run nirux update"
-  return 1
+  say 'bar icons: an installed font covers the layout and mode icons'
+  # Per-layout glyphs (opt-in) are Material glyphs from Nerd Fonts 3.
+  if grep -Eq '^[[:space:]]*layout_icon[[:space:]]*=[[:space:]]*"per-layout"' "${XDG_CONFIG_HOME:-$HOME/.config}/niruwm/config.toml" 2>/dev/null &&
+    [ -z "$(fc-list ':charset=f0bd8' file 2>/dev/null | head -n 1)" ]; then
+    say 'bar icons: layout_icon = "per-layout" but no Nerd Font 3 is installed; the bar shows the classic layout icon'
+  fi
+  return 0
 }
 
 doctor() {
