@@ -457,6 +457,26 @@ If the picture is choppy or blurry, open the overlay with `Ctrl+Alt+Shift+S`: a 
 
 Full documentation, including Windows, macOS and Wayland hosts, SSH keys and security: [github.com/nirucon/niruremote](https://github.com/nirucon/niruremote).
 
+### Own desktop: a private desktop on the host
+
+`niruremote connect HOST --kind desktop` does not show the host's screen. It opens your own NIRUX desktop on the host: NIRUWM, NIRUBAR and your settings on a private screen that no monitor shows, in the size of the viewer window. It works when nobody is logged in at the host, and whoever sits there sees nothing of it.
+
+- **Detach and come back.** Closing the viewer or losing the network only detaches: the desktop keeps running with its windows, and the next `--kind desktop` connection to the same host gets it back, like tmux. One desktop per user by default.
+- **Locked when you leave.** The desktop locks with NIRULOCK when the client goes, and after your idle time like any NIRUX session; unlock with your password. A detached desktop stops after 24 hours.
+- **Your settings, its own session.** It shares your home, configuration, SSH agent and (when it is unlocked) your login keyring, without a password prompt. It has its own notifications, tray, sound and NIRUWM session state, so it never disturbs the session on the host's screen. Programs that already run for you on the host (a sync client, a mail bridge) are not started twice.
+- **Sound** plays into the desktop's own output and comes to the client with the picture.
+- **The host is told**: a notification when a desktop starts, is opened (with the client's address) and stops.
+
+On the host, `niruremote-desktop` manages the desktops:
+
+```sh
+niruremote-desktop list          # your desktops: id, display, size, attached
+niruremote-desktop stop all      # stop them (nothing is left behind)
+niruremote-desktop doctor        # what the host has and lacks
+```
+
+The host needs the Xorg dummy driver for a desktop that follows the viewer size (`xserver-xorg-video-dummy` on Debian, `xf86-video-dummy` on Arch and Void); without it, Xvfb gives a fixed-size desktop. If nobody has logged in at the host since it started, the login keyring is locked and saved passwords are not available in the desktop until you log in there once; the desktop says so. On a host without a lingering user (`sudo loginctl enable-linger $USER`), the desktop stops when your last login there ends. Settings (desktop limit, idle time, lock on leave) are in `~/.config/niruremote/desktop.toml`; see [docs/DESKTOP.md](https://github.com/nirucon/niruremote/blob/main/docs/DESKTOP.md).
+
 ## NIRUDICTATE: local dictation
 
 Speech to text on this computer: press a shortcut, speak, and the text appears in the window you type in. Swedish by default (KB-Whisper), English one click away, transcribed locally by whisper.cpp. Nothing leaves the computer except the one-time model download. Status: alpha.
