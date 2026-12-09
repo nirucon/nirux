@@ -1075,6 +1075,21 @@ theme_apps_command() {
     *) die "unknown theme-apps command: $1 (nirux theme-apps --help)" ;;
   esac
 }
+# After an install or update has activated the new generation. The theme hook
+# ran earlier (install_terminal), with the core of the generation that was
+# still active then: an older core without theme-apps, or one that writes
+# other files, left the GTK, Qt and btop files stale until the next login or
+# theme change. This applies them with the new core. It works without the
+# session's environment (an update over SSH): the files are plain writes,
+# the browser policy goes through its sudo grant, and gsettings finds the
+# running session's bus or, with no session, waits for the next login.
+theme_apps_after_update() {
+  [ -z "$ROOT" ] || return 0
+  [ "$(id -u)" != 0 ] || return 0
+  taau_core=$STATE/current/bin/nirux-core
+  [ -x "$taau_core" ] || return 0
+  "$taau_core" theme-apps apply --quiet </dev/null >/dev/null 2>&1 || :
+}
 # For nirux doctor: one line per program, "not managed (user file)" for a file
 # the user wrote, which NIRUX leaves alone.
 theme_apps_doctor() {

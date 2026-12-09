@@ -262,6 +262,10 @@ pub struct Env {
     pub root: PathBuf,
     /// Start gsettings and sudo (off in tests).
     pub spawn: bool,
+    /// The desktop session's D-Bus address for gsettings: this process's
+    /// own, or found for a run without one (an update over SSH, see
+    /// `session_bus`). None: gsettings waits for the session.
+    pub bus: Option<String>,
 }
 
 impl Env {
@@ -276,14 +280,31 @@ impl Env {
         // gsettings and the browser helper change this user's desktop and the
         // computer's browser policy: never from a test, which runs with a
         // system root or a HOME of its own.
+        // NIRUX_THEME_APPS_SPAWN=1 lets a test run its own fake gsettings and
+        // sudo from PATH with a HOME of its own (never with a system root).
+        let forced = std::env::var("NIRUX_THEME_APPS_SPAWN").as_deref() == Ok("1");
         let spawn = std::env::var_os("NIRUX_THEME_APPS_NO_SPAWN").is_none()
             && root.as_os_str().is_empty()
-            && passwd_home().is_some_and(|h| h == home);
+            && (forced || passwd_home().is_some_and(|h| h == home));
+        // SAFETY: getuid has no failure mode.
+        let uid = unsafe { libc::getuid() };
+        let runtime = match std::env::var("NIRUX_THEME_APPS_RUNTIME")
+            .or_else(|_| std::env::var("XDG_RUNTIME_DIR"))
+        {
+            Ok(v) if v.starts_with('/') => PathBuf::from(v),
+            _ => PathBuf::from(format!("/run/user/{uid}")),
+        };
+        let proc_root = PathBuf::from(
+            std::env::var("NIRUX_THEME_APPS_PROC").unwrap_or_else(|_| "/proc".into()),
+        );
+        let own = std::env::var("DBUS_SESSION_BUS_ADDRESS").ok();
+        let bus = session_bus(own.as_deref(), &proc_root, &runtime, uid);
         Env {
             home,
             config,
             root,
             spawn,
+            bus,
         }
     }
     fn sys(&self, path: &str) -> PathBuf {
@@ -298,6 +319,62 @@ impl Env {
             Ok(rest) => format!("~/{}", rest.display()),
             Err(_) => p.display().to_string(),
         }
+    }
+}
+
+/// The session bus gsettings must talk to. The process's own address when it
+/// has one (the theme hook in the session). Without one (`nirux update` over
+/// SSH, a rollout) the bus of this user's running NIRUWM, read from its
+/// environment, then the user bus socket in the runtime directory. Only a
+/// process and a socket owned by UID count. None: no desktop session to
+/// tell, so the colour scheme waits for the next login.
+pub fn session_bus(
+    own: Option<&str>,
+    proc_root: &Path,
+    runtime: &Path,
+    uid: u32,
+) -> Option<String> {
+    use std::os::unix::fs::{FileTypeExt, MetadataExt};
+    if let Some(a) = own.filter(|a| !a.is_empty() && !a.starts_with("disabled:")) {
+        return Some(a.to_string());
+    }
+    if let Ok(dir) = fs::read_dir(proc_root) {
+        for e in dir.flatten() {
+            let name = e.file_name();
+            if !name.to_string_lossy().bytes().all(|b| b.is_ascii_digit()) {
+                continue;
+            }
+            let d = e.path();
+            if fs::read_to_string(d.join("comm"))
+                .ok()
+                .as_deref()
+                .map(str::trim)
+                != Some("niruwm")
+            {
+                continue;
+            }
+            if fs::metadata(&d).map(|m| m.uid()).ok() != Some(uid) {
+                continue;
+            }
+            let Ok(environ) = fs::read(d.join("environ")) else {
+                continue;
+            };
+            let found = environ
+                .split(|&b| b == 0)
+                .filter_map(|v| v.strip_prefix(b"DBUS_SESSION_BUS_ADDRESS="))
+                .map(|v| String::from_utf8_lossy(v).into_owned())
+                .find(|v| !v.is_empty() && !v.starts_with("disabled:"));
+            if found.is_some() {
+                return found;
+            }
+        }
+    }
+    let sock = runtime.join("bus");
+    match fs::metadata(&sock) {
+        Ok(m) if m.file_type().is_socket() && m.uid() == uid => {
+            Some(format!("unix:path={}", sock.display()))
+        }
+        _ => None,
     }
 }
 
@@ -966,11 +1043,16 @@ fn has(program: &str) -> bool {
 
 /// Start a program detached: the hook does not wait for it.
 fn detach(env: &Env, program: &str, args: &[&str]) {
+    detach_env(env, program, args, &[]);
+}
+
+fn detach_env(env: &Env, program: &str, args: &[&str], vars: &[(&str, &str)]) {
     if !env.spawn {
         return;
     }
     let _ = Command::new(program)
         .args(args)
+        .envs(vars.iter().copied())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -994,24 +1076,41 @@ fn gsettings_apply(env: &Env, p: &Palette, rep: &mut Vec<Report>, check_only: bo
         return;
     }
     // Only on a change: a colour scheme chosen by hand in between stays
-    // until the next theme change.
+    // until the next theme change. The stamp records what was handed to the
+    // session; without a session bus (an update over SSH) nothing is run and
+    // no stamp written, so the theme hook at the next login applies it.
     let stamp = env.config.join("nirux/theme/apps-gsettings");
     let want = format!("{scheme} {accent}\n");
-    if !check_only && fs::read_to_string(&stamp).ok().as_deref() != Some(want.as_str()) {
+    let applied = || fs::read_to_string(&stamp).ok().as_deref() == Some(want.as_str());
+    if !check_only && !applied() {
         let script = format!(
             "gsettings set org.gnome.desktop.interface color-scheme {scheme} && \
              {{ gsettings range org.gnome.desktop.interface accent-color >/dev/null 2>&1 && \
              gsettings set org.gnome.desktop.interface accent-color {accent} || :; }}"
         );
-        detach(env, "sh", &["-c", &script]);
-        let _ = write_file(&stamp, &want);
+        if !env.spawn {
+            let _ = write_file(&stamp, &want);
+        } else if let Some(bus) = &env.bus {
+            detach_env(
+                env,
+                "sh",
+                &["-c", &script],
+                &[("DBUS_SESSION_BUS_ADDRESS", bus.as_str())],
+            );
+            let _ = write_file(&stamp, &want);
+        }
     }
-    say(
-        rep,
-        "gtk4",
-        "managed",
-        format!("color-scheme {scheme}, accent-color {accent} (gsettings)"),
-    );
+    let what = format!("color-scheme {scheme}, accent-color {accent} (gsettings)");
+    if applied() {
+        say(rep, "gtk4", "managed", what);
+    } else {
+        say(
+            rep,
+            "gtk4",
+            "pending",
+            format!("{what} at the next login (no desktop session now)"),
+        );
+    }
 }
 
 fn browser_target(env: &Env, p: Option<&Palette>, rep: &mut Vec<Report>, check_only: bool) {
@@ -1427,6 +1526,7 @@ mod tests {
             config: base.join("home/.config"),
             root: base.join("root"),
             spawn: false,
+            bus: None,
         }
     }
 
@@ -1561,5 +1661,64 @@ mod tests {
         )
         .unwrap();
         assert_eq!(palette(&env, "mine").accent.hex(), "3584e4");
+    }
+    #[test]
+    fn session_bus_is_found_without_a_session_environment() {
+        let env = tmp_env("bus");
+        let base = env.home.parent().unwrap().to_path_buf();
+        let (proc_root, run) = (base.join("proc"), base.join("run"));
+        fs::create_dir_all(&run).unwrap();
+        // SAFETY: getuid has no failure mode.
+        let uid = unsafe { libc::getuid() };
+        // Nothing: no own address, no NIRUWM, no socket.
+        assert_eq!(session_bus(None, &proc_root, &run, uid), None);
+        assert_eq!(session_bus(Some("disabled:"), &proc_root, &run, uid), None);
+        assert_eq!(
+            session_bus(Some("unix:path=/x"), &proc_root, &run, uid).as_deref(),
+            Some("unix:path=/x")
+        );
+        // The user bus socket in the runtime directory.
+        let _sock = std::os::unix::net::UnixListener::bind(run.join("bus")).unwrap();
+        let want = format!("unix:path={}", run.join("bus").display());
+        assert_eq!(session_bus(None, &proc_root, &run, uid), Some(want.clone()));
+        // A running NIRUWM's own bus wins; another program's does not count.
+        for (pid, comm, bus) in [
+            ("41", "bash", "unix:path=/bash"),
+            ("42", "niruwm", "unix:path=/wm"),
+        ] {
+            let d = proc_root.join(pid);
+            fs::create_dir_all(&d).unwrap();
+            fs::write(d.join("comm"), format!("{comm}\n")).unwrap();
+            fs::write(
+                d.join("environ"),
+                format!("HOME=/h\0DBUS_SESSION_BUS_ADDRESS={bus}\0"),
+            )
+            .unwrap();
+        }
+        assert_eq!(
+            session_bus(None, &proc_root, &run, uid).as_deref(),
+            Some("unix:path=/wm")
+        );
+        // Someone else's process is never read.
+        assert_eq!(session_bus(None, &proc_root, &run, uid + 1), None);
+    }
+
+    #[test]
+    fn gsettings_waits_for_a_session_bus() {
+        let mut env = tmp_env("gsettings");
+        env.spawn = true;
+        let p = palette(&env, "niru-noir");
+        let stamp = env.config.join("nirux/theme/apps-gsettings");
+        if !has("gsettings") {
+            return;
+        }
+        let mut rep = Vec::new();
+        gsettings_apply(&env, &p, &mut rep, false);
+        assert_eq!(rep[0].state, "pending");
+        assert!(!stamp.exists());
+        // Status says the same until the session applies it.
+        let mut rep = Vec::new();
+        gsettings_apply(&env, &p, &mut rep, true);
+        assert_eq!(rep[0].state, "pending");
     }
 }

@@ -312,6 +312,7 @@ apply_target_release() {
   # A generation the installer of NIRUX 0.13.2 left without nirux-core gets it.
   nirux_core_heal || :
   keyboard_after_update
+  theme_apps_after_update
   [ "$operation" != update ] || whats_new_record "$wn_previous" "$VERSION"
   [ "${NIRULINK_BROWSER_WROTE:-0}" != 1 ] || whats_new_add "$NIRULINK_BROWSER_NOTE"
   webapps_apply "${NIRUX_APPLY_WEBAPPS:-}" "${NIRUX_APPLY_NEXTCLOUD:-}"

@@ -406,6 +406,7 @@ install_or_update() {
   # A generation the installer of NIRUX 0.13.2 left without nirux-core gets it.
   nirux_core_heal || :
   keyboard_after_update
+  theme_apps_after_update
   webapps_apply "$WEBAPPS_EFFECTIVE" "$WEBAPPS_NEXTCLOUD"
   start_selected_dm
   auto_finished

@@ -165,7 +165,7 @@ Both files are generated: do not edit them. Noir, Nord, Satie and Carl Larsson h
 
 ## Programs outside the suite
 
-The same hook carries the theme to programs NIRUX does not make. `nirux-core theme-apps` writes their colour files in a few milliseconds on every theme change, at login and after an update; the programs that need a helper (gsettings, the browser grant) run in the background, so a theme change never waits for them.
+The same hook carries the theme to programs NIRUX does not make. `nirux-core theme-apps` writes their colour files in a few milliseconds on every theme change, at login and after an update; the programs that need a helper (gsettings, the browser grant) run in the background, so a theme change never waits for them. An update applies the files itself once the new programs are active, also when it runs over SSH without the desktop session (a fleet rollout); gsettings then goes to the running session, and with no session running it waits for the next login (`nirux theme-apps status` says *pending* until then).
 
 | Program | What NIRUX writes | When open windows change |
 |---|---|---|
