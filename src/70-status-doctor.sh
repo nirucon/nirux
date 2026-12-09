@@ -250,7 +250,8 @@ doctor_bar_icons() {
 user_runtime_dir() {
   if [ -n "${XDG_RUNTIME_DIR:-}" ]; then say "$XDG_RUNTIME_DIR"; return 0; fi
   urd_dir=${NIRUX_RUN_USER:-/run/user}/$(id -u)
-  [ -d "$urd_dir" ] && [ ! -L "$urd_dir" ] && [ -O "$urd_dir" ] || return 1
+  [ -d "$urd_dir" ] && [ ! -L "$urd_dir" ] || return 1
+  [ "$(stat -c %u "$urd_dir" 2>/dev/null)" = "$(id -u)" ] || return 1
   say "$urd_dir"
 }
 # The doctor checks the running desktop also from an SSH login: without

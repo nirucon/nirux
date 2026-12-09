@@ -1370,10 +1370,9 @@ mkdir -p "$rt_dir/link"
 ln -s "$rt_user" "$rt_dir/link/$(id -u)"
 rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=$rt_dir/link; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
 [ "$rt_out" = unset ] || fail "doctor followed a symlinked runtime folder: $rt_out"
-if [ "$(id -u)" != 0 ] && [ -d /run/user/0 ]; then
-  rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=/run/user; id() { [ "$1" = -u ] && say 0 || command id "$@"; }; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
-  [ "$rt_out" = unset ] || fail "doctor used a runtime folder of another user: $rt_out"
-fi
+# A folder another user owns (stat reports someone else) is not used.
+rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=$rt_dir/run; stat() { say 4242424; }; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
+[ "$rt_out" = unset ] || fail "doctor used a runtime folder of another user: $rt_out"
 # With PipeWire's socket and the session bus there, the doctor runs NIRUIO
 # with the derived folder and exports the bus.
 if command -v python3 >/dev/null 2>&1; then
