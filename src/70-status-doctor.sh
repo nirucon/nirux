@@ -242,6 +242,33 @@ doctor_bar_icons() {
   return 0
 }
 
+# This user's runtime folder: $XDG_RUNTIME_DIR, else /run/user/UID when it
+# exists, is a real folder and is this user's own (logind and elogind make
+# it at login). Plain SSH, cron and some su paths leave XDG_RUNTIME_DIR
+# unset although the user's desktop runs. NIRUX_RUN_USER replaces /run/user
+# in tests.
+user_runtime_dir() {
+  if [ -n "${XDG_RUNTIME_DIR:-}" ]; then say "$XDG_RUNTIME_DIR"; return 0; fi
+  urd_dir=${NIRUX_RUN_USER:-/run/user}/$(id -u)
+  [ -d "$urd_dir" ] && [ ! -L "$urd_dir" ] && [ -O "$urd_dir" ] || return 1
+  say "$urd_dir"
+}
+# The doctor checks the running desktop also from an SSH login: without
+# XDG_RUNTIME_DIR, NIRUIO found no PipeWire ("PipeWire is not running"),
+# and systemctl --user, wpctl, dbus-send and niru-sessiond found no session.
+# Export the user's runtime folder, and its session bus when one listens
+# there, for every check the doctor runs. Nothing already set is replaced.
+doctor_session_env() {
+  if [ -z "${XDG_RUNTIME_DIR:-}" ] && dse_dir=$(user_runtime_dir); then
+    XDG_RUNTIME_DIR=$dse_dir
+    export XDG_RUNTIME_DIR
+  fi
+  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+    DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+    export DBUS_SESSION_BUS_ADDRESS
+  fi
+}
+
 doctor() {
   DOCTOR_FIX=0
   DOCTOR_YES=0
@@ -253,6 +280,7 @@ doctor() {
     esac
   done
   [ "$DOCTOR_FIX" = 1 ] || [ "$DOCTOR_YES" = 0 ] || die 'doctor --yes needs --fix'
+  doctor_session_env
   # Rules and packages are written through the same helpers as an install.
   [ "$DOCTOR_FIX" = 0 ] || lock
   DOCTOR_FIXES=
@@ -327,7 +355,7 @@ doctor() {
   # every video as "Movie"), which silences a whole kind of program. Only
   # where this user's PipeWire runs: without it (a container, a fresh SSH
   # login before the desktop) the check above already covers the session.
-  if [ -x "$BIN/niruio" ] && [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/pipewire-0" ]; then
+  if [ -x "$BIN/niruio" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/pipewire-0" ]; then
     niruio_rc=0
     niruio_out=$("$BIN/niruio" doctor --brief 2>/dev/null) || niruio_rc=$?
     if [ -n "$niruio_out" ]; then

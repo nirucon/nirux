@@ -1353,6 +1353,45 @@ printf 'session daemon: not running on this display\n' > "$sess_dir/bin/status"
 ( BIN=$sess_dir/bin; doctor_session_part nightlight ) && fail 'doctor counted a session daemon that is not running'
 printf '#!/bin/sh\nexit 2\n' > "$sess_dir/bin/niructl"
 ( BIN=$sess_dir/bin; doctor_session_part nightlight ) && fail 'doctor counted an older niructl without session'
+# Over plain SSH XDG_RUNTIME_DIR is unset: the doctor uses /run/user/UID
+# when it is this user's own folder, so NIRUIO, wpctl and systemctl --user
+# find the running desktop (NIRUIO said "PipeWire is not running" before).
+rt_dir=$TEST/doctor-runtime
+rt_user=$rt_dir/run/$(id -u)
+mkdir -p "$rt_dir/bin" "$rt_user"
+chmod 700 "$rt_user"
+rt_out=$( unset XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS; NIRUX_RUN_USER=$rt_dir/run; doctor_session_env; sh -c 'printf "%s|%s\n" "${XDG_RUNTIME_DIR:-}" "${DBUS_SESSION_BUS_ADDRESS:-}"' )
+[ "$rt_out" = "$rt_user|" ] || fail "doctor did not derive the runtime folder over SSH: $rt_out"
+rt_out=$( XDG_RUNTIME_DIR=$rt_dir/mine; export XDG_RUNTIME_DIR; NIRUX_RUN_USER=$rt_dir/run; doctor_session_env; say "$XDG_RUNTIME_DIR" )
+[ "$rt_out" = "$rt_dir/mine" ] || fail "doctor replaced a set XDG_RUNTIME_DIR: $rt_out"
+rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=$rt_dir/none; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
+[ "$rt_out" = unset ] || fail "doctor used a runtime folder that does not exist: $rt_out"
+mkdir -p "$rt_dir/link"
+ln -s "$rt_user" "$rt_dir/link/$(id -u)"
+rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=$rt_dir/link; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
+[ "$rt_out" = unset ] || fail "doctor followed a symlinked runtime folder: $rt_out"
+if [ "$(id -u)" != 0 ] && [ -d /run/user/0 ]; then
+  rt_out=$( unset XDG_RUNTIME_DIR; NIRUX_RUN_USER=/run/user; id() { [ "$1" = -u ] && say 0 || command id "$@"; }; doctor_session_env; say "${XDG_RUNTIME_DIR:-unset}" )
+  [ "$rt_out" = unset ] || fail "doctor used a runtime folder of another user: $rt_out"
+fi
+# With PipeWire's socket and the session bus there, the doctor runs NIRUIO
+# with the derived folder and exports the bus.
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c 'import socket, sys
+for p in sys.argv[1:]:
+    socket.socket(socket.AF_UNIX).bind(p)' "$rt_user/pipewire-0" "$rt_user/bus"
+  cat > "$rt_dir/bin/niruio" <<'EOF'
+#!/bin/sh
+printf 'PipeWire at %s, bus %s\n' "${XDG_RUNTIME_DIR:-none}" "${DBUS_SESSION_BUS_ADDRESS:-none}"
+EOF
+  chmod +x "$rt_dir/bin/niruio"
+  ( unset XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS DISPLAY
+    export NIRUX_RUN_USER=$rt_dir/run
+    BIN=$rt_dir/bin PREFIX=$rt_dir STATE=$rt_dir/share/nirux
+    doctor ) > "$rt_dir/doctor.log" 2>&1 || :
+  grep -qx "sound: PipeWire at $rt_user, bus unix:path=$rt_user/bus" "$rt_dir/doctor.log" ||
+    { grep '^sound:' "$rt_dir/doctor.log" >&2 || :; fail 'doctor over SSH did not give NIRUIO the runtime folder and bus'; }
+fi
 # A supported but unwritable charge limit is offered as the battery fix.
 ( export NIRUX_TEST_BATTERY=1 NIRUX_TEST_BATTERY_WRITABLE=0; doctor_battery_writable ) && fail 'unwritable battery limit reported as writable'
 ( export NIRUX_TEST_BATTERY_WRITABLE=1; doctor_battery_writable ) || fail 'writable battery limit reported as unwritable'
