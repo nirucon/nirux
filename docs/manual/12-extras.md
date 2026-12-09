@@ -377,24 +377,85 @@ Full documentation: [github.com/nirucon/nirugame](https://github.com/nirucon/nir
 
 ## NIRUREMOTE: remote desktop
 
-Lists the machines in your Tailscale tailnet, says whether remote desktop is really ready on each, and opens a graphical session. A Linux/X11 host is reached with x11vnc running inside the SSH connection itself, so no port is opened anywhere. Windows hosts open over RDP and macOS hosts over VNC when those are enabled on the target. Status: alpha.
+Lists the machines in your Tailscale tailnet, says whether remote desktop is really ready on each, and opens a graphical session in its own window. Between NIRUX machines it uses its own protocol inside one SSH connection, so no port is opened anywhere. Windows and GNOME or KDE Wayland hosts open over RDP and macOS hosts over VNC when those are enabled on the target; any host can open a terminal over SSH. Status: alpha.
+
+Since 0.3.0 the native viewer `niruremote-viewer` replaces x11vnc and the external VNC viewer between NIRUX machines: H.264 video (on the GPU with VA-API when there is one), sharp text once the picture stands still, and a picture that adapts to slow links. A host that still runs 0.2 is reached through the old x11vnc path automatically. Install NIRUREMOTE on every machine, host and client alike.
 
 ```sh
 nirux extras install niruremote
-niruremote setup --run           # install x11vnc and a VNC viewer (asks for sudo)
-niruremote probe                 # on the host: X11 session and x11vnc ready?
-niruremote peers --refresh       # on the client: tailnet machines and their state
-niruremote connect desktop       # open a session
-niruremote connect desktop --print   # show the plan, start nothing
-niruremote disable               # on the host: end every remote session
+niruremote setup --run              # Xorg dummy driver, PipeWire tools, libopus, FreeRDP, TigerVNC (asks for sudo)
+niruremote peers --refresh          # tailnet machines and their state
+niruremote connect desktop          # the screen of the machine "desktop"
+niruremote connect desktop --kind desktop   # an own desktop there (below)
+niruremote connect desktop --monitor 1      # only its second monitor (--monitor all: every monitor)
+niruremote connect desktop --print  # show the plan, start nothing
+niruremote send desktop report.pdf  # into ~/Downloads/niruremote/ on desktop
 niruremote doctor
 ```
 
-Before the first connection, set up SSH key login from the client to each Linux host, and check that `ssh HOST niruremote probe --json` works without a prompt. Use the Tailscale name that `niruremote peers` shows.
+`connect TARGET` also takes `--protocol nirux|rdp|vnc|ssh` (by default NIRUX for Linux, RDP for Windows, VNC for macOS), `--audio on|off` and `--view-only`. `TARGET` is a Tailscale name or IP, or a saved connection.
 
-The session ends when you close the viewer, press `Ctrl+C` or lose the network. The host gets a notification when a session starts and ends. A locked screen stays locked: the viewer sees NIRULOCK. There is no audio, file transfer or monitor picker; use NIRUSHARE for text and images. Wayland hosts are not supported. The peer cache is `~/.cache/niruremote/peers.json`.
+Before the first connection, set up SSH key login from the client to each Linux host against the Tailscale name that `niruremote peers` shows, and verify the host key once in a terminal: `ssh HOST niruremote probe --json` must work without a prompt. NIRUREMOTE never accepts a new host key by itself.
 
-Full documentation, including Windows and macOS targets: [github.com/nirucon/niruremote](https://github.com/nirucon/niruremote).
+### The viewer
+
+While the viewer has focus it grabs the keyboard, so `Super+Enter`, `Alt+Tab` and the other shortcuts act on the remote desktop. The viewer's own keys use `Ctrl+Alt+Shift`, which no NIRUX binding uses:
+
+| Key | Action |
+|---|---|
+| `Ctrl+Alt+Shift+Escape` | Release the keyboard to the local desktop (press again to grab it) |
+| `Ctrl+Alt+Shift+S` | Link overlay: round trip, frames per second, kbit/s, codec |
+| `Ctrl+Alt+Shift+F` | Full screen |
+| `Ctrl+Alt+Shift+A` | Sound on or off |
+| `Ctrl+Alt+Shift+X` | Cancel file transfers |
+| `Ctrl+Alt+Shift+Q` | Disconnect |
+| `Super+Escape` | Locks **this** machine, as always; it is never sent to the host |
+
+Keys are sent as key positions, not characters, so both machines should use the same keyboard layout (they do across a NIRUX fleet).
+
+- **Sound** comes from the host's default output: on by default for own desktops, `Ctrl+Alt+Shift+A` or `--audio on` for screens.
+- **Clipboard** text and images go both ways, but only while the viewer has focus, and content that a password manager marks as secret is never sent.
+- **Files:** drop files on the viewer, or run `niruremote send HOST FILE...`. They land in `~/Downloads/niruremote/` on the host, with a notification.
+- **Lock screen:** a locked host shows NIRULOCK in the viewer; type the account password there. NIRUREMOTE never unlocks it. The host gets a notification when a session starts and ends.
+
+### Own desktops
+
+`--kind desktop` opens a private NIRUX desktop on the host instead of its screen: NIRUWM on its own invisible X server, in the size of your viewer window (it follows when you resize). It works when nobody is logged in at the host, and like a tmux session it keeps running when you disconnect, so the next connection finds your windows as they were. It locks with NIRULOCK when you leave and stops after 24 idle hours. It needs the Xorg dummy driver on the host, which `niruremote setup --run` installs.
+
+### Saved connections and sessions
+
+```sh
+niruremote connections                       # saved connections
+niruremote connections add --name "Work PC" --target workpc --protocol rdp --password-stdin
+niruremote connections edit ID --forget-password
+niruremote connections remove ID
+niruremote sessions                          # your open sessions
+niruremote disconnect ID|all
+niruremote host sessions                     # on the host: who is connected
+niruremote host disconnect ID|all
+```
+
+Saved connections are in `~/.config/niruremote/connections.toml` (0600). Passwords for RDP and VNC are kept only in the login keyring (Secret Service), never in the file or on a command line (`--password-stdin` reads it from standard input), and NIRUREMOTE never causes a keyring prompt.
+
+### Peer states
+
+| State | Meaning |
+|---|---|
+| `ready` | Installed, and the X11 session is shared on request |
+| `locked` | Ready, but the screen is locked (you will see NIRULOCK) |
+| `no-session` | Nobody is logged in; an own desktop may still work |
+| `not-installed` | SSH works but `niruremote` was not found on the host |
+| `update-needed` | The host runs a NIRUREMOTE that is too old |
+| `ssh-denied` | SSH failed: host key not trusted, key refused or no route |
+| `offline` | Tailscale reports the machine offline |
+| `unsupported-wayland` | A Wayland session; use its built-in RDP with `--protocol rdp` |
+| `rdp` / `vnc` | A Windows / macOS host, opened with RDP / VNC |
+| `unsupported` | A phone or other non-desktop machine |
+| `unknown` | Online but not checked yet |
+
+If the picture is choppy or blurry, open the overlay with `Ctrl+Alt+Shift+S`: a slow link lowers frame rate and quality first, and `niruremote doctor` shows whether the GPU codec is used. Wayland hosts other than GNOME and KDE with their built-in remote desktop are not supported. The peer cache is `~/.cache/niruremote/peers.json`.
+
+Full documentation, including Windows, macOS and Wayland hosts, SSH keys and security: [github.com/nirucon/niruremote](https://github.com/nirucon/niruremote).
 
 ## NIRUDICTATE: local dictation
 
