@@ -221,6 +221,8 @@ It includes, among others:
 - Bluetooth device actions;
 - display profiles (preview, keep, revert), arrange side by side, a "turn this screen" entry for each rotation, and NIRU Display when installed;
 - power profiles, layouts with their shortcuts, theme selection and a compositor toggle;
+- **Layouts**, which opens NIRULAYOUT, the layout picker with live diagrams (see [Pick a layout with NIRULAYOUT](02-windows-and-layouts.md#pick-a-layout-with-nirulayout));
+- **Modes**, which opens the Modes view (see [Modes](#modes));
 - NIRU Wallpaper, and the optional colour wallpaper packs when NIRUX is installed;
 - settings history: undo the last settings change, the history list, what differs from the defaults, and resetting the bar;
 - focus and presentation work modes with a timer, workspace recipes;
@@ -338,6 +340,19 @@ Press `Super+V`. The list shows recent text clipboard entries from `~/.local/sta
 
 `nirulauncher --colors` (or **Colors** in NIRU Actions) lists the last ten colours picked with `nirushot pick` (`Super+Ctrl+C`), newest first, with a swatch. `Enter` copies the hex value. **Pick color** starts the picker. See [07-screenshots-and-recording.md](07-screenshots-and-recording.md).
 
+## Modes
+
+*(NIRULAUNCHER 0.28.0 and later, with the NIRUWM mode engine of NIRUX 0.15.0)*
+
+The Modes view lists the desktop's modes from `niructl mode list --json`: Normal, Focus, Meeting, Present, Studio and Game, each with its icon, name and a line about what it does. Open it with `nirulauncher --modes`, the **Modes** row of NIRU Actions (`Super+A`, type `modes`, or a mode's name such as `meeting`), or the **Modes** row of NIRUX Settings.
+
+- The mode that is on comes first, under **Active now**, marked **On** (Normal when no mode is on). The others follow under **Modes**.
+- `Enter` on a mode turns it on (`niructl mode set NAME`). `Enter` on the mode that is on, or on Normal, turns modes off (`niructl mode clear`).
+- A mode that can run for a while (such as Focus) has a timer row under **Timers**. `Enter` on it steps through no timer, 25, 50 and 90 minutes; the next time you turn that mode on from the view it gets `--minutes N`. The choice lasts while the launcher is open.
+- The list is read when the view opens and again after each change; nothing polls.
+
+NIRUWM decides between modes, so two never fight over Do Not Disturb or the power profile: Studio turns on by itself while REAPER runs and wins over a mode you chose. With an older NIRUWM the view says that modes are not available and suggests `nirux update`. Studio mode itself is described in [Sound, notifications and studio mode](10-sound-notifications-studio.md).
+
 ## Settings views
 
 Each settings view is a front end over the same `niructl`, `nirux` and system providers the rest of NIRUX uses. A missing or too old provider shows "unavailable" instead of pretending.
@@ -345,7 +360,7 @@ Each settings view is a front end over the same `niructl`, `nirux` and system pr
 | Option | View |
 |---|---|
 | `--quick` | Quick Settings (see [04-bar-and-quick-settings.md](04-bar-and-quick-settings.md)) |
-| `--settings` | NIRUX Settings: Appearance and themes, Wallpaper, Displays, Audio, Keybindings, Input devices, Idle and lock timing, Bar, Screensaver, Demos, Wi-Fi |
+| `--settings` | NIRUX Settings: Appearance and themes, Wallpaper, Displays, Audio, Keybindings, Input devices, Idle and lock timing, Bar, Screensaver, Demos, Modes, Wi-Fi |
 | `--wifi` | Wi-Fi: radio, connected network, saved and scanned networks. `Enter` connects or disconnects, `Ctrl+R` rescans. Passwords are typed into the launcher and never put in a command line or log |
 | `--wired` | Wired Ethernet: link, address, speed; connect or disconnect one interface (NetworkManager), read-only otherwise |
 | `--bluetooth` | Bluetooth devices and power |
@@ -359,6 +374,7 @@ Each settings view is a front end over the same `niructl`, `nirux` and system pr
 | `--input` | Keyboard layout and repeat, pointer settings, reset |
 | `--bar` | The bar's modules, on the bar first and in their order, then the rest. `Enter` turns a module on or off, `Alt+Up` and `Alt+Down` move it. Rows below switch position, icons, window title, date, time, tray and panels, and put the NIRUX default list back. See [Arranging the bar](04-bar-and-quick-settings.md#arranging-the-bar) |
 | `--screensaver` | The screensaver's scenes, the chosen one first with a Preview row; `Enter` chooses another. Rows below choose what shuffle may pick and step through the clock layout, clock panel, track line, seconds per photo and reduced motion. See [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
+| `--modes` | The desktop's modes; `Enter` turns one on or off, timer rows set minutes. See [Modes](#modes) |
 | `--demos` | The NIRUX demos with their length; `Enter` plays one (also `demos` in the launcher; `demo` plays the first). See [The NIRUX demo and music](06-lock-and-screensaver.md#the-nirux-demo-and-music) |
 | `--keys` | Keybinding cheat sheet |
 | `--clip` | NIRUCLIP capture profiles, camera check and preview, export, share, recovery |
@@ -399,7 +415,7 @@ The view lists the chapters and headings of the installed manual and searches ac
 --quick  --clipboard  --keys  --emoji  --colors  --files  --settings
 --themes  --displays  --power  --timing  --input
 --wifi  --wired  --bluetooth  --tailscale  --sound  --microphone
---clip  --share  --share-pair  --health  --agent  --note  --hints  --demos
+--clip  --share  --share-pair  --health  --agent  --note  --hints  --demos  --modes
 --dmenu [OPTIONS]
 ```
 
