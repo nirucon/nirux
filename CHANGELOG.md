@@ -2,6 +2,34 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.1 (2026-12-09)
+
+- NIRUREMOTE 0.3.0 (extra): the native viewer niruremote-viewer carries
+  video (H.264 on the GPU with VA-API or OpenH264, sharp text once the
+  picture stands still, rate adapted to the link), sound, the clipboard
+  both ways and files (into ~/Downloads/niruremote) over one SSH
+  channel. Own desktops (niruremote connect HOST --kind desktop): a
+  private NIRUX desktop on the host in the size of the viewer, kept like
+  a tmux session and locked with NIRULOCK when you leave. Saved RDP, VNC
+  and SSH connections, passwords only in the login keyring. The extra
+  now installs niruremote, niruremote-viewer and niruremote-desktop.
+- NIRULAUNCHER 0.29.1: the Remote view (nirulauncher --remote) lists
+  saved connections and the tailnet's machines with their state and
+  connects to a screen, one monitor or an own desktop. NIRUBAR 0.41.1:
+  the remote module shows the sessions this computer views with their
+  link health and a Disconnect, and the privacy module shows who views
+  this computer. NIRUWM 0.43.1 puts remote right before tailscale in the
+  default bar modules (also in the NIRUX example config).
+- Fixed: layout and mode icons drawn as a box on hosts whose fonts lack
+  the glyphs. NIRUBAR takes an icon from any installed font that has it
+  and otherwise shows the first letter, the deck layout uses a glyph
+  every NIRUX Nerd Font has, the launcher's Modes view leaves out an
+  icon no font has, and nirux doctor says when no installed font covers
+  the bar icons.
+- Fixed: nirux update over SSH (a fleet rollout) applies the theme to
+  GTK, Qt and btop with the new nirux-core, so nirux theme-apps status
+  is up to date right after the update.
+
 ## 0.15.0 (2026-12-09)
 
 - More layouts (NIRUWM 0.43.0): bstack (Super+Ctrl+B), bstack-horizontal
