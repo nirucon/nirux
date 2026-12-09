@@ -265,6 +265,7 @@ remove_greeters() {
   remove_system "$ROOT/etc/sudoers.d/49-nirux-wifi"
   remove_system "$ROOT/etc/sudoers.d/zz-nirux-wifi"
   remove_system "$ROOT/usr/libexec/nirux-wifi"
+  remove_browser_theme_rule
   remove_checkup
   remove_autoupdate
   remove_sleep_hook

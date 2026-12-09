@@ -320,6 +320,7 @@ doctor() {
   if [ -n "$bluez_spa" ]; then say "Bluetooth BlueZ SPA available ($bluez_spa)"; else say 'Bluetooth BlueZ SPA missing; install the distribution PipeWire BlueZ package'; result=1; fi
   hwvideo_doctor
   widevine_doctor
+  theme_apps_doctor
   for tool in ffmpeg slop maim; do
     if command -v "$tool" >/dev/null 2>&1; then say "capture dependency available: $tool"; else say "capture dependency missing: $tool"; result=1; fi
   done

@@ -112,7 +112,7 @@ integration_archive() {
   mkdir -p "$build/polkit"
   cp -R "$SOURCE/greeters/." "$build/"
   cp "$SOURCE/polkit/49-nirux-power.rules" "$build/polkit/"
-  cp "$SOURCE/polkit/nirux-wifi" "$build/polkit/"
+  cp "$SOURCE/polkit/nirux-wifi" "$SOURCE/polkit/nirux-browser-theme" "$build/polkit/"
   mkdir -p "$build/checkup"
   cp "$SOURCE/checkup/nirux-checkup" "$SOURCE/checkup/nirux-autoupdate" "$SOURCE/checkup/nirux-sleep" "$build/checkup/"
   cp "$SOURCE/wallpaper/nirux-wallpaper-noir-4k.png" "$build/background.png"
@@ -647,6 +647,14 @@ for TEST_OS in arch debian void; do
   touch "$ROOT/etc/pam.d/system-auth" "$ROOT/etc/pam.d/common-auth" "$ROOT/etc/pam.d/common-account"
   operation install_or_update install --no-packages --browser none --display-manager startx --release "$VERSION"
   [ -x "$ROOT/usr/libexec/nirux-wifi" ] || fail 'restricted Wi-Fi helper was not installed'
+  [ -x "$ROOT/usr/libexec/nirux-browser-theme" ] || fail 'browser theme helper was not installed'
+  grep -qx 'niru ALL=(root) NOPASSWD: /usr/libexec/nirux-browser-theme' "$ROOT/etc/sudoers.d/zz-nirux-browser-theme" 2>/dev/null ||
+    grep -q 'NOPASSWD: /usr/libexec/nirux-browser-theme$' "$ROOT/etc/sudoers.d/zz-nirux-browser-theme" ||
+    fail 'browser theme grant missing or broader than the helper'
+  # The helper takes six hex digits and nothing else.
+  for bad in 'zzzzzz' '12345' '123456 extra' '../x'; do
+    if sh "$ROOT/usr/libexec/nirux-browser-theme" set $bad >/dev/null 2>&1; then fail "browser theme helper accepted: $bad"; fi
+  done
   [ -f "$STATE/music/nirux-1-ginnungagap.ogg" ] && [ -f "$STATE/music/nirux-2-yggdrasil.ogg" ] || fail "$TEST_OS: the NIRUX music was not installed"
   [ -L "$BIN/nirudemo" ] || fail "$TEST_OS: nirudemo is not linked"
   [ -L "$BIN/nirufm" ] || fail "$TEST_OS: nirufm is not linked"
@@ -1071,7 +1079,7 @@ un=$TEST/uninstall-root
   printf '/lib/systemd/system/greetd.service\n' > "$ROOT/etc/nirulogin-previous-display-manager"
   ln -s /etc/sv/greetd "$ROOT/var/service/greetd"
   remove_greeters > "$TEST/uninstall-greeters.log"
-  for f in sudoers.d/49-nirux-wifi sudoers.d/zz-nirux-wifi sudoers.d/49-nirux-login-wallpaper sudoers.d/49-nirux-login-wallpaper.nirux-backup \
+  for f in sudoers.d/49-nirux-wifi sudoers.d/zz-nirux-wifi sudoers.d/zz-nirux-browser-theme sudoers.d/49-nirux-login-wallpaper sudoers.d/49-nirux-login-wallpaper.nirux-backup \
     polkit-1/rules.d/49-nirux-power.rules polkit-1/rules.d/49-nirulogin-power.rules greetd/config.toml \
     X11/Xwrapper.config X11/Xwrapper.config.before-nirulogin systemd/system/display-manager.service nirulogin-previous-display-manager; do
     if [ -e "$ROOT/etc/$f" ] || [ -L "$ROOT/etc/$f" ]; then fail "uninstall left /etc/$f"; fi

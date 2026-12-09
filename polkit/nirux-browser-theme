@@ -1,0 +1,37 @@
+#!/bin/sh
+# NIRUX browser theme colour. Installed root-owned in /usr/libexec and run by
+# root through its sudo grant; never run from a user prefix.
+#
+#   nirux-browser-theme set RRGGBB   write the BrowserThemeColor policy
+#   nirux-browser-theme clear        remove it again
+#
+# The only input is six hex digits: the file it writes always holds exactly one
+# policy, so the grant cannot be used to set any other browser policy.
+set -eu
+umask 022
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+DIR=/etc/chromium/policies/managed
+FILE=$DIR/nirux-theme.json
+case "${1:-}" in
+  set)
+    [ "$#" -eq 2 ] || exit 2
+    case "$2" in
+      [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) ;;
+      *) echo 'nirux-browser-theme: the colour must be six hex digits' >&2; exit 2 ;;
+    esac
+    colour=$(printf '%s' "$2" | tr 'A-F' 'a-f')
+    mkdir -p "$DIR"
+    tmp=$(mktemp "$DIR/.nirux-theme.XXXXXX")
+    printf '{\n  "BrowserThemeColor": "#%s"\n}\n' "$colour" > "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$FILE"
+    ;;
+  clear)
+    [ "$#" -eq 1 ] || exit 2
+    rm -f "$FILE"
+    ;;
+  *)
+    echo 'usage: nirux-browser-theme set RRGGBB | clear' >&2
+    exit 2
+    ;;
+esac

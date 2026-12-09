@@ -18,7 +18,7 @@ mod dbus;
 mod device;
 mod looks;
 mod sys;
-mod value;
+pub(crate) mod value;
 mod watch;
 
 use device::{find_devices, DevErr, Device};

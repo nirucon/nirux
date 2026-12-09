@@ -134,6 +134,7 @@ usage() {
   say "       nirux extras [list|status|select NAME|unselect NAME|install [NAME...]|uninstall NAME... [--purge]|update]"
   say "       nirux sounds [status|list|on|off|toggle|test|app ...] (see docs/SOUNDS.md)"
   say "       nirux keyboard [status|theme|off|set [--color HEX|theme] [--effect NAME] [--brightness N] [--speed N] [--save]|mode LOOK|effects] [--json]"
+  say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"
@@ -437,6 +438,9 @@ distribution_packages_for() {
     debian) say "xserver-xorg xserver-xorg-input-libinput xinput libinput-tools xinit xauth x11-xserver-utils x11-utils x11-xkb-utils xkb-data fonts-liberation fonts-noto-core udisks2 gvfs gvfs-backends gvfs-fuse libglib2.0-bin xarchiver 7zip unzip zip unrar-free exfatprogs dbus-x11 dbus-user-session libpam0g pipewire pipewire-pulse pipewire-alsa wireplumber alsa-utils alsa-ucm-conf rtkit fontconfig libgles2 fonts-dejavu-core fonts-font-awesome fonts-jetbrains-mono fonts-noto-color-emoji kitty fish lxpolkit libayatana-appindicator3-1 libayatana-indicator3-7 libayatana-ido3-0.4-0 bluez libspa-0.2-bluetooth power-profiles-daemon dunst picom feh maim slop xdotool xclip tesseract-ocr tesseract-ocr-swe tesseract-ocr-eng ffmpeg mpv sidplayfp v4l-utils x11-utils poppler-utils ffmpegthumbnailer libgdk-pixbuf2.0-bin playerctl libnotify-bin brightnessctl gammastep iproute2 iw rfkill xdg-utils xdg-user-dirs unzip procps util-linux smartmontools gnome-keyring libpam-gnome-keyring zstd minisign" ;;
     void) say "xorg-minimal xinit xauth xrandr xset xprop xdpyinfo xwininfo xrdb xsetroot setxkbmap xinput libinput xkeyboard-config liberation-fonts-ttf noto-fonts-ttf udisks2 gvfs gvfs-mtp gvfs-smb gvfs-afc glib xarchiver 7zip unzip zip exfatprogs dbus elogind pam pam-base pipewire wireplumber alsa-utils alsa-ucm-conf rtkit fontconfig libglvnd dejavu-fonts-ttf nerd-fonts-symbols-ttf noto-fonts-emoji kitty fish-shell polkit-gnome libayatana-appindicator libayatana-indicator ayatana-ido bluez libspa-bluetooth power-profiles-daemon dunst picom feh maim slop xdotool xclip tesseract-ocr tesseract-ocr-swe tesseract-ocr-eng ffmpeg mpv sidplayfp v4l-utils xrandr xprop poppler-utils ffmpegthumbnailer gdk-pixbuf playerctl libnotify brightnessctl gammastep iproute2 iw xdg-utils xdg-user-dirs unzip procps-ng util-linux smartmontools gnome-keyring zstd minisign" ;;
   esac
+  # Qt 5 and Qt 6 programs take the NIRU theme through qt5ct and qt6ct
+  # (nirux-core theme-apps; manual chapter 8). The same names everywhere.
+  case "$1" in arch|debian|void) say "qt5ct qt6ct" ;; esac
 }
 # Runtime libraries and extraction tools for the pinned Helium archive. These
 # are only provisioned when the persistent browser policy is `helium`.
@@ -2718,6 +2722,8 @@ remove_terminal() {
   if [ -f "$fish_file" ] && owned "$fish_file"; then rm -f "$fish_file"; fi
   remove_prefix_file "${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/nirux.fish"
   remove_prefix_file "${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/niructl.fish"
+  # The colours generated for GTK, Qt, btop and Helium (only NIRUX's files).
+  if nirux_core_find; then "$NIRUX_CORE_BIN" theme-apps remove 2>/dev/null || :; fi
   rm -rf "$terminal_config"
   if [ -L "$BIN/nirux-theme-hook" ]; then
     case "$(readlink "$BIN/nirux-theme-hook")" in
@@ -2725,6 +2731,29 @@ remove_terminal() {
     esac
   fi
   rm -rf "$STATE/terminal"
+}
+
+# ── The theme in programs outside the suite (manual chapter 8) ─────────────
+# GTK 3, GTK 4/libadwaita, Qt (qt5ct/qt6ct), Helium and btop. nirux-core does
+# the work; the theme hook runs `apply` on every theme change.
+theme_apps_command() {
+  [ "$(id -u)" != 0 ] || die 'run nirux theme-apps as your user, not as root'
+  nirux_core_need 'nirux theme-apps'
+  case "${1:-status}" in
+    status|apply|css) exec "$NIRUX_CORE_BIN" theme-apps "$@" ;;
+    -h|--help) say 'usage: nirux theme-apps [status|apply] [--theme NAME] [--json]'
+               say 'Switches per program: ~/.config/nirux/theme-apps.toml' ;;
+    *) die "unknown theme-apps command: $1 (nirux theme-apps --help)" ;;
+  esac
+}
+# For nirux doctor: one line per program, "not managed (user file)" for a file
+# the user wrote, which NIRUX leaves alone.
+theme_apps_doctor() {
+  if ! nirux_core_find; then
+    say 'theme apps: nirux-core missing, programs outside the suite keep their own colours'
+    return 0
+  fi
+  "$NIRUX_CORE_BIN" theme-apps status 2>/dev/null | sed 's/^/theme apps: /' || :
 }
 config_picture_paths() {
   pictures=$(pictures_directory)
@@ -6242,6 +6271,7 @@ apply_target_release() {
   # that installed one; the helper writes nothing when no greeter is present.
   [ -n "${rule_user:-}" ] || rule_user=${SUDO_USER:-$(id -un)}
   install_wifi_rule
+  install_browser_theme_rule
   install_checkup
   install_autoupdate
   install_sleep_hook
@@ -7985,6 +8015,55 @@ install_wifi_rule() {
   as_root chmod 0440 "$wifi_sudoers" || die 'could not secure the Wi-Fi sudoers rule'
 }
 
+# The browser follows the NIRU theme (manual chapter 8, "Programs outside the
+# suite"): Helium reads its managed policies from /etc/chromium/policies, which
+# only root can write. The root-owned helper takes six hex digits and writes
+# one file holding only BrowserThemeColor, so the grant cannot set any other
+# browser policy. `nirux-core theme-apps` runs it after a theme change.
+BROWSER_THEME_HELPER=/usr/libexec/nirux-browser-theme
+install_browser_theme_rule() {
+  [ -n "${rule_user:-}" ] || return 0
+  bt_source=$WORK/browser-theme-integration/polkit/nirux-browser-theme
+  bt_archive=$WORK/download/nirux/nirux-integration.tar.xz
+  if [ -f "$bt_archive" ]; then
+    mkdir -p "$WORK/browser-theme-integration"
+    tar -xJf "$bt_archive" -C "$WORK/browser-theme-integration" ./polkit/nirux-browser-theme 2>/dev/null || :
+  fi
+  # A release fixture without the helper keeps no grant.
+  [ -f "$bt_source" ] || return 0
+  {
+    say '#!/bin/sh'
+    say "# NIRUX owner: $PREFIX"
+    sed '1d' "$bt_source"
+  } > "$WORK/browser-theme-helper"
+  write_system "$ROOT$BROWSER_THEME_HELPER" "$WORK/browser-theme-helper"
+  as_root chmod 0755 "$ROOT$BROWSER_THEME_HELPER" || die 'could not secure the browser theme helper'
+  {
+    say "# NIRUX owner: $PREFIX"
+    say '# Only the root-owned helper; it accepts a colour or "clear" and nothing else.'
+    say "$rule_user ALL=(root) NOPASSWD: $BROWSER_THEME_HELPER"
+  } > "$WORK/browser-theme-sudoers"
+  if command -v visudo >/dev/null 2>&1; then
+    visudo_out=$(visudo -cf "$WORK/browser-theme-sudoers" 2>&1) ||
+      die "generated browser theme sudoers rule is invalid; nothing was installed: $visudo_out"
+  fi
+  # Sorts after broad rules such as Void's "wheel" file (see install_wifi_rule).
+  bt_sudoers=$ROOT/etc/sudoers.d/zz-nirux-browser-theme
+  if ! { [ -f "$bt_sudoers" ] && [ "$(as_root cat "$bt_sudoers" 2>/dev/null)" = "$(cat "$WORK/browser-theme-sudoers")" ]; }; then
+    write_system "$bt_sudoers" "$WORK/browser-theme-sudoers"
+  fi
+  as_root chmod 0440 "$bt_sudoers" || die 'could not secure the browser theme sudoers rule'
+}
+remove_browser_theme_rule() {
+  remove_system "$ROOT/etc/sudoers.d/zz-nirux-browser-theme"
+  remove_system "$ROOT$BROWSER_THEME_HELPER"
+  # The policy the helper wrote has no owner line (it is JSON); it is NIRUX's
+  # by its name alone.
+  if as_root test -f "$ROOT/etc/chromium/policies/managed/nirux-theme.json"; then
+    as_root rm -f "$ROOT/etc/chromium/policies/managed/nirux-theme.json"
+  fi
+}
+
 # The weekly checkup (docs: manual chapter 11). The helper is installed
 # root-owned in a system path and run by root from a systemd timer, or a
 # runit service on Void; nothing in the user's prefix is ever run as root.
@@ -8547,6 +8626,7 @@ remove_greeters() {
   remove_system "$ROOT/etc/sudoers.d/49-nirux-wifi"
   remove_system "$ROOT/etc/sudoers.d/zz-nirux-wifi"
   remove_system "$ROOT/usr/libexec/nirux-wifi"
+  remove_browser_theme_rule
   remove_checkup
   remove_autoupdate
   remove_sleep_hook
@@ -10309,6 +10389,7 @@ doctor() {
   if [ -n "$bluez_spa" ]; then say "Bluetooth BlueZ SPA available ($bluez_spa)"; else say 'Bluetooth BlueZ SPA missing; install the distribution PipeWire BlueZ package'; result=1; fi
   hwvideo_doctor
   widevine_doctor
+  theme_apps_doctor
   for tool in ffmpeg slop maim; do
     if command -v "$tool" >/dev/null 2>&1; then say "capture dependency available: $tool"; else say "capture dependency missing: $tool"; result=1; fi
   done
@@ -10773,6 +10854,7 @@ install_or_update() {
   # that installed one; the helper writes nothing when no greeter is present.
   [ -n "${rule_user:-}" ] || rule_user=${SUDO_USER:-$(id -un)}
   install_wifi_rule
+  install_browser_theme_rule
   install_checkup
   install_autoupdate
   install_sleep_hook
@@ -13779,6 +13861,7 @@ main() {
     repair-wallpaper) [ "$#" = 1 ] || die 'repair-wallpaper takes no arguments'; repair_wallpaper ;;
     sounds) shift; sounds_command "$@" ;;
     keyboard) shift; keyboard_command "$@" ;;
+    theme-apps) shift; theme_apps_command "$@" ;;
     browser-addon)
       [ "$#" = 2 ] || die 'usage: nirux browser-addon bonjourr|none|status'
       case "$2" in

@@ -40,6 +40,7 @@ main() {
     repair-wallpaper) [ "$#" = 1 ] || die 'repair-wallpaper takes no arguments'; repair_wallpaper ;;
     sounds) shift; sounds_command "$@" ;;
     keyboard) shift; keyboard_command "$@" ;;
+    theme-apps) shift; theme_apps_command "$@" ;;
     browser-addon)
       [ "$#" = 2 ] || die 'usage: nirux browser-addon bonjourr|none|status'
       case "$2" in

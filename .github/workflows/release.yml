@@ -158,6 +158,7 @@ jobs:
           cp -R greeters/. integration-build/
           cp polkit/49-nirux-power.rules integration-build/polkit/
           cp polkit/nirux-wifi integration-build/polkit/
+          cp polkit/nirux-browser-theme integration-build/polkit/
           mkdir -p integration-build/checkup
           cp checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep integration-build/checkup/
           # No background.png: the login fallback is the default wallpaper,

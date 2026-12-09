@@ -134,6 +134,7 @@ usage() {
   say "       nirux extras [list|status|select NAME|unselect NAME|install [NAME...]|uninstall NAME... [--purge]|update]"
   say "       nirux sounds [status|list|on|off|toggle|test|app ...] (see docs/SOUNDS.md)"
   say "       nirux keyboard [status|theme|off|set [--color HEX|theme] [--effect NAME] [--brightness N] [--speed N] [--save]|mode LOOK|effects] [--json]"
+  say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"

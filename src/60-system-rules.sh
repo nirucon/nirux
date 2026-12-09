@@ -56,6 +56,55 @@ install_wifi_rule() {
   as_root chmod 0440 "$wifi_sudoers" || die 'could not secure the Wi-Fi sudoers rule'
 }
 
+# The browser follows the NIRU theme (manual chapter 8, "Programs outside the
+# suite"): Helium reads its managed policies from /etc/chromium/policies, which
+# only root can write. The root-owned helper takes six hex digits and writes
+# one file holding only BrowserThemeColor, so the grant cannot set any other
+# browser policy. `nirux-core theme-apps` runs it after a theme change.
+BROWSER_THEME_HELPER=/usr/libexec/nirux-browser-theme
+install_browser_theme_rule() {
+  [ -n "${rule_user:-}" ] || return 0
+  bt_source=$WORK/browser-theme-integration/polkit/nirux-browser-theme
+  bt_archive=$WORK/download/nirux/nirux-integration.tar.xz
+  if [ -f "$bt_archive" ]; then
+    mkdir -p "$WORK/browser-theme-integration"
+    tar -xJf "$bt_archive" -C "$WORK/browser-theme-integration" ./polkit/nirux-browser-theme 2>/dev/null || :
+  fi
+  # A release fixture without the helper keeps no grant.
+  [ -f "$bt_source" ] || return 0
+  {
+    say '#!/bin/sh'
+    say "# NIRUX owner: $PREFIX"
+    sed '1d' "$bt_source"
+  } > "$WORK/browser-theme-helper"
+  write_system "$ROOT$BROWSER_THEME_HELPER" "$WORK/browser-theme-helper"
+  as_root chmod 0755 "$ROOT$BROWSER_THEME_HELPER" || die 'could not secure the browser theme helper'
+  {
+    say "# NIRUX owner: $PREFIX"
+    say '# Only the root-owned helper; it accepts a colour or "clear" and nothing else.'
+    say "$rule_user ALL=(root) NOPASSWD: $BROWSER_THEME_HELPER"
+  } > "$WORK/browser-theme-sudoers"
+  if command -v visudo >/dev/null 2>&1; then
+    visudo_out=$(visudo -cf "$WORK/browser-theme-sudoers" 2>&1) ||
+      die "generated browser theme sudoers rule is invalid; nothing was installed: $visudo_out"
+  fi
+  # Sorts after broad rules such as Void's "wheel" file (see install_wifi_rule).
+  bt_sudoers=$ROOT/etc/sudoers.d/zz-nirux-browser-theme
+  if ! { [ -f "$bt_sudoers" ] && [ "$(as_root cat "$bt_sudoers" 2>/dev/null)" = "$(cat "$WORK/browser-theme-sudoers")" ]; }; then
+    write_system "$bt_sudoers" "$WORK/browser-theme-sudoers"
+  fi
+  as_root chmod 0440 "$bt_sudoers" || die 'could not secure the browser theme sudoers rule'
+}
+remove_browser_theme_rule() {
+  remove_system "$ROOT/etc/sudoers.d/zz-nirux-browser-theme"
+  remove_system "$ROOT$BROWSER_THEME_HELPER"
+  # The policy the helper wrote has no owner line (it is JSON); it is NIRUX's
+  # by its name alone.
+  if as_root test -f "$ROOT/etc/chromium/policies/managed/nirux-theme.json"; then
+    as_root rm -f "$ROOT/etc/chromium/policies/managed/nirux-theme.json"
+  fi
+}
+
 # The weekly checkup (docs: manual chapter 11). The helper is installed
 # root-owned in a system path and run by root from a systemd timer, or a
 # runit service on Void; nothing in the user's prefix is ever run as root.

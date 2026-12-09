@@ -135,6 +135,17 @@ if command -v pkill >/dev/null 2>&1; then
   pkill -USR1 -x kitty 2>/dev/null || :
 fi
 
+# Programs outside the suite take the theme too: GTK 3 and 4 (libadwaita), Qt
+# through qt5ct/qt6ct, Helium and btop (manual chapter 8). nirux-core writes the
+# files in a few milliseconds and never touches a file without its NIRUX
+# marker; the programs it needs (gsettings, the browser helper) run detached.
+# An older nirux-core without the command answers with a usage error: ignored.
+# Only the core of this installation's active generation, never one from PATH.
+theme_apps_core=$TERMINAL_DIR/../current/bin/nirux-core
+if [ -x "$theme_apps_core" ]; then
+  "$theme_apps_core" theme-apps apply --theme "$THEME" --quiet 2>/dev/null || :
+fi
+
 # The login screen follows the theme too, so a theme change does not leave the
 # greeter showing the picture from the last update.
 #
