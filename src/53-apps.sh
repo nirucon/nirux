@@ -40,7 +40,12 @@ app_spec_builtin() {
       say 'bin nirupres'; say 'desktop nirupres.desktop'; say 'icon nirupres.svg'; say 'mime nirupres.xml' ;;
     nplay)
       say 'bin nplay'; say 'gendesktop nplay'; say 'config config.example.ini nplay/config.ini'
-      say 'pkg debian mpv'; say 'pkg arch mpv'; say 'pkg void mpv' ;;
+      say 'pkg debian mpv'; say 'pkg arch mpv'; say 'pkg void mpv'; say 'needs niruspot' ;;
+    niruspot)
+      # NPLAY's local Spotify engine (librespot crates); one glibc binary that
+      # links the PulseAudio client library and ALSA.
+      say 'bin niruspot'
+      say 'pkg debian libpulse0'; say 'pkg arch libpulse alsa-lib'; say 'pkg void libpulseaudio alsa-lib' ;;
     niruamp)
       say 'bin niruamp'; say 'desktop src:assets/niruamp.desktop'; say 'icon src:assets/niruamp.svg'; say 'needs nplay' ;;
     nirusec)

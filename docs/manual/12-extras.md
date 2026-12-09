@@ -13,6 +13,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirunote](#nirunote-markdown-editor) | 1.0.0 | Minimal Markdown editor and viewer | beta |
 | [nirupres](#nirupres-presentations) | 3.1.0 | Presentation studio | beta |
 | [nplay](#nplay-terminal-music-player) | 2.0.2 | Terminal music, radio and podcast player; also fully standalone | beta |
+| [niruspot](#niruspot-spotify-engine-for-nplay) | 0.1.0 | NPLAY's local Spotify engine: a lean Spotify Connect receiver on the librespot crates (Premium); installed with NPLAY | alpha |
 | [niruamp](#niruamp-graphical-frontend-for-nplay) | 0.7.1 | Graphical frontend for NPLAY with three retro skins (Classic, Phosphor, Hi-Fi Deck) and a levelled spectrum (requires NPLAY) | alpha |
 | [niruflow](#niruflow-maintenance-and-cleanup) | 1.0.0 | Local maintenance and automation | alpha |
 | [nirusec](#nirusec-firewall-and-security-overview) | 0.3.2 | Firewall, ports, updates, firmware and security overview | alpha |
@@ -70,7 +71,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first ten publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first eleven publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -258,6 +259,20 @@ The media keys (`XF86AudioPlay`, `XF86AudioNext`, ...) control NPLAY through MPR
 - Library, playlists, statistics: `~/.local/share/nplay/`
 
 Full documentation, all keys and the configuration reference: [github.com/nirucon/nplay](https://github.com/nirucon/nplay).
+
+## NIRUSPOT: Spotify engine for NPLAY
+
+NPLAY plays Spotify on this computer through NIRUSPOT, a small Spotify Connect receiver built on the librespot crates. It comes with NPLAY: `nirux extras install nplay` (or NIRUAMP) selects it too, and `nirux update` keeps it at its pin on Arch, Debian and Void alike. It needs Spotify Premium, has no window and opens no network port; NPLAY starts and stops it.
+
+Once per computer: in NPLAY open **Spotify → Local playback → AUTHORIZE** (NIRUAMP: **Settings → Sources → Spotify**) and accept in the browser. The reusable login is stored in `~/.local/share/nplay/spotify-local/system-cache/credentials.json` (0600) and reused at every start, so reboots, suspend, network loss and updates need no new sign-in. `nplay --doctor` shows the engine in use and whether the login is stored (never its content).
+
+```sh
+niruspot --version
+niruspot --test-tone 2          # is the audio output working? (no Spotify login)
+nplay --doctor                  # "local engine niruspot ..." and "spotify login stored credentials present"
+```
+
+Audio goes to PipeWire or PulseAudio, with ALSA as the fallback. NPLAY prefers `niruspot` and uses a distribution `librespot` only when NIRUSPOT is missing; `spotify_local_engine = librespot` in `~/.config/nplay/config.ini` forces librespot. NIRUSPOT is an unofficial client, like librespot. Source and details: [github.com/nirucon/niruspot](https://github.com/nirucon/niruspot).
 
 ## NIRUAMP: graphical frontend for NPLAY
 
