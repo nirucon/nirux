@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.3 (2026-12-09)
+
+- NIRUBAR 0.41.2: the layout module shows one stable icon (Font Awesome
+  th-large) and the layout's name again, on every host, also those with
+  only Font Awesome 4 and no Nerd Font. Per-layout glyphs are opt-in
+  with [bar] layout_icon = "per-layout" and fall back to the classic
+  icon; a missing layout or mode glyph never becomes a lone letter. The
+  Bluetooth icons are Font Awesome 4 glyphs too.
+- NIRUWM 0.43.2: mode icons are Font Awesome 4 glyphs (clock,
+  crosshairs, users, desktop, headphones, gamepad), and [bar]
+  layout_icon is accepted.
+- nirux doctor checks that an installed font covers the Font Awesome 4
+  bar icons, and says when layout_icon = "per-layout" has no Nerd Font 3
+  to draw from.
+
 ## 0.15.2 (2026-12-09)
 
 - NIRUREMOTE 0.3.1: the first connection to a new own desktop no longer
