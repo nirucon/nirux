@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.7 (2026-12-09)
+
+- NPLAY 2.1.2 looks for its Spotify engine after PATH also beside itself
+  and in ~/.local/bin, so NPLAY and NIRUAMP started from a launcher or a
+  service with a short PATH still find the NIRUSPOT that nirux update
+  installs (seen on Void).
+
 ## 0.15.6 (2026-12-09)
 
 - NIRUSPOT 0.1.1: NIRUX 0.15.5 left NIRUSPOT out of the generation
