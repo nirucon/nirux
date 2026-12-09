@@ -17,7 +17,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [niruflow](#niruflow-maintenance-and-cleanup) | 1.0.0 | Local maintenance and automation | alpha |
 | [nirusec](#nirusec-firewall-and-security-overview) | 0.3.2 | Firewall, ports, updates, firmware and security overview | alpha |
 | [nirugame](#nirugame-game-launcher) | 0.3.0 | Steam games, ROMs from your folders and RetroArch, and native games, with box art and optional SID music | alpha |
-| [niruremote](#niruremote-remote-desktop) | 0.3.0 | Remote desktop over Tailscale and SSH: native viewer with sound, clipboard and files, own desktops, saved RDP, VNC and SSH connections | alpha |
+| [niruremote](#niruremote-remote-desktop) | 0.3.1 | Remote desktop over Tailscale and SSH: native viewer with sound, clipboard and files, own desktops, saved RDP, VNC and SSH connections | alpha |
 | [nirudictate](#nirudictate-local-dictation) | 0.4.0 | Local speech-to-text dictation, voice commands, and voice messages to opencode | alpha |
 | [docker-stacks](#docker-stacks-docker-in-the-terminal) | 1.0.1 | Docker Compose stacks, containers, images, volumes and networks in the terminal | beta |
 | [niruprodrive](#niruprodrive-proton-drive-backup-and-sharing) | 0.1.6 | Proton Drive backups per computer, sending, fetching and links, with a tray cloud | alpha |

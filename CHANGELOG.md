@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.2 (2026-12-09)
+
+- NIRUREMOTE 0.3.1: the first connection to a new own desktop no longer
+  fails with "desktop ... does not answer" (found in the end-to-end test
+  between two real hosts), and connect --kind desktop no longer warns
+  about the host's locked screen, which an own desktop does not show.
+
 ## 0.15.1 (2026-12-09)
 
 - NIRUREMOTE 0.3.0 (extra): the native viewer niruremote-viewer carries
