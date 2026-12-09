@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.6 (2026-12-09)
+
+- NIRUSPOT 0.1.1: NIRUX 0.15.5 left NIRUSPOT out of the generation
+  because its --version line ended in the librespot version instead of
+  its own. 0.1.1 prints only 'niruspot 0.1.1', so nirux update now
+  installs it with NPLAY and NIRUAMP on every host.
+
 ## 0.15.5 (2026-12-09)
 
 - NIRUSPOT 0.1.0 joins the extras: NPLAY's local Spotify engine, a lean
