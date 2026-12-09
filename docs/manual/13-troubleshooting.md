@@ -59,6 +59,40 @@ niructl session status    # each part: running, waiting (another process does it
 
 The session starts it at login, stops it at logout and starts it again after an update. The older commands (`niructl nightlight watch`, `powerprofile watch`, `display watch`, `place watch`) still run one part on their own; a part never runs twice. `nirux doctor` counts either as running.
 
+## The session helpers in one process (NIRU-SESSIOND)
+
+From NIRUX 0.15.0 one process, `niru-sessiond`, runs four session helpers that
+used to be four programs: the session daemon above, the idle ladder (NIRUIDLE:
+screensaver, lock, display off), the clipboard history and the touchpad
+gestures. Each helper is a task on a thread of its own with the same code as the
+separate program, so it behaves the same; the session uses less memory and has
+fewer processes. NIRUNOTIFY, NIRULOCK, NIRUWM, NIRUBAR, NIRUSHARE, NIRULINK and
+NIRUDICTATE stay separate programs.
+
+```sh
+niru-sessiond status          # each task: running, restarting, failed, stopped or off
+niru-sessiond status --json   # the same for scripts
+niru-sessiond restart idle    # start a task again that failed or stopped
+niru-sessiond tasks           # what each task does
+```
+
+`niructl session status` still shows the parts of the session daemon. When a
+task fails (a crash inside it, or it ends with an error), only that task stops;
+the others keep running. It is started again after 1 second, then 2, 4 and so on
+up to a minute. After five failures within ten minutes it is left stopped:
+`niru-sessiond status` shows it as `failed` with the last error, and
+`niru-sessiond restart TASK` tries again. Every start, failure and restart is in
+the session log, for example
+`niru-sessiond: clipboard panicked: ...; restarting in 1 s`.
+
+The session starts NIRU-SESSIOND when it is installed and uses the separate
+programs when it is not, when it does not start, or when
+`~/.config/niruwm/session.conf` has `START_SESSIOND=0` (log in again after
+changing it). `START_IDLE=0`, `START_GESTURES=0` and `START_SLEEP_LOCK=0` turn off
+the matching task, as they did the separate programs. `niructl restart-wm`
+replaces NIRU-SESSIOND when its program changed, except while the screen is
+locked or the screensaver is up.
+
 ## Check a configuration file
 
 ```sh
@@ -86,6 +120,7 @@ current settings and shows the same notification. Fix the line, then
 | A new release is installed but nothing changed | Log out and back in. A running window manager is never replaced by an update. `nirux status` says when the running WM is from an old generation. |
 | Something broke after an update | `nirux rollback`, then log in again. Configuration: `nirux restore latest --dry-run`, then `nirux restore latest`. See [Keeping NIRUX up to date](11-updates.md). |
 | *NIRUX went back to the previous version* at login | Two logins on the new release did not reach a working session, so NIRUX returned to the previous programs and the configuration from before the update ([Automatic rollback](11-updates.md#automatic-rollback)). The details are in `~/.local/share/nirux/session/log`. `nirux update` tries the new release again. |
+| The screensaver, the clipboard history, gestures or the night light stopped working | `niru-sessiond status` shows whether the task is running or failed, and its last error; `niru-sessiond restart TASK` starts it again. The cause is in the session log. |
 | A configuration change did nothing | `niruwm --check-config`, then `niructl reload` (or `Super+Shift+R`). |
 | The bar is missing or wrong | `niructl restart-bar`. `niructl bar show` if it was hidden with `Super+Alt+B`. |
 | The screen went back to the login screen | Read the session log. A deliberate quit is logged as `quit requested ...`, a crash as `niruwm stopped with status N ... starting it again`. After a crash NIRUWM restarts with the open windows; only four crashes within a minute end the session. |

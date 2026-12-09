@@ -501,7 +501,7 @@ The **HEALTH** column says `ok`, or lists what needs a look:
 | `2 failed units` | Failed systemd units, system and user (`systemctl --failed`, `systemctl --user --failed`). Not checked on runit (Void) |
 | `1 stale session` | Another graphical session of yours on seat0 beside the one that runs NIRUWM, usually left over from an earlier login. `loginctl list-sessions` shows it |
 | `lock: no PAM file` | `/etc/pam.d/nirulock` is missing, so the lock screen cannot check a password. `nirux update` writes it again |
-| `lock: niruidle not running` | The session has no idle locker (unless `START_IDLE=0` in `~/.config/niruwm/session.conf`) |
+| `lock: niruidle not running` | The session has no idle locker: neither `niruidle` nor the idle task of `niru-sessiond` runs (unless `START_IDLE=0` in `~/.config/niruwm/session.conf`) |
 | `lock: nirulock missing` | No `nirulock` in the active generation |
 
 `--json` has the same under `health` for each online host. `NIRUX_FLEET_DISK_WARN`

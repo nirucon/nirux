@@ -183,6 +183,14 @@ doctor_session_part() {
   case "$dsp_line" in *'not used here'*) return 1 ;; esac
   return 0
 }
+# Whether NIRU-SESSIOND (NIRUX 0.15.0 and later) runs task $1 (for example
+# "idle") on this display.
+doctor_sessiond_task() {
+  command -v niru-sessiond >/dev/null 2>&1 || [ -x "$BIN/niru-sessiond" ] || return 1
+  dst_bin=niru-sessiond
+  [ -x "$BIN/niru-sessiond" ] && dst_bin="$BIN/niru-sessiond"
+  "$dst_bin" status 2>/dev/null | grep -Eq "^  $1 +running"
+}
 install_battery_rule() {
   if ! has_battery_limit; then
     remove_system "$ROOT$BATTERY_RULE"
