@@ -1,6 +1,6 @@
 # Windows and layouts
 
-This chapter covers how NIRUWM places windows: the eight layouts, the master area, gaps, focus and stacking, floating, fullscreen and sticky windows, window rules, swallowing, urgency, the mouse and saving a session. NIRUWM is beta: the core is in daily use, while newer pieces such as the Scroll layout still get regular fixes.
+This chapter covers how NIRUWM places windows: the thirteen layouts, the master area, size weights (cfacts), tabs, gaps, focus and stacking, floating, fullscreen and sticky windows, window rules, swallowing, urgency, the mouse and saving a session. NIRUWM is beta: the core is in daily use, while newer pieces such as the Scroll layout still get regular fixes.
 
 ## How tiling works
 
@@ -22,12 +22,17 @@ Each key sets the layout of the focused workspace only. Every other workspace, o
 |---|---|---|
 | `Super+T` | `tile` | Master left, stack right (the default) |
 | `Super+Y` | `left` | Master right, stack left |
-| `Super+M` | `monocle` | One window fills the screen, the rest behind it |
+| `Super+Ctrl+B` | `bstack` | Master on top, stack side by side below |
+| `Super+Ctrl+Shift+B` | `bstack-horizontal` | Master on top, stack in rows below |
+| `Super+M` | `monocle` | One window fills the screen, the rest behind it (tabs) |
+| `Super+Ctrl+D` | `deck` | Master left, the stack on top of each other right (tabs) |
 | `Super+C` | `centered` | Master in the middle, stack on either side |
 | `Super+U` | `centeredfloat` | Master centred at 70% height, the rest floating |
+| `Super+Ctrl+G` | `grid` | Equal cells in rows and columns |
+| `Super+Ctrl+Shift+G` | `gaplessgrid` | A grid whose last columns fill the space of missing cells |
 | `Super+Ctrl+E` | `fibonacci` | Spiral split, each window half of the rest |
 | `Super+F` | `floating` | Nothing is tiled, windows keep their own size |
-| `Super+Ctrl+S` | `scroll` | One window per column, one or two columns visible |
+| `Super+Ctrl+S` | `scroll` | Columns on a strip wider than the screen |
 | `Super+Ctrl+.` | | Next layout |
 | `Super+Ctrl+,` | | Previous layout |
 
@@ -35,7 +40,9 @@ Each key sets the layout of the focused workspace only. Every other workspace, o
 
 ```sh
 niructl layouts              # every layout with its key, in cycling order
-niructl layout monocle       # set the focused workspace's layout
+niructl layouts --json       # the same for scripts: name, label, key, icon, description
+niructl layout set monocle   # set the focused workspace's layout (niructl layout monocle works too)
+niructl layout next          # also: layout prev
 niructl layout show          # the layouts stored in config.toml
 niructl layout save          # write the current layouts to config.toml now
 ```
@@ -44,24 +51,42 @@ The layout name on the command line is the one in the second column (`centeredfl
 
 A layout choice is written to `[monitors] layouts` at once, so it survives a crash and a logout. To choose starting layouts in advance, see [03-workspaces-monitors-scratchpads.md](03-workspaces-monitors-scratchpads.md#give-workspaces-their-own-layout).
 
+### Tabs: monocle and deck
+
+Monocle shows one window at a time; deck shows the master and one window of the stack, the others behind it. NIRUBAR's `tabs` module lists those windows as tabs (in deck the master is not a tab). `Super+J` and `Super+K` go to the next and the previous tab: they are the normal focus keys, which in these layouts step through the windows behind each other. Clicking a tab focuses its window (`niructl window focus ID`).
+
 ### The Scroll layout
 
-Scroll keeps one window per column on a horizontal strip and shows one or two adjacent columns. Focus slides the view only as far as needed: with columns A B C D and two visible, moving focus right goes `A B`, then `B C`, then `C D`. A single window fills the work area.
+Scroll puts the windows in columns on a horizontal strip that can be wider than the screen, as in niri. Each column is 1/3, 1/2, 2/3 or the full width of the screen, and holds one or more windows above each other. The view glides to the focused column, only as far as needed: with half-width columns A B C D, moving focus right goes `A B`, then `B C`, then `C D`. By default every column is half the width, so two are on the screen, as before NIRUWM 0.43. A single window fills the work area.
 
 | Keys | Action |
 |---|---|
 | `Super+Ctrl+S` | Switch the workspace to Scroll |
-| `Super+Ctrl+Shift+S` | One or two visible columns (toggle) |
-| `Super+J` / `Super+K` | Focus the next or previous column (the view follows) |
-| `Super+Shift+J` / `Super+Shift+K` | Move the window one column right or left |
+| `Super+Ctrl+W` | The focused column's next width: 1/3, 1/2, 2/3, full |
+| `Super+Ctrl+Shift+W` | The previous width |
+| `Super+Ctrl+I` | Take the first window of the next column into this column |
+| `Super+Ctrl+X` | Put the focused window back in a column of its own |
+| `Super+Ctrl+Shift+C` | Centre the focused column |
+| `Super+Ctrl+Shift+S` | The workspace's default width: half or full (and forget the widths set per column) |
+| `Super+J` / `Super+K` | Focus the next or previous window (the view follows) |
+| `Super+Alt+Left` / `Right` | Focus the column to the left or right |
+| `Super+Alt+Up` / `Down` | Focus the window above or below in the column |
+| `Super+Shift+J` / `Super+Shift+K` | Move the focused column one place right or left |
+| `Super+Alt+Shift+Left` / `Right` | Move the focused column left or right |
+| `Super+Alt+Shift+Up` / `Down` | Move the window up or down in its column |
+
+In the last column `Super+Ctrl+I` does the opposite: the window joins the column on its left.
 
 ```sh
-niructl layout columns 1       # one column
-niructl layout columns 2       # two columns (the default)
-niructl layout columns toggle
+niructl layout scroll width 2/3   # also 1/3, 1/2, full, next, prev
+niructl do scroll_consume         # Super+Ctrl+I
+niructl do scroll_expel           # Super+Ctrl+X
+niructl layout columns 1|2|toggle # the default width: full or half
 ```
 
-`layout columns` works only while Scroll is active. The layout name is saved; the column mode is not, and returns to two columns after a restart. When the work area is narrower than 480 px, two-column mode falls back to one column. Columns outside the view stay managed: they are listed in the window switcher (`Super+W`, `Alt+Tab`), and activating one there brings its column into view.
+The view moves in a short animation (`[scroll] animation_ms`, default 160; `0` jumps). `[scroll] center = "always"` keeps the focused column in the middle of the screen. Columns, their widths and the view survive `niructl restart-wm`. Columns outside the view stay managed: they are listed in the window switcher (`Super+W`, `Alt+Tab`), and activating one brings its column into view.
+
+The overview (`Super+E`) shows a Scroll workspace as a strip of all its columns. Columns outside the view are not on the screen, so there is no picture of them: the overview draws them as labelled placeholders with the program and window title.
 
 ## Resize the master area
 
@@ -73,6 +98,23 @@ niructl layout columns toggle
 | `Super+D` | One window fewer in the master area |
 
 The ratio changes in steps of 0.05. Ratio and count belong to the focused workspace only and are saved beside its layout as `master_ratios` and `nmasters` in `[monitors]`. The top-level `master_ratio` (default `0.55`, range 0.1 to 0.9) is only the starting value for workspaces that have none.
+
+```sh
+niructl layout ratio set 0.6     # the master ratio of the focused workspace
+niructl layout master set 2      # two windows in the master area
+```
+
+### Size weights (cfacts)
+
+In `tile`, `left`, `bstack`, `bstack-horizontal` and `deck` every window in the stack (and among several masters) has a size weight, as dwm's cfacts patch: a window with weight 2 gets twice the height (or width, in bstack) of one with weight 1.
+
+| Keys | Action |
+|---|---|
+| `Super+Shift+L` | Grow the focused window (weight + 0.25, at most 4) |
+| `Super+Shift+H` | Shrink it (weight - 0.25, at least 0.25) |
+| `Super+Shift+O` | Back to weight 1 |
+
+`niructl layout cfact 1.5` sets the weight of the focused window. The weight stays with the window, also through `niructl restart-wm`.
 
 ## Gaps and borders
 
@@ -136,13 +178,13 @@ A mark is a letter or digit you give a window, as in vim. `Super+Alt+K` and then
 
 ```sh
 niructl mark set a       # mark the focused window a
-niructl mark goto a      # go to it
+niructl mark jump a      # go to it (mark goto a is the same)
 niructl mark swap a      # it trades places with the focused window
 niructl mark clear a
 niructl mark list        # every mark (--json for scripts)
 ```
 
-A mark stays on its window until you move it to another window or clear it, also through `niructl restart-wm` and an update.
+`Super+Alt+Shift+K` removes the focused window's mark. A mark stays on its window until you move it to another window or clear it, also through `niructl restart-wm` and an update. `niructl debug windows` shows each window's mark. `Ctrl+Alt+W`, which jumps to a visible window by the label drawn on it, is a different thing and works as before.
 
 ## Floating windows
 

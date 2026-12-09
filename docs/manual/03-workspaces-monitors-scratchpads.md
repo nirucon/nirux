@@ -61,6 +61,11 @@ can read and which lives in memory. They are deleted the moment the screen locks
 nothing is captured while it is locked. A workspace you have not left since login shows
 "no preview" until you do. From a script: `niructl do overview`.
 
+A workspace in the Scroll layout is shown as a strip of all its columns. Only the
+columns that were on the screen are in the picture; the others are drawn as labelled
+placeholders (program and title), because a window outside the view is not on the
+screen and has no picture.
+
 ## Run any action from a script
 
 `niructl do` runs a key binding's action by name, with the same names and arguments as
@@ -80,23 +85,46 @@ session) and does nothing while the screen is locked. NIRUDICTATE's voice comman
 
 ### Follow the desktop from a script
 
-`niructl subscribe --json` prints one line of JSON for every change: the workspace, the
-focused window, a window that opens, closes or changes its title, screens, the layout,
-the binding mode, the lock screen, studio, frugal and presenting. It starts with the
-current state. Name events to get only those:
+`niructl subscribe` prints the desktop's state and its changes as JSON, one line each.
+The first line is always `hello` with the whole state: every screen with its workspace,
+layout, master ratio and count, the focused window, the windows, the marks and the
+desktop mode. After that comes one line per change:
+
+| Event | When |
+|---|---|
+| `workspace` | A screen shows another workspace, or gets the focus |
+| `layout` | The layout, master ratio, master count or Scroll column width changes |
+| `window` | A window opens, closes, gets the focus, changes its title, moves, asks for attention, floats or goes fullscreen (`change`) |
+| `tabs` | The tabs of a monocle or deck workspace change; an empty list when the layout changes away |
+| `mark` | A mark is set (`id`) or removed (`id` is `null`) |
+| `mode` | The desktop mode changes (see [10-sound-notifications-studio.md](10-sound-notifications-studio.md#desktop-modes)) |
+
+`--events` takes the ones you want (the `hello` line always comes):
 
 ```sh
-niructl subscribe --json workspace focus
+niructl subscribe --events workspace,layout
 ```
 
 ```json
-{"event":"workspace","monitor":"eDP-1","workspace":3,"name":"3","desktop":2,"focused":true}
-{"event":"focus","window":23068679,"class":"kitty","title":"~"}
+{"event":"hello","version":1,"state":{"monitors":[{"index":0,"name":"DP-1","workspace":3,"layout":"tile","master_ratio":0.55,"master_count":1,"scroll":null,"focused":true,"tabs":[]}],"focused":"0x2a00007",...}}
+{"event":"workspace","monitor":0,"workspace":4,"layout":"scroll","name":"DP-1","focused":true}
+{"event":"layout","monitor":0,"workspace":4,"layout":"scroll","master_ratio":0.55,"master_count":1,"scroll":{"column_width":"1/2","columns":3,"visible_columns":2,"offset":0}}
 ```
 
-It waits for the X server to report a change and never polls, so a script that listens
-all day costs nothing while nothing happens. Every event and field is listed in NIRUWM's
-`docs/REFERENCE.md`.
+Window ids are written as text, `"0x2a00007"`, as `xprop` shows them. The stream ends
+(exit status 0) when the window manager stops, `niructl restart-wm` included: start it
+again and the new `hello` has the state after the restart. It waits for the X server to
+report a change and never polls, so a script that listens all day costs nothing while
+nothing happens. The older events (`focus`, `monitor`, `lock`, `studio`, `frugal`,
+`present` and the binding mode, now called `binding_mode`) still come. Every event and
+field is listed in NIRUWM's `docs/REFERENCE.md`.
+
+To act on what you see:
+
+```sh
+niructl window focus 0x2a00007   # focus a window by id, on any workspace or screen
+niructl window close 0x2a00007
+```
 
 ## Move windows between workspaces
 
@@ -124,7 +152,7 @@ workspaces = 10
 layouts = ["tile", "monocle", "centered", "tile"]
 ```
 
-The layout names are `tile`, `left`, `monocle`, `centered`, `centeredfloat`, `fibonacci`, `floating` and `scroll`. The list may be shorter than the number of workspaces; the rest are tiled. With an empty list (the default) every workspace starts tiled.
+The layout names are `tile`, `left`, `bstack`, `bstack-horizontal`, `monocle`, `deck`, `centered`, `centeredfloat`, `grid`, `gaplessgrid`, `fibonacci`, `floating` and `scroll`. The list may be shorter than the number of workspaces; the rest are tiled. With an empty list (the default) every workspace starts tiled.
 
 ```sh
 niructl layout show    # the stored lists, common and per screen

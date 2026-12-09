@@ -41,6 +41,19 @@
 
 | Keys | Action |
 |---|---|
+| `Super+Ctrl+B` | Layout: Bottom stack (masters on top) |
+| `Super+Ctrl+Shift+B` | Layout: Bottom stack in rows |
+| `Super+Ctrl+D` | Layout: Deck (stack as tabs beside the master) |
+| `Super+Ctrl+G` | Layout: Grid |
+| `Super+Ctrl+Shift+G` | Layout: Gapless grid |
+| `Super+Shift+L` | Grow the window in the stack (size weight) |
+| `Super+Shift+H` | Shrink the window in the stack (size weight) |
+| `Super+Shift+O` | Reset the window's size weight |
+| `Super+Ctrl+W` | Scroll: next column width (1/3, 1/2, 2/3, full) |
+| `Super+Ctrl+Shift+W` | Scroll: previous column width |
+| `Super+Ctrl+I` | Scroll: take the next column's window into this one |
+| `Super+Ctrl+X` | Scroll: move the window out to a column of its own |
+| `Super+Ctrl+Shift+C` | Scroll: centre the focused column |
 | `Super+Alt+B` | Bar: top, bottom, hidden |
 | `Super+T` | Layout: Tile |
 | `Super+Y` | Layout: Left stack |
@@ -87,6 +100,7 @@
 | `Super+Alt+Shift+Down` | Swap the window with the one below (or move it to the next screen) |
 | `Super+Alt+K` | Mark the window: press a letter or digit next |
 | `Super+Alt+G` | Go to a marked window: press its letter next |
+| `Super+Alt+Shift+K` | Remove the window's mark |
 | `Super+Alt+.` | Focus the next screen |
 | `Super+Alt+,` / `Super+,` | Focus the previous screen |
 | `Super+Shift+.` | Move the window to the next screen |

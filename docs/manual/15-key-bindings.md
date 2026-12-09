@@ -74,11 +74,25 @@ Chords are for the normal keys, not inside a mode. A chord of yours that starts 
 default key (say `super+alt+g t`) replaces that default; a chord that starts with
 another key of your own is not used. The cheat sheet lists chords as `Super+X, T`.
 
+## Tabs and Scroll keys
+
+There are no separate tab keys. In the monocle and deck layouts the windows behind each
+other are tabs (NIRUBAR's `tabs` module shows them), and the normal focus keys
+`Super+J` and `Super+K` go to the next and the previous tab. In Scroll,
+`Super+Alt+Left` and `Super+Alt+Right` go from column to column and `Super+Alt+Up`
+and `Super+Alt+Down` within a column; `Super+Ctrl+W` changes the column's width,
+`Super+Ctrl+I` and `Super+Ctrl+X` take a window into the column and put it out again
+(see [02-windows-and-layouts.md](02-windows-and-layouts.md#the-scroll-layout)).
+
+Every new key of NIRUWM 0.43 uses `Super` with `Ctrl`, `Shift` or `Alt` and a letter,
+so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` need
+`AltGr`.
+
 ## All key bindings
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.42.2 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.43.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -125,6 +139,19 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 
 | Keys | Action |
 |---|---|
+| `Super+Ctrl+B` | Layout: Bottom stack (masters on top) |
+| `Super+Ctrl+Shift+B` | Layout: Bottom stack in rows |
+| `Super+Ctrl+D` | Layout: Deck (stack as tabs beside the master) |
+| `Super+Ctrl+G` | Layout: Grid |
+| `Super+Ctrl+Shift+G` | Layout: Gapless grid |
+| `Super+Shift+L` | Grow the window in the stack (size weight) |
+| `Super+Shift+H` | Shrink the window in the stack (size weight) |
+| `Super+Shift+O` | Reset the window's size weight |
+| `Super+Ctrl+W` | Scroll: next column width (1/3, 1/2, 2/3, full) |
+| `Super+Ctrl+Shift+W` | Scroll: previous column width |
+| `Super+Ctrl+I` | Scroll: take the next column's window into this one |
+| `Super+Ctrl+X` | Scroll: move the window out to a column of its own |
+| `Super+Ctrl+Shift+C` | Scroll: centre the focused column |
 | `Super+Alt+B` | Bar: top, bottom, hidden |
 | `Super+T` | Layout: Tile |
 | `Super+Y` | Layout: Left stack |
@@ -171,6 +198,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Alt+Shift+Down` | Swap the window with the one below (or move it to the next screen) |
 | `Super+Alt+K` | Mark the window: press a letter or digit next |
 | `Super+Alt+G` | Go to a marked window: press its letter next |
+| `Super+Alt+Shift+K` | Remove the window's mark |
 | `Super+Alt+.` | Focus the next screen |
 | `Super+Alt+,` / `Super+,` | Focus the previous screen |
 | `Super+Shift+.` | Move the window to the next screen |

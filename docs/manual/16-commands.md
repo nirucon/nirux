@@ -162,23 +162,26 @@ Common examples:
 ```sh
 niructl reload                 # reread config.toml, appearance and the theme
 niructl theme niru-noir        # change the theme
-niructl layout scroll          # change the layout of this workspace
+niructl layout set scroll      # change the layout of this workspace
+niructl layout scroll width 2/3  # the focused Scroll column's width
+niructl mode set focus --minutes 25  # a desktop mode; mode clear ends it
 niructl scratchpad 3 toggle    # show or hide scratchpad 3
 niructl display list           # display profiles
 niructl audio sources          # microphones
 niructl lock --manual          # lock as Super+Escape does
 niructl keys --markdown        # the keys in effect, as Markdown
 niructl focus left             # by direction, on to the next screen at the edge
-niructl mark goto a            # the window marked a
+niructl mark jump a            # the window marked a
 niructl tag back               # the previous workspace
-niructl subscribe --json       # desktop events as JSON lines, for scripts
+niructl subscribe              # hello, then desktop events as JSON lines, for scripts
+niructl window focus 0x2a00007 # focus a window by id
 ```
 
 ### All niructl commands
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.42.2). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.43.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -205,7 +208,13 @@ without arguments to print it.
 - `niructl save`
 - `niructl save-session`
 - `niructl layout NAME|columns 1|2|toggle`
-- `niructl layouts`
+- `niructl layout set NAME|next|prev`
+- `niructl layout ratio set R`
+- `niructl layout master set N`
+- `niructl layout cfact F`
+- `niructl layout scroll width 1/3|1/2|2/3|full|next|prev`
+- `niructl layouts [--json]`
+- `niructl window focus|close ID`
 - `niructl clear-session`
 - `niructl brightness up|down|set N|status`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
@@ -218,7 +227,8 @@ without arguments to print it.
 - `niructl wallpaper output list|set NAME KEY VALUE|reset NAME`
 - `niructl autostart`
 - `niructl recipe list|run NAME`
-- `niructl mode focus|presentation|stop|status [MINUTES]`
+- `niructl mode list [--json]|set NAME [--minutes N]|clear|status [--json]`
+- `niructl mode focus|presentation|stop [MINUTES]`
 - `niructl display list [--json]|save NAME|save-json NAME|preview NAME [SECONDS]|preview-json [SECONDS]|apply NAME|keep|revert|status [--json]|delete NAME|rename OLD NEW|startup show|set NAME|off|apply|rotate OUTPUT normal|left|right|inverted|auto|automatic on|off|status [--json]|run|doctor [--json]|watch [--once] [--quiet]`
 - `niructl action list [--json]|save NAME -- CMD [ARG...]|run NAME|delete NAME|rename OLD NEW|pin NAME|unpin NAME`
 - `niructl layout show|save`
@@ -233,9 +243,9 @@ without arguments to print it.
 - `niructl swap left|right|up|down`
 - `niructl resize left|right|up|down`
 - `niructl tag back`
-- `niructl mark set|goto|swap [X]|clear [X]|list [--json]`
+- `niructl mark set|jump|goto|swap [X]|clear [X]|list [--json]`
 - `niructl keymode NAME|default|status`
-- `niructl subscribe [--json] [EVENT...]`
+- `niructl subscribe [--events LIST]`
 - `niructl pip toggle|corner`
 - `niructl lock [--manual|--silent|--reason NAME]`
 - `niructl screensaver`

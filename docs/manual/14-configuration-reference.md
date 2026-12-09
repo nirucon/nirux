@@ -168,6 +168,8 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[monitors.profiles]` | `name` | `"HDMI-1"` (commented example) |  |
 | `[monitors.profiles]` | `workspaces` | `["web", "code", "chat"]` (commented example) |  |
 | `[monitors.profiles]` | `primary` | `true` (commented example) |  |
+| `[scroll]` | `animation_ms` | `160` (commented example) | Milliseconds the view takes to glide to the focused column. |
+| `[scroll]` | `center` | `"never"` (commented example) | "never" moves the view only as far as needed; "always" keeps the focused column in the middle. |
 | `[idle]` | `screensaver_timeout` | `5` (commented example) |  |
 | `[idle]` | `lock_after_screensaver` | `2` (commented example) |  |
 | `[idle]` | `screensaver_timeout` | `15` |  |
@@ -183,6 +185,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar]` | `disk_warn` | `90` | Percent used (1-99) at which the "disk" module appears. |
 | `[bar]` | `presenting_hide` | `["media", "notifications", "agent", "share", "tailscale",...` | While you present (niructl present on; NIRUPRES does it for you) these modules disappear from the bar, so a shared screen shows no medi... |
 | `[bar]` | `microphone_visibility` | `"always"` | Missing input/provider stays visible even with "muted" visibility. |
+| `[bar]` | `mode_visibility` | `"always"` (commented example) | The desktop mode icon: "always", or "active" to hide it while the mode is normal. |
 | `[bar]` | `tags` | `["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]` | Numbered (default): |
 | `[bar]` | `tags` | `["\uf015", "\uf121", "\uf086", "\uf0c0", "\uf001", "\uf03...` (commented example) | Icon labels: comment out the numbered line and uncomment this one. |
 | `[bar]` | `tags` | `["web", "code", "chat", "term", "media", "", "", "", "", ""]` (commented example) | Text labels: comment out the numbered line and uncomment this one. |
@@ -295,8 +298,10 @@ remove the `#` to use it. The full annotated file follows each table.
 # List them with: niructl themes
 theme = "niru-noir"
 # ── Layouts ─────────────────────────────────────────────────────────────────
-# One of: tile, left, monocle, centered, centeredfloat, fibonacci, floating, scroll.
-# Change at runtime with Super+T/Y/M/C/U/F, cycle with Super+Ctrl+period.
+# One of: tile, left, bstack, bstack-horizontal, monocle, deck, centered,
+# centeredfloat, grid, gaplessgrid, fibonacci, floating, scroll.
+# Change at runtime with Super+T/Y/M/C/U/F, Super+Ctrl+B/D/G/E/S (with Shift:
+# bstack-horizontal, gaplessgrid), cycle with Super+Ctrl+period.
 # List them all with: niructl layouts
 # Space between windows, in pixels.
 gap = 8
@@ -505,6 +510,15 @@ workspaces = 10
 # workspaces = ["web", "code", "chat"]
 # primary = true
 
+# ── Scroll layout ───────────────────────────────────────────────────────────
+# Scroll (Super+Ctrl+S) keeps windows in columns of 1/3, 1/2, 2/3 or the full
+# width (Super+Ctrl+W), one or more windows each (Super+Ctrl+I, Super+Ctrl+X).
+# [scroll]
+# Milliseconds the view takes to glide to the focused column. 0 jumps.
+# animation_ms = 160
+# "never" moves the view only as far as needed; "always" keeps the focused column in the middle.
+# center = "never"
+
 # ── Screensaver and lock ────────────────────────────────────────────────────
 # The idle ladder is one sequence:
 #
@@ -603,6 +617,9 @@ position = "top"
 # "drives" shows removable USB sticks and SD cards (hidden without one):
 # right-click unmounts and powers them off safely, middle-click opens them.
 # "headset" shows the battery of connected Bluetooth devices (hidden without).
+# "tabs" lists the windows of a monocle or deck workspace as tabs (NIRUWM 0.43);
+# click one to focus it. Super+J and Super+K go to the next and previous tab.
+# NIRUWM's own default list has it right after "workspaces".
 # "timer" is a focus/egg timer: scroll sets minutes, right-click starts/pauses,
 # middle-click resets; [timer] in ~/.config/nirubar/config.toml.
 # Weather settings live in ~/.config/nirubar/config.toml; see weather.example.toml.
@@ -620,6 +637,8 @@ disk_warn = 90
 presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "updates", "niruxupdate", "restart", "nirusec", "dictation", "tasks", "weather"]
 # Missing input/provider stays visible even with "muted" visibility.
 microphone_visibility = "always" # "always" or "muted"
+# The desktop mode icon: "always", or "active" to hide it while the mode is normal.
+# mode_visibility = "always"
 # Left: information. Right: mute. Scroll: gain (never unmutes).
 # Middle: input selector (nirulauncher --microphone).
 # Workspace labels. Numbered labels are the default.

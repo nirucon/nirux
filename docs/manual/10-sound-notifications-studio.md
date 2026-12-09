@@ -1,6 +1,6 @@
 # Sound, notifications and studio mode
 
-This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, focus and presentation mode, and studio mode for recording. Bluetooth, power profiles, the battery, hibernation and the keyboard lighting are at the end.
+This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, the desktop modes (normal, focus, meeting, present, studio and game), and studio mode for recording. Bluetooth, power profiles, the battery, hibernation and the keyboard lighting are at the end.
 
 ## Change the volume
 
@@ -158,6 +158,9 @@ away. In a terminal every line says `ok`, `note` or `FAIL` and what to do; the
 command exits 1 when something failed. The key is in the NIRUX configuration
 template (`[[keys]]` with `shell nirux meet-check --notify`); change or remove
 it like any other key.
+
+The `meeting` [desktop mode](#desktop-modes) runs NIRUIO's sound doctor for the
+microphone and camera when it starts and shows what it found in a notice.
 
 ## Event sounds
 
@@ -402,20 +405,38 @@ niructl idle status
 
 While it is on, the screen saver, the idle lock and display-off wait. The state is the file `~/.local/state/niruui/inhibit`.
 
-## Focus and presentation mode
+## Desktop modes
 
-A work mode turns on Do Not Disturb and keep-awake for a while, and puts both back when it ends.
+A desktop mode sets up the desktop for what you are doing, and puts everything back when it ends. There are six:
+
+| Mode | What it does |
+|---|---|
+| `normal` | Nothing: notifications, the power profile and the screen saver as you set them |
+| `focus` | Do Not Disturb |
+| `meeting` | Checks the microphone and camera with NIRUIO's sound doctor (only when NIRUIO is installed; without it the check is skipped quietly), Do Not Disturb, the screen kept awake; NIRUBAR hides private modules |
+| `present` | Presenting: Do Not Disturb, private bar modules hidden, the screen kept awake (the same as `niructl present on`) |
+| `studio` | Studio mode (see [Studio mode](#studio-mode) below) |
+| `game` | The `performance` power profile, Do Not Disturb, the screen kept awake |
 
 ```sh
-niructl mode focus             # 25 minutes
-niructl mode focus 50          # 1 to 480 minutes
-niructl mode presentation      # 60 minutes
-niructl mode presentation 90
-niructl mode status            # the mode and minutes left
-niructl mode stop
+niructl mode list                    # the modes; the active one has a *
+niructl mode list --json             # name, label, icon, description, active, takes_minutes
+niructl mode set focus --minutes 25  # ends by itself after 25 minutes
+niructl mode set meeting
+niructl mode set game
+niructl mode clear                   # back to normal
+niructl mode status                  # the active mode, why, and the minutes left
 ```
 
-The two modes do the same thing and differ only in their default length. When the time is up you get a notification. Only what the mode itself changed is undone: if DND or keep-awake was already on, it stays on. The bar's `mode` module shows the active mode and the minutes left. In the launcher, type `focus mode`, `presentation mode` or `stop context`.
+Choosing another mode ends the one before. When the time is up the mode ends by itself. The bar's `mode` module shows the active mode (`[bar] mode_visibility = "active"` hides it while the mode is `normal`).
+
+**Who wins.** Studio mode turned on by a DAW comes first: open REAPER during a meeting and the desktop is in studio mode (the mode's source is `auto:reaper`), close it and the meeting is back with its Do Not Disturb and keep-awake. After that comes the mode you chose, then presenting started by NIRUPRES. This keeps working while Teams and the camera are on: automatic studio mode does not look at them.
+
+**Nothing is fought over.** A mode changes Do Not Disturb, the screen's keep-awake and the power profile only when no other mode holds them, remembers what it changed, and puts back only that, and only if you did not change it yourself meanwhile. If Do Not Disturb was already on, it stays on afterwards. While studio mode is on, it alone decides the power profile.
+
+The chosen mode survives `niructl restart-wm`, and the session puts everything back when you log out.
+
+The older commands still work: `niructl mode focus [MINUTES]` (25 minutes when you give none), `niructl mode presentation [MINUTES]` (the present mode, 60 minutes), `niructl mode stop`, `niructl studio on|off` and `niructl present on|off`. Turning studio or presenting on by hand counts as choosing that mode. In the launcher, type `focus mode`, `presentation mode` or `stop context`.
 
 ## Places: settings that follow the network
 
@@ -480,11 +501,11 @@ niructl studio toggle --quiet   # print only the first line ("studio on")
 
 Turning it off puts back exactly what it changed, in reverse order, and leaves alone anything you changed in the meantime: if DND was already on, or you picked another power profile or PipeWire buffer while recording, that stays. The mode belongs to the running X session (it is stored on the root window, not in a file), so it never outlives a logout; the session turns it off on logout, and the screen saver and lock are always back after it.
 
-There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's `mode` module shows *studio* while it is on.
+Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set studio` turns it on, and `niructl mode clear` turns it off when you turned it on yourself. There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's `mode` module shows *studio* while it is on.
 
 ### Automatic studio mode
 
-With `auto_enable = true` (the default from NIRUWM 0.38), studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off a few seconds after the last one closes, also when the DAW crashes. If you turned it on by hand, closing the DAW leaves it on. To keep studio mode manual only, set this in `~/.config/niruwm/config.toml` and run `niructl reload` (or use NIRUSETTINGS):
+With `auto_enable = true` (the default from NIRUWM 0.38), studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off a few seconds after the last one closes, also when the DAW crashes. If you turned it on by hand, closing the DAW leaves it on. Automatic studio mode comes before every other desktop mode, and the mode you had chosen is back when it ends. To keep studio mode manual only, set this in `~/.config/niruwm/config.toml` and run `niructl reload` (or use NIRUSETTINGS):
 
 ```toml
 [studio]
