@@ -268,7 +268,7 @@ without arguments to print it.
 |---|---|
 | `niruwm` | `--check-config`, `--version` |
 | `nirubar` | `--check-config`, `--version`, `--modules [all\|add\|remove\|toggle\|move\|default]`, `--settings`, `--set KEY VALUE` (see [Arranging the bar](04-bar-and-quick-settings.md#arranging-the-bar)), `--timer status\|start\|pause\|toggle\|reset\|set N` (see [The timer](04-bar-and-quick-settings.md#the-timer)), `--drives list\|open\|eject` |
-| `nirulauncher` | `--apps`, `--actions`, `--help` for every view; see [The launcher](05-launcher.md) |
+| `nirulauncher` | `--apps`, `--actions`, `--modes`, `--help` for every view; see [The launcher](05-launcher.md) |
 | `nirulauncher --find QUERY [--json] [--kinds K,...] [--limit N]` | The search of NIRUPANEL without a window: the best answers across apps, settings, actions, commands, key bindings, clipboard and manual (`--kinds` adds `window`, `computer`, `notification`, `file`) |
 | `nirunotify` | `--center` (the notification centre, a toggle), `--history`, `--open ID`, `--forget ID`, `--clear`, `--dnd on\|off\|toggle\|status`, `--check-config`; see [The notification centre](10-sound-notifications-studio.md#the-notification-centre) |
 | `nirulock` | `--config`; see [Lock screen and screensaver](06-lock-and-screensaver.md) |
@@ -276,6 +276,7 @@ without arguments to print it.
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
 | `nirushot`, `niruclip` | See [Screenshots and recording](07-screenshots-and-recording.md) |
 | `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
+| `nirulayout` | Graphical layout picker (a second start closes it), `--list [--json]` (the layouts: name, label, key, description), `--version`; see [Pick a layout with NIRULAYOUT](02-windows-and-layouts.md#pick-a-layout-with-nirulayout) |
 | `nirudisplay`, `niruwallpaper`, `niruthemeselector` | Graphical; see [Displays](09-displays.md) and [Themes and wallpapers](08-themes-and-wallpapers.md) |
 | `nirusettings` | `[SECTION]`, `--show ID` (the window at one setting, selected), `--list [SECTION] [--json]`, `--get ID`, `--set ID VALUE` (a switch such as `nirux:autoupdate` takes `on` or `off`), `--reset ID`; see [NIRUSETTINGS](12-extras.md#nirusettings-settings) |
 

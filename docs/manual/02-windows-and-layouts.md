@@ -74,6 +74,28 @@ niructl layout columns toggle
 
 The ratio changes in steps of 0.05. Ratio and count belong to the focused workspace only and are saved beside its layout as `master_ratios` and `nmasters` in `[monitors]`. The top-level `master_ratio` (default `0.55`, range 0.1 to 0.9) is only the starting value for workspaces that have none.
 
+## Pick a layout with NIRULAYOUT
+
+NIRULAYOUT (`nirulayout`, NIRUX 0.15.0 and later) shows every layout as a card with a small diagram of the workspace you are on: the diagrams are drawn with the number of windows really on it (at least 1, at most 8), its master ratio and master count, and for Scroll its column width, so you see what a layout will do before you choose it. Each card has the layout's name, key and description; the layout in use is marked **in use**.
+
+Open it with `Super+Alt+L`, the **Layouts** row of NIRU Actions (`Super+A`, type `layouts`), the application menu, or `nirulayout` in a terminal. It opens as a small floating window in the middle of the screen with the focus; pressing `Super+Alt+L` again closes it.
+
+| Keys | Action |
+|---|---|
+| Arrows, `H` `J` `K` `L`, `Tab` | Select a layout |
+| `Home`, `End` | The first or last layout |
+| `Enter` | Use the layout on this workspace and close |
+| `Space`, a click | Use the layout and keep the window open, to compare |
+| `-`, `+` | Narrower or wider master area (also the buttons below the cards) |
+| `D`, `I` | One window fewer or more in the master area |
+| `1` `2` `3` `4`, `W` | Scroll column width 1/3, 1/2, 2/3 or full; the next width (Scroll only) |
+| `?`, `F1` | Show every key |
+| `Esc` | Close the help, then the window |
+
+`+` and `-` are keys of their own on the Swedish layout; on a US keyboard `=` works for `+`. While the window is open it follows the desktop: open or close a window, switch workspace or change the layout with a key, and the diagrams change with it.
+
+NIRULAYOUT keeps no layout state of its own: the list comes from `niructl layouts --json` and every change goes through the same `niructl layout` commands as the keys, so the window, the keys and the bar never disagree. For scripts, `nirulayout --list` prints each layout's name, label, key and description (tab-separated) and `nirulayout --list --json` the same as JSON.
+
 ## Gaps and borders
 
 | Key | Default | Meaning |
