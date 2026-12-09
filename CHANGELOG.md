@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.4 (2026-12-09)
+
+- Security: NIRUREMOTE 0.3.2 confirms the lock on detach of an own
+  desktop (the lock screen must hold pointer and keyboard) and fails
+  closed: an unconfirmed desktop shows only a password gate (PAM) at the
+  next attach, before any picture, input, clipboard, files or sound.
+  NIRULOCK 0.39.2 takes the grabs from a busy desktop (an open menu) by
+  releasing buttons, pressing Escape and unmapping popups, and adds
+  --check-password.
+- NIRUREMOTE 0.3.2: a copy made on the client while the viewer has focus
+  reaches the host.
+- NIRUBAR 0.41.3 (bundled by NIRUWM 0.43.3): popup icons get a measured
+  column, so wide Font Awesome glyphs no longer overlap their labels.
+- NIRULAUNCHER 0.29.2: file search and provider tests are deterministic
+  under load.
+- nirux doctor over plain SSH derives /run/user/UID and its session bus
+  when XDG_RUNTIME_DIR is unset (no false PipeWire is not running).
+
 ## 0.15.3 (2026-12-09)
 
 - NIRUBAR 0.41.2: the layout module shows one stable icon (Font Awesome
