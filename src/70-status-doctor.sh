@@ -381,6 +381,7 @@ doctor() {
         fi ;;
     esac
     if pgrep -u "$(id -u)" -x niruidle >/dev/null; then say 'idle provider niruidle is running'
+    elif doctor_sessiond_task idle; then say 'idle provider niru-sessiond (idle task) is running'
     else
       say 'idle provider niruidle is not running'
       if [ "$doctor_live" = 1 ] && [ -x "$BIN/niruidle" ] && ! pgrep -u "$(id -u)" -x nirulock >/dev/null; then doctor_offer idle; fi

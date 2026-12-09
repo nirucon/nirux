@@ -64,7 +64,8 @@ lock=ok
 if [ ! -x "${gen:-/nonexistent}/bin/nirulock" ] && ! command -v nirulock >/dev/null 2>&1; then lock=no-nirulock
 elif [ ! -f "${NIRUX_FLEET_PAM:-/etc/pam.d/nirulock}" ]; then lock=no-pam
 elif [ "$session" = 1 ] && ! grep -qs '^[[:space:]]*START_IDLE=["'\'']\{0,1\}0' "$HOME/.config/niruwm/session.conf" &&
-     ! pgrep -u "$uid" -x niruidle >/dev/null 2>&1; then lock=no-idle
+     ! pgrep -u "$uid" -x niruidle >/dev/null 2>&1 &&
+     ! { command -v niru-sessiond >/dev/null 2>&1 && niru-sessiond status 2>/dev/null | grep -Eq '^  idle +running'; }; then lock=no-idle
 fi
 echo "lock=$lock"
 (. /etc/os-release 2>/dev/null; echo "distro=${ID:-unknown}${VERSION_ID:+ $VERSION_ID}")

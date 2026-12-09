@@ -271,6 +271,7 @@ without arguments to print it.
 | `nirulauncher` | `--apps`, `--actions`, `--help` for every view; see [The launcher](05-launcher.md) |
 | `nirulauncher --find QUERY [--json] [--kinds K,...] [--limit N]` | The search of NIRUPANEL without a window: the best answers across apps, settings, actions, commands, key bindings, clipboard and manual (`--kinds` adds `window`, `computer`, `notification`, `file`) |
 | `nirunotify` | `--center` (the notification centre, a toggle), `--history`, `--open ID`, `--forget ID`, `--clear`, `--dnd on\|off\|toggle\|status`, `--check-config`; see [The notification centre](10-sound-notifications-studio.md#the-notification-centre) |
+| `niru-sessiond` | `status [--json]`, `restart TASK`, `tasks`, `--version`; the session helpers in one process (started with the session), see [The session helpers in one process](13-troubleshooting.md#the-session-helpers-in-one-process-niru-sessiond) |
 | `nirulock` | `--config`; see [Lock screen and screensaver](06-lock-and-screensaver.md) |
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
