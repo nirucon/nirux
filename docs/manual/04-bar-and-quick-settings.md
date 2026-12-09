@@ -74,7 +74,8 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `notifications` | NIRUNOTIFY history count | Recent notifications | Right: the notification centre |
 | `scratchpad` | A terminal mark while a scratchpad exists, with a count for several; accent while one is shown; `!` when one asks for attention | Panel with one row per scratchpad; click a row to show or hide it | Right: the default scratchpad |
 | `dictation` | NIRUDICTATE: red `●` recording, `…` transcribing, `AI` in agent mode; nothing when idle or not installed | | Right: stop and insert. Middle: NIRUDICTATE settings |
-| `privacy` | A red `●` while an app uses the microphone, a camera or NIRUCLIP screen recording; nothing otherwise. The panel names the apps (`microphone: NIRUDICTATE`, `camera: cheese`) | Status | |
+| `privacy` | A red `●` while an app uses the microphone, a camera or NIRUCLIP screen recording, or someone views this computer through NIRUREMOTE; nothing otherwise. The panel names the apps (`microphone: NIRUDICTATE`, `camera: cheese`) and the viewers (`viewer: niru@laptop (own desktop)`) | Status, and **Disconnect** per viewer | |
+| `remote` | NIRUREMOTE sessions this computer views (NIRUBAR 0.41): a screen mark and the count, in the accent colour while every link is good, the normal colour while one is fair and red while one is poor; hidden without a session and without NIRUREMOTE | Each session with its round trip, frames per second, bit rate, codec and loss, **Disconnect** per session and **Disconnect all**; the footer opens `nirulauncher --remote` | |
 | `recording` | NIRUCLIP: `● rec MM:SS`, `○ paused MM:SS`, `· cam off` / `· cam !` on a camera problem | Status; footer opens the capture view | Right: stop and save (or recover an interrupted one). Middle: `nirulauncher --clip` |
 | `share` | NIRUSHARE entry | Opens the inbox (`nirulauncher --share`) | |
 | `updates` | Available package upgrades (`apt`, `pacman` or `xbps`); hidden when there are none. With `niruxupdate` in the list it counts only system packages | Details and the command to run | |
@@ -114,6 +115,28 @@ visualisers such as CAVA, which listen to the output), camera streams and proces
 hold `/dev/video*` open, and NIRUCLIP recordings. On X11 it cannot see other
 screen-capture programs, and the panel says so. NIRUX 0.12.266 adds `privacy` to an
 existing bar once; if you remove it, it stays removed.
+
+### Remote sessions
+
+*(NIRUBAR 0.41 with NIRUREMOTE 0.3)*
+
+Both sides of a NIRUREMOTE session show on the bar, and nothing is polled:
+
+- **This computer views another** (`remote`). The bar runs one
+  `niruremote sessions --watch --json`, which prints a line when a session
+  starts, ends or (at most once a second) has new link figures, and nothing
+  while there is no session. It runs only while `niruremote` is installed;
+  the bar notices an install by itself. The colour follows the worst link:
+  fair from 100 ms round trip, 1 % loss or under 20 frames per second, poor
+  from 250 ms, 5 % loss or under 8 frames per second.
+- **Someone views this computer** (`privacy`). The dot shows while
+  NIRUREMOTE serves a session here, and the panel says who views what with a
+  **Disconnect** row (`niruremote host disconnect ID`). The bar asks
+  `niruremote host sessions --json` only when NIRUREMOTE's runtime folder
+  gains or loses a session record.
+
+To connect to another computer, use the launcher's Remote view (see
+[Remote](05-launcher.md#remote)).
 
 ### Tabs, layouts and modes follow NIRUWM
 
