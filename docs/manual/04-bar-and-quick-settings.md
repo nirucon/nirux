@@ -52,7 +52,8 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | Module | Shows | Left click | Right click / scroll / middle |
 |---|---|---|---|
 | `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour) | Switch to that workspace | Scroll: next or previous workspace |
-| `layout` | Current NIRUWM layout; the Scroll layout shows `scroll 1` / `scroll 2`. A binding mode follows it, as `tile [resize]` (NIRUBAR 0.38) | List of layouts and column controls | |
+| `tabs` | While the screen shows a monocle or deck workspace: its windows as tabs where the window title goes. The focused tab sits on the active workspace colour with an accent line; long titles end in `…`; a window without a title shows its class. Hidden otherwise | Focus that window | Middle: close that window. Scroll: the previous or next tab |
+| `layout` | Current NIRUWM layout with its icon; Scroll adds its column width (`scroll 1/2`). A binding mode follows it, as `tile [resize]` | The quick list: every layout with its icon, name and key, the current one marked; in Scroll also the column widths 1/3, 1/2, 2/3 and full, and one or two columns | Scroll: next or previous layout. Right: NIRULAYOUT (the quick list when it is not installed) |
 | `media` | Playing title with a progress hairline; long titles scroll | Track information | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
 | `volume` | Output level or mute | Information | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
 | `microphone` | Input mute and gain (not a recording indicator) | Information | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
@@ -65,7 +66,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `bluetooth` | On the default bar; hidden on a computer without Bluetooth. A mark for off, on and connected; connected shows the device's name and battery in the accent colour. Follows BlueZ's own signals, nothing is polled | Information and actions (power, connect, disconnect, pair a new device) | Right: power on/off. Middle: device selector |
 | `powerprofile` | Active power profile (needs `power-profiles-daemon`) | Information and the profiles to choose | Right: next profile. Middle: `nirulauncher --power` |
 | `battery` | Aggregated charge and state; laptops only. Red at 15 % or less while discharging, with one notice at 15 % and one at 7 % | Charge, state, remaining time, battery health (percent of the design capacity), charge cycles and a graph of the last 24 hours | |
-| `mode` | Active work mode (focus/presentation) and minutes left, and *studio* while studio mode is on | Shows `niructl mode stop` or `niructl studio off` | |
+| `mode` | The mode picker: one icon for the active mode (normal, focus, meeting, present, studio, game), in the accent colour while a mode is on, with the minutes left of a timed mode. Always shown; `mode_visibility = "active"` hides it while normal | Every mode with its icon and description, the active one marked with where it came from (`manual`, `auto (REAPER)`), 25, 50 and 90 minute rows for focus and other timed modes, and **Back to normal** | |
 | `tasks` | Running or waiting NIRU/OpenCode tasks (`niructl task list`) | Recent states; footer opens NIRU Actions | |
 | `agent` | OpenCode entry | Opens a one-line prompt (`nirulauncher --agent`) | |
 | `nirusec` | NIRUSEC state mark (an extra) | Opens `nirusec` | |
@@ -97,7 +98,7 @@ The `wifi` module is added automatically after `network` when a Wi-Fi adapter ex
 
 ```toml
 [bar]
-modules = ["workspaces", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 follow_default_modules = true
 ```
 
@@ -113,6 +114,12 @@ visualisers such as CAVA, which listen to the output), camera streams and proces
 hold `/dev/video*` open, and NIRUCLIP recordings. On X11 it cannot see other
 screen-capture programs, and the panel says so. NIRUX 0.12.266 adds `privacy` to an
 existing bar once; if you remove it, it stays removed.
+
+### Tabs, layouts and modes follow NIRUWM
+
+The `tabs`, `layout` and `mode` modules follow NIRUWM's event stream (`niructl subscribe`, NIRUWM 0.43 and later), so they change the moment the window manager does and an idle bar does not wake up for them. After `niructl restart-wm` the bar reconnects by itself within a second. With an older NIRUWM the bar keeps working as before: the layout and the work mode are read from the window manager's root properties, and the tab row and the mode picker's panel are not available. `NIRUBAR_NO_SUBSCRIBE=1` in the bar's environment turns the stream off.
+
+The tab row is on by default. To turn it off, remove `tabs` from `modules` (and set `follow_default_modules = false`, or `nirux update` puts it back). Its place in the list does not matter: it is always drawn between the workspace cells and the status modules, where the window title otherwise goes.
 
 To add a module, put its name in the list where you want it. To remove one, delete its name. Then press `Super+R` (or run `niructl reload`).
 
@@ -342,7 +349,7 @@ Type to filter the rows, `Enter` runs the selected one, `Escape` closes. The vie
 
 ## Show the window title
 
-Set `title = true` (or `show_title = true`) to show the focused window's title between the workspaces and the status modules, cut to `title_max` characters (default 20). `title_delay_seconds` (default 0) waits that many seconds before the title appears, so flicking through windows shows nothing. You can also toggle it with **Bar: window title** in Quick Settings or:
+While a monocle or deck workspace shows its tab row (see `tabs` above), the tabs take the title's place. Otherwise, set `title = true` (or `show_title = true`) to show the focused window's title between the workspaces and the status modules, cut to `title_max` characters (default 20). `title_delay_seconds` (default 0) waits that many seconds before the title appears, so flicking through windows shows nothing. You can also toggle it with **Bar: window title** in Quick Settings or:
 
 ```sh
 nirubar --toggle-title
@@ -383,6 +390,7 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `graph_width` | `24` | Width of the `pulse` graph, characters |
 | `update_check_minutes` | `30` | Minutes between package update checks |
 | `microphone_visibility` | `"always"` | `"muted"` hides a healthy, unmuted input |
+| `mode_visibility` | `"always"` | `"active"` hides the mode icon while the mode is normal; another value warns and behaves as `"always"` (NIRUWM 0.43 and NIRUBAR 0.40) |
 | `battery`, `network`, `wifi` | `true` | Switch those modules off without editing `modules` |
 | `disk_warn` | `90` | Percent used (1 to 99) at which the `disk` module appears |
 | `presenting_hide` | `media`, `notifications`, `agent`, `share`, `tailscale`, `updates`, `niruxupdate`, `nirusec`, `dictation`, `tasks`, `weather` | Modules hidden while you present (`niructl present on`, NIRUPRES does it); `[]` keeps all |
