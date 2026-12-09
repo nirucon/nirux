@@ -2,6 +2,45 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.0 (2026-12-09)
+
+- More layouts (NIRUWM 0.43.0): bstack (Super+Ctrl+B), bstack-horizontal
+  (Super+Ctrl+Shift+B), deck (Super+Ctrl+D), grid (Super+Ctrl+G) and
+  gaplessgrid (Super+Ctrl+Shift+G); size weights per window in the stack
+  (Super+Shift+L grows, Super+Shift+H shrinks, Super+Shift+O resets);
+  window marks to jump back to a window. All of it survives niructl
+  restart-wm.
+- Scroll works like niri: columns of 1/3, 1/2, 2/3 or full width
+  (Super+Ctrl+W), several windows per column (Super+Ctrl+I takes in,
+  Super+Ctrl+X puts out), and the view glides to the focused column. The
+  Super+E overview shows a Scroll workspace as a strip of its columns,
+  with labelled cards for the columns off the screen.
+- NIRULAYOUT 0.1.0, a new app: every layout as a card with a live
+  diagram of the workspace you are on. Super+Alt+L, the Layouts row in
+  NIRU Actions or the application menu.
+- NIRUBAR 0.40.0: a tab row for monocle and deck workspaces (the new
+  "tabs" module, added after "workspaces" in the default list), a layout
+  quick list (right click opens NIRULAYOUT) and the mode picker, one
+  icon for the desktop mode. The bar follows the window manager's event
+  stream, so it changes at once and does not wake up while idle.
+- Desktop modes in one place: normal, focus, meeting, present, studio
+  and game, from the bar's mode picker, the new Modes view in NIRU
+  Launcher 0.28.0 or niructl mode set NAME. Studio still turns on by
+  itself with REAPER.
+- niructl subscribe prints the window manager's state and every change
+  as JSON lines, for scripts and the suite's own programs.
+- The theme reaches programs outside the suite: GTK 3, GTK 4 and
+  libadwaita, Qt 5 and Qt 6 (qt5ct and qt6ct are now installed), Helium
+  (its accent colour, through a small root-owned helper) and btop. nirux
+  theme-apps status shows what is managed; files you wrote yourself are
+  never overwritten; ~/.config/nirux/theme-apps.toml turns programs off.
+- NIRU-SESSIOND 0.1.0: the session daemon, the idle ladder, the
+  clipboard history and the touchpad gestures run in one process instead
+  of four, with a restart of a task that fails and the separate programs
+  as a fallback. It takes over at the next login or niructl restart-wm.
+- Log out and in once after this update: the session then sets the Qt
+  theme variable and stops forcing GTK to Adwaita dark.
+
 ## 0.14.3 (2026-12-08)
 
 - NIRUX AUDIO 0.17.1: no clicks when NIRUMASTERLAB Weight, NIRUBEAT Tape
