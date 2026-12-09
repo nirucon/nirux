@@ -61,6 +61,10 @@ With several monitors the screensaver draws its clock, panel and away time in th
 
 A lock started while the screensaver is up (`niructl lock`, `Super+Shift+Escape`, a lid close) closes the screensaver first. Before NIRUWM 0.23.1 the screensaver kept the pointer, so such a lock failed.
 
+An application with an open menu (Thunderbird, Firefox, any GTK menu) or a drag in progress holds the pointer and keyboard, and a lock used to fail at once with "cannot grab pointer". NIRULOCK 0.39.2 and later keep trying for 5 seconds: they release mouse buttons that are down, press Escape (which closes menus), and then hide open popup menus, which ends their grabs. No program is closed or killed. If something still holds the input (a program that grabs the whole screen and ignores Escape), the lock fails and says why in `~/.local/state/nirulock/trace.log`; the lock before suspend then refuses to suspend as above.
+
+`nirulock --check-password` checks one line from standard input as your password with PAM, the same way the lock screen does (exit 0 accepted, 1 refused). NIRUREMOTE uses it for the password gate of an own desktop.
+
 With external monitors connected (docked), logind ignores the lid (`HandleLidSwitchDocked=ignore` in `/etc/systemd/logind.conf`), so the laptop stays awake. Closing the lid then locks the screen without suspending (NIRUWM 0.23.3 and later). Turn that off with `lock_on_lid_close = false` under `[idle]` in `~/.config/niruwm/config.toml`. Undocked, closing the lid locks and suspends as above.
 
 ## The idle ladder

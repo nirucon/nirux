@@ -414,7 +414,7 @@ While the viewer has focus it grabs the keyboard, so `Super+Enter`, `Alt+Tab` an
 Keys are sent as key positions, not characters, so both machines should use the same keyboard layout (they do across a NIRUX fleet).
 
 - **Sound** comes from the host's default output: on by default for own desktops, `Ctrl+Alt+Shift+A` or `--audio on` for screens.
-- **Clipboard** text and images go both ways, but only while the viewer has focus, and content that a password manager marks as secret is never sent.
+- **Clipboard** text and images go both ways, but only while the viewer has focus (a copy you make on this machine while the viewer has focus goes over at once; since NIRUREMOTE 0.3.2), and content that a password manager marks as secret is never sent.
 - **Files:** drop files on the viewer, or run `niruremote send HOST FILE...`. They land in `~/Downloads/niruremote/` on the host, with a notification.
 - **Lock screen:** a locked host shows NIRULOCK in the viewer; type the account password there. NIRUREMOTE never unlocks it. The host gets a notification when a session starts and ends.
 
@@ -463,6 +463,7 @@ Full documentation, including Windows, macOS and Wayland hosts, SSH keys and sec
 
 - **Detach and come back.** Closing the viewer or losing the network only detaches: the desktop keeps running with its windows, and the next `--kind desktop` connection to the same host gets it back, like tmux. One desktop per user by default.
 - **Locked when you leave.** The desktop locks with NIRULOCK when the client goes, and after your idle time like any NIRUX session; unlock with your password. A detached desktop stops after 24 hours.
+- **The lock is checked, and fails closed** (NIRUREMOTE 0.3.2). After you leave, the desktop checks that the lock screen is up and really holds the mouse and keyboard. An application with an open menu is asked to let go (NIRULOCK 0.39.2). If the lock still cannot be confirmed, the next connection does not show the desktop at all: the viewer shows "This desktop could not be locked when it was left" and asks for your account password. Only when PAM accepts it does the desktop appear, and only then do keys, clipboard, files and sound reach it. Five wrong passwords end the connection. `niruremote-desktop list --json` shows the state as `lock` (`locked` or `unverified`), the host gets a notification, and the desktop log says `LOCK NOT CONFIRMED`.
 - **Your settings, its own session.** It shares your home, configuration, SSH agent and (when it is unlocked) your login keyring, without a password prompt. It has its own notifications, tray, sound and NIRUWM session state, so it never disturbs the session on the host's screen. Programs that already run for you on the host (a sync client, a mail bridge) are not started twice.
 - **Sound** plays into the desktop's own output and comes to the client with the picture.
 - **The host is told**: a notification when a desktop starts, is opened (with the client's address) and stops.
