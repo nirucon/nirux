@@ -188,6 +188,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar]` | `presenting_hide` | `["media", "notifications", "agent", "share", "tailscale",...` | While you present (niructl present on; NIRUPRES does it for you) these modules disappear from the bar, so a shared screen shows no medi... |
 | `[bar]` | `microphone_visibility` | `"always"` | Missing input/provider stays visible even with "muted" visibility. |
 | `[bar]` | `mode_visibility` | `"always"` (commented example) | The desktop mode icon: "always", or "active" to hide it while the mode is normal. |
+| `[bar]` | `layout_icon` | `"classic"` (commented example) | The layout icon: "classic" (one icon and the layout's name) or "per-layout" (each layout's own glyph; needs a Nerd Font 3, else the class... |
 | `[bar]` | `tags` | `["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]` | Numbered (default): |
 | `[bar]` | `tags` | `["\uf015", "\uf121", "\uf086", "\uf0c0", "\uf001", "\uf03...` (commented example) | Icon labels: comment out the numbered line and uncomment this one. |
 | `[bar]` | `tags` | `["web", "code", "chat", "term", "media", "", "", "", "", ""]` (commented example) | Text labels: comment out the numbered line and uncomment this one. |
@@ -641,6 +642,9 @@ presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "upd
 microphone_visibility = "always" # "always" or "muted"
 # The desktop mode icon: "always", or "active" to hide it while the mode is normal.
 # mode_visibility = "always"
+# The layout icon: "classic" (one icon and the layout's name) or "per-layout"
+# (each layout's own glyph; needs a Nerd Font 3, else the classic icon).
+# layout_icon = "classic"
 # Left: information. Right: mute. Scroll: gain (never unmutes).
 # Middle: input selector (nirulauncher --microphone).
 # Workspace labels. Numbered labels are the default.
