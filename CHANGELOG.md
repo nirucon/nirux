@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.5 (2026-12-09)
+
+- NIRUSPOT 0.1.0 joins the extras: NPLAY's local Spotify engine, a lean
+  Spotify Connect receiver on the librespot crates (PulseAudio/PipeWire
+  with ALSA fallback, no listening port, login stored once and reused).
+  It is installed with NPLAY (and NIRUAMP) by nirux update on every
+  host, so local Spotify now plays on Debian and Void too.
+- NPLAY 2.1.1 prefers niruspot over librespot, reports the engine and
+  whether the Spotify login is stored in nplay --doctor, and shows the
+  engine's own error (authorization needed at once). NIRUAMP 0.8.1
+  updates its Spotify texts.
+- Manual: 12 extras has a NIRUSPOT section.
+
 ## 0.15.4 (2026-12-09)
 
 - Security: NIRUREMOTE 0.3.2 confirms the lock on detach of an own
