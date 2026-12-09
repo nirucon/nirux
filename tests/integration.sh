@@ -37,6 +37,8 @@ fetch_version=$(awk '$1 == "nirufetch" {print $2}' "$SOURCE/manifest")
 webapp_version=$(awk '$1 == "niruwebapp" {print $2}' "$SOURCE/manifest")
 wallpaper_app_version=$(awk '$1 == "niruwallpaper" {print $2}' "$SOURCE/manifest")
 display_app_version=$(awk '$1 == "nirudisplay" {print $2}' "$SOURCE/manifest")
+layout_app_version=$(awk '$1 == "nirulayout" {print $2}' "$SOURCE/manifest")
+sessiond_version=$(awk '$1 == "niru-sessiond" {print $2}' "$SOURCE/manifest")
 theme_selector_version=$(awk '$1 == "niruthemeselector" {print $2}' "$SOURCE/manifest")
 login_version=$(awk '$1 == "nirulogin" {print $2}' "$SOURCE/manifest")
 share_version=$(awk '$1 == "nirushare" {print $2}' "$SOURCE/manifest")
@@ -91,6 +93,10 @@ wallpaper_app_assets() {
 display_app_assets() {
   printf '[Desktop Entry]\nType=Application\nName=NIRU Display\nExec=nirudisplay\n' > "$1/nirudisplay.desktop"
   printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$1/nirudisplay.png"
+}
+layout_app_assets() {
+  printf '[Desktop Entry]\nType=Application\nName=NIRU Layout\nExec=nirulayout\n' > "$1/nirulayout.desktop"
+  printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$1/nirulayout.png"
 }
 theme_selector_assets() {
   printf '[Desktop Entry]\nType=Application\nName=NIRU Theme Selector\nExec=niruthemeselector\n' > "$1/niruthemeselector.desktop"
@@ -185,13 +191,16 @@ fixture niruwallpaper "$wallpaper_app_version" niruwallpaper niruwallpaper.deskt
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/niruwallpaper/$wallpaper_app_version/niruwallpaper.png"
 fixture nirudisplay "$display_app_version" nirudisplay nirudisplay.desktop
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/nirudisplay/$display_app_version/nirudisplay.png"
+fixture nirulayout "$layout_app_version" nirulayout nirulayout.desktop
+printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/nirulayout/$layout_app_version/nirulayout.png"
+fixture niru-sessiond "$sessiond_version" niru-sessiond
 fixture niruthemeselector "$theme_selector_version" niruthemeselector niruthemeselector.desktop
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/niruthemeselector/$theme_selector_version/niruthemeselector.png"
 for os in arch void; do
   printf 'auth include system-auth\naccount include system-auth\n' > "$FIXTURE/nirulock/$lock_version/pam-$os"
 done
 printf 'auth include common-auth\naccount include common-account\n' > "$FIXTURE/nirulock/$lock_version/pam-debian"
-for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "nirulink/$link_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "niruthemeselector/$theme_selector_version"; do checksums "$FIXTURE/$item"; done
+for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "nirulink/$link_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "nirulayout/$layout_app_version" "niru-sessiond/$sessiond_version" "niruthemeselector/$theme_selector_version"; do checksums "$FIXTURE/$item"; done
 # 99.0.0 is a synthetic second release, never a real network dependency.
 for release in "$VERSION" 99.0.0; do
   mkdir -p "$FIXTURE/nirux/$release"
@@ -202,6 +211,7 @@ for release in "$VERSION" 99.0.0; do
   cp "$SOURCE/appearance.example.toml" "$FIXTURE/nirux/$release/appearance.example.toml"
   wallpaper_app_assets "$FIXTURE/nirux/$release"
   display_app_assets "$FIXTURE/nirux/$release"
+  layout_app_assets "$FIXTURE/nirux/$release"
   theme_selector_assets "$FIXTURE/nirux/$release"
   wallpaper_archive "$FIXTURE/nirux/$release/nirux-wallpapers.tar.xz"
   terminal_archive "$FIXTURE/nirux/$release/nirux-terminal.tar.xz"
@@ -747,6 +757,12 @@ for TEST_OS in arch debian void; do
     "$(sha256sum "$FIXTURE/nirudisplay/$display_app_version/nirudisplay.png" | cut -d ' ' -f1)" ] ||
     fail 'installed display icon differs from the released icon'
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q nirudisplay.png || fail 'display icon ownership was not recorded beside the file'
+  grep -qxF "Exec=$BIN/nirulayout" "$ROOT/usr/share/applications/nirulayout.desktop" || fail 'layout app entry does not use the managed binary'
+  [ "$(sha256sum "$ROOT/usr/share/icons/hicolor/256x256/apps/nirulayout.png" | cut -d ' ' -f1)" = \
+    "$(sha256sum "$FIXTURE/nirulayout/$layout_app_version/nirulayout.png" | cut -d ' ' -f1)" ] ||
+    fail 'installed layout icon differs from the released icon'
+  [ -L "$BIN/nirulayout" ] || fail "$TEST_OS: nirulayout is not linked"
+  [ -L "$BIN/niru-sessiond" ] || fail "$TEST_OS: niru-sessiond is not linked"
   theme_desktop=$ROOT/usr/share/applications/niruthemeselector.desktop
   grep -qxF "Exec=$BIN/niruthemeselector" "$theme_desktop" || fail 'theme selector entry does not use the managed binary'
   theme_icon=$ROOT/usr/share/icons/hicolor/256x256/apps/niruthemeselector.png
@@ -798,6 +814,8 @@ for TEST_OS in arch debian void; do
   [ ! -e "$ROOT/usr/share/icons/hicolor/scalable/apps/niruclip.svg" ] || fail 'video editor icon remained after uninstall'
   [ ! -e "$ROOT/usr/share/icons/hicolor/256x256/apps/nirudisplay.png" ] || fail 'display app icon remained after uninstall'
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q nirudisplay.png && fail 'display icon ownership record remained after uninstall'
+  [ ! -e "$ROOT/usr/share/applications/nirulayout.desktop" ] || fail 'layout app entry remained after uninstall'
+  [ ! -e "$ROOT/usr/share/icons/hicolor/256x256/apps/nirulayout.png" ] || fail 'layout app icon remained after uninstall'
   [ ! -e "$ROOT/usr/share/applications/niruthemeselector.desktop" ] || fail 'theme selector entry remained after uninstall'
   [ ! -e "$ROOT/usr/share/icons/hicolor/256x256/apps/niruthemeselector.png" ] || fail 'theme selector icon remained after uninstall'
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q niruthemeselector.png && fail 'theme selector icon ownership record remained after uninstall'

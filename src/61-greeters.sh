@@ -429,6 +429,20 @@ remove_display_app() {
   remove_system "$ROOT/usr/share/applications/nirudisplay.desktop"
   remove_binary "$ROOT/usr/share/icons/hicolor/256x256/apps/nirudisplay.png"
 }
+# NIRULAYOUT is the layout picker (Super+Alt+L). Its entry and icon travel
+# with the component release like NIRU Display's.
+install_layout_app() {
+  [ -f "$WORK/download/nirux/nirulayout.desktop" ] || return 0
+  [ -f "$WORK/download/nirux/nirulayout.png" ] || return 0
+  { say "# NIRUX owner: $PREFIX"; sed "s|^Exec=nirulayout$|Exec=$BIN/nirulayout|" \
+      "$WORK/download/nirux/nirulayout.desktop"; } > "$WORK/nirulayout.desktop"
+  write_system "$ROOT/usr/share/applications/nirulayout.desktop" "$WORK/nirulayout.desktop"
+  write_binary "$ROOT/usr/share/icons/hicolor/256x256/apps/nirulayout.png" "$WORK/download/nirux/nirulayout.png"
+}
+remove_layout_app() {
+  remove_system "$ROOT/usr/share/applications/nirulayout.desktop"
+  remove_binary "$ROOT/usr/share/icons/hicolor/256x256/apps/nirulayout.png"
+}
 # NIRU Theme Selector is the graphical appearance entry point. It is optional
 # only in the sense that an older release may lack its desktop assets.
 install_theme_selector_app() {

@@ -428,7 +428,7 @@ niructl mode clear                   # back to normal
 niructl mode status                  # the active mode, why, and the minutes left
 ```
 
-Choosing another mode ends the one before. When the time is up the mode ends by itself. The bar's `mode` module shows the active mode (`[bar] mode_visibility = "active"` hides it while the mode is `normal`).
+Choosing another mode ends the one before. When the time is up the mode ends by itself. The bar's mode picker (the `mode` module, see [04-bar-and-quick-settings.md](04-bar-and-quick-settings.md)) shows the active mode as one icon, with the minutes left of a timed mode; a click opens a panel with every mode and **Back to normal**. `[bar] mode_visibility = "active"` hides the icon while the mode is `normal`. The launcher's **Modes** view (`Super+A`, type `modes`) does the same.
 
 **Who wins.** Studio mode turned on by a DAW comes first: open REAPER during a meeting and the desktop is in studio mode (the mode's source is `auto:reaper`), close it and the meeting is back with its Do Not Disturb and keep-awake. After that comes the mode you chose, then presenting started by NIRUPRES. This keeps working while Teams and the camera are on: automatic studio mode does not look at them.
 
@@ -501,7 +501,7 @@ niructl studio toggle --quiet   # print only the first line ("studio on")
 
 Turning it off puts back exactly what it changed, in reverse order, and leaves alone anything you changed in the meantime: if DND was already on, or you picked another power profile or PipeWire buffer while recording, that stays. The mode belongs to the running X session (it is stored on the root window, not in a file), so it never outlives a logout; the session turns it off on logout, and the screen saver and lock are always back after it.
 
-Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set studio` turns it on, and `niructl mode clear` turns it off when you turned it on yourself. There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's `mode` module shows *studio* while it is on.
+Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set studio` turns it on, and `niructl mode clear` turns it off when you turned it on yourself. There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's mode picker shows *studio* while it is on, also when REAPER turned it on.
 
 ### Automatic studio mode
 

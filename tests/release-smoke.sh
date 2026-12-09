@@ -48,9 +48,11 @@ tar -cJf "$TEST/release/nirux-integration.tar.xz" -C "$TEST/integration-build" .
 # the not-yet-published NIRUX release for its own optional assets.
 printf '[Desktop Entry]\nType=Application\nName=NIRU Display\nExec=nirudisplay\n' > "$TEST/release/nirudisplay.desktop"
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$TEST/release/nirudisplay.png"
+printf '[Desktop Entry]\nType=Application\nName=NIRU Layout\nExec=nirulayout\n' > "$TEST/release/nirulayout.desktop"
+printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$TEST/release/nirulayout.png"
 printf '[Desktop Entry]\nType=Application\nName=NIRU Theme Selector\nExec=niruthemeselector\n' > "$TEST/release/niruthemeselector.desktop"
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$TEST/release/niruthemeselector.png"
-(cd "$TEST/release"; sha256sum nirux manifest config.example.toml appearance.example.toml nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-integration.tar.xz nirudisplay.desktop nirudisplay.png niruthemeselector.desktop niruthemeselector.png > SHA256SUMS)
+(cd "$TEST/release"; sha256sum nirux manifest config.example.toml appearance.example.toml nirux-wallpapers.tar.xz nirux-terminal.tar.xz nirux-integration.tar.xz nirudisplay.desktop nirudisplay.png nirulayout.desktop nirulayout.png niruthemeselector.desktop niruthemeselector.png > SHA256SUMS)
 for include in system-auth common-auth common-account; do
   [ ! -f "/etc/pam.d/$include" ] || ln -s "/etc/pam.d/$include" "$ROOT/etc/pam.d/$include"
 done

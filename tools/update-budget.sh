@@ -48,7 +48,7 @@ build_release() { # VERSION DIR: the archives, installer and changelog from git
 z() { zstd -q -f --single-thread -19 "$@"; }
 sums() { (cd "$1" && find . -maxdepth 1 -type f ! -name SHA256SUMS | sed 's@^\./@@' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS); }
 sha() { sha256sum "$1" | cut -d ' ' -f1; }
-SMALL='niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png niruthemeselector.desktop niruthemeselector.png'
+SMALL='niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png nirulayout.desktop nirulayout.png niruthemeselector.desktop niruthemeselector.png'
 
 echo "Fetching NIRUX $FROM and $TO..."
 A=$T/a B=$T/b

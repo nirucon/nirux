@@ -224,6 +224,8 @@ apply_target_release() {
   release_optional_file nirux "$RELEASE" niruwallpaper.png
   release_optional_file nirux "$RELEASE" nirudisplay.desktop
   release_optional_file nirux "$RELEASE" nirudisplay.png
+  release_optional_file nirux "$RELEASE" nirulayout.desktop
+  release_optional_file nirux "$RELEASE" nirulayout.png
   release_optional_file nirux "$RELEASE" niruthemeselector.desktop
   release_optional_file nirux "$RELEASE" niruthemeselector.png
   # The wallpaper policy is the running installer's answer. It is validated
@@ -290,6 +292,7 @@ apply_target_release() {
   install_terminal_app
   install_video_editor_app
   install_display_app
+  install_layout_app
   install_theme_selector_app
   register_session
   setup_dm_session
@@ -390,6 +393,8 @@ stage_release() {
   release_optional_file nirux "$RELEASE" niruwallpaper.png
   release_optional_file nirux "$RELEASE" nirudisplay.desktop
   release_optional_file nirux "$RELEASE" nirudisplay.png
+  release_optional_file nirux "$RELEASE" nirulayout.desktop
+  release_optional_file nirux "$RELEASE" nirulayout.png
   release_optional_file nirux "$RELEASE" niruthemeselector.desktop
   release_optional_file nirux "$RELEASE" niruthemeselector.png
   [ "$(manifest_version schema)" = 1 ] || die "unsupported manifest schema"

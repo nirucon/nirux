@@ -75,6 +75,7 @@ uninstall() {
   remove_terminal_app
   remove_video_editor_app
   remove_display_app
+  remove_layout_app
   remove_theme_selector_app
   remove_system "$ROOT/etc/pam.d/nirulock"
   remove_system "$ROOT/etc/udev/rules.d/70-nirux-backlight.rules"
@@ -390,6 +391,7 @@ install_or_update() {
   install_terminal_app
   install_video_editor_app
   install_display_app
+  install_layout_app
   install_theme_selector_app
   register_session
   setup_dm_session

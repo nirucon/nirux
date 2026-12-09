@@ -22,14 +22,21 @@ pack() {
 }
 
 cache=$PERF_DIR/release-cache/$SUITE
-extras='niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png niruthemeselector.desktop niruthemeselector.png'
+extras='niruwallpaper.desktop niruwallpaper.png nirudisplay.desktop nirudisplay.png nirulayout.desktop nirulayout.png niruthemeselector.desktop niruthemeselector.png'
+# From the component release the manifest pins (as release.yml takes them),
+# so a component that is new in this suite needs no published suite yet.
 # shellcheck disable=SC2086
 for f in $extras; do
-  [ -s "$cache/$f" ] && continue
-  mkdir -p "$cache"
-  curl -fsSL --retry 3 "https://github.com/nirucon/nirux/releases/download/v$SUITE/$f" -o "$cache/$f.part" ||
-    perf_die "could not download $f of NIRUX $SUITE"
-  mv -f "$cache/$f.part" "$cache/$f"
+  repo=${f%.*}
+  ver=$(awk -v n="$repo" '$1 == n {print $2}' "$PERF_REPO/manifest")
+  [ -n "$ver" ] || perf_die "the manifest pins no $repo"
+  mkdir -p "$cache/$repo-$ver"
+  if [ ! -s "$cache/$repo-$ver/$f" ]; then
+    curl -fsSL --retry 3 "https://github.com/nirucon/$repo/releases/download/v$ver/$f" -o "$cache/$repo-$ver/$f.part" ||
+      perf_die "could not download $f of $repo $ver"
+    mv -f "$cache/$repo-$ver/$f.part" "$cache/$repo-$ver/$f"
+  fi
+  cp "$cache/$repo-$ver/$f" "$cache/$f"
 done
 
 perf_say "candidate release files of NIRUX $SUITE"

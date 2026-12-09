@@ -1,16 +1,17 @@
 schema 1
 suite 0.14.3
 niruwm 0.43.0
-nirubar 0.39.2
+nirubar 0.40.1
 niruscreensaver 0.22.1
 nirulock 0.39.1
-nirulauncher 0.27.0
+nirulauncher 0.28.0
 nirulogin 0.6.0
 nirunotify 0.13.0
 nirushot 0.7.0
 niruclip 0.14.0
 niruwallpaper 0.5.0
 nirudisplay 0.6.0
+nirulayout 0.1.0
 niruthemeselector 0.5.0
 niruwebapp 0.3.0
 nirufetch 0.3.0
@@ -23,6 +24,7 @@ nirufm 0.10.0
 nirueditview 0.5.0
 niruterm 0.4.0
 nirulink 0.2.0
+niru-sessiond 0.1.0
 nirunote 1.2.0 app repo=nirunote sums=2e30f241c19b75c2c78bcf32de3fbff0ad46316028564ad35406afc1691abf0c source=5d448f2feac1637740cc7e7c05f511533dface4c89a93bedb6361a260f028e13
 nirupres 3.1.0 app repo=nirupres sums=6f203407f9f06b13fadd9b6a7d29fbb847b4068cd1774293ca5527641c878554 source=52e1b4518b1898d441008f6fed340bc2a9f098de13e8b13df947021f53248808
 nplay 2.1.0 app repo=nplay sums=cf020c8ad2cf292fc604c0d7b8908d399abb3cff602149eddb681709c35c924e source=53d46cde157caed72cb48f068dec15ba825b375f4d97d20f8d910dd2a0584ffc
