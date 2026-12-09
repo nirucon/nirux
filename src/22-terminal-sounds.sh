@@ -1051,6 +1051,8 @@ remove_terminal() {
   if [ -f "$fish_file" ] && owned "$fish_file"; then rm -f "$fish_file"; fi
   remove_prefix_file "${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/nirux.fish"
   remove_prefix_file "${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions/niructl.fish"
+  # The colours generated for GTK, Qt, btop and Helium (only NIRUX's files).
+  if nirux_core_find; then "$NIRUX_CORE_BIN" theme-apps remove 2>/dev/null || :; fi
   rm -rf "$terminal_config"
   if [ -L "$BIN/nirux-theme-hook" ]; then
     case "$(readlink "$BIN/nirux-theme-hook")" in
@@ -1058,4 +1060,27 @@ remove_terminal() {
     esac
   fi
   rm -rf "$STATE/terminal"
+}
+
+# ── The theme in programs outside the suite (manual chapter 8) ─────────────
+# GTK 3, GTK 4/libadwaita, Qt (qt5ct/qt6ct), Helium and btop. nirux-core does
+# the work; the theme hook runs `apply` on every theme change.
+theme_apps_command() {
+  [ "$(id -u)" != 0 ] || die 'run nirux theme-apps as your user, not as root'
+  nirux_core_need 'nirux theme-apps'
+  case "${1:-status}" in
+    status|apply|css) exec "$NIRUX_CORE_BIN" theme-apps "$@" ;;
+    -h|--help) say 'usage: nirux theme-apps [status|apply] [--theme NAME] [--json]'
+               say 'Switches per program: ~/.config/nirux/theme-apps.toml' ;;
+    *) die "unknown theme-apps command: $1 (nirux theme-apps --help)" ;;
+  esac
+}
+# For nirux doctor: one line per program, "not managed (user file)" for a file
+# the user wrote, which NIRUX leaves alone.
+theme_apps_doctor() {
+  if ! nirux_core_find; then
+    say 'theme apps: nirux-core missing, programs outside the suite keep their own colours'
+    return 0
+  fi
+  "$NIRUX_CORE_BIN" theme-apps status 2>/dev/null | sed 's/^/theme apps: /' || :
 }

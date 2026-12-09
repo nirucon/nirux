@@ -46,7 +46,7 @@ pack "$OUT/nirux-manual.tar.xz" -C docs manual
 ib=$(mktemp -d "$PERF_DIR/integration.XXXXXX")
 mkdir -p "$ib/polkit" "$ib/checkup"
 cp -R greeters/. "$ib/"
-cp polkit/49-nirux-power.rules polkit/nirux-wifi "$ib/polkit/"
+cp polkit/49-nirux-power.rules polkit/nirux-wifi polkit/nirux-browser-theme "$ib/polkit/"
 cp checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep "$ib/checkup/"
 pack "$OUT/nirux-integration.tar.xz" -C "$ib" .
 rm -rf "$ib"

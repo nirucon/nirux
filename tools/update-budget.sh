@@ -40,7 +40,7 @@ build_release() { # VERSION DIR: the archives, installer and changelog from git
    pack "$2/nirux-sounds.tar.xz" sounds
    pack "$2/nirux-manual.tar.xz" -C docs manual
    mkdir -p ib/polkit ib/checkup
-   cp -R greeters/. ib/; cp polkit/49-nirux-power.rules polkit/nirux-wifi ib/polkit/
+   cp -R greeters/. ib/; cp polkit/49-nirux-power.rules polkit/nirux-wifi polkit/nirux-browser-theme ib/polkit/
    cp checkup/nirux-checkup checkup/nirux-autoupdate checkup/nirux-sleep ib/checkup/
    pack "$2/nirux-integration.tar.xz" -C ib .
    cp nirux manifest config.example.toml appearance.example.toml CHANGELOG.md "$2/")

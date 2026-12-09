@@ -1,0 +1,26 @@
+# NIRU theme in programs outside the suite: ~/.config/nirux/theme-apps.toml.
+# Every program is on when this file is missing. Set one to false and NIRUX
+# stops writing its colours and removes the files it generated for it (files
+# you wrote yourself are never touched). Apply a change with
+# `nirux theme-apps apply` or by changing the theme.
+
+# Open GTK 3 programs show the new colours when they are started again.
+# GTK 3: ~/.config/gtk-3.0/gtk.css and the dark preference in settings.ini.
+gtk3 = true
+
+# ~/.config/gtk-4.0/gtk.css, the dark preference, and the desktop colour
+# scheme and accent (gsettings, read through the portal).
+# GTK 4 and libadwaita: colours, dark or light, and the nearest accent.
+gtk4 = true
+
+# Qt 5 and Qt 6 through qt5ct and qt6ct: a "nirux" colour scheme and, when
+# you have none of your own, qt5ct.conf and qt6ct.conf.
+qt = true
+
+# It applies to every user of this computer and locks the colour in the
+# browser's own settings.
+# Helium (and Chromium): the BrowserThemeColor policy, set to the accent.
+browser = true
+
+# btop: a "nirux" theme, selected when btop.conf names no theme of your own.
+btop = true

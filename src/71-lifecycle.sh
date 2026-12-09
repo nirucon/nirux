@@ -377,6 +377,7 @@ install_or_update() {
   # that installed one; the helper writes nothing when no greeter is present.
   [ -n "${rule_user:-}" ] || rule_user=${SUDO_USER:-$(id -un)}
   install_wifi_rule
+  install_browser_theme_rule
   install_checkup
   install_autoupdate
   install_sleep_hook
