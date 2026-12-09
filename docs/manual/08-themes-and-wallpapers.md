@@ -1,10 +1,10 @@
 # Themes and wallpapers
 
-This chapter covers the NIRU themes, theme packs, NIRU Theme Selector, the `niructl theme` commands, `appearance.toml`, the terminal colours, and wallpapers: NIRU Wallpaper, `niructl wallpaper`, the optional wallpaper downloads and the login screen picture.
+This chapter covers the NIRU themes, theme packs, NIRU Theme Selector, the `niructl theme` commands, `appearance.toml`, the terminal colours, the colours of programs outside the suite (GTK, Qt, Helium, btop), and wallpapers: NIRU Wallpaper, `niructl wallpaper`, the optional wallpaper downloads and the login screen picture.
 
 ## How themes work
 
-One theme is active at a time, and it is followed everywhere: NIRUWM's borders, NIRUBAR, NIRU Launcher, NIRUNOTIFY, NIRULOCK, NIRUSCREENSAVER, NIRUSHOT, NIRUFM and its icons, the toolkit apps that choose *Follow NIRUX*, the kitty and fish colours and, unless you chose your own picture, the wallpaper and the login screen.
+One theme is active at a time, and it is followed everywhere: NIRUWM's borders, NIRUBAR, NIRU Launcher, NIRUNOTIFY, NIRULOCK, NIRUSCREENSAVER, NIRUSHOT, NIRUFM and its icons, the toolkit apps that choose *Follow NIRUX*, the kitty and fish colours, GTK, Qt, Helium and btop (see [Programs outside the suite](#programs-outside-the-suite)) and, unless you chose your own picture, the wallpaper and the login screen.
 
 - The active theme is the `theme` key at the top of `~/.config/niruwm/config.toml`.
 - Built-in themes are compiled into NIRUWM, so they always work.
@@ -162,6 +162,41 @@ NIRUX colours kitty and fish from the active theme. On every theme change, at lo
 | `~/.config/nirux/theme/fish.fish` | Read by NIRUX's fish setup; open shells pick it up at the next prompt |
 
 Both files are generated: do not edit them. Noir, Nord, Satie and Carl Larsson have their own terminal palettes. Other themes get a dark or light base palette (chosen from how bright the background is) with the theme's own background, foreground, muted, border and focus colours. The same hook also updates the login screen picture, unless you chose one (see [The login screen picture](#the-login-screen-picture)). With the nirux-reapertheme extra it also rebuilds the NIRUX REAPER themes and REAPER's menu colours in the new colours (see [nirux-reapertheme](12-extras.md#nirux-reapertheme-reaper-theme)).
+
+## Programs outside the suite
+
+The same hook carries the theme to programs NIRUX does not make. `nirux-core theme-apps` writes their colour files in a few milliseconds on every theme change, at login and after an update; the programs that need a helper (gsettings, the browser grant) run in the background, so a theme change never waits for them.
+
+| Program | What NIRUX writes | When open windows change |
+|---|---|---|
+| GTK 3 | `~/.config/gtk-3.0/gtk.css` (colour rules over Adwaita) and the dark or light preference in `~/.config/gtk-3.0/settings.ini` | When the program is started again |
+| GTK 4 and libadwaita | `~/.config/gtk-4.0/gtk.css` (the libadwaita colour variables and the older named colours), the dark or light preference in `~/.config/gtk-4.0/settings.ini`, and the desktop colour scheme and accent through gsettings | Colours: when the program is started again. Dark or light: at once where the desktop portal passes the change on |
+| Qt 5 and Qt 6 | A `nirux` colour scheme in `~/.config/qt5ct/colors/` and `~/.config/qt6ct/colors/`, and `qt5ct.conf` and `qt6ct.conf` that select it | At once: qt5ct and qt6ct reload a changed scheme |
+| Helium (and Chromium) | The `BrowserThemeColor` policy in `/etc/chromium/policies/managed/nirux-theme.json`, set to the theme's accent | Within seconds; otherwise open `chrome://policy` and press *Reload policies*, or restart Helium |
+| btop | A `nirux` theme in `~/.config/btop/themes/`, selected in `btop.conf` | At btop's next start (btop has no reload signal) |
+
+What works and what does not:
+
+- **GTK 3** recolours windows, header bars, buttons, entries, lists, selections, menus, switches, sliders and links. It is drawn over Adwaita, so a program with a theme of its own (`gtk-theme-name` other than Adwaita) shows its theme with NIRU colours where the two agree. From the next login the session no longer sets `GTK_THEME=Adwaita:dark` when GTK follows the theme, so a light theme such as Carl Larsson gives light GTK programs.
+- **libadwaita** (GNOME programs, zenity) takes every colour from the generated `gtk.css`. The dark or light choice goes through gsettings (`org.gnome.desktop.interface color-scheme`), which `xdg-desktop-portal-gtk` passes on. libadwaita 1.6 and newer also read an accent from the portal: GNOME offers nine named accents, so NIRUX picks the nearest one (grey themes such as Noir get *slate*); the exact accent still comes from `gtk.css`. NIRUX sets these two values only when the theme changes, so a colour scheme you choose by hand stays until the next theme change. Plain GTK 4 programs without libadwaita follow only dark or light.
+- **Qt** needs qt5ct and qt6ct, which NIRUX installs, and `QT_QPA_PLATFORMTHEME=qt5ct`, which the session sets from the next login (qt6ct answers to that name too, so one setting reaches Qt 5 and Qt 6 programs). Programs that bring their own palette or style, such as KDE programs with a KDE colour scheme, keep it. The Nextcloud client follows the palette in its settings windows.
+- **Helium** reads policies only from `/etc/chromium/policies`, which belongs to root, and there is no per-user policy. NIRUX therefore installs a root-owned helper, `/usr/libexec/nirux-browser-theme`, which accepts six hex digits and writes a file with this one policy, and a sudo grant for exactly that helper (`/etc/sudoers.d/zz-nirux-browser-theme`). Both arrive with `nirux update`; until then `nirux doctor` says *waiting*. The policy applies to every user of the computer and locks the colour in Helium's *Customize* panel; set `browser = false` to choose the colour yourself.
+- **btop** gets the theme only while `btop.conf` names no theme of your own (`Default`, empty or `nirux`). The background is left to the terminal, which already has the theme.
+
+NIRUX never overwrites a file you wrote. Every generated file starts with a line that contains `NIRUX generated (managed)`; a file without it is left alone and `nirux doctor` lists it as *not managed (user file)*. To keep your own edits in a generated file, delete that first line: from then on the file is yours. Saving in the qt5ct or qt6ct window does the same to `qt5ct.conf` or `qt6ct.conf`; NIRUX then still keeps the `nirux` colour scheme up to date, so a configuration that selects it keeps following the theme. In the two GTK `settings.ini` files NIRUX changes only `gtk-application-prefer-dark-theme`, and `gtk-theme-name` when it is `Adwaita-dark`.
+
+Turn a program off in `~/.config/nirux/theme-apps.toml` (all are on without the file; every key is in the [configuration reference](14-configuration-reference.md#configniruxtheme-appstoml)):
+
+```toml
+# ~/.config/nirux/theme-apps.toml
+gtk3 = true
+gtk4 = true
+qt = true
+browser = false   # keep Helium's own colour
+btop = true
+```
+
+A program set to `false` loses the files NIRUX generated for it at the next `nirux theme-apps apply` or theme change. See what is managed with `nirux theme-apps status` (also part of `nirux doctor`).
 
 ## Wallpapers
 
@@ -356,6 +391,8 @@ What it changes, and what it never touches:
 - **NIRU Wallpaper says NIRUWM does not own the wallpaper.** `[wallpaper] enabled = false` in `config.toml`; set it to `true` and press `Super+R`.
 - **The wallpaper folders are wrong** (for example after renaming your Pictures folder): `nirux repair-wallpaper` rewrites `dir` and `theme_dir` and keeps a backup of `config.toml`.
 - **The GRUB menu or the splash looks wrong after a new monitor or theme.** `nirux boot apply`. `nirux boot doctor` names any missing part.
+- **A GTK, Qt or btop program keeps its old colours.** GTK 3, libadwaita and btop programs take a new theme when they start; Qt programs at once. `nirux theme-apps status` names each file; *not managed (user file)* means the file is yours and NIRUX leaves it alone.
+- **Helium does not follow the theme.** `nirux theme-apps status` says *waiting* until `nirux update` has installed the browser helper; then open `chrome://policy` and press *Reload policies*.
 - **Rotation does nothing.** A `single` picture keeps one image, and a screen that follows the theme shows the theme's picture.
 
 ## See also

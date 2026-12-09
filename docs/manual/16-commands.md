@@ -97,6 +97,8 @@ Options of `install` and `update`:
 | `nirux keyboard mode normal\|screensaver\|lock\|studio\|game` | Show one look now, without saving it |
 | `nirux keyboard mode recording\|armed\|mic\|camera\|critical\|vma` | Show a status look, or play a flash once, on a Keychron |
 | `nirux keyboard effects [--json]` | The effects of each keyboard, by name and number |
+| `nirux theme-apps [status] [--json]` | Which programs outside the suite follow the theme (GTK, Qt, Helium, btop), and any file that is yours and left alone (chapter 8) |
+| `nirux theme-apps apply [--theme NAME]` | Write their colours now; the theme hook does this on every theme change |
 | `nirux sounds [status [--json]]` | Event sounds: on or off, per category and event |
 | `nirux sounds list` | Every event and its category |
 | `nirux sounds on`, `off` | All event sounds on or off |

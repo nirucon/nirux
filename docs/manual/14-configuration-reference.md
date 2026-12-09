@@ -71,6 +71,7 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 | `~/.config/nirux/sounds/EVENT.ogg` | [Sound, notifications and studio mode](10-sound-notifications-studio.md) |
 | `~/.config/niru/quotes.txt`, `~/.config/niru/quotes/` | [Lock screen and screensaver](06-lock-and-screensaver.md) |
 | `~/.config/niruwm/themes/NAME.toml` | [Themes and wallpapers](08-themes-and-wallpapers.md) |
+| Generated colours of GTK, Qt, btop and Helium (`gtk.css`, `qt5ct.conf`, `nirux.theme`, ...) | [Programs outside the suite](08-themes-and-wallpapers.md#programs-outside-the-suite) |
 | NIRUSHOT and NIRUCLIP settings | [Screenshots and recording](07-screenshots-and-recording.md) |
 | `~/.local/share/niru/keys.d/` | [Key bindings](15-key-bindings.md) |
 
@@ -90,6 +91,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.14.3 `keyboard.example.toml` |
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.14.3 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.14.3 `login.example.toml` |
+| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.14.3 `theme-apps.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.39.2 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.27.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
@@ -1726,6 +1728,49 @@ style = "ascii"
 
 # true: the login wallpaper, darkened, under the look.
 wallpaper = false
+```
+
+</details>
+
+### ~/.config/nirux/theme-apps.toml
+
+| Section | Key | Example value | Meaning |
+|---|---|---|---|
+| `(top level)` | `gtk3` | `true` | GTK 3: ~/.config/gtk-3.0/gtk.css and the dark preference in settings.ini. |
+| `(top level)` | `gtk4` | `true` | GTK 4 and libadwaita: colours, dark or light, and the nearest accent. |
+| `(top level)` | `qt` | `true` | Qt 5 and Qt 6 through qt5ct and qt6ct: a "nirux" colour scheme and, when you have none of your own, qt5ct.conf and qt6ct.conf. |
+| `(top level)` | `browser` | `true` | Helium (and Chromium): the BrowserThemeColor policy, set to the accent. |
+| `(top level)` | `btop` | `true` | btop: a "nirux" theme, selected when btop.conf names no theme of your own. |
+
+<details><summary>The annotated example file (theme-apps.example.toml)</summary>
+
+```toml
+# NIRU theme in programs outside the suite: ~/.config/nirux/theme-apps.toml.
+# Every program is on when this file is missing. Set one to false and NIRUX
+# stops writing its colours and removes the files it generated for it (files
+# you wrote yourself are never touched). Apply a change with
+# `nirux theme-apps apply` or by changing the theme.
+
+# Open GTK 3 programs show the new colours when they are started again.
+# GTK 3: ~/.config/gtk-3.0/gtk.css and the dark preference in settings.ini.
+gtk3 = true
+
+# ~/.config/gtk-4.0/gtk.css, the dark preference, and the desktop colour
+# scheme and accent (gsettings, read through the portal).
+# GTK 4 and libadwaita: colours, dark or light, and the nearest accent.
+gtk4 = true
+
+# Qt 5 and Qt 6 through qt5ct and qt6ct: a "nirux" colour scheme and, when
+# you have none of your own, qt5ct.conf and qt6ct.conf.
+qt = true
+
+# It applies to every user of this computer and locks the colour in the
+# browser's own settings.
+# Helium (and Chromium): the BrowserThemeColor policy, set to the accent.
+browser = true
+
+# btop: a "nirux" theme, selected when btop.conf names no theme of your own.
+btop = true
 ```
 
 </details>
