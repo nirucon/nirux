@@ -56,6 +56,18 @@ Write a mode's keys into `config.toml` only when every computer that reads the f
 runs NIRUWM 0.41 or later: an older NIRUWM does not know `mode` and would bind `n` and
 `p` above everywhere.
 
+NIRU Settings (0.8.0 and later) edits binding modes on its Key bindings page,
+written exactly as NIRUWM reads them. The "Binding modes" group lists every mode with
+the key that enters it, how many keys it has and the keys that leave it (`Escape` and
+`Return` unless the mode binds them), tagged NIRUWM or YOURS. "Add a binding mode"
+asks for a name (lower-case letters, digits, `-` and `_`, not `default`), the key
+that enters it and the key that leaves it (default `Escape`). `Return` on a mode
+opens it: rename your own mode (its keys move along), change the entry key, add an
+exit key, or "Add a key to this mode". `Delete` removes your own mode with its keys,
+or switches the resize mode off by releasing `Super+Alt+R`; `r` brings NIRUWM's
+resize mode back. Every key form has a Mode field, and keys inside a mode are listed
+as "Resize mode: H". A chord inside a mode is refused.
+
 A **chord** is a sequence of up to four keys, separated by spaces. After the first key
 NIRUWM waits two seconds for the next one (the bar shows `[chord]`); any other key ends
 it without doing anything:

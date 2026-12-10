@@ -231,15 +231,36 @@ The state files only hold memory and can be deleted at any time.
 niructl brightness status        # current level in percent
 niructl brightness up
 niructl brightness down
-niructl brightness set 40        # 0 to 100
+niructl brightness set 40        # 0 to 100 (also "40%")
+niructl brightness info          # device, raw value and max, percent, dim, gamma
 ```
 
-Brightness uses `brightnessctl`.
+The percent follows the eye, not the raw backlight value (NIRUWM 0.45.0):
+the steps are exponential like `brightnessctl -e` (exponent 4), so the low
+end has fine steps and 50 % looks like half. `niructl brightness` and the
+bar's brightness module use the same scale and always show the same number.
+Half the raw range is now about 84 %, so the numbers differ from older
+releases for the same backlight.
+
+Many laptop backlights (amdgpu on HP laptops, for example) never go fully
+dark: their lowest value is still about 5 % of the real light. With
+`dim_below_floor` (on by default) 10 % is the backlight's floor, and from
+9 % down to 0 % the backlight stays there while the picture is dimmed in
+software, down to 45 % of full at 0 %. The lowest step is dim but never
+black. The software dim and the night light are applied together in one
+gamma change, so a brightness step keeps the night light's tint and the
+night light keeps the dim, without flicker. It needs `gammastep` and an X
+display; without them the scale stops at the backlight's floor. The bar's
+panel says "below the backlight floor: dimmed in software" in that range.
+
+`niructl` writes the backlight in sysfs when it may and otherwise uses
+`brightnessctl`.
 
 ```toml
 [brightness]
-device = ""      # empty: brightnessctl's default device
-step = 5         # percent per up/down
+device = ""              # sysfs name or pattern (amdgpu_bl*); empty: the first
+step = 5                 # percent per up/down
+dim_below_floor = true   # dim in software below the backlight's floor
 ```
 
 ## Night light

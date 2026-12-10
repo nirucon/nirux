@@ -463,6 +463,13 @@ nirulock --config     # print the effective settings
 nirulock --version
 ```
 
+From NIRULOCK 0.42.1 and NIRUSCREENSAVER 0.25.1, `--config` exits 1 when
+lock.toml or screensaver.toml holds a value that cannot be used (an unknown
+layout name, for example), and names the key, the value and what is
+allowed. `nirux doctor` reports it. Unknown keys are only listed as "unknown
+keys (ignored)". A lock with a bad value still locks, with the default for
+that key, and the screensaver still runs.
+
 ### NIRUX ascii on the lock screen
 
 The lock screen looks like an old terminal by default (`ascii-cava`,

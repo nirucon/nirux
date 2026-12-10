@@ -58,7 +58,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `volume` | Output level or mute | Information | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
 | `microphone` | Input mute and gain (not a recording indicator) | Information | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
 | `headset` | Battery of connected Bluetooth devices (headphones, mouse, keyboard) that report it; the lowest percent, red at 15 % or less. Hidden otherwise | Each device and its percent | Middle: device selector (`nirulauncher --bluetooth`) |
-| `brightness` | Backlight percentage; hidden without a readable backlight | Information | |
+| `brightness` | Backlight percentage on the same eye scale as `niructl brightness` (below 10 % dimmed in software, see chapter 9); follows `[brightness] device`; hidden without a readable backlight | Information | |
 | `display` | This bar's screen position (`Left`, `Center`, `Right`, `Top`, `Bottom`, diagonals or `Mirror`) | Outputs; footer opens display profiles | Middle: `nirulauncher --displays` |
 | `tailscale` | Online Tailscale peers; only when `tailscale` is installed | Peer state; footer opens `nirulauncher --tailscale` | |
 | `network` | Wired link; `!` means link up without a default route. Also Wi-Fi when `wifi = false` | Interface, route and address | |
