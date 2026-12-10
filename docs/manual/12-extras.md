@@ -340,6 +340,7 @@ A smooth audio visualiser for whatever the computer plays, drawn on X11 or in a 
 niruauvi                  # a window (or NIRUAUVI in the launcher)
 niruauvi --terminal       # in the terminal: kitty graphics where available, else text
 niruauvi --style noir     # bars, mirror, scope, radial or noir
+niruauvi --smoothing balanced  # calm (the default), balanced or direct
 niruauvi levels           # one line per frame: left and right level and peak
 ```
 
@@ -356,7 +357,9 @@ niruauvi levels           # one line per frame: left and right level and peak
 
 **The service.** The first program that asks starts `niruauvi daemon`, which captures the default output's monitor (PulseAudio or `pipewire-pulse`), analyses it once and sends every program its own frames over a socket in `$XDG_RUNTIME_DIR/niruauvi/`. It exits a few seconds after the last program leaves. In silence it sends nothing, so nobody wakes up, and the capture slows down after a few seconds. It never records or stores sound. Measured against CAVA on the same machine it is smoother, about 60 ms quicker and uses half the CPU and memory (docs/BENCHMARKS.md in the repository).
 
-Settings are in `~/.config/niruauvi/config.toml` (`style`, `fps`, `bands`, `low_hz`, `high_hz`, `peaks`, `terminal`). `NIRUAUVI_SOURCE` picks another capture source. Full documentation: [github.com/nirucon/niruauvi](https://github.com/nirucon/niruauvi).
+**Motion and cost (0.2).** The window moves like the lock screen's spectrum: frames are placed on the audio's own time line and drawn on an even 60 fps clock, so beats show at once and small flicker settles (`smoothing`: `calm`, `balanced` or `direct`). Only what changed is redrawn. At full HD and 60 pictures a second bars, mirror and Noir use under a tenth of one core (0.1 used about two thirds); scope and radial, which change most of the picture every frame, about a third. In silence nothing is drawn.
+
+Settings are in `~/.config/niruauvi/config.toml` (`style`, `fps`, `bands`, `low_hz`, `high_hz`, `peaks`, `smoothing`, `terminal`). `NIRUAUVI_SOURCE` picks another capture source. Full documentation: [github.com/nirucon/niruauvi](https://github.com/nirucon/niruauvi).
 
 ## NIRUFLOW: maintenance and cleanup
 
