@@ -226,6 +226,9 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 | `c64` | NIRUX as a Commodore 64 demo, silent: a BASIC boot, then a bouncing NIRUX logo with raster bars and a scroller that shows the time, a dot sphere with bouncing balls under the runes for NIRUX, and Yggdrasil before a plasma, in C64 colours picked by your theme (NIRUSCREENSAVER 0.19.0 and later) |
 | `c64-sid` | As `c64`, with the NIRUX music like `dark-sid`, the tune in the top border and the effects pulsing on the beat |
 | `demo` | The [NIRUX demo](#the-nirux-demo-and-music) on every screen, silent and in a loop. Without NIRUDEMO, or when it fails to start, that screen shows `dark` (NIRUSCREENSAVER 0.18.0 and later) |
+| `hifi` | The lock's [hifi layout](#the-hifi-layout): a 1970s hi-fi rack whose VU needles follow the music, with the clock below; silent (NIRUSCREENSAVER 0.25.0 and later) |
+| `board` | The lock's [board layout](#the-board-layout): a split-flap board with the date, clock, what plays, your next meeting and a quote; silent, and as private as the lock's `[board] show_details` says (NIRUSCREENSAVER 0.25.0 and later) |
+| `noir` | The lock's [noir layout](#the-noir-layout): a 1940s film noir room in the rain, with the clock below; always silent (NIRUSCREENSAVER 0.25.0 and later) |
 | `shuffle` | One of the scenes in `shuffle` (default `clock`, `photos`, `dark`), a new pick every time |
 
 `dark-sid` and `ascii-sid` use the lock's [pause music](#pause-music) player and folder (`[pause_music] folder` in `lock.toml`, default the NIRUX music in `~/.local/share/nirux/music`). The tunes are shuffled like the lock's (NIRUSCREENSAVER 0.20.0 and later; before, the screensaver played them in natural order): `[pause_music] shuffle = false` in `lock.toml` plays them in natural order (`1-`, `2-`, `10-`) on both. It starts only when nothing else played during the first 2 seconds. Unlike the lock, it also plays when the screensaver starts by itself after the idle timeout, because choosing `dark-sid` or `ascii-sid` is the choice to play. The music stops when the display goes off, when a key or click ends the screensaver, and when the idle lock takes over.
@@ -236,7 +239,7 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 
 ## Choose a layout
 
-Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screensaver.toml` (screensaver). Both programs know the same five:
+Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screensaver.toml` (screensaver). Both programs know the same five; the lock knows more, and `hifi`, `board` and `noir` are also screensaver scenes:
 
 | Layout | Composition |
 |---|---|
@@ -251,6 +254,9 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `bbs` | Lock only (NIRULOCK 0.33.0 and later): NIRUX BBS, a dial-up bulletin board in ANSI art, see [The bbs layout](#the-bbs-layout) |
 | `hacker` | Lock only (NIRULOCK 0.34.0 and later): the NIRUX intrusion console, a retro hacker's terminal left running, see [The hacker layout](#the-hacker-layout) |
 | `jussi` | Lock only (NIRULOCK 0.35.0 and later): a 1950s radio broadcast with Jussi Björling and O helga natt, see [The jussi layout](#the-jussi-layout) |
+| `hifi` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1970s hi-fi rack with VU needles that follow the music, see [The hifi layout](#the-hifi-layout) |
+| `board` | NIRULOCK 0.42.0 and later (also a screensaver scene): a split-flap departure board, see [The board layout](#the-board-layout) |
+| `noir` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1940s film noir room in the rain, see [The noir layout](#the-noir-layout) |
 
 `show_hostname = true` shows the machine name under the clock (`hostname:~$ lock` in `terminal`); it is off by default. Colours always follow the active NIRUX theme on an opaque background; `[palette]` only overrides content colours.
 
@@ -378,6 +384,39 @@ The scroller names the tune by artist and title only (`NOW PLAYING  NIRUX - GIML
 
 `layout = "hacker"` makes the lock screen a hacker's terminal that was left running. On lock it boots the NIRUX intrusion console: `[ OK ]` lines for ICE BREAKER, KEYRING and CLOAK, `> HANDSHAKE BIFROST/7`, `> TRACE YGGDRASIL --DEEP`, a burst of hex dump and the DECRYPTING and UPLINK bars, then `PASSPHRASE REQUIRED.` Then the panes open: MEMORY (a scrolling hex dump), TRACE (a turning wire-frame globe of the nine realms with a trace hopping between them), PACKET SNIFFER (made-up traffic between the realms), CLOCK (dot-matrix digits and how long the console has been sealed), INTERCEPT (a quote as the message of the day, a new one every five minutes unless you are typing) and SIGNAL (a carrier wave, or a spectrum that follows the pause music, with `NOW PLAYING  ARTIST - TITLE`). You type at `ENTER PASSPHRASE:`, which follows `prompt_echo`; typing skips the boot. A wrong passphrase shows a big ACCESS DENIED box with a short glitch in the warning colour, and the failed attempts are counted. Everything is drawn in the theme's colours (a green theme gives green phosphor, `niru-satie` sepia) with light CRT scanlines. The node names are Norse and made up; nothing private is shown. It has no sound of its own; the pause music plays under the usual rules. With reduced motion (`[motion] reduced` in the NIRUX appearance) it is a still console that changes once a minute. It costs well under 1 % of one core.
 
+## The hifi layout
+
+`layout = "hifi"` (NIRULOCK 0.42.0 and later) is a 1970s hi-fi rack in the colours of your theme: a stereo amplifier with two backlit VU meters and PEAK lamps, and under it a cassette deck with a tape counter, a PLAY lamp and piano keys. No real brand is shown. The two needles follow the left and right channel of whatever plays, taken from NIRUAUVI, and move like real meters: about 300 ms to reach a level, with a slight overshoot, at 60 frames a second. A PEAK lamp lights on a loud peak. While music plays the PLAY key is down and the cassette's reels turn; the label shows the pause music's tune. In silence everything rests and nothing is drawn. Without NIRUAUVI the needles stay on their pins (the CAVA spectrum is mono and is never shown as two channels). A failed attempt lights the lamps in the warning colour. It costs nothing in silence and about 10 % of one core while the needles move.
+
+## The board layout
+
+`layout = "board"` (NIRULOCK 0.42.0 and later) is a mechanical split-flap departure board. Its rows show NIRUX with the date and the clock, AWAY SINCE (when the screen locked), NOW PLAYING, NEXT (your next meeting from the calendars in NIRUBAR, read from NIRUBAR's cache; the lock never fetches a calendar itself) and a Hávamál quote from your quote collections, changed every three minutes. When a row changes its letters fall flap by flap in a short cascade. The labels are in Swedish (BORTA SEDAN, SPELAS NU, NÄSTA, MÖTE 14:00) when your language is Swedish, in English otherwise.
+
+By default the board is private: it shows only times and generic words, `MEETING 14:00` and `MUSIC PLAYING`, never a meeting's title or a song's name. To show the titles:
+
+```toml
+[board]
+show_details = true    # meeting titles and track names (default false)
+flap_sound = false     # true: the flaps rattle quietly when a row changes
+```
+
+The screensaver's `board` scene follows the same `show_details` and is always silent. At rest the board costs nothing; it draws only while flaps fall.
+
+## The noir layout
+
+`layout = "noir"` (NIRULOCK 0.42.0 and later) is a scene from a 1940s film noir in black and white: a dark office at night, rain running down the window with a blurred city and a buzzing hotel sign behind it, the stripes of the venetian blinds on the wall and, now and then, the lights of a passing car sweeping slowly across the room. A quote is typed out on the wall by a typewriter, held, faded and followed by the next. Film grain, a faint flicker and a soft vignette finish the picture; a failed attempt is a flash of lightning. The clock and prompt sit below the frame. It runs at 24 frames a second and costs about 7 to 18 % of one core while the display is on.
+
+The room is silent by default. For rain:
+
+```toml
+[noir]
+rain_sound = true      # a quiet rain loop while locked (default false)
+```
+
+The rain follows the pause music's rules: it plays only for the lock reasons in `[pause_music] on` (by default when you lock by hand), stops when you unlock or the display goes off, and replaces the pause music on this layout. It never plays SID tunes. The screensaver's `noir` scene is always silent.
+
+hifi, board and noir draw nothing with the display off, show a still picture with reduced motion (`[motion] reduced`) and keep that still picture under `battery_saver` instead of switching to `minimal`.
+
 The bbs and hacker screens show Å, Ä and Ö (and É and Ü) in quotes and song titles since NIRULOCK 0.34.0.
 
 ## The NIRUX demo and music
@@ -403,7 +442,7 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi` |
+| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
@@ -414,6 +453,9 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 | `font_size` | `22.0` | Text size (the NIRUX appearance font size when unset) |
 | `font_path`, `rune_font_path` | unset | Specific font files |
 | `[pause_music]` | on for manual locks | See above |
+| `[board] show_details` | `false` | `true` shows meeting titles and track names on the board layout |
+| `[board] flap_sound` | `false` | `true` lets the board's flaps rattle quietly |
+| `[noir] rain_sound` | `false` | `true` plays a quiet rain loop on the noir layout (pause music rules) |
 | `[palette]` | theme | `background`, `foreground`, `muted`, `border`, `focus`, `warning` |
 
 ```sh
