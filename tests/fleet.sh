@@ -365,6 +365,34 @@ grep -q '== alpha: FAILED' "$TEST/out" && grep -q 'updated: bravo; failed: alpha
 rm -f "$FAKE/hosts/alpha/fail"
 nirux fleet update -- > /dev/null 2>&1 && fail "unknown option accepted"
 nirux fleet update '-oProxyCommand=x' > /dev/null 2>&1 && fail "option-like host accepted"
+# --- idle locker in NIRU-SESSIOND ----------------------------------------------
+# A session whose idle locker is NIRU-SESSIOND's idle task (no niruidle
+# process). Its client answers only with the session's DISPLAY and runtime
+# directory, which a plain SSH login lacks: the probe takes both from NIRUWM.
+# Before 0.15.12 the probe asked without them and reported "niruidle not
+# running" on every such host (void3).
+rm -f "$FAKE/hosts/alpha/pids.niruidle"
+printf 'DISPLAY=:0\0XDG_RUNTIME_DIR=/run/user/1000\0DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus\0' > "$FAKE/proc/101/environ"
+mkdir -p "$FAKE/hosts/alpha/home/.local/bin"
+cat > "$FAKE/hosts/alpha/home/.local/bin/niru-sessiond" <<'SESSIOND'
+#!/bin/sh
+[ "$1" = status ] || exit 2
+if [ "${DISPLAY:-}" = :0 ] && [ "${XDG_RUNTIME_DIR:-}" = /run/user/1000 ]; then
+  printf 'niru-sessiond 0.1.1: running (pid 105)\n  session    running    up 1 h\n  idle       %s    up 1 h\n' "$(cat "$FAKE_HOST_DIR/idle-task")"
+else
+  echo 'not running on this display'; exit 1
+fi
+SESSIOND
+chmod +x "$FAKE/hosts/alpha/home/.local/bin/niru-sessiond"
+# (The update above moved alpha to a new generation: give it its lock screen.)
+printf '#!/bin/sh\n' > "$FAKE/hosts/alpha/home/.local/share/nirux/current/bin/nirulock"
+chmod +x "$FAKE/hosts/alpha/home/.local/share/nirux/current/bin/nirulock"
+printf 'running\n' > "$FAKE/hosts/alpha/idle-task"
+nirux fleet > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail "fleet status (sessiond idle) failed"; }
+row alpha | grep -q ' ok$' || fail "idle task of NIRU-SESSIOND not found over SSH: $(row alpha)"
+printf 'stopped\n' > "$FAKE/hosts/alpha/idle-task"
+nirux fleet > "$TEST/out" 2>&1 || { cat "$TEST/out"; fail "fleet status (sessiond idle stopped) failed"; }
+row alpha | grep -q 'lock: niruidle not running$' || fail "a stopped idle task must be reported: $(row alpha)"
 [ ! -f "$FAKE/violations" ] || fail "a remote command contained shell syntax: $(cat "$FAKE/violations")"
 
 # --- setup -------------------------------------------------------------------

@@ -60,12 +60,31 @@ if [ -n "$gw" ]; then
   mac=$(ip -4 neigh show "$gw" 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "lladdr") { print $(i + 1); exit } }')
   [ -z "$mac" ] || echo "lan=$(printf '%s %s' "$gw" "$mac" | sha256sum | cut -c 1-12)"
 fi
+# The idle locker runs inside NIRU-SESSIOND in a NIRUWM session. Its client
+# finds the daemon through the session's DISPLAY and runtime directory, which
+# a plain SSH login (the fleet probe) does not have: take both from the
+# running NIRUWM, else this process, else /run/user/UID.
+sessiond_idle() {
+  if [ -x "${gen:-/nonexistent}/bin/niru-sessiond" ]; then sd=$gen/bin/niru-sessiond
+  elif command -v niru-sessiond >/dev/null 2>&1; then sd=niru-sessiond
+  elif [ -x "$HOME/.local/bin/niru-sessiond" ]; then sd=$HOME/.local/bin/niru-sessiond
+  else return 1
+  fi
+  sd_display=${DISPLAY:-} sd_run=${XDG_RUNTIME_DIR:-}
+  if [ -n "$wm" ]; then
+    sd_env=$(tr '\0' '\n' < "${NIRUX_FLEET_PROC:-/proc}/$wm/environ" 2>/dev/null)
+    v=$(printf '%s\n' "$sd_env" | sed -n 's/^DISPLAY=//p' | head -n 1); [ -z "$v" ] || sd_display=$v
+    v=$(printf '%s\n' "$sd_env" | sed -n 's/^XDG_RUNTIME_DIR=//p' | head -n 1); [ -z "$v" ] || sd_run=$v
+  fi
+  [ -n "$sd_run" ] || sd_run=/run/user/$uid
+  DISPLAY=$sd_display XDG_RUNTIME_DIR=$sd_run "$sd" status 2>/dev/null | grep -Eq '^  idle +running'
+}
 lock=ok
 if [ ! -x "${gen:-/nonexistent}/bin/nirulock" ] && ! command -v nirulock >/dev/null 2>&1; then lock=no-nirulock
 elif [ ! -f "${NIRUX_FLEET_PAM:-/etc/pam.d/nirulock}" ]; then lock=no-pam
 elif [ "$session" = 1 ] && ! grep -qs '^[[:space:]]*START_IDLE=["'\'']\{0,1\}0' "$HOME/.config/niruwm/session.conf" &&
      ! pgrep -u "$uid" -x niruidle >/dev/null 2>&1 &&
-     ! { command -v niru-sessiond >/dev/null 2>&1 && niru-sessiond status 2>/dev/null | grep -Eq '^  idle +running'; }; then lock=no-idle
+     ! sessiond_idle; then lock=no-idle
 fi
 echo "lock=$lock"
 (. /etc/os-release 2>/dev/null; echo "distro=${ID:-unknown}${VERSION_ID:+ $VERSION_ID}")
