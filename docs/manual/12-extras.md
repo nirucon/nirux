@@ -14,7 +14,8 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirupres](#nirupres-presentations) | 3.1.0 | Presentation studio | beta |
 | [nplay](#nplay-terminal-music-player) | 2.2.0 | Terminal music, radio and podcast player; also fully standalone | beta |
 | [niruspot](#niruspot-spotify-engine-for-nplay) | 0.2.0 | NPLAY's local Spotify engine: a lean Spotify Connect receiver on the librespot crates (Premium); installed with NPLAY | alpha |
-| [niruamp](#niruamp-graphical-frontend-for-nplay) | 0.8.1 | Graphical frontend for NPLAY with three retro skins (Classic, Phosphor, Hi-Fi Deck) and a levelled spectrum (requires NPLAY) | alpha |
+| [niruamp](#niruamp-graphical-frontend-for-nplay) | 0.9.0 | Graphical frontend for NPLAY with three retro skins (Classic, Phosphor, Hi-Fi Deck), a ten-band equalizer, a levelled spectrum and stereo VU meters (requires NPLAY) | alpha |
+| [niruauvi](#niruauvi-audio-visualiser) | 0.1.0 | Audio visualiser (bars, mirror, scope, radial, Noir) in a window or a terminal, and the shared analysis service behind NIRUAMP's spectrum and meters and the lock screen's spectrum; installed with NIRUAMP | alpha |
 | [niruflow](#niruflow-maintenance-and-cleanup) | 1.0.0 | Local maintenance and automation | alpha |
 | [nirusec](#nirusec-firewall-and-security-overview) | 0.3.2 | Firewall, ports, updates, firmware and security overview | alpha |
 | [nirugame](#nirugame-game-launcher) | 0.3.0 | Steam games, ROMs from your folders and RetroArch, and native games, with box art and optional SID music | alpha |
@@ -71,7 +72,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first eleven publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first twelve publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -313,20 +314,49 @@ NIRUAMP connects to a running `nplay --serve`, or starts one itself. A second la
 | `F11` | Fullscreen visual mode (`Esc` leaves it) |
 | `K` | Next skin |
 | `V` | Spectrum on or off |
+| `E` | Equalizer tab |
 
-The theme follows NIRUX live; **Settings → Theme → NIRUAMP Classic** is the standalone look. There is no equalizer.
+The theme follows NIRUX live; **Settings → Theme → NIRUAMP Classic** is the standalone look.
 
 **Skins.** NIRUAMP has three skins, all taking their colours from your NIRUX theme (the accent lights the LEDs, lamps and highlights, the foreground colours the text):
 
 - **Classic**: the hardware panel with an LED clock, a spectrum with peak caps, and shuffle and repeat lamps.
 - **Phosphor**: a green CRT operator console with scanlines, a glowing seven-segment clock and a monospaced readout. A colourful theme accent tints the phosphor; a grey accent leaves it green.
-- **Hi-Fi Deck**: a brushed-metal cassette deck. The cassette label shows the track, the reels follow the position, the display shows the time and a 16-band analyser, and two VU meters show the low and high halves of the spectrum.
+- **Hi-Fi Deck**: a brushed-metal cassette deck. The cassette label shows the track, the reels follow the position, the display shows the time and a 16-band analyser, and two VU meters show the left and right levels (from NIRUAUVI; without it, the low and high halves of the spectrum).
 
 `K`, the skin button in the deck or **Settings → Appearance → Skin** switches; the choice is saved as `skin` (`classic`, `phosphor` or `hifi`) in `~/.config/niruamp/config.toml`.
 
 **Welcome sound.** A short welcome sound plays the first time NIRUAMP starts after you log in, at 35 % by default; later starts in the same login are silent. **Settings → Appearance → Welcome sound** sets Off, 20, 35, 50, 75 or 100 %, and **TRY** plays it. The keys are `startup_sound` and `startup_sound_volume`.
 
-**Visualiser.** The spectrum comes from CAVA through NPLAY. NIRUAMP shows it on a decibel scale around a level that adapts slowly to the music, so quiet and loud recordings both fill the display without sticking at the top; bars fall back smoothly and leave small peak caps. **Settings → Visualization** sets the frame rate (30, 20 or 15 fps) and whether the spectrum pauses while the window is hidden. Nothing is drawn while paused, silent or hidden. Preferences are in `~/.config/niruamp/`, window state in `~/.local/state/niruamp/`. Full documentation: [github.com/nirucon/niruamp](https://github.com/nirucon/niruamp).
+**Equalizer.** The **EQ** tab (`E`) has ten bands (31 Hz to 16 kHz, -12 to +12 dB), a preamp, presets (Flat, Bass boost, Treble boost, Vocal, Loudness, Rock, Electronic, Classical), AUTO GAIN against clipping and a live response curve. It works for everything NPLAY plays, Spotify through NIRUSPOT included: a small helper runs a PipeWire filter ("NIRUAMP EQ") and sends only NPLAY's streams through it, so other programs are not affected. Off or flat, nothing runs. It needs PipeWire with WirePlumber 0.5. Saved under `[eq]` in `~/.config/niruamp/config.toml`; `niruamp eq-apply` applies it from a script.
+
+**Visualiser.** With NIRUAUVI installed (it comes with NIRUAMP), the spectrum and the VU meters come from NIRUAUVI's shared analysis service: the same capture serves the lock screen and NIRUAUVI's own window, and nothing wakes in silence. Without it, the spectrum comes from CAVA through NPLAY (`visualization_source = "nplay"` keeps that path). NIRUAMP shows the spectrum on a decibel scale around a level that adapts slowly to the music, so quiet and loud recordings both fill the display without sticking at the top; bars fall back smoothly and leave small peak caps. **Settings → Visualization** sets the frame rate (30, 20 or 15 fps) and whether the spectrum pauses while the window is hidden. Nothing is drawn while paused, silent or hidden. Preferences are in `~/.config/niruamp/`, window state in `~/.local/state/niruamp/`. Full documentation: [github.com/nirucon/niruamp](https://github.com/nirucon/niruamp).
+
+## NIRUAUVI: audio visualiser
+
+A smooth audio visualiser for whatever the computer plays, drawn on X11 or in a terminal, and the shared analysis service that NIRUAMP, NIRULOCK and NIRUSCREENSAVER read their spectrum from. `nirux extras install niruamp` brings it along; `nirux extras install niruauvi` installs it alone. Status: alpha.
+
+```sh
+niruauvi                  # a window (or NIRUAUVI in the launcher)
+niruauvi --terminal       # in the terminal: kitty graphics where available, else text
+niruauvi --style noir     # bars, mirror, scope, radial or noir
+niruauvi levels           # one line per frame: left and right level and peak
+```
+
+| Keys | Action |
+|---|---|
+| `S` / `Tab` / `Right` | Next style (`Shift` or `Left`: previous) |
+| `1` to `5` | Bars, mirror, scope, radial, Noir |
+| `C` | Peak caps on or off |
+| `F` / `F11` | Fullscreen |
+| `?` / `F1` | Help |
+| `Esc` / `Ctrl+Q` | Quit |
+
+**Styles.** *Bars* are stereo bars with peak caps and a soft reflection; *mirror* puts left above and right below the middle line; *scope* is the waveform with a phosphor trail; *radial* is a ring of bars around a disc that breathes with the bass; *Noir* is a calm, slow line made for the lock screen. All take their colours from the NIRUX theme, and the last style is remembered.
+
+**The service.** The first program that asks starts `niruauvi daemon`, which captures the default output's monitor (PulseAudio or `pipewire-pulse`), analyses it once and sends every program its own frames over a socket in `$XDG_RUNTIME_DIR/niruauvi/`. It exits a few seconds after the last program leaves. In silence it sends nothing, so nobody wakes up, and the capture slows down after a few seconds. It never records or stores sound. Measured against CAVA on the same machine it is smoother, about 60 ms quicker and uses half the CPU and memory (docs/BENCHMARKS.md in the repository).
+
+Settings are in `~/.config/niruauvi/config.toml` (`style`, `fps`, `bands`, `low_hz`, `high_hz`, `peaks`, `terminal`). `NIRUAUVI_SOURCE` picks another capture source. Full documentation: [github.com/nirucon/niruauvi](https://github.com/nirucon/niruauvi).
 
 ## NIRUFLOW: maintenance and cleanup
 

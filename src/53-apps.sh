@@ -47,7 +47,14 @@ app_spec_builtin() {
       say 'bin niruspot'
       say 'pkg debian libpulse0'; say 'pkg arch libpulse alsa-lib'; say 'pkg void libpulseaudio alsa-lib' ;;
     niruamp)
-      say 'bin niruamp'; say 'desktop src:assets/niruamp.desktop'; say 'icon src:assets/niruamp.svg'; say 'needs nplay' ;;
+      say 'bin niruamp'; say 'desktop src:assets/niruamp.desktop'; say 'icon src:assets/niruamp.svg'; say 'needs nplay'
+      say 'needs niruauvi' ;;
+    niruauvi)
+      # The audio visualiser and its shared analysis service (spectrum and
+      # levels for NIRUAMP, NIRULOCK and NIRUSCREENSAVER); one glibc binary
+      # that loads the PulseAudio client library at run time.
+      say 'bin niruauvi'; say 'desktop niruauvi.desktop'; say 'icon niruauvi.svg'
+      say 'pkg debian libpulse0'; say 'pkg arch libpulse'; say 'pkg void libpulseaudio' ;;
     nirusec)
       say 'bin nirusec'; say 'desktop nirusec.desktop'; say 'icon nirusec.svg'
       say 'root nirusec /usr/local/libexec/nirusec-helper 755'

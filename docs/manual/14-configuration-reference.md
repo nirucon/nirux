@@ -96,8 +96,8 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.29.2 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.39.2 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.22.1 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.40.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.23.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2142,6 +2142,7 @@ palette = true
 | `(top level)` | `layout` | `"ascii-cava"` | ascii-cava \| ascii \| demo \| attract \| satie \| jussi \| bbs \| hacker \| cava \| minimal \| terminal \| runic \| corner ascii-cava (the default, ... |
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava and ascii-cava layouts show where the spectrum is drawn (demo: "auto" means quotes in the scroller and the beat flash; attr... |
+| `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `prompt_echo` | `"count"` | How the prompt echoes the password: "count" shows one * per character (the default); "pulse" shows a fixed row of eight cells with one li... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
@@ -2216,6 +2217,13 @@ visualizer = true
 #   "quotes" quotes alone; CAVA never starts
 #   "none"   neither (visualizer = false also means this)
 visual = "auto"
+# Where the spectrum comes from:
+#   "auto"     NIRUAUVI's shared service when niruauvi is installed (one
+#              capture for every visualiser, levelled bands, nothing at all
+#              in silence), otherwise CAVA (the default)
+#   "niruauvi" NIRUAUVI only (falls back to CAVA if the service cannot start)
+#   "cava"     CAVA, as before 0.40
+spectrum_source = "auto"
 # Which quote collections (~/.config/niru/quotes/NAME.txt) to show, by name;
 # "*" matches anything, "?" one character. One pattern or an array:
 #   quotes = ["*"]                       every collection (the default)
@@ -2298,6 +2306,7 @@ focus = "5a5a60"
 | `(top level)` | `layout` | `"cava"` | minimal \| terminal \| runic \| corner \| cava cava uses the active NIRUX theme and visualises system audio through CAVA. |
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava layout shows where the spectrum is drawn: "auto"   the CAVA spectrum only while music or radio plays, otherwise a quote fro... |
+| `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `show_media` | `true` | Show "Artist – Title" of the playing MPRIS player under the spectrum (needs playerctl; followed only while the spectrum is live). |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
@@ -2369,6 +2378,13 @@ visualizer = true
 #   "music"  the spectrum while music plays, otherwise nothing
 #   "none"   neither (visualizer = false also means this)
 visual = "auto"
+# Where the spectrum comes from:
+#   "auto"     NIRUAUVI's shared service when niruauvi is installed (one
+#              capture for every visualiser, levelled bands, nothing at all
+#              in silence), otherwise CAVA (the default)
+#   "niruauvi" NIRUAUVI only (falls back to CAVA if the service cannot start)
+#   "cava"     CAVA, as before 0.23
+spectrum_source = "auto"
 # Which quote collections (~/.config/niru/quotes/NAME.txt) to show, by name;
 # "*" matches anything, "?" one character. One pattern or an array:
 #   quotes = ["*"]                       every collection (the default)

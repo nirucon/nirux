@@ -267,6 +267,8 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 
 With `auto`, a small PulseAudio client (PipeWire works through `pipewire-pulse`) watches the playback streams. CAVA starts after about 300 ms of sound above a low threshold, so a silent idle stream never starts it, and stops after 5 s of silence; the quote fades out and the spectrum fades in. With the display off nothing runs at all: no CAVA, no audio monitor, no quote changes. The bars use the theme's focus colour.
 
+`spectrum_source` decides where the spectrum comes from, in both lock.toml and screensaver.toml. `auto` (the default) uses NIRUAUVI's shared analysis service when the `niruauvi` extra is installed (it comes with NIRUAMP): no CAVA process, one capture shared with NIRUAMP and NIRUAUVI, and the bands arrive already levelled. Without NIRUAUVI, or when its service cannot start, CAVA is used as before. `niruauvi` and `cava` pin one source.
+
 CAVA, PipeWire/PulseAudio and `playerctl` (for the screensaver's artist and title line, `show_media = true`) are optional. Without CAVA the screens show quotes or nothing.
 
 ## Hávamál and other quotes
@@ -402,6 +404,7 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 | `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
+| `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
 | `quotes` | `["*"]` | Collections by name or pattern |
 | `prompt_echo` | `"count"` | `count` or `pulse` |
 | `show_hostname` | `false` | Machine name under the clock |

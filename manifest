@@ -2,8 +2,8 @@ schema 1
 suite 0.15.8
 niruwm 0.44.0
 nirubar 0.41.3
-niruscreensaver 0.22.1
-nirulock 0.39.2
+niruscreensaver 0.23.0
+nirulock 0.40.0
 nirulauncher 0.29.2
 nirulogin 0.6.0
 nirunotify 0.13.0
@@ -29,7 +29,8 @@ nirunote 1.2.0 app repo=nirunote sums=2e30f241c19b75c2c78bcf32de3fbff0ad46316028
 nirupres 3.1.0 app repo=nirupres sums=6f203407f9f06b13fadd9b6a7d29fbb847b4068cd1774293ca5527641c878554 source=52e1b4518b1898d441008f6fed340bc2a9f098de13e8b13df947021f53248808
 nplay 2.2.0 app repo=nplay sums=442d1553ab62816b99423860556b0f26ee8ec5013d9c0aa5d51cac067b7ab381 source=8857c8b5d5e9c81cbe49e048ef94e933002b6ce47cc0e5b0ef137476d59c83bc
 niruspot 0.2.0 app repo=niruspot sums=1afa6ad5121d582832e25b6a9550ffb5bb74c83a84497f046b85138d64a2b384 source=0e1d6998b984f953e67d0c489ee51b374c488b839a43c66aa8609c9e3b41b50f
-niruamp 0.8.1 app repo=niruamp sums=6fad8a54247832c7aaf8bb05963380813b912c92a531c7c3870fc0d85e3f9fc6 source=90748f491a9a85031a2414bd96c542452bba06d24a2058abfbfd26b3943fe62d
+niruamp 0.9.0 app repo=niruamp sums=563e602ba9821c1baf2ce4946185f6f91df3034dda3e8cf088367888bf3d05f4 source=5823ccfe7f2a820ed1aa79ebdefc08888f44426575f3074f91e214b0140752a0
+niruauvi 0.1.0 app repo=niruauvi sums=1159199f44e29dd896f17fb0e1827a26865ccafa857bf40ffda6aa594c1de3d3 source=85dbe5fe6265368343a1330ac749ac4465abfcb4af0cbeb0ac823707c4b53a0b
 niruflow 1.2.0 app repo=niruflow sums=3aba8b243601ac928e1bf43d68a5d8f81531d0d28d75a1f06f3a60782dde512b source=dadb5f8f2b005f143c119926bf4aa6fca00122ce471cef33a16b6f75b9a36b1f
 nirusec 0.4.0 app repo=nirusec sums=32670013bd3745395ba41eb166787976cfaeb1118948d87ae94d34a9cca05821 source=6811ce5b60157dcd6c95e91a23b3129096298617ed0b92447f93cebe7fbddda7
 nirugame 0.4.0 app repo=nirugame sums=ad9e6c81254d8a5c8977d5f394bdd5d1d7e694ac1101c6b008e326c8c16b9b3f source=9044b7a4403189bfd202c616f5bd8586bed6536ca95b7318a785be14426efb3c
