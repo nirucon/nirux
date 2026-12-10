@@ -269,8 +269,23 @@ Once per computer: in NPLAY open **Spotify → Local playback → AUTHORIZE** (N
 ```sh
 niruspot --version
 niruspot --test-tone 2          # is the audio output working? (no Spotify login)
-nplay --doctor                  # "local engine niruspot ..." and "spotify login stored credentials present"
+nplay --doctor                  # "local engine niruspot ...", "spotify login ...", "spotify tune ..."
 ```
+
+Each computer is its own Spotify Connect device, named after it (`NPLAY othala`; `spotify_local_name_host = false` in `~/.config/nplay/config.ini` keeps the bare name), so `nirux handoff` can move Spotify playback between computers with Spotify Connect, mid-track.
+
+**Authorize once for all your computers.** After AUTHORIZE on one computer, copy that login to your other NIRUX computers over SSH:
+
+```sh
+nplay --share-spotify-login void3 niruxwork     # checked there before it is kept
+nplay --unshare-spotify-login void3             # remove it there again
+```
+
+The login is as sensitive as your Spotify password: it is only copied when you run the command, only to the hosts you name, only inside SSH (never in process arguments or logs), written 0600, and kept on the other computer only after NIRUSPOT signed in with it there under that computer's own device id (a refused login is deleted again). A computer that has its own login keeps it unless you add `--force`. `nirux sync` and snapshots never copy it; a NIRUX backup with `what = "home"` holds it only inside the age-encrypted copy. To invalidate every copy at once, choose **Sign out everywhere** on Spotify's account page (and change the password if a computer was lost), then authorize again on one computer.
+
+**Volume normalization** is on by default, as for local files: NPLAY's `normalization` and `normalization_mode` (auto: album gain while an album plays in order, track gain otherwise) also apply to Spotify, and `spotify_normalization_pregain` (dB, default 0) adds gain. Each track's gain is capped by its peak, so loud masters never clip.
+
+**Sleep when nothing plays.** After `spotify_local_sleep_after` minutes without playback (default 10, `0` = never) NIRUSPOT leaves Spotify and closes its connection: no network traffic and no wakeups. NPLAY wakes it when you press play; it reconnects in about a second and plays on where it was. While it sleeps the computer is not in other Spotify apps' device lists. While paused NIRUSPOT also closes the audio output, so the sound card can suspend.
 
 Audio goes to PipeWire or PulseAudio, with ALSA as the fallback. NPLAY prefers `niruspot` and uses a distribution `librespot` only when NIRUSPOT is missing; `spotify_local_engine = librespot` in `~/.config/nplay/config.ini` forces librespot. NIRUSPOT is an unofficial client, like librespot. Source and details: [github.com/nirucon/niruspot](https://github.com/nirucon/niruspot).
 

@@ -687,7 +687,12 @@ the ones you have land on the last.
   the album or playlist it plays from, shuffle, repeat and the volume. Local files
   are found by their place in your home folder (`~/Music/...`); a song whose file
   is not on this machine is reported. When the handoff is done the music on HOST
-  pauses; `--keep` leaves it playing.
+  pauses; `--keep` leaves it playing. Spotify moves with Spotify Connect: this
+  machine's NIRUSPOT takes the live Spotify session over mid-track, without
+  starting the song again (it falls back to starting the song at the same second
+  when Spotify is not on it or the move is not confirmed within 4 seconds). Both
+  machines need Spotify set up in NPLAY; `nplay --share-spotify-login` saves
+  authorizing on each.
 - **NIRUTERM:** each terminal opens in the folder it was in. A terminal that ran
   tmux attaches to the same tmux session on HOST, live, with
   `ssh -t HOST tmux attach -t NAME` (so SSH to HOST must work); with
