@@ -2,6 +2,22 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.9 (2026-12-10)
+
+- NIRUAUVI 0.1.0 joins the extras: a smooth audio visualiser (bars,
+  mirror, scope, radial, Noir) in a window or a terminal, and a shared
+  analysis service. Against CAVA it is smoother, about 60 ms quicker and
+  uses half the CPU and memory; it sends nothing in silence. NIRUAMP
+  brings it along.
+- NIRUAMP 0.9.0: a ten-band equalizer for everything NPLAY plays
+  (Spotify through NIRUSPOT included) through a PipeWire filter; the
+  Hi-Fi Deck's VU meters show real left and right levels, and the
+  spectrum comes from NIRUAUVI. A finished NPLAY service process is no
+  longer left behind as a zombie.
+- NIRULOCK 0.40.0 and NIRUSCREENSAVER 0.23.0: new spectrum_source
+  setting. auto (the default) takes the spectrum from NIRUAUVI when it
+  is installed and from CAVA otherwise; CAVA stays the fallback.
+
 ## 0.15.8 (2026-12-10)
 
 - NIRUSPOT 0.2.0: volume normalisation on by default (album gain for
