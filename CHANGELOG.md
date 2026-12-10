@@ -2,6 +2,28 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.8 (2026-12-10)
+
+- NIRUSPOT 0.2.0: volume normalisation on by default (album gain for
+  albums in order, else track gain; peak-capped, never clips); sleeps
+  after 10 min without playback (leaves Spotify, no traffic or wakeups)
+  and NPLAY wakes it on play; audio output closed while paused;
+  --check-login.
+- NPLAY 2.2.0: nirux handoff moves Spotify with Spotify Connect,
+  mid-track without a restart (falls back to starting the track at the
+  same second); every computer is its own Spotify device (NPLAY <host>);
+  nplay --share-spotify-login HOST copies the login to your own
+  computers over SSH, checked there before it is kept
+  (--unshare-spotify-login removes it); Spotify follows the
+  normalization setting.
+- NIRUWM 0.44.0 / NIRU-SESSIOND 0.1.1: no zombie compositor after frugal
+  or studio mode stops picom (found on niruxwork); the frugal mode
+  message says truthfully what it does (screensaver and lock screen keep
+  their look unless their own battery saver is on); new [battery]
+  frugal_compositor = false keeps transparency on battery (NIRU Settings
+  > Window manager > Battery and power). NIRUSETTINGS 0.6.2 shows the
+  switch.
+
 ## 0.15.7 (2026-12-09)
 
 - NPLAY 2.1.2 looks for its Spotify engine after PATH also beside itself
