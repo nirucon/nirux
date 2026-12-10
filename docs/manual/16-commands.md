@@ -183,7 +183,7 @@ niructl window focus 0x2a00007 # focus a window by id
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.44.0). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.44.1). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
