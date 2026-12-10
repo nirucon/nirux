@@ -269,6 +269,8 @@ With `auto`, a small PulseAudio client (PipeWire works through `pipewire-pulse`)
 
 `spectrum_source` decides where the spectrum comes from, in both lock.toml and screensaver.toml. `auto` (the default) uses NIRUAUVI's shared analysis service when the `niruauvi` extra is installed (it comes with NIRUAMP): no CAVA process, one capture shared with NIRUAMP and NIRUAUVI, and the bands arrive already levelled. Without NIRUAUVI, or when its service cannot start, CAVA is used as before. `niruauvi` and `cava` pin one source.
 
+`spectrum_smoothing` decides how NIRUAUVI's spectrum moves, in both files (CAVA keeps its own smoothing). The spectrum is drawn at 60 frames a second while music plays, on the audio's own time line, and smoothed so that a beat shows at once while the small flicker of the analysis drifts. `calm` (the default) moves less from frame to frame than CAVA did and shows a beat about 40 ms after it sounds (CAVA about 90 ms); `balanced` keeps more of the music's detail; `direct` is the analysis almost as it is, with the least delay (about 27 ms). In silence nothing is drawn, as before.
+
 CAVA, PipeWire/PulseAudio and `playerctl` (for the screensaver's artist and title line, `show_media = true`) are optional. Without CAVA the screens show quotes or nothing.
 
 ## Hávamál and other quotes
@@ -405,6 +407,7 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
+| `spectrum_smoothing` | `"calm"` | How NIRUAUVI's spectrum moves: `calm`, `balanced`, `direct` |
 | `quotes` | `["*"]` | Collections by name or pattern |
 | `prompt_echo` | `"count"` | `count` or `pulse` |
 | `show_hostname` | `false` | Machine name under the clock |
@@ -461,7 +464,7 @@ The next lock uses the new layout; nothing needs a restart.
 | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | Pictures for `photos` |
 | `photos_seconds` | `20` | Seconds per photo, 5 to 3600 |
 | `layout` | `"cava"` | The clock scene's layout, as for the lock |
-| `visualizer`, `visual`, `quotes` | `true`, `"auto"`, `["*"]` | As for the lock |
+| `visualizer`, `visual`, `quotes`, `spectrum_source`, `spectrum_smoothing` | `true`, `"auto"`, `["*"]`, `"auto"`, `"calm"` | As for the lock |
 | `show_media` | `true` | Artist and title of the playing track under the spectrum (needs `playerctl`) |
 | `font_size` | `22.0` | Text size |
 | `clock_size` | `88.0` | Clock size |

@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.10 (2026-12-10)
+
+- NIRULOCK 0.41.0 and NIRUSCREENSAVER 0.24.0 (NIRUKIT 0.9.0): the
+  NIRUAUVI spectrum is painted at an even 60 fps on the audio's own time
+  line and smoothed (new spectrum_smoothing: calm, balanced, direct).
+  Frame to frame it moves less than CAVA did (jerk 0.0026 against
+  0.0045, the old path 0.038) and shows a beat after about 40 ms (CAVA
+  about 88 ms). Manual: spectrum_smoothing.
+
 ## 0.15.9 (2026-12-10)
 
 - NIRUAUVI 0.1.0 joins the extras: a smooth audio visualiser (bars,

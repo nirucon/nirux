@@ -79,25 +79,25 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.15.9 and its components, with every
+The example configuration files of NIRUX 0.15.10 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.9 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.9 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.9 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.9 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.9 `displays.example.toml` |
-| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.9 `login.example.toml` |
-| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.9 `theme-apps.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.10 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.10 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.10 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.10 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.10 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.10 `login.example.toml` |
+| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.10 `theme-apps.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.41.3 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.29.2 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.40.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.23.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.41.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.24.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2143,6 +2143,7 @@ palette = true
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava and ascii-cava layouts show where the spectrum is drawn (demo: "auto" means quotes in the scroller and the beat flash; attr... |
 | `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
+| `(top level)` | `spectrum_smoothing` | `"calm"` | How NIRUAUVI's spectrum moves (CAVA keeps its own smoothing): "calm"     small movements settle slowly, beats still rise at once (about 4... |
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `prompt_echo` | `"count"` | How the prompt echoes the password: "count" shows one * per character (the default); "pulse" shows a fixed row of eight cells with one li... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
@@ -2224,6 +2225,12 @@ visual = "auto"
 #   "niruauvi" NIRUAUVI only (falls back to CAVA if the service cannot start)
 #   "cava"     CAVA, as before 0.40
 spectrum_source = "auto"
+# How NIRUAUVI's spectrum moves (CAVA keeps its own smoothing):
+#   "calm"     small movements settle slowly, beats still rise at once
+#              (about 40 ms from sound to bar; the default)
+#   "balanced" more of the music's detail, a little more restless
+#   "direct"   the analysis almost as it is: least delay, most motion
+spectrum_smoothing = "calm"
 # Which quote collections (~/.config/niru/quotes/NAME.txt) to show, by name;
 # "*" matches anything, "?" one character. One pattern or an array:
 #   quotes = ["*"]                       every collection (the default)
@@ -2307,6 +2314,7 @@ focus = "5a5a60"
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava layout shows where the spectrum is drawn: "auto"   the CAVA spectrum only while music or radio plays, otherwise a quote fro... |
 | `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
+| `(top level)` | `spectrum_smoothing` | `"calm"` | How NIRUAUVI's spectrum moves (CAVA keeps its own smoothing): "calm"     small movements settle slowly, beats still rise at once (about 4... |
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `show_media` | `true` | Show "Artist – Title" of the playing MPRIS player under the spectrum (needs playerctl; followed only while the spectrum is live). |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
@@ -2385,6 +2393,12 @@ visual = "auto"
 #   "niruauvi" NIRUAUVI only (falls back to CAVA if the service cannot start)
 #   "cava"     CAVA, as before 0.23
 spectrum_source = "auto"
+# How NIRUAUVI's spectrum moves (CAVA keeps its own smoothing):
+#   "calm"     small movements settle slowly, beats still rise at once
+#              (about 40 ms from sound to bar; the default)
+#   "balanced" more of the music's detail, a little more restless
+#   "direct"   the analysis almost as it is: least delay, most motion
+spectrum_smoothing = "calm"
 # Which quote collections (~/.config/niru/quotes/NAME.txt) to show, by name;
 # "*" matches anything, "?" one character. One pattern or an array:
 #   quotes = ["*"]                       every collection (the default)
