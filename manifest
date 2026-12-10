@@ -1,6 +1,6 @@
 schema 1
 suite 0.15.7
-niruwm 0.43.3
+niruwm 0.44.0
 nirubar 0.41.3
 niruscreensaver 0.22.1
 nirulock 0.39.2
@@ -40,7 +40,7 @@ niruprodrive 0.4.0 vendor repo=niruprodrive source=7715ff37ed0166e4b86d6702dddcb
 nirutoday 0.3.0 app repo=nirutoday sums=4154dac77d76cf61104e750cfbf7d3ceba10aca6cd662ed63e7b7218a992906e source=ff76e626a992e644f788eac20615e27dc539b411010dab01ed81e95e373119b1
 nirusid 0.2.0 vendor repo=nirusid source=8763bc9a2e57ad8d68411f41cd84bf829a042c58c9edc78fe98c6cbec2a0d256
 nirusys 0.2.0 app repo=nirusys sums=d79b3eab24997adced8a74e61fc5b9cb8c5fa1a94c59a8773b1dcea73ca59506 source=086fbb0f44e7fc29e538cd6caf941073f0d4274e7a3f992baee482dbdaa94a81
-nirusettings 0.6.1 app repo=nirusettings sums=99c265e5c2b3acfc6e1517e846a0e80733b64fc7a242d886d7f973df007f981f source=b0de4a8fd950b77edbc2107c39894e8df5f4aaec030c0ad7ff429617e47e6e00
+nirusettings 0.6.2 app repo=nirusettings sums=bae8c51607fc4b87ec3aba2dc940e3ab75bf6b425bb2ab078bfd04864ea0714a source=db815912e11fe7c38bf114befbf81f4d3ec2793e2374865f054c9a0651944683
 nirustore 0.2.0 app repo=nirustore sums=ee978dd2093e71831319207800d30d411c334a9e39003d61014f9d9488d63561 source=28fa7384aedff7bd68f0271ce02e392899ac7cafe512fc50fa735de2d9bc16c5
 nirux-thegame 0.3.2 app repo=nirux-thegame sums=ff9613816ed064db4be65063f14d04197b51a814d8231401b7253c0a63d67694 source=5877f7685a7de0f337577409064283222a3c95693efda515617d05bf1c1946b9
 nirux-ii 0.2.2 app repo=nirux-ii sums=bfeecc4c36ca6c77bc66652d743be9a7039c32e333105a585480b752de71b93b source=1ab12d2e82c60209645e2ac92e34773fefe5b068746fee3898ec10dd4f86b01b

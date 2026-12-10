@@ -646,18 +646,19 @@ niructl powerprofile status   # also shows auto=, auto_target= and hold=
 
 ### Frugal mode on battery
 
-On battery a laptop goes easy on itself (NIRUWM 0.40.0 and later): the bar's media title stops scrolling and the compositor (picom) stops, so no shadows or transparency. The screensaver and the lock screen keep their full look on battery; to save more, switch on their battery saver (`battery_saver = true` in `~/.config/niruui/screensaver.toml` or `lock.toml`, or NIRU Settings > Screensaver and Lock screen): the screensaver then shows the still dark scene (NIRUSCREENSAVER 0.22.1) and the lock screen a still scene (NIRULOCK 0.39.1). When the charger comes back, everything returns. Studio mode wins: while it is on, the compositor is left to it.
+On battery a laptop goes easy on itself (NIRUWM 0.40.0 and later): the bar's media title stops scrolling and the compositor (picom) stops, so no shadows or transparency. To keep transparency on battery while frugal mode does the rest, set `frugal_compositor = false` (NIRUWM 0.44.0, or NIRU Settings > Window manager > Battery and power > Frugal mode stops the compositor); a change on battery applies at once. The screensaver and the lock screen keep their full look on battery; to save more, switch on their battery saver (`battery_saver = true` in `~/.config/niruui/screensaver.toml` or `lock.toml`, or NIRU Settings > Screensaver and Lock screen): the screensaver then shows the still dark scene (NIRUSCREENSAVER 0.22.1) and the lock screen a still scene (NIRULOCK 0.39.1). When the charger comes back, everything returns. Studio mode wins: while it is on, the compositor is left to it.
 
 ```toml
 [battery]
 frugal = true            # false: keep everything as it is on battery
+frugal_compositor = true # false: keep the compositor (transparency) on battery
 ```
 
 ```sh
 niructl frugal           # on or off, and why
 ```
 
-Desktops (no battery of their own) never use it. An older bar, screensaver or lock screen simply keeps moving. Frugal mode says in a notification when it turns on or off (see [When NIRUX changes something by itself](#when-nirux-changes-something-by-itself)).
+Desktops (no battery of their own) never use it. An older bar, screensaver or lock screen simply keeps moving. The log line, the notification and `niructl frugal` say exactly what it did: the bar, whether the screensaver and lock screen turn still (only with their own battery saver) and what happened to the compositor. Frugal mode says in a notification when it turns on or off (see [When NIRUX changes something by itself](#when-nirux-changes-something-by-itself)).
 
 ## Battery charge limit
 
