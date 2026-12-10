@@ -92,12 +92,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.10 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.10 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.10 `theme-apps.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.41.3 `weather.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.41.4 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.29.2 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.41.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.24.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.42.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.25.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2139,7 +2139,7 @@ palette = true
 |---|---|---|---|
 | `(top level)` | `font_path` | `"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"` (commented example) | ~/.config/niruui/lock.toml; every setting is optional. |
 | `(top level)` | `font_size` | `22.0` |  |
-| `(top level)` | `layout` | `"ascii-cava"` | ascii-cava \| ascii \| demo \| attract \| satie \| jussi \| bbs \| hacker \| cava \| minimal \| terminal \| runic \| corner ascii-cava (the default, ... |
+| `(top level)` | `layout` | `"ascii-cava"` | Without NIRUAUVI the needles rest. |
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava and ascii-cava layouts show where the spectrum is drawn (demo: "auto" means quotes in the scroller and the beat flash; attr... |
 | `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
@@ -2156,6 +2156,9 @@ palette = true
 | `[pause_music]` | `track_seconds` | `180` | DOCUMENTS directory) knows the length. |
 | `[pause_music]` | `stop_on_display_off` | `true` |  |
 | `[pause_music]` | `on` | `["manual"]` | Lock reasons that may play: manual (a key, the launcher, niructl lock in a terminal), idle (NIRUIDLE), suspend (lock before suspend), s... |
+| `[board]` | `show_details` | `false` | false (the default): only times and generic words ("MEETING 14:00", "MUSIC PLAYING"), never a meeting's title or a track's name. |
+| `[board]` | `flap_sound` | `false` | true: the flaps rattle quietly when a row changes (only while the display is on). |
+| `[noir]` | `rain_sound` | `false` | Never SID. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2170,7 +2173,7 @@ palette = true
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
-# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | cava | minimal | terminal | runic | corner
+# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | cava | minimal | terminal | runic | corner
 # ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
@@ -2203,6 +2206,16 @@ font_size = 22.0
 # sniffer, a dot-matrix clock, a quote, a signal that follows the music)
 # with an ENTER PASSPHRASE: prompt, all in the theme's accent. [motion]
 # reduced keeps it still.
+# hifi: a 1970s hi-fi rack: two VU needles follow the left and right
+# channel from NIRUAUVI with real meter ballistics, PEAK lamps light on loud
+# peaks, and the cassette's reels turn while music plays; still in silence.
+# Without NIRUAUVI the needles rest.
+# board: a split-flap departure board: the date and clock, AWAY SINCE, NOW
+# PLAYING, NEXT (your next meeting from NIRUBAR's calendars) and a quote;
+# private by default, see [board] below.
+# noir: a 1940s film noir room in black and white: rain on the window, the
+# blinds' stripes, a passing car's lights, a quote typed on the wall; silent
+# unless [noir] rain_sound = true.
 # cava: a large clock above the spectrum or a quote.
 layout = "ascii-cava"
 visualizer = true
@@ -2287,6 +2300,23 @@ stop_on_display_off = true
 # for automatic locks too: on = ["manual", "idle", "suspend"]
 on = ["manual"]
 
+# The board layout.
+[board]
+# false (the default): only times and generic words ("MEETING 14:00",
+# "MUSIC PLAYING"), never a meeting's title or a track's name. true: the
+# titles too.
+show_details = false
+# true: the flaps rattle quietly when a row changes (only while the display
+# is on). Off by default.
+flap_sound = false
+
+# The noir layout.
+[noir]
+# true: a quiet rain loop while locked, in place of the pause music and
+# under its rules ([pause_music] on, stops on unlock and with the display).
+# Never SID. Off by default: the room is silent.
+rain_sound = false
+
 [palette]
 background = "000000"
 foreground = "e5e5e5"
@@ -2362,6 +2392,14 @@ focus = "5a5a60"
 #               scroller, a dot sphere with Lissajous balls and runes, and
 #               Yggdrasil before a plasma; C64 colours picked by the theme
 #   "c64-sid"   as c64, with the music like dark-sid, effects on the beat
+#   "hifi"      a 1970s hi-fi rack: VU needles follow the left and right
+#               channel from NIRUAUVI, the cassette's reels turn while music
+#               plays; still in silence; silent itself
+#   "board"     a split-flap departure board: date, clock, now playing, the
+#               next meeting and a quote; titles only with NIRULOCK's
+#               [board] show_details = true (lock.toml); silent
+#   "noir"      a 1940s film noir room in black and white: rain on the
+#               window, the blinds' stripes, a quote typed on the wall; silent
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
 scene = "clock"
 shuffle = ["clock", "photos", "dark"]
