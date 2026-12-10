@@ -2,6 +2,32 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.11 (2026-12-10)
+
+- NIRULOCK 0.42.0 and NIRUSCREENSAVER 0.25.0 (NIRUKIT 0.10.0): new lock
+  layouts and screensaver scenes hifi (a 1970s hi-fi rack with VU
+  needles from NIRUAUVI), board (a split-flap departure board, private
+  by default: [board] show_details = false; flap_sound) and noir (a film
+  noir room; [noir] rain_sound, off by default).
+- NIRUAUVI 0.2.0: the window moves like the lock screen's spectrum
+  (capture-time frames, even 60 fps clock, glide; smoothing calm,
+  balanced, direct) and redraws only what changed: at full HD bars,
+  mirror and Noir use under 10 % of a core (0.1.0: 60 to 70 %), scope
+  and radial about a third. Silence still costs nothing.
+- NPLAY 2.2.1 tags its players' streams (nplay.stream = true, mpv's
+  stream named NPLAY) and NIRUAMP 0.9.1's EQ matches that tag, so
+  NPLAY's music is found without reading the process tree.
+- NIRUSETTINGS 0.7.0: every 0.15 setting (new lock layouts and
+  board/noir switches, spectrum source and motion, tabs and remote bar
+  modules, mode and layout icons, every NIRUWM layout, scroll, new key
+  actions); its tests now compare the schemas with the real programs
+  (pinned and main) in CI.
+- NIRUBAR 0.41.4 (bundled by NIRUWM 0.44.1): a workspace saved with a
+  NIRUWM 0.43 layout (bstack, deck, grid, ...) no longer makes the
+  shared configuration invalid for the bar.
+- Manual: chapter 06 (hifi, board, noir), 12 (NIRUAUVI 0.2, EQ, NIRU
+  Settings), regenerated configuration reference.
+
 ## 0.15.10 (2026-12-10)
 
 - NIRULOCK 0.41.0 and NIRUSCREENSAVER 0.24.0 (NIRUKIT 0.9.0): the
