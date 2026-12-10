@@ -104,7 +104,7 @@ so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` nee
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.44.1 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.45.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 

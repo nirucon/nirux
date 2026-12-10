@@ -183,7 +183,7 @@ niructl window focus 0x2a00007 # focus a window by id
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.44.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.45.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -218,7 +218,7 @@ without arguments to print it.
 - `niructl layouts [--json]`
 - `niructl window focus|close ID`
 - `niructl clear-session`
-- `niructl brightness up|down|set N|status`
+- `niructl brightness up|down|set N|status|info`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
 - `niructl compositor on|off|toggle|status`
 - `niructl notifications`

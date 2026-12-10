@@ -2,6 +2,27 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.12 (2026-12-10)
+
+- NIRUWM 0.45.0 / NIRUBAR 0.42.0: brightness on the eye scale
+  (brightnessctl -e style, exponent 4) in niructl and the bar, with the
+  same number in both; [brightness] dim_below_floor (default true) dims
+  in software below the backlight's floor (never black), applied
+  together with the night light in one gamma change; niructl brightness
+  info.
+- NIRU Settings 0.8.0: create, change and remove binding modes on the
+  Key bindings page exactly as NIRUWM reads them;
+  brightness.dim_below_floor; drift test checks the mode syntax against
+  NIRUWM.
+- NIRULOCK 0.42.1 / NIRUSCREENSAVER 0.25.1: dead keys and Compose in the
+  password field; --config exits 1 on a value that cannot be used and
+  names key, value and what is allowed (a lock with bad values still
+  locks with defaults). NIRUREMOTE 0.3.3: the password gate composes
+  dead keys; own desktops use evdev keycodes (AltGr, arrows, Super,
+  Menu).
+- nirux fleet: the health probe finds the NIRU-SESSIOND idle task over
+  SSH (void3 no longer reports 'niruidle not running').
+
 ## 0.15.11 (2026-12-10)
 
 - NIRULOCK 0.42.0 and NIRUSCREENSAVER 0.25.0 (NIRUKIT 0.10.0): new lock
