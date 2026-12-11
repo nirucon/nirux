@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.14 (2026-12-11)
+
+- NIRUX AUDIO 0.18.0: NIRUDAMB, a dark ambient scene console. Six
+  layered channels (drones, choirs, strings, brass, bowed metal, sub,
+  textures, your samples), eight morphing scenes per patch, set lists,
+  keyswitches and MIDI learn; CLAP and VST3, plus the standalone app
+  nirudamb (in the launcher) that records to ~/Music/NIRUDAMB.
+- Manual: NIRUDAMB in chapters 10 and 12; on a NIRUBOOT computer,
+  ~/install-nirux installs the latest signed release (chapter 1).
+
 ## 0.15.13 (2026-12-11)
 
 - NIRULOCK 0.42.2: the ascii and ascii-cava banner no longer drifts up
