@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.13 (2026-12-11)
+
+- NIRULOCK 0.42.2: the ascii and ascii-cava banner no longer drifts up
+  to a character right when music starts (or a key is pressed) during
+  the typing; every cell uses NIRUKIT 0.10.1's pen positions and typing
+  steps draw rows whole, as a repaint does.
+- NIRUSCREENSAVER 0.25.2: the ascii scene's banner uses the same pen
+  positions and sits on the same pixels as the lock screen's.
+
 ## 0.15.12 (2026-12-10)
 
 - NIRUWM 0.45.0 / NIRUBAR 0.42.0: brightness on the eye scale
