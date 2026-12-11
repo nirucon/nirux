@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.17 (2026-12-11)
+
+- NIRUSPOT 0.3.0: the Spotify receiver reports the position you hear
+  (corrected for the output latency) on a private status socket and uses
+  a 40 ms output buffer instead of the sound server's default (about 145
+  ms, played in 105 ms blocks). Measured in a private PipeWire: shown
+  position within 2 to 3 ms of the heard audio (was 125 ms ahead), no
+  dropouts with every core busy.
+- NPLAY 2.3.0: shows that position while this computer's receiver plays
+  Spotify (the Web API stays for other devices); pauses and resumes show
+  at once. New setting spotify_local_output_buffer (ms, default 40).
+- NIRUAMP 0.10.0: the spectrum places every NIRUAUVI frame by its
+  capture time and draws on an even clock (up to 60 fps) with glide;
+  per-bar jerk about half, click to bars about 10 ms at 30 fps.
+  Settings: Smoothing (visualization_smoothing). The LED clock slews
+  small corrections instead of jumping.
+
 ## 0.15.16 (2026-12-11)
 
 - NIRUX AUDIO 0.19.0: NIRUDAMB gets PULSE, a dark rhythm channel (eight
