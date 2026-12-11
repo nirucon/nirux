@@ -482,6 +482,9 @@ has a dark scanline through every third pixel row. On the monitor with the
 prompt, the CAVA spectrum, as wide as the banner, shows under the text while
 music plays; then the clock, the password entry and the away time. You can
 type your password at once: the typing never holds the prompt up.
+Music starting during the typing no longer shifts the last rows of the banner
+about a character to the right until Escape (NIRULOCK 0.42.2 and later); the
+screensaver's `ascii` banner sits on the same pixels (NIRUSCREENSAVER 0.25.2).
 
 | `layout` | Looks like |
 |---|---|
