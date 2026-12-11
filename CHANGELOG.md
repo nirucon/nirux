@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.18 (2026-12-11)
+
+- NIRUX AUDIO 0.19.1: NIRUDAMB's Shimmer Down no longer runs away (Grain
+  Reliquary and Backward Liturgy went silent after about 12 s with a
+  chord held; every patch now holds a chord for 60 s and the shimmer
+  tail still dies away).
+- NIRUDAMB app: MIDI clock is followed between ticks, so PULSE plays
+  every step once and on time (it doubled or lost hits and was up to 21
+  ms off at 1024 frames); Song Position Pointer and Continue resume at
+  the right place; MIDI input is time stamped by the ALSA sequencer.
+- NIRUDAMB: --set FILE opens the set list on its first patch; computer
+  keyboard notes (KEYS) end when the window loses the focus; a MIDI
+  keyboard unplugged with keys or the pedal down lets them go; the KEYS
+  octave and velocity text is readable and long LCD help wraps.
+
 ## 0.15.17 (2026-12-11)
 
 - NIRUSPOT 0.3.0: the Spotify receiver reports the position you hear
