@@ -2,6 +2,25 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.19 (2026-12-11)
+
+- NIRUX AUDIO 0.20.0: NIRUDAMB scenes also hold the effects, Space,
+  Breath and PULSE's bus; while a scene morphs, a channel it brings in
+  starts at once and one it takes out leaves at the end (it was a short
+  burst before); the factory patches play at about the same loudness
+  (-17 LUFS within 3 LU).
+- NIRUDAMB: PULSE follows the host's or the app's time signature (METER
+  on LIVE) and has its own output; undo covers PULSE steps, scenes,
+  routing and learn, and the host is told the project changed; no tick
+  when a channel's drive starts; Space rooms are ready in the background
+  and the convolver's peaks are a quarter of what they were at small
+  buffers.
+- NIRUDAMB app: only one runs at a time (starting it again brings the
+  window up); no display is reported instead of playing silently; SETUP
+  counts our own JACK overruns and hides raw and HDMI outputs behind
+  ADVANCED; the MIDI page is one routing view; a fresh start opens Init;
+  small window tiles show the whole editor.
+
 ## 0.15.18 (2026-12-11)
 
 - NIRUX AUDIO 0.19.1: NIRUDAMB's Shimmer Down no longer runs away (Grain
