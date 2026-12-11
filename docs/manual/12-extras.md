@@ -11,7 +11,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | Extra | Pinned | What it is | Status |
 |---|---|---|---|
 | [nirunote](#nirunote-markdown-editor) | 1.0.0 | Minimal Markdown editor and viewer | beta |
-| [nirupres](#nirupres-presentations) | 3.1.0 | Presentation studio | beta |
+| [nirupres](#nirupres-presentations) | 3.1.1 | Presentation studio | beta |
 | [nplay](#nplay-terminal-music-player) | 2.2.0 | Terminal music, radio and podcast player; also fully standalone | beta |
 | [niruspot](#niruspot-spotify-engine-for-nplay) | 0.2.0 | NPLAY's local Spotify engine: a lean Spotify Connect receiver on the librespot crates (Premium); installed with NPLAY | alpha |
 | [niruamp](#niruamp-graphical-frontend-for-nplay) | 0.9.0 | Graphical frontend for NPLAY with three retro skins (Classic, Phosphor, Hi-Fi Deck), a ten-band equalizer, a levelled spectrum and stereo VU meters (requires NPLAY) | alpha |
@@ -164,6 +164,7 @@ nirupres --check-config
 | Keys | Action |
 |---|---|
 | `Ctrl+Enter` | Add a slide |
+| Arrows, `Page Up` / `Page Down`, `Home` / `End`, `Enter` | Move the highlight and choose in the grid dialogs (*Choose layout* and the presentation overview; the overview starts on the current slide) |
 | `Ctrl+D` | Duplicate the slide |
 | `Alt+Up` / `Alt+Down` | Move the slide |
 | `Ctrl+K` | Command palette |
