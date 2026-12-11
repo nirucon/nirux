@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.16 (2026-12-11)
+
+- NIRUX AUDIO 0.19.0: NIRUDAMB gets PULSE, a dark rhythm channel (eight
+  drum voices, a 16 to 64 step sequencer per voice, patterns per scene,
+  fill and variation, a lo-fi drum bus, NIRUBEAT kit import), an FX slot
+  per channel, Distance, Shimmer Down, Freeze, Space and Breath on the
+  master, the audio input as a source, Resample loops, Stretch, MIDI
+  routing per device, KEYS for laptop play, a key map, F1 help and undo;
+  53 patches.
+- Manual: NIRUDAMB PULSE, Input, Resample, effects, MIDI routing and
+  KEYS in chapters 10 and 12.
+
 ## 0.15.15 (2026-12-11)
 
 - NIRUPRES 3.1.1: clicking a layout in Choose layout adds the slide
