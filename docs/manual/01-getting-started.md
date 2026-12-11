@@ -23,6 +23,13 @@ cd nirux
 ./nirux install
 ```
 
+On a computer installed with [NIRUBOOT](https://github.com/nirucon/niruboot), run
+`~/install-nirux` instead: it installs the latest **release** rather than a git
+checkout. It checks the minisign signature of the release's `SHA256SUMS` with the
+NIRUX release key (with OpenSSL when minisign is missing) and the installer's
+checksum before it runs `nirux install`, and passes on the Tailscale answer from
+the first login. `NIRUX_VERSION=X.Y.Z ~/install-nirux` picks a release.
+
 The installer asks for sudo, installs the runtime packages, downloads the release,
 checks every file against its SHA-256 sum and installs under `~/.local`. A fresh
 install asks about the Helium browser, LocalSend, OpenCode, Tailscale and Papirus
