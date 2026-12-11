@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.15 (2026-12-11)
+
+- NIRUPRES 3.1.1: clicking a layout in Choose layout adds the slide
+  again, and clicking a slide in the presentation overview goes to it;
+  the mouse wheel still scrolls the grid.
+- NIRUPRES 3.1.1: keyboard selection in both grid dialogs (arrows, Page
+  Up/Down, Home/End, Enter); the overview starts on the current slide.
+- NIRUPRES 3.1.1: clicks and keys that arrived during drawing are
+  handled at once instead of waiting for the next event.
+- Manual: the grid dialog keys in chapter 12.
+
 ## 0.15.14 (2026-12-11)
 
 - NIRUX AUDIO 0.18.0: NIRUDAMB, a dark ambient scene console. Six
