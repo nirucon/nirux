@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.20 (2026-12-12)
+
+- NIRUX AUDIO 0.21.0: NIRUDAMB RITUAL (the patch evolves on its own over
+  10 to 40 minutes), KEY (every channel, PULSE and the keyboard in one
+  root and mode, with chords and drift), stem recording in the app, CC
+  120 apart from CC 123, unsaved marks for data edits and learn, and a
+  lighter Spectral Freeze; the manual documents them
+
 ## 0.15.19 (2026-12-11)
 
 - NIRUX AUDIO 0.20.0: NIRUDAMB scenes also hold the effects, Space,
