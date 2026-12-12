@@ -203,7 +203,7 @@ mkdir -p "$TEST/font-build/nirufont-$font_version/ttf" "$FIXTURE/nirufont/$font_
 for face in NirufontMono-Regular NirufontMono-Bold NirufontMonoLig-Regular NirufontSans-Regular NirufontSans-SemiBold NirufontIcons-Outline NirufontIcons-Solid NirufontElderfutharkCarved-Regular NirufontElderfutharkLine-Regular; do
   printf 'placeholder %s\n' "$face" > "$TEST/font-build/nirufont-$font_version/ttf/$face.ttf"
 done
-printf '%s\n' "$font_version" > "$TEST/font-build/nirufont-$font_version/VERSION"
+printf '%s 2026-12-12\n' "$font_version" > "$TEST/font-build/nirufont-$font_version/VERSION"
 printf 'not installed\n' > "$TEST/font-build/nirufont-$font_version/README.md"
 tar -czf "$FIXTURE/nirufont/$font_version/nirufont-$font_version.tar.gz" -C "$TEST/font-build" "nirufont-$font_version"
 for os in arch void; do

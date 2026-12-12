@@ -3246,7 +3246,8 @@ fonts_unpack() { # VERSION DIR
   fi
   tar -xzf "$fu_archive" -C "$2" --no-same-owner "nirufont-$1/ttf" "nirufont-$1/VERSION" \
     || die "could not extract nirufont $1"
-  [ "$(tr -d ' \n' < "$2/nirufont-$1/VERSION")" = "$1" ] || die "nirufont archive is not version $1"
+  # VERSION reads "0.1.1 2026-12-12": the version, then the release date.
+  [ "$(awk 'NR == 1 {print $1}' "$2/nirufont-$1/VERSION")" = "$1" ] || die "nirufont archive is not version $1"
   for fu_face in $FONTS_REQUIRED; do
     [ -s "$2/nirufont-$1/ttf/$fu_face" ] || die "nirufont $1 is missing $fu_face"
   done
