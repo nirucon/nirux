@@ -25,7 +25,7 @@ nirueditview 0.5.0
 niruterm 0.4.0
 nirulink 0.2.0
 niru-sessiond 0.1.1
-nirufont 0.1.0
+nirufont 0.1.1
 nirunote 1.2.0 app repo=nirunote sums=2e30f241c19b75c2c78bcf32de3fbff0ad46316028564ad35406afc1691abf0c source=5d448f2feac1637740cc7e7c05f511533dface4c89a93bedb6361a260f028e13
 nirupres 3.1.1 app repo=nirupres sums=2acf5205adc280422be915b82b979e42e071f9c88103674d19989f42e3962b5d source=f1f57669e166f62d601ef941a4a99c279d322b45e943e30b53c60b4b910db05b
 nplay 2.3.0 app repo=nplay sums=586cc0673b0fb155fed37a77e54b7aaa51a4bd531790366c60d21a35355d104f source=fa723c2f46b1b01d70d53479fca82069e110293dce0f6b689586b2eec56d7579
