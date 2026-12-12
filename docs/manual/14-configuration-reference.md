@@ -92,12 +92,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.22 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.22 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.22 `theme-apps.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.42.0 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.29.2 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.13.0 `config.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.43.0 `weather.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.30.0 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.14.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.42.2 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.25.2 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.43.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.26.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2137,7 +2137,7 @@ palette = true
 
 | Section | Key | Example value | Meaning |
 |---|---|---|---|
-| `(top level)` | `font_path` | `"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"` (commented example) | ~/.config/niruui/lock.toml; every setting is optional. |
+| `(top level)` | `font_path` | `"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"` (commented example) | Sans Mono. |
 | `(top level)` | `font_size` | `22.0` |  |
 | `(top level)` | `layout` | `"ascii-cava"` | Without NIRUAUVI the needles rest. |
 | `(top level)` | `visualizer` | `true` |  |
@@ -2148,7 +2148,8 @@ palette = true
 | `(top level)` | `prompt_echo` | `"count"` | How the prompt echoes the password: "count" shows one * per character (the default); "pulse" shows a fixed row of eight cells with one li... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the lock looks as it does on the charger. |
-| `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
+| `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font for the runic layout's ornament row (by default Nirufont Elderfuthark Carved, else Noto Sans Runic). |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
 | `[pause_music]` | `enabled` | `true` |  |
 | `[pause_music]` | `folder` | `"~/Music/SID"          (a whole HVSC is fine)` (commented example) | Searched recursively (directory entries only, at most 1.5 s, in the background). |
 | `[pause_music]` | `folder` | `"~/.local/share/nirux/music"` |  |
@@ -2170,6 +2171,8 @@ palette = true
 
 ```toml
 # ~/.config/niruui/lock.toml; every setting is optional.
+# The font: Nirufont Mono when installed, else JetBrains Mono, else DejaVu
+# Sans Mono. A font_path you set wins (quotes then use it too).
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
@@ -2266,9 +2269,17 @@ show_hostname = false
 # minimal, without the spectrum or quotes, and with reduced motion.
 battery_saver = false
 
-# Optional: use a specific runic font. The runic layout omits its ornament if
-# no rune font is available; it never draws missing-glyph boxes.
+# Optional: use a specific runic font for the runic layout's ornament row
+# (by default Nirufont Elderfuthark Carved, else Noto Sans Runic). The runic
+# layout omits its ornament if no rune font is available; it never draws
+# missing-glyph boxes.
 # rune_font_path = "/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"
+
+# The runic layout carves a Hávamál stanza (the havamal-* collections and
+# ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over its Latin
+# text, a new one every five minutes. Without that font the stanza shows as
+# plain text. false: the old layout with only the ornamental rune row.
+quote_runes = true
 
 # Pause music while the screen is locked. On by default, but only for the
 # lock reasons in `on` (see `nirulock --help`): by default only when you lock
@@ -2348,6 +2359,7 @@ focus = "5a5a60"
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `show_media` | `true` | Show "Artist – Title" of the playing MPRIS player under the spectrum (needs playerctl; followed only while the spectrum is live). |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
 | `(top level)` | `idle_minutes` | `10` |  |
 | `(top level)` | `lock_after_minutes` | `5` |  |
 | `(top level)` | `dpms_off_minutes` | `0` |  |
@@ -2451,6 +2463,12 @@ show_media = true
 # Optional: use a specific runic font. Missing rune fonts simply omit the
 # ornament; the saver never draws missing-glyph boxes.
 # rune_font_path = "/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"
+
+# The runic layout carves a Hávamál stanza (the havamal-* collections and
+# ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over its Latin
+# text, a new one every five minutes. Without that font the stanza shows as
+# plain text. false: the old layout with only the ornamental rune row.
+quote_runes = true
 
 idle_minutes = 10
 lock_after_minutes = 5
