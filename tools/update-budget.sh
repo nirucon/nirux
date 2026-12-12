@@ -96,7 +96,8 @@ awk 'NF == 2 && $1 != "schema" && $1 != "suite"' "$B/manifest" | while read -r r
   files=$(component_files "$repo")
   case "$repo" in nirulock) files="$files pam-arch pam-debian pam-void" ;; nirudemo) files="$files nirudemo-music.tar" ;;
     nirufm|nirueditview) files="$files $repo.desktop $repo.svg" ;; niruterm) files="$files niruterm.desktop niruterm.svg" ;;
-    niruclip) files="$files niruclip-edit.desktop niruclip.svg" ;; nirulink) files="$files nirulink-browser nirulink-extension.crx" ;; esac
+    niruclip) files="$files niruclip-edit.desktop niruclip.svg" ;; nirulink) files="$files nirulink-browser nirulink-extension.crx" ;;
+    nirufont) files="nirufont-$ver.tar.gz" ;; esac
   for s in "$BEFORE" "$AFTER"; do mkdir -p "$s/$repo/$ver"; done
   if [ "$old" = "$ver" ]; then
     for f in $files; do

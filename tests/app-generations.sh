@@ -90,6 +90,14 @@ core_fixture() {
     niruclip)
       printf '[Desktop Entry]\nType=Application\nName=Clip\nExec=niruclip edit %%F\n' > "$dir/niruclip-edit.desktop"
       printf '<svg xmlns="http://www.w3.org/2000/svg"/>\n' > "$dir/niruclip.svg" ;;
+    nirufont)
+      # The font archive in the release layout, placeholder faces.
+      mkdir -p "$TEST/font/nirufont-$ver/ttf"
+      for face in NirufontMono-Regular NirufontMono-Bold NirufontSans-Regular NirufontSans-SemiBold NirufontIcons-Outline NirufontIcons-Solid NirufontElderfutharkCarved-Regular NirufontElderfutharkLine-Regular; do
+        printf 'placeholder\n' > "$TEST/font/nirufont-$ver/ttf/$face.ttf"
+      done
+      printf '%s\n' "$ver" > "$TEST/font/nirufont-$ver/VERSION"
+      tar -czf "$dir/nirufont-$ver.tar.gz" -C "$TEST/font" "nirufont-$ver" ;;
   esac
   checksums "$dir"
 }
