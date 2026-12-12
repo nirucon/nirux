@@ -165,6 +165,7 @@ doctor_fix_text() {
     niruio) say 'apply the NIRUIO sound fixes: unmute, reset remembered mutes, ports and profiles (niruio doctor --fix)' ;;
     hwvideo) say 'install the hardware video packages and turn on hardware video decoding in Helium (sudo)' ;;
     widevine) say 'download the Widevine module from Google so Netflix and other protected video play in Helium' ;;
+    fonts) say 'rebuild the font cache so fontconfig finds Nirufont (fc-cache -f)' ;;
   esac
 }
 # Start a session helper detached from this shell, as the session would.
@@ -188,6 +189,7 @@ doctor_fix_one() {
     niruio) "$BIN/niruio" doctor --fix ;;
     hwvideo) OS=$(distro) && packages=1 && hwvideo_apply && [ -s "$STATE/helium-flags" ] ;;
     widevine) widevine_command on ;;
+    fonts) fc-cache -f >/dev/null 2>&1 ;;
     *) return 1 ;;
   esac
 }
@@ -218,28 +220,39 @@ doctor_apply_fixes() {
   return "$fix_failed"
 }
 
-# The bar's layout and mode icons (Material Design glyphs of a Nerd Font):
-# NIRUBAR takes each from any installed font that has it, and shows a
-# letter when none has. Warn when no font covers them.
-doctor_bar_icons() {
-  command -v fc-list >/dev/null 2>&1 || return 0
-  dbi_missing=
-  # The bar's default icons are Font Awesome 4 glyphs (th-large, clock,
-  # crosshairs, users, desktop, headphones, gamepad).
-  for dbi_cp in f009 f017 f05b f0c0 f108 f025 f11b; do
-    [ -n "$(fc-list ":charset=$dbi_cp" file 2>/dev/null | head -n 1)" ] || dbi_missing="$dbi_missing $dbi_cp"
+# The suite's fonts: Nirufont installed at the pinned version, fontconfig
+# resolving its families, the icons in Nirufont Mono (fonts_doctor in
+# src/24-fonts.sh). Without Nirufont the apps fall back to the fonts the
+# suite used before; say whether those still cover the bar's icons.
+doctor_fonts() {
+  df_pinned=$(fonts_pinned "$STATE/current/manifest")
+  df_result=0
+  df_lines=$(fonts_doctor "$df_pinned")
+  say "$df_lines" | while IFS= read -r df_line; do
+    case "$df_line" in
+      'ok '*|'warn '*|'fail '*) say "${df_line#* }" ;;
+      *) say "$df_line" ;;
+    esac
   done
-  if [ -n "$dbi_missing" ]; then
-    say "bar icons: no installed font has the glyphs${dbi_missing} (the bar shows empty icons); install Font Awesome or a Nerd Font (Debian/Arch: JetBrainsMono Nerd Font, Void: nerd-fonts-symbols-ttf) or run nirux update"
-    return 1
+  case "$df_lines" in
+    *'fail fonts: fontconfig does not find'*) df_result=1; doctor_offer fonts ;;
+    *'fail '*) df_result=1 ;;
+    *'warn '*) ;;
+    *) return 0 ;;
+  esac
+  # The fallback: the bar's old icons are Font Awesome 4 glyphs (th-large,
+  # clock, crosshairs, users, desktop, headphones, gamepad).
+  command -v fc-list >/dev/null 2>&1 || return "$df_result"
+  df_missing=
+  for df_cp in f009 f017 f05b f0c0 f108 f025 f11b; do
+    [ -n "$(fc-list ":charset=$df_cp" file 2>/dev/null | head -n 1)" ] || df_missing="$df_missing $df_cp"
+  done
+  if [ -n "$df_missing" ]; then
+    say "fonts: the fallback icons are missing too (no font has${df_missing}); the bar shows letters. Run nirux update, or install Font Awesome or a Nerd Font"
+  else
+    say 'fonts: the older fonts (Font Awesome, the Nerd Font symbols) still cover the bar icons as a fallback'
   fi
-  say 'bar icons: an installed font covers the layout and mode icons'
-  # Per-layout glyphs (opt-in) are Material glyphs from Nerd Fonts 3.
-  if grep -Eq '^[[:space:]]*layout_icon[[:space:]]*=[[:space:]]*"per-layout"' "${XDG_CONFIG_HOME:-$HOME/.config}/niruwm/config.toml" 2>/dev/null &&
-    [ -z "$(fc-list ':charset=f0bd8' file 2>/dev/null | head -n 1)" ]; then
-    say 'bar icons: layout_icon = "per-layout" but no Nerd Font 3 is installed; the bar shows the classic layout icon'
-  fi
-  return 0
+  return "$df_result"
 }
 
 # This user's runtime folder: $XDG_RUNTIME_DIR, else /run/user/UID when it
@@ -297,7 +310,7 @@ doctor() {
   for tool in startx Xorg xauth dbus-run-session fc-match fish brightnessctl gammastep notify-send; do
     if command -v "$tool" >/dev/null 2>&1; then say "available $tool"; else say "missing $tool"; result=1; fi
   done
-  doctor_bar_icons || :
+  doctor_fonts || result=1
   # The release's own package list, on a distribution NIRUX supports.
   if OS=$( (distro) 2>/dev/null ) && [ -n "$OS" ]; then
     doctor_missing=$(required_missing_packages | tr '\n' ' ' | sed 's/ $//')

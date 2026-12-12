@@ -50,6 +50,7 @@ fm_version=$(awk '$1 == "nirufm" {print $2}' "$SOURCE/manifest")
 term_version=$(awk '$1 == "niruterm" {print $2}' "$SOURCE/manifest")
 link_version=$(awk '$1 == "nirulink" {print $2}' "$SOURCE/manifest")
 viewer_version=$(awk '$1 == "nirueditview" {print $2}' "$SOURCE/manifest")
+font_version=$(awk '$1 == "nirufont" {print $2}' "$SOURCE/manifest")
 FIXTURE=$TEST/releases
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 no_config_candidates() {
@@ -196,11 +197,20 @@ printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/nirulayout/$layout_app_versio
 fixture niru-sessiond "$sessiond_version" niru-sessiond
 fixture niruthemeselector "$theme_selector_version" niruthemeselector niruthemeselector.desktop
 printf '\211PNG\r\n\032\n\0\0\0\rIHDR' > "$FIXTURE/niruthemeselector/$theme_selector_version/niruthemeselector.png"
+# Nirufont: the font archive in the release layout, with placeholder faces
+# (the tests check the install steps, not the fonts).
+mkdir -p "$TEST/font-build/nirufont-$font_version/ttf" "$FIXTURE/nirufont/$font_version"
+for face in NirufontMono-Regular NirufontMono-Bold NirufontMonoLig-Regular NirufontSans-Regular NirufontSans-SemiBold NirufontIcons-Outline NirufontIcons-Solid NirufontElderfutharkCarved-Regular NirufontElderfutharkLine-Regular; do
+  printf 'placeholder %s\n' "$face" > "$TEST/font-build/nirufont-$font_version/ttf/$face.ttf"
+done
+printf '%s\n' "$font_version" > "$TEST/font-build/nirufont-$font_version/VERSION"
+printf 'not installed\n' > "$TEST/font-build/nirufont-$font_version/README.md"
+tar -czf "$FIXTURE/nirufont/$font_version/nirufont-$font_version.tar.gz" -C "$TEST/font-build" "nirufont-$font_version"
 for os in arch void; do
   printf 'auth include system-auth\naccount include system-auth\n' > "$FIXTURE/nirulock/$lock_version/pam-$os"
 done
 printf 'auth include common-auth\naccount include common-account\n' > "$FIXTURE/nirulock/$lock_version/pam-debian"
-for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "nirulink/$link_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "nirulayout/$layout_app_version" "niru-sessiond/$sessiond_version" "niruthemeselector/$theme_selector_version"; do checksums "$FIXTURE/$item"; done
+for item in "niruwm/$wm_version" "nirubar/$bar_version" "niruscreensaver/$saver_version" "nirulock/$lock_version" "nirulauncher/$launcher_version" "nirulogin/$login_version" "nirushare/$share_version" "nirunotify/$notifier_version" "nirushot/$shot_version" "niruclip/$clip_version" "nirufetch/$fetch_version" "niruio/$io_version" "nirusplash/$splash_version" "nirusleep/$sleep_version" "nirudemo/$demo_version" "nirufm/$fm_version" "nirueditview/$viewer_version" "niruterm/$term_version" "nirulink/$link_version" "niruwebapp/$webapp_version" "niruwallpaper/$wallpaper_app_version" "nirudisplay/$display_app_version" "nirulayout/$layout_app_version" "niru-sessiond/$sessiond_version" "niruthemeselector/$theme_selector_version" "nirufont/$font_version"; do checksums "$FIXTURE/$item"; done
 # 99.0.0 is a synthetic second release, never a real network dependency.
 for release in "$VERSION" 99.0.0; do
   mkdir -p "$FIXTURE/nirux/$release"
@@ -939,6 +949,34 @@ grep -q 'original configuration restored' "$TEST/apply-fail.log" || fail 'target
 grep -q 'target installer apply failed' "$TEST/apply-fail.log" || fail 'caller did not report the failed target apply'
 operation uninstall --purge >/dev/null 2>&1 || :
 rm -rf "$PREFIX"
+
+# Nirufont: the pinned font archive goes to the user's font folder with the
+# fontconfig file NIRUX owns; a file the user changed is kept; uninstall takes
+# away what NIRUX put there and nothing else.
+TEST_OS=arch; PREFIX=$TEST/fonts; BIN=$PREFIX/bin; STATE=$PREFIX/share/nirux
+fonts_dir=${XDG_DATA_HOME:-$HOME/.local/share}/fonts/nirufont
+fonts_conf=${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/60-nirux-nirufont.conf
+mkdir -p "$fonts_dir"
+printf 'mine\n' > "$fonts_dir/MyOwnFont.ttf"
+operation install_or_update install --no-packages --browser none --display-manager startx --release "$VERSION" > "$TEST/fonts.log" 2>&1 ||
+  { cat "$TEST/fonts.log" >&2; fail 'install with Nirufont failed'; }
+[ "$(cat "$fonts_dir/VERSION")" = "$font_version" ] || fail 'Nirufont was not installed'
+for face in NirufontMono-Regular NirufontSans-Regular NirufontIcons-Solid NirufontElderfutharkCarved-Regular; do
+  [ -f "$fonts_dir/$face.ttf" ] || fail "Nirufont $face was not installed"
+done
+[ ! -e "$fonts_dir/README.md" ] || fail 'more than the faces of Nirufont were installed'
+grep -q 'NIRUX owner: nirufont' "$fonts_conf" || fail 'the Nirufont fontconfig file was not written'
+grep -q '<family>Nirufont Icons</family>' "$fonts_conf" || fail 'the fontconfig file lacks the icon fallback'
+[ "$(fonts_pinned "$STATE/current/manifest")" = "$font_version" ] || fail 'the generation manifest does not pin Nirufont'
+printf '<fontconfig/>\n' > "$fonts_conf"
+operation install_or_update update --no-packages --release "$VERSION" > "$TEST/fonts.log" 2>&1 || fail 'update with Nirufont failed'
+[ "$(cat "$fonts_conf")" = '<fontconfig/>' ] || fail 'an update replaced a fontconfig file the user changed'
+grep -q 'Keeping .*60-nirux-nirufont.conf' "$TEST/fonts.log" || fail 'the kept fontconfig file was not reported'
+rm -f "$fonts_conf"
+operation uninstall --purge >/dev/null 2>&1 || :
+[ ! -e "$fonts_dir/NirufontMono-Regular.ttf" ] && [ ! -e "$fonts_dir/VERSION" ] || fail 'uninstall left Nirufont behind'
+[ -f "$fonts_dir/MyOwnFont.ttf" ] || fail "uninstall removed a font that was not NIRUX's"
+rm -rf "$PREFIX" "$fonts_dir"
 
 
 # Package policy: --no-packages must not invoke the package manager even when

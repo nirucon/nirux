@@ -104,7 +104,7 @@ browser_bonjourr_preset() {
     "night": ""
   },
   "font": {
-    "family": "Noto Sans",
+    "family": "Nirufont Sans",
     "size": "14",
     "system": true,
     "color": "#eceff4",

@@ -112,6 +112,7 @@ uninstall() {
   browser_m365_remove
   rm -f "$STATE/localsend-policy" "$STATE/opencode-policy"
   remove_terminal
+  fonts_uninstall
   if [ "$purge" = 1 ]; then
     remove_owned_wallpapers
     rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/niruwm" "${XDG_CONFIG_HOME:-$HOME/.config}/niruui" \

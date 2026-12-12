@@ -9,6 +9,8 @@ component_files() {
   case "$1" in
     niruwm) say "niruwm niructl niruidle niruwm-session niruclipboard nirugestured" ;;
     niruterm) say "niruterm niruprompt" ;;
+    # Fonts, not programs (src/24-fonts.sh): nothing goes to bin/.
+    nirufont) : ;;
     nirulink)
       if [ -z "${2:-}" ] || version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser"
       else say nirulink; fi ;;
@@ -25,6 +27,7 @@ component_assets() {
     nirueditview) say "nirueditview nirueditview.desktop nirueditview.svg" ;;
     niruterm) say "niruterm niruprompt niruterm.desktop niruterm.svg" ;;
     niruclip) say "niruclip niruclip-edit.desktop niruclip.svg" ;;
+    nirufont) fonts_archive_name "$2" ;;
     nirulink)
       if version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser nirulink-extension.crx"
       else say nirulink; fi ;;
@@ -120,6 +123,7 @@ stage_components() {
         verify_staged_version niruclipboard "$component_version"
         verify_staged_version nirugestured "$component_version"
         ;;
+      nirufont) fonts_verify_staged "$component_version" ;;
       *) verify_staged_version "$component" "$component_version" ;;
     esac
   done
@@ -270,6 +274,7 @@ apply_target_release() {
   icons_apply
   install_terminal
   install_sounds
+  install_fonts
   install_music
   prepare_pam
   install_greeters "$DM"

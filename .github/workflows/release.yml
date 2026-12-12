@@ -58,7 +58,10 @@ jobs:
             dir="$assets/$repo"
             mkdir -p "$dir"
             gh release view "v$version" -R "nirucon/$repo" --json assets --jq '.assets[].name' > "$dir/assets"
-            grep -qx "$repo" "$dir/assets"
+            # Nirufont is fonts, not a program: its one asset is the archive.
+            main=$repo
+            [ "$repo" != nirufont ] || main="nirufont-$version.tar.gz"
+            grep -qx "$main" "$dir/assets"
             grep -qx SHA256SUMS "$dir/assets"
             extra=
             case "$repo" in
@@ -70,13 +73,17 @@ jobs:
               niruthemeselector) extra="niruthemeselector.desktop niruthemeselector.png" ;;
             esac
             curl -fsSL --retry 3 "$base/SHA256SUMS" -o "$dir/SHA256SUMS"
-            for asset in "$repo" $extra; do
+            for asset in "$main" $extra; do
               grep -qx "$asset" "$dir/assets"
               curl -fsSL --retry 3 "$base/$asset" -o "$dir/$asset"
               expected=$(awk -v n="$asset" '$2 == n {print $1}' "$dir/SHA256SUMS")
               test "${#expected}" = 64
               test "$(sha256sum "$dir/$asset" | cut -d' ' -f1)" = "$expected"
             done
+            if [ "$repo" = nirufont ]; then
+              tar -tzf "$dir/$main" | grep -qx "nirufont-$version/ttf/NirufontMono-Regular.ttf"
+              continue
+            fi
             chmod +x "$dir/$repo"
             if [ -x "$dir/$repo" ]; then
               reported=$("$dir/$repo" --version 2>/dev/null | awk '{print $2}')
