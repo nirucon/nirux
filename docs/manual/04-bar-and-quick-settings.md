@@ -193,7 +193,7 @@ Pick a preset with `workspace_layout`, or write your own `tags`. Only the labels
 | `workspace_layout` | Labels |
 |---|---|
 | `1` | `1` to `10` (default) |
-| `2` | Nerd Font icons (web, code, chat, terminal, mail, folder...) |
+| `2` | Icons (web, code, chat, terminal, mail, folder...): Nirufont's `ws-*` icons, the older Font Awesome glyphs without Nirufont |
 | `3` | `web ai ai ai term chat mail folder pchat term` |
 
 A known preset wins over `tags`. Without `workspace_layout` (or with an unknown number) the bar uses `tags`:
@@ -406,14 +406,14 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `show_date`, `show_time` | `true` | Parts of the clock |
 | `date_format`, `time_format` | `"%Y-%m-%d"`, `"%H:%M"` | Clock format |
 | `separator` | `"\|"` | Drawn between status groups |
-| `icons` | `true` | Nerd Font glyphs; `false` for plain ASCII labels |
+| `icons` | `true` | Nirufont icons (the older Font Awesome or Nerd Font glyph where Nirufont is missing, then words); `false` for plain ASCII labels |
 | `popups` | `true` | Left click opens panels |
 | `popup_timeout_seconds` | `4` | Quick-glance panels close after this; `0` keeps them until dismissed. Per panel: [Panel timeouts](#panel-timeouts) |
 | `media_width` | `32` | Characters of the media title |
 | `graph_width` | `24` | Width of the `pulse` graph, characters |
 | `update_check_minutes` | `30` | Minutes between package update checks |
 | `microphone_visibility` | `"always"` | `"muted"` hides a healthy, unmuted input |
-| `layout_icon` | `"classic"` | `"classic"` shows one icon (Font Awesome th-large) and the layout's name; `"per-layout"` shows each layout's own glyph (needs a Nerd Font 3) and falls back to the classic icon where no font has it (NIRUBAR 0.41.2, NIRUWM 0.43.2) |
+| `layout_icon` | `"classic"` | `"classic"` shows one layout icon and the layout's name; `"per-layout"` shows each layout's own Nirufont icon (Scroll shows the column width: 1/3, 1/2, 2/3, full). Without Nirufont it falls back to the older glyphs, then to the classic icon (NIRUBAR 0.43.0, NIRUWM 0.46.0) |
 | `mode_visibility` | `"always"` | `"active"` hides the mode icon while the mode is normal; another value warns and behaves as `"always"` (NIRUWM 0.43 and NIRUBAR 0.40) |
 | `battery`, `network`, `wifi` | `true` | Switch those modules off without editing `modules` |
 | `disk_warn` | `90` | Percent used (1 to 99) at which the `disk` module appears |
@@ -438,7 +438,7 @@ settings history. `Super+A` → **Reset bar configuration** does the same after 
 
 ## Troubleshooting the bar
 
-- **Icons show as boxes.** The bar's default icons are Font Awesome 4 glyphs, which every Nerd Font and the plain Font Awesome package have; an icon the bar font lacks is taken from any installed font that has it. A per-layout or per-mode glyph no font has falls back to the classic layout or mode icon, never to a letter (NIRUBAR 0.41.2). `nirux doctor` says when no installed font covers the bar icons. Install Font Awesome or a Nerd Font (JetBrainsMono Nerd Font, or `nerd-fonts-symbols-ttf` on Void) or set `icons = false`.
+- **Icons show as boxes.** The bar draws its icons from Nirufont (Outline normally, Solid for alerts and active states such as a muted microphone, a critical battery, recording, unread notifications or the active mode). Each icon is checked against the font: without Nirufont the bar uses the older Font Awesome or Nerd Font glyph, and a letter or word where no font has one. `nirux doctor` checks Nirufont (see [Fonts: Nirufont](08-themes-and-wallpapers.md#fonts-nirufont)); `nirux update` installs it again. `icons = false` shows plain words.
 - **The bar is not transparent.** picom is not running, or `transparent = false`.
 - **A module is missing.** Its provider is absent, or the name is misspelled (see stderr in the session log). Run `nirubar --check-config`.
 - **The bar runs an old version after an update.** Run `niructl restart-bar`.

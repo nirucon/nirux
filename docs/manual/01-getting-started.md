@@ -354,6 +354,8 @@ niruprompt alias add gs git status   # an alias for bash and fish
 niruprompt install bash           # the prompt, aliases and a large shared history in bash
 ```
 
+**Icons in the prompt.** NIRUTERM draws in Nirufont Mono (`ligatures = true` takes Nirufont Mono Lig; a `font` you set wins) and tells the programs in it whether its font has the Nirufont icons (`NIRUFONT_ICONS=1` or `0`). The nirux, powerline and minimal styles then show icons for the git state (branch, staged, changed, untracked, conflict, ahead and behind, stash), a read-only folder, the exit status, jobs, SSH, root and a Python venv. `icons = "auto"` (the default) in `~/.config/nirux/prompt.toml` shows them only where the terminal says it can; elsewhere (kitty, SSH, the console) the prompt keeps its plain look. `niruprompt icons nirufont` always shows them, `niruprompt icons classic` never; `NIRUPROMPT_ICONS` overrides it for one shell. `git_untracked = false` skips counting untracked files in very large work trees.
+
 ## Read this manual
 
 ```sh

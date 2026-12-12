@@ -258,6 +258,7 @@ The media keys (`XF86AudioPlay`, `XF86AudioNext`, ...) control NPLAY through MPR
 
 - Settings: `~/.config/nplay/config.ini` (music folders in `music_dirs`, default `~/Music`); most can be changed live under **Browse → Settings**
 - Credentials: `~/.config/nplay/secrets.ini` (0600)
+- Icons: `icons = auto` in `config.ini` (the default) uses Nirufont icons when Nirufont Mono is installed and NPLAY does not run over SSH; `nirufont` always, `unicode` never (set it if your terminal shows boxes)
 - Library, playlists, statistics: `~/.local/share/nplay/`
 
 Full documentation, all keys and the configuration reference: [github.com/nirucon/nplay](https://github.com/nirucon/nplay).

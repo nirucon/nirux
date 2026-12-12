@@ -246,7 +246,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `cava` | Default. Large clock above the spectrum or a quote; on the lock, state, away time and prompt below |
 | `minimal` | Centred clock (and on the lock: state, away time and prompt) |
 | `terminal` | Left-aligned monospace screen with a `~$ lock` / `~$ idle` line |
-| `runic` | The minimal composition with a discreet rune row when a runic font is available |
+| `runic` | The minimal composition with a rune row; with Nirufont a Hávamál stanza carved in Nirufont Elderfuthark Carved over its Swedish text, a new one every five minutes (`quote_runes = false` turns that off) |
 | `corner` | Clock top-left, away time at the bottom (prompt centred on the lock) |
 | `demo` | Lock only (NIRULOCK 0.30.0 and later): the C64 demo lock screen, see [The demo layout](#the-demo-layout) |
 | `attract` | Lock only (NIRULOCK 0.31.0 and later): an arcade cabinet in attract mode, NIRUX RAID plays itself, see [The attract layout](#the-attract-layout) |
@@ -451,7 +451,8 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 | `prompt_echo` | `"count"` | `count` or `pulse` |
 | `show_hostname` | `false` | Machine name under the clock |
 | `font_size` | `22.0` | Text size (the NIRUX appearance font size when unset) |
-| `font_path`, `rune_font_path` | unset | Specific font files |
+| `font_path`, `rune_font_path` | unset | Specific font files; by default the clock is in Nirufont Mono, quotes in Nirufont Sans, runes in Nirufont Elderfuthark Carved (then Noto Sans Runic), with the older fonts as fallback |
+| `quote_runes` | `true` | The `runic` layout carves the Hávamál stanza in runes over its text (NIRULOCK 0.43.0, NIRUSCREENSAVER 0.26.0). The runes are a letter-for-letter Elder Futhark transliteration: å as ᚨ, ä as ᛖ, ö as ᛟ, th as ᚦ, ng as ᛜ, ᛫ between words |
 | `[pause_music]` | on for manual locks | See above |
 | `[board] show_details` | `false` | `true` shows meeting titles and track names on the board layout |
 | `[board] flap_sound` | `false` | `true` lets the board's flaps rattle quietly |
