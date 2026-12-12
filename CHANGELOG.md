@@ -2,6 +2,27 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.23 (2026-12-12)
+
+- Nirufont is the look of the whole suite. NIRUX installs Nirufont 0.1.1
+  as a pinned, signature-checked component (per user under
+  ~/.local/share/fonts/nirufont, plus a system copy for the greeter) and a
+  fontconfig snippet that only adds Nirufont Icons and the runes as
+  fallbacks; your own font choices and system and browser fonts stay as
+  they are. `nirux doctor` has one Nirufont check.
+- Apps use Nirufont Sans for text, Nirufont Mono in terminals and
+  Nirufont Icons for icons (Outline normally, Solid for alerts and
+  active state), with the old fonts as fallback: NIRUBAR 0.43.0, NIRUWM
+  0.46.0, NIRUTERM 0.5.0 and NIRUPROMPT, NIRULAUNCHER 0.30.0, NIRUNOTIFY
+  0.14.0, NIRUSETTINGS 0.9.1, NIRULOCK 0.43.0 (runes option),
+  NIRUSCREENSAVER 0.26.0, NIRUFM 0.11.0, NIRULOGIN 0.7.0 and the other
+  apps on NIRUKIT 0.11.0. Old Font Awesome and Nerd glyph settings map to
+  Nirufont icons.
+- JetBrains Mono, Font Awesome and the Nerd symbols stay installed for
+  this release as fallback; a later release can drop them. No packages
+  are removed.
+- The manual describes Nirufont (Appearance, the bar, troubleshooting).
+
 ## 0.15.21 (2026-12-12)
 
 - NIRUX AUDIO 0.22.0: NIRUDAMB decaying memory loopers on every channel
