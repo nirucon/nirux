@@ -129,7 +129,7 @@ schema = 1
 
 [font]
 size = 15.0
-# path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+# path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"   # your own font instead of Nirufont Mono
 
 [spacing]
 gap = 8
@@ -151,6 +151,23 @@ reduced = false       # true stops scrolling titles and other movement
 - `ui_scale`, at the top of the file (before any table), sets the HiDPI scale of the NIRUX apps: a number from 0.75 to 2.5 (`ui_scale = 1.5`), or `"auto"` to take it from the monitor's physical size, rounded to a quarter. Without it the apps follow `Xft.dpi` / 96; the environment variable `NIRU_UI_SCALE` wins over both. The physical size is only used with `"auto"`, so a laptop never changes size by itself.
 
 Every key with its default is in [14-configuration-reference.md](14-configuration-reference.md).
+
+## Fonts: Nirufont
+
+NIRUX draws its text and icons with **Nirufont**, the suite's own font family ([nirucon/nirufont](https://github.com/nirucon/nirufont)). It is the same on Arch, Debian and Void.
+
+| Family | Used for |
+|---|---|
+| Nirufont Mono | The bar, NIRUWM's window titles and tabs, NIRUTERM and kitty, code and lists in the apps |
+| Nirufont Sans | The launcher's lists, NIRU Settings, notifications, the lock screen's quotes and labels, the browser start page, the login screen |
+| Nirufont Icons | The icons, also merged into Mono and Sans: Outline normally, Solid for alerts and active states (a muted microphone, a critical battery, recording, unread notifications) |
+| Nirufont Elderfuthark Carved and Line | The runes: the lock screen's Hávamál in runes, and any rune in other programs as a fallback |
+
+- `nirux update` installs the version the release pins in `~/.local/share/fonts/nirufont` (checked against the signed checksum list like every program), writes `~/.config/fontconfig/conf.d/60-nirux-nirufont.conf` and updates the font cache. With a NIRUX login screen a copy goes to `/usr/local/share/fonts/nirufont`, because the greeter runs as another user.
+- The fontconfig file changes nothing for other programs: it only adds the Nirufont icons and runes at the end of the fallback list of `sans-serif`, `serif` and `monospace` (so an icon or rune no other font has is still drawn), and names the older fonts to use when a Nirufont family is missing. Your own system and browser fonts stay as they are. A copy you changed is kept by updates; to change it, edit a copy under another name.
+- **Your choice wins.** A font you set (`font_path` in `config.toml` or `[font] path` in `appearance.toml`, a font in an app's own settings) is used instead of Nirufont. The icons then come from Nirufont Icons, so they still match.
+- **Fallback.** The older fonts stay installed: JetBrains Mono, Font Awesome, the Nerd Font symbols and Noto Sans. When Nirufont is missing (a damaged install), every app falls back to them and to its older icons, and to letters where no font has an icon. `nirux doctor` reports it; `nirux update` or `nirux repair` installs Nirufont again.
+- The icons have stable names (`battery-60`, `wifi-3`, `layout-tile`) and codepoints from U+100000; the map is in the Nirufont release (`icons/nirufont-icons.tsv`, `icons/nirufont-icons.bash` for shell scripts).
 
 ## Terminal colours
 
