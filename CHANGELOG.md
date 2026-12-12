@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.21 (2026-12-12)
+
+- NIRUX AUDIO 0.22.0: NIRUDAMB decaying memory loopers on every channel
+  (record, overdub, play, clear on the bar; each pass wears the loop
+  like tape), the DESCENT macro that takes a patch down with a mapping
+  per patch, and gestures that record DESCENT or any knob as a loop; the
+  manual documents them
+
 ## 0.15.20 (2026-12-12)
 
 - NIRUX AUDIO 0.21.0: NIRUDAMB RITUAL (the patch evolves on its own over
