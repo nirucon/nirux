@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.22 (2026-12-13)
+
+- nirux-audio 0.23.0: NIRUDAMB REGISTER moves every note in semitones,
+  octaves or scale steps and folds notes above a CEILING or below a
+  FLOOR; the app default (SETUP, shared with the plugin) is darker: 3
+  semitones down under C4, chosen by measuring every patch. Patches, set
+  lists and projects without their own register follow it, so they now
+  play 3 semitones lower.
+- NIRUDAMB custom PULSE kits on the new KIT page: pad names from files,
+  rename, folder as kit, kit files, missing samples found again, collect
+  for another machine, audition, per-pad edit, round robin and CHOP TO
+  PULSE with field recording.
+- NIRUDAMB Ambience source (six synthesized places) with four new
+  patches; plugin projects (REAPER) keep the loopers' loops; Darkness
+  from 0 no longer clicks; a patch change under a held key no longer
+  hangs a note.
+
 ## 0.15.21 (2026-12-12)
 
 - NIRUX AUDIO 0.22.0: NIRUDAMB decaying memory loopers on every channel
