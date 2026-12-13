@@ -92,9 +92,9 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.23 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.23 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.23 `theme-apps.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.43.0 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.30.0 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.14.0 `config.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.44.0 `weather.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.31.1 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.15.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
 | [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.43.0 `config.example.toml` |
 | [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.26.0 `config.example.toml` |
@@ -2118,6 +2118,7 @@ terminal = ["kitty"]
 | `(top level)` | `max_timeout_ms` | `60000` | Upper bound for any timeout, including a client's persistent 0. |
 | `(top level)` | `critical_timeout_ms` | `30000` | Urgent notifications use this timeout; they may also bypass DND if enabled. |
 | `(top level)` | `critical_ignore_dnd` | `false` |  |
+| `(top level)` | `dnd_allow` | `["Calendar", "nirureminder", "NIRU Reminder", "Reminders"]` | nirunotify --dnd meeting (the meeting work mode): only calls, reminders, urgent notifications and these apps pop up. |
 | `(top level)` | `away_summary` | `true` | After a lock of at least this long, what came meanwhile is one "While you were away" card (urgent ones still show on their own). |
 | `(top level)` | `away_after_minutes` | `10` |  |
 | `(top level)` | `monitor` | `""` | Which screen notifications and the volume/brightness OSD use, chosen again for every one: empty or "focused" = the NIRUWM focused screen;... |
@@ -2148,6 +2149,13 @@ max_timeout_ms = 60000
 # Urgent notifications use this timeout; they may also bypass DND if enabled.
 critical_timeout_ms = 30000
 critical_ignore_dnd = false
+# `nirunotify --dnd meeting` (the meeting work mode): only calls, reminders,
+# urgent notifications and these apps pop up. App names as the sender gives
+# them (case does not matter); [] = calls and reminders only. Calls are
+# recognised by the freedesktop `call` category, the `x-nirux-call` hint or
+# text such as "Incoming call". While the screen is presented or shared,
+# nothing pops up at any DND level. Read at start (restart NIRUNOTIFY).
+dnd_allow = ["Calendar", "nirureminder", "NIRU Reminder", "Reminders"]
 # After a lock of at least this long, what came meanwhile is one
 # "While you were away" card (urgent ones still show on their own).
 away_summary = true

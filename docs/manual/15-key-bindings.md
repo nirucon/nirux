@@ -104,7 +104,7 @@ so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` nee
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.46.0 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.47.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -138,6 +138,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | Keys | Action |
 |---|---|
 | `Super+Shift+Escape` | Lock, then suspend the computer |
+| `Super+Ctrl+Escape` | End strict focus or any desktop mode |
 | `Super+Shift+R` / `Super+Ctrl+Shift+R` / `Super+R` | Reload the configuration |
 | `Super+N` | Night light on or off |
 | `Super+Shift+D` | Do Not Disturb on or off |

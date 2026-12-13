@@ -212,7 +212,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.46.0). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.47.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -247,7 +247,7 @@ without arguments to print it.
 - `niructl layouts [--json]`
 - `niructl window focus|close ID`
 - `niructl clear-session`
-- `niructl brightness up|down|set N|status|info`
+- `niructl brightness list [--json]|up|down [--display NAME]|set N [--display NAME|all]|status|info`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
 - `niructl compositor on|off|toggle|status`
 - `niructl notifications`
@@ -258,8 +258,8 @@ without arguments to print it.
 - `niructl wallpaper output list|set NAME KEY VALUE|reset NAME`
 - `niructl autostart`
 - `niructl recipe list|run NAME`
-- `niructl mode list [--json]|set NAME [--minutes N]|clear|status [--json]`
-- `niructl mode focus|presentation|stop [MINUTES]`
+- `niructl mode list [--json]|set NAME [--minutes N]|default|status [--json]|baseline show [--json]|save|reset`
+- `niructl mode focus|presentation|clear|stop [MINUTES]`
 - `niructl display list [--json]|save NAME|save-json NAME|preview NAME [SECONDS]|preview-json [SECONDS]|apply NAME|keep|revert|status [--json]|delete NAME|rename OLD NEW|startup show|set NAME|off|apply|rotate OUTPUT normal|left|right|inverted|auto|automatic on|off|status [--json]|run|doctor [--json]|watch [--once] [--quiet]`
 - `niructl action list [--json]|save NAME -- CMD [ARG...]|run NAME|delete NAME|rename OLD NEW|pin NAME|unpin NAME`
 - `niructl layout show|save`
@@ -286,7 +286,7 @@ without arguments to print it.
 - `niructl shutdown`
 - `niructl update-shutdown`
 - `niructl update-reboot`
-- `niructl dnd on|off|toggle|status`
+- `niructl dnd on|off|toggle|status|meeting|hold [--minutes N|--until HH:MM]`
 - `niructl audio status [--json]|outputs|sources [--json]|output ID|next|source ID|next|input ID|next|mute|mic-status [--json]|mic-mute [on|off|toggle]|mic-level up|down|set N|mic-test [SECONDS] [--json] [--keep]|volume up|down`
 - `niructl bluetooth status|list|power on|off|toggle|connect MAC|disconnect MAC|scan [SECONDS]|pair MAC|forget MAC`
 - `niructl proximity status|devices|set MAC|off|test [MAC]`
