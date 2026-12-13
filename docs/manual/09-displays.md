@@ -9,7 +9,7 @@ This chapter covers arranging screens with NIRU Display and `niructl display`: r
 - Profiles follow their screens by identity (make, model and serial from the EDID), not by connector name.
 - The screen arrangement is separate from window layouts and workspaces (see [03-workspaces-monitors-scratchpads.md](03-workspaces-monitors-scratchpads.md)).
 
-Everything here is X11/RandR. Not offered: custom modelines, fractional per-screen scaling, ICC calibration, DDC/CI, HDR, VRR and rotation from a tilt sensor.
+Everything here is X11/RandR. Not offered: custom modelines, fractional per-screen scaling, ICC calibration, HDR, VRR and rotation from a tilt sensor. External monitor brightness over DDC/CI is an opt-in extra: see [ddc](12-extras.md#ddc-external-monitor-brightness-ddcci).
 
 ## Arrange screens with NIRU Display
 

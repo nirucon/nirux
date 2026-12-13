@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- External monitor brightness over DDC/CI is an opt-in extra:
+  `nirux extras install ddc` installs the distribution's ddcutil, loads
+  i2c-dev now and at boot, and gives you i2c access (the i2c group and a
+  udev rule, or the rule ddcutil ships); `nirux extras uninstall ddc`
+  undoes only what NIRUX added. `nirux doctor` hints at it when an
+  external monitor is connected, and `nirux doctor --fix` finishes a
+  half-done setup but never installs ddcutil without the opt-in
+
 ## 0.15.23 (2026-12-13)
 
 - Nirufont is the look of the whole suite: NIRUX installs Nirufont 0.1.1

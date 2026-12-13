@@ -35,6 +35,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.23.0 | NIRUX AUDIO: thirty-two audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, utility and meters, audio repair, drawn shapes and trance gate, reference tracks, two synthesizers, choirs and strings, keyboard instruments, a drone generator, a sampler, a drum machine, sampled acoustic drums, a dark ambient scene console and a tuner, plus the NIRUMASTERLAB mastering app and the NIRUDAMB live app | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.5.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.3.1 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) and NIRUX Studio (flat and modern), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
+| [ddc](#ddc-external-monitor-brightness-ddcci) | distribution package | External monitor brightness over DDC/CI: ddcutil, the `i2c-dev` module and i2c access, so `niructl brightness` and the bar dim an external monitor; opt-in | beta |
 
 ### Install, update and remove
 
@@ -83,6 +84,8 @@ Vendor extras keep their own installer, run from the pinned source as before, be
 - **niruprodrive** downloads Proton's Drive command-line program (about 100 MB) and starts its tray service.
 
 Each can become an app once its release publishes single files.
+
+One extra is neither: **ddc** sets up the computer for external monitor brightness with the distribution's own `ddcutil` package, so the manifest pins nothing for it and `nirux extras update` leaves it alone (see [ddc](#ddc-external-monitor-brightness-ddcci)).
 
 ### Consent and sudo
 
@@ -1024,6 +1027,29 @@ REAPER themes in the colours of the active NIRUX theme (Noir, Nord, Satie, Carl 
 - On every theme change the theme hook rebuilds all three themes in the new colours. REAPER shows them when it loads the theme again: restart REAPER, or run *NIRUX - Load NIRUX theme* (or *Load NIRUX Vintage theme*, *Load NIRUX Studio theme*) from Scripts/NIRUX.
 
 Full documentation: [github.com/nirucon/nirux-reapertheme](https://github.com/nirucon/nirux-reapertheme).
+
+## ddc: external monitor brightness (DDC/CI)
+
+Most external monitors let the computer set their brightness over DDC/CI, the control channel in the display cable. NIRUX uses it only when you ask for it: nothing here is installed by `nirux install`, `nirux update` or `nirux doctor --fix` on their own.
+
+```sh
+nirux extras install ddc       # set it up (sudo)
+nirux extras list              # the ddc row: INSTALLED is the ddcutil version, SELECTED yes once set up
+nirux extras uninstall ddc     # undo what NIRUX added
+```
+
+`nirux extras install ddc` does four things, and remembers in `~/.local/share/nirux/ddc` which of them it did:
+
+1. Installs `ddcutil` from the distribution (`apt` on Debian, `pacman` on Arch, `xbps` on Void), unless it is already there.
+2. Loads the `i2c-dev` kernel module now, and at every start through `/etc/modules-load.d/nirux-i2c-dev.conf`.
+3. Creates the `i2c` group if the system has none and adds you to it.
+4. Lets the `i2c` group read and write `/dev/i2c-*` with the udev rule `/etc/udev/rules.d/60-nirux-i2c.rules`. When the system already has such a rule (ddcutil ships `60-ddcutil-i2c.rules` on some distributions), that one is used and NIRUX writes none.
+
+A new group applies at the next login: log out and in once, then check with `ddcutil detect` and `niructl brightness list`, which lists each external monitor beside the built-in screen. Running the install again changes nothing that is already in place.
+
+`nirux extras uninstall ddc` removes the two files, takes you out of the group, removes the group if NIRUX created it and nobody else is in it, and removes `ddcutil` if NIRUX installed it. A ddcutil, group or rule that was there before stays. `i2c-dev` stays loaded until the next start. `nirux uninstall` does the same.
+
+`nirux doctor` with an external monitor connected and no DDC/CI set up only says so (`brightness over DDC/CI is off; opt in with nirux extras install ddc`); it is not an error. After the install it reports `ready`, or what is missing (the package, the module, the group, the rule), and `nirux doctor --fix` then finishes the setup. Monitors that do not answer DDC/CI (some TVs, many docks and adapters, a monitor with DDC/CI turned off in its own menu) cannot be dimmed this way.
 
 ## Other suite tools
 

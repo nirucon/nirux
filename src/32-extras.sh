@@ -232,10 +232,44 @@ extras_update() {
   studio_tune
   studio_defaults
 }
+# ddc (src/36-ddc.sh) is a distribution package and system setup, not a
+# pinned release: it is taken out of the names before nirux-core sees them.
+extras_without_ddc() {
+  for ewd_name in "$@"; do [ "$ewd_name" = ddc ] || printf '%s ' "$ewd_name"; done
+}
+extras_has_ddc() {
+  for ehd_name in "$@"; do [ "$ehd_name" != ddc ] || return 0; done
+  return 1
+}
 extras_command() {
   action=${1:-list}
   case "$action" in
-    list|status) extras_list ;;
+    list|status) extras_list; ddc_list_row ;;
+    select|unselect)
+      [ "${2:-}" != ddc ] || die "ddc is not updated like the other extras: nirux extras install ddc sets it up, nirux extras uninstall ddc removes it"
+      ;;
+  esac
+  case "$action" in
+    install|uninstall|remove)
+      shift
+      if extras_has_ddc "$@"; then
+        # shellcheck disable=SC2046 # extra names and options are single words
+        set -- $(extras_without_ddc "$@")
+        if [ "$action" = install ]; then
+          [ "$#" = 0 ] || extras_install "$@"
+          ddc_apply
+        else
+          # --purge alone was meant for ddc, which has no data to purge.
+          if [ "$*" = --purge ]; then set --; fi
+          [ "$#" = 0 ] || extras_uninstall "$@"
+          ddc_remove
+        fi
+        return 0
+      fi
+      set -- "$action" "$@" ;;
+  esac
+  case "$action" in
+    list|status) ;;
     select)
       [ "$#" = 2 ] || die 'usage: nirux extras select NAME'
       extras_need_core

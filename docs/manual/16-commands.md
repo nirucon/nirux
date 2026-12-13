@@ -90,6 +90,7 @@ Options of `install` and `update`:
 | `nirux extras update` | Update the selected extras to their pins |
 | `nirux extras select NAME`, `unselect NAME` | Remember an extra for updates, or forget it |
 | `nirux extras uninstall NAME... [--purge]` | Run the extra's own uninstaller; `--purge` also removes its data |
+| `nirux extras install ddc`, `uninstall ddc` | External monitor brightness over DDC/CI: set up ddcutil, `i2c-dev` and i2c access, or undo what NIRUX added (opt-in, sudo) |
 | `nirux keyboard [status] [--json]` | Keyboard lighting: the QMK/VIA keyboards, their values, the mode, the status light of a Keychron and why, and the watcher (chapter 10) |
 | `nirux keyboard theme` | Put the theme look on every keyboard now, saved in the keyboard when it changed |
 | `nirux keyboard off` | Keyboard lighting dark until `nirux keyboard theme` |

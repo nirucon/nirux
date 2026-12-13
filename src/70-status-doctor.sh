@@ -166,6 +166,7 @@ doctor_fix_text() {
     hwvideo) say 'install the hardware video packages and turn on hardware video decoding in Helium (sudo)' ;;
     widevine) say 'download the Widevine module from Google so Netflix and other protected video play in Helium' ;;
     fonts) say 'rebuild the font cache so fontconfig finds Nirufont (fc-cache -f)' ;;
+    ddc) say "finish the DDC/CI setup you chose (nirux extras install ddc): $(ddc_missing) (sudo)" ;;
   esac
 }
 # Start a session helper detached from this shell, as the session would.
@@ -190,6 +191,7 @@ doctor_fix_one() {
     hwvideo) OS=$(distro) && packages=1 && hwvideo_apply && [ -s "$STATE/helium-flags" ] ;;
     widevine) widevine_command on ;;
     fonts) fc-cache -f >/dev/null 2>&1 ;;
+    ddc) ddc_opted_in && OS=$(distro) && ddc_apply ;;
     *) return 1 ;;
   esac
 }
@@ -465,6 +467,8 @@ doctor() {
     result=1
     doctor_offer battery
   fi
+  # External monitor brightness is opt-in: only a hint until chosen.
+  ddc_doctor || result=1
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

@@ -79,6 +79,8 @@ uninstall() {
   remove_theme_selector_app
   remove_system "$ROOT/etc/pam.d/nirulock"
   remove_system "$ROOT/etc/udev/rules.d/70-nirux-backlight.rules"
+  # The DDC/CI setup (nirux extras install ddc) is NIRUX's system change.
+  if ddc_opted_in; then ddc_remove; fi
   remove_greeters
   boot_look_remove
   sleep_remove

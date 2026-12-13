@@ -25,6 +25,7 @@ skips the question (for scripts). What it repairs:
 | `niruidle` not running | starts it for this session (screen saver, idle lock) |
 | Night light schedule set but not running | starts the schedule's watcher for this session |
 | No default audio sink, with PipeWire as systemd user services | restarts PipeWire and WirePlumber |
+| External monitor brightness (DDC/CI) chosen with `nirux extras install ddc` but half done | finishes it: ddcutil, the `i2c-dev` module, the group and the udev rule (sudo); never installed without that choice |
 
 Session repairs are offered only inside a running NIRUWM session. Anything else
 `doctor` reports, such as an invalid configuration, is left to you:

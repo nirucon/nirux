@@ -83,6 +83,17 @@ does not install; without it the agent shortcut is simply not taken. The
 opencode window it opens lives in NIRUWM scratchpad 9 (Super+Alt+9, NIRUWM
 0.17.9+), so keep slot 9 free for it.
 
+## ddc: external monitor brightness (DDC/CI)
+
+`ddc` is the one extra that is not a NIRUX release: `nirux extras install ddc`
+installs the distribution's `ddcutil`, loads `i2c-dev` now and at boot
+(`/etc/modules-load.d/nirux-i2c-dev.conf`), and gives the user i2c access (the
+`i2c` group and `/etc/udev/rules.d/60-nirux-i2c.rules`, or the rule ddcutil
+ships). The manifest pins nothing for it, `select` and `update` do not apply,
+and `nirux extras uninstall ddc` undoes only what NIRUX added (recorded in
+`~/.local/share/nirux/ddc`). It is opt-in: `nirux doctor` only hints at it when
+an external monitor is connected. See the manual, chapter Extras.
+
 ## Why in the manifest, but not in every generation
 
 The manifest pins one coherent set: the core components, which every
