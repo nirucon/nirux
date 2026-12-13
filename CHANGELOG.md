@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.26 (2026-12-13)
+
+- nirux-audio 0.24.0: NIRUDAMB All Notes Off (CC 123) lets every note go
+  with its normal release (held, sustained, latched and RITUAL notes),
+  All Sound Off (CC 120) stays the hard stop of every voice and tail; no
+  hung notes after a Pitch or source change under held keys; Spectral
+  Freeze spreads its work more evenly (lower worst-case cost, same
+  sound)
+- reaper-suite 1.6.1: reaper-suite --keys status lines its columns up
+  (the Ctrl+Alt+C row)
+- Keyboard lighting: the watcher reads keyboard.toml only after noting
+  its change, so a file saved while it was reading is never taken half
+  written
+
 ## 0.15.25 (2026-12-13)
 
 - reaper-suite 1.6.0: REAPER studio keys written once per keys version
