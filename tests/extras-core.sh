@@ -115,7 +115,11 @@ alpha        1.0.0     1.0.0        yes
 beta         1.0.0     1.0.0        yes
 gamma        1.0.0     1.0.0        yes
 OUT
-diff -u "$TEST/want" "$TEST/out" || fail 'extras list output'
+# The opt-in ddc extra (a distribution package, src/36-ddc.sh) ends the
+# table; its INSTALLED column is the ddcutil of the computer, if any.
+grep -Eq '^ddc +distro +[^ ]+ +no$' "$TEST/out" || fail "extras list has no ddc row: $(cat "$TEST/out")"
+grep -v '^ddc ' "$TEST/out" > "$TEST/out.core"
+diff -u "$TEST/want" "$TEST/out.core" || fail 'extras list output'
 
 # ── update: nothing changed ─────────────────────────────────────────────────
 : > "$SERVER_LOG"; : > "$HOME/installs"
