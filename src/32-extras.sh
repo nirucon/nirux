@@ -231,6 +231,7 @@ extras_update() {
   fi
   studio_tune
   studio_defaults
+  studio_keys
 }
 # ddc (src/36-ddc.sh) is a distribution package and system setup, not a
 # pinned release: it is taken out of the names before nirux-core sees them.

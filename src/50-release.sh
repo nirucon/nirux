@@ -331,6 +331,7 @@ apply_target_release() {
   tailscale_setup
   studio_tune
   studio_defaults
+  studio_keys
 }
 # Re-apply the active theme after a wallpaper set becomes available. The
 # installer may run from a real session (update/manual download), where the

@@ -692,12 +692,70 @@ reaper-suite also sets REAPER defaults for recording, and NIRUX applies them on 
 - Timestamped `.rpp-bak` backups, and auto-save every 5 minutes into the project's `Backups` folder.
 - Projects live in `~/Music/Reaper-projects`: REAPER proposes it when you save and makes one folder per project, with `Audio` (recordings, and imported files are copied there), `Renders` (rendered mixes) and `Backups` (timestamped `.rpp-bak` files and the auto-saves). The waveform cache of all projects is in `_Peaks`, recordings in a project that has not been saved yet in `_Unsaved`.
 - Recordings are 24-bit WAV.
+- Pre-roll before recording, 2 measures (defaults version 3; see [studio keys](#reaper-studio-keys-and-the-fcb1010) for pre-roll versus count-in).
 - **NIRUX Auto Color** colours tracks by the first letter of the name followed by `:`, a space or `-`: `D: Kick`, `D Tom` and `D-hihat` are drums. D gold, P straw yellow, S purple, B brown, G red, V blue, K green, F or FX slate grey. Tracks in a group get shades of the same colour, a track inside a folder such as `D: Drums` takes the folder's colour, and a colour you set by hand is never changed. The rules are in `Scripts/NIRUX/nirux-autocolor.ini` in the REAPER folder; the actions *NIRUX - Auto Color (toggle)* and *NIRUX - Recolour all tracks now* turn it off and on and recolour everything. SWS Auto Color for tracks is turned off so the two do not compete; SWS colours for markers and regions keep working.
 
 ```sh
 reaper-suite --defaults-status      # applied version, what is pending, Auto Color, SWS
 reaper-suite --defaults             # show the changes and apply them by hand
 ```
+
+### REAPER studio keys and the FCB1010
+
+reaper-suite 1.6.0 also brings a set of recording keys, and NIRUX writes them into REAPER the same way as the defaults: `nirux update` and `nirux extras update` run `reaper-suite --keys apply --yes` once per keys version, only while REAPER is closed (if REAPER is open, the next update does it). `reaper-kb.ini` is backed up first (`reaper-kb.ini.reaper-suite-keys-DATE-TIME.bak`), only lines are added, and a key you have bound to another action keeps your action: `reaper-suite --keys status` lists it as skipped. `NIRUX_STUDIO_KEYS=0 nirux update` skips the step.
+
+| Key | What it does | REAPER command |
+| --- | --- | --- |
+| `E` | Delete the take and record again | custom action "REC: DEL & REC AGAIN" (40668, 1013) |
+| `Alt+E` | Stop and save the take | custom action "REC: STOP & SAVE" (40667) |
+| `Shift+E` | Save the take and record again at once | custom action "REC: SAVE & REC AGAIN" (40667, 1013) |
+| `C` | Metronome on/off | 40364 |
+| `Shift+C` | Count-in before recording on/off | script NIRUX - Toggle count-in |
+| `Ctrl+Alt+C` | Pre-roll before recording on/off | 41819 |
+| `R` | Arm the selected tracks | 9 |
+| `I` | Input monitoring on/off for the selected tracks | script NIRUX - Toggle input monitoring |
+| `N` | New track named with an Auto Color prefix (`v Lead` becomes `V: Lead`) | script NIRUX - New track (named) |
+| `Alt+M` | Send to MASTERLAB | script NIRUX - Send to MASTERLAB |
+| `F3` | Panic: all notes and sounds off | 40345 |
+
+`E`, `Shift+E`, `Shift+C`, `R`, `N` and `Alt+M` replace REAPER's own default keys (REAPER marks them OVERRIDE DEFAULT); `R` was *Toggle repeat*, which the pedal board's bank 0 still has. Every ID was checked in REAPER 7.82 itself.
+
+```sh
+reaper-suite --keys status      # every key: set, skipped (yours kept) or not set
+reaper-suite --keys off         # remove exactly the lines reaper-suite added
+reaper-suite --keys on          # put them back (also a key you removed)
+```
+
+**Pre-roll and count-in.** The REAPER defaults (version 3) turn on *pre-roll before recording*, 2 measures: when you record, REAPER starts playing 2 measures before the record position so you hear the song run in and can play into the take; the take starts at the record position. Pre-roll before playback stays off. Count-in is different: it plays only the metronome (2 measures) before recording, with the project silent. It is a separate switch, `Shift+C`, so you choose per take; both can be on. `Ctrl+Alt+C` turns pre-roll on and off.
+
+**The Behringer FCB1010.** reaper-suite has a ready layout for the FCB1010 pedal board, two banks of ten switches and both expression pedals, learned from the board itself so any firmware and any MIDI channel works:
+
+| Switch | Bank 0 "Record" | Bank 1 "Tracks" |
+| --- | --- | --- |
+| 1 | Delete the take and record again | Previous track |
+| 2 | Stop and save | Next track |
+| 3 | Save and record again | Arm |
+| 4 | Play/stop | Input monitoring |
+| 5 | Undo | Mute |
+| 6 | Metronome | Solo |
+| 7 | Count-in | Previous take |
+| 8 | Previous marker, then the start | Next take |
+| 9 | Loop (repeat) | Send to MASTERLAB |
+| 10 | Marker at the play position | Panic |
+
+Expression pedal A is the master volume (heel silent, toe 0 dB, never louder) and pedal B the metronome volume (-40 to 0 dB). Both glide at 30 dB per second, so the level never jumps. A printable cheat sheet of both banks: [fcb1010-cheatsheet.svg](fcb1010-cheatsheet.svg) (also in the reaper repository's `docs`).
+
+To learn the board:
+
+1. Connect the FCB1010's MIDI OUT to a USB MIDI interface.
+2. Run `reaper-suite --pedal learn` in a terminal (`--pedal learn 0`, `1` or `exp` for one part only).
+3. Select bank 0 on the board and press switches 1 to 10 as asked, then bank 1, then rock pedal A and pedal B from heel to toe. Enter skips a switch, `q` stops and keeps what was learned.
+4. If a switch already runs another action of yours, you are asked first; no keeps yours.
+5. In REAPER, Options > Preferences > Audio > MIDI Inputs: right-click the board's input and choose *Enable input for control messages*. `reaper-suite --pedal show` warns when no input has it.
+
+The layout is stored as REAPER's own MIDI shortcuts in `reaper-kb.ini`, plus `reaper-suite-pedal.json` in the REAPER folder, so it survives REAPER updates and moves with reaper-suite's shared profiles. Learned while REAPER runs, it is written when REAPER is closed (the next `nirux extras update` or `reaper-suite --pedal apply`). `reaper-suite --pedal reset` removes it and puts back any binding of yours it replaced.
+
+**Programming the FCB1010 (stock firmware).** The switches need nothing if the board has its factory presets: each preset sends one Program Change on channel 1, so bank 0 sends Program Change 0 to 9 and bank 1 sends 10 to 19 (the board counts presets from 1, REAPER from 0). For the expression pedals, turn on EXP A and EXP B in each preset of banks 0 and 1, with one CC number for A and another for B (for example CC 27 and CC 28, which no synth uses), range 0 to 127. Then run the learn flow, which records whatever the board really sends. If you program switches yourself, give each preset one Program Change or a momentary CC, not a CC that toggles between presses.
 
 ### REAPER and other DAWs
 

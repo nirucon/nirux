@@ -418,4 +418,5 @@ install_or_update() {
   tailscale_setup
   studio_tune
   studio_defaults
+  studio_keys
 }
