@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.25 (2026-12-13)
+
+- reaper-suite 1.6.0: REAPER studio keys written once per keys version
+  while REAPER is closed (E delete and record again, Alt+E stop and
+  save, Shift+E save and record again, C metronome, Shift+C count-in,
+  Ctrl+Alt+C pre-roll, R arm, I input monitoring, N named track with an
+  Auto Color prefix, Alt+M Send to MASTERLAB, F3 panic); keys you bound
+  yourself are kept, reaper-kb.ini is backed up first
+- A learnable Behringer FCB1010 layout (reaper-suite --pedal learn):
+  bank 0 Record and bank 1 Tracks, expression pedals for master and
+  metronome volume that glide; printable cheat sheet in the manual
+- REAPER defaults version 3: pre-roll before recording, 2 measures;
+  nirux update and nirux extras update run the new studio keys step
+  (NIRUX_STUDIO_KEYS=0 skips it)
+
 ## 0.15.24 (2026-12-13)
 
 - Desktop modes from this computer's own baseline (NIRUWM 0.47.0):
