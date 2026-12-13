@@ -167,7 +167,11 @@ niructl reload                 # reread config.toml, appearance and the theme
 niructl theme niru-noir        # change the theme
 niructl layout set scroll      # change the layout of this workspace
 niructl layout scroll width 2/3  # the focused Scroll column's width
-niructl mode set focus --minutes 25  # a desktop mode; mode clear ends it
+niructl mode set focus --minutes 25  # a desktop mode; mode default ends it
+niructl mode baseline save     # the current settings become this computer's default
+niructl dnd meeting            # only calls and reminders pop up
+niructl dnd on --until 07:00   # Do Not Disturb until tomorrow morning
+niructl brightness list        # the screens with a brightness (DDC monitors after nirux extras install ddc)
 niructl scratchpad 3 toggle    # show or hide scratchpad 3
 niructl display list           # display profiles
 niructl audio sources          # microphones
@@ -179,6 +183,30 @@ niructl tag back               # the previous workspace
 niructl subscribe              # hello, then desktop events as JSON lines, for scripts
 niructl window focus 0x2a00007 # focus a window by id
 ```
+
+### Modes, Do Not Disturb and brightness
+
+*(NIRUWM 0.47, NIRUNOTIFY 0.15, NIRUX 0.15.24)*
+
+| Command | What it does |
+|---|---|
+| `niructl mode list [--json]` | The desktop modes: default, meeting, focus, strict, studio, evening, present, game and your own; the active one has a `*` |
+| `niructl mode set NAME [--minutes N]` | Switch to a mode, from this computer's baseline; with minutes it ends by itself |
+| `niructl mode default` | Back to this computer's default (also `mode clear`, `mode stop`; the key `Super+Ctrl+Escape`) |
+| `niructl mode status [--json]` | The active mode, where it came from, the minutes left and its `bar` |
+| `niructl mode baseline show [--json]` | What default means on this computer |
+| `niructl mode baseline save` | Take the current settings as this computer's default |
+| `niructl mode baseline reset` | Forget the baseline; it is taken again at the next mode change |
+| `niructl dnd on\|off\|toggle\|status` | Do Not Disturb |
+| `niructl dnd meeting` | Only calls, reminders, urgent notifications and `dnd_allow` apps pop up |
+| `niructl dnd hold` | Everything held, only urgent ones break through; one summary card afterwards |
+| `niructl dnd on\|meeting\|hold --minutes N` or `--until HH:MM` | A level that ends by itself |
+| `nirunotify --dnd WORD [--minutes N\|--until HH:MM]` | The same, straight to NIRUNOTIFY; `--dnd status` prints `dnd off`, `dnd on`, `dnd meeting` or `dnd hold`, plus ` until HH:MM` |
+| `niructl brightness list [--json]` | Every screen with a brightness: the built-in panel, and DDC/CI monitors after `nirux extras install ddc` |
+| `niructl brightness set N [--display NAME\|all]` | Set a screen, or all, to N percent; without `--display` the built-in panel |
+| `niructl brightness up\|down [--display NAME]` | One step on a screen |
+
+See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Disturb](10-sound-notifications-studio.md#do-not-disturb) and [External monitors (DDC/CI)](09-displays.md#external-monitors-ddcci).
 
 ### All niructl commands
 
@@ -280,10 +308,10 @@ without arguments to print it.
 | Program | Most useful commands |
 |---|---|
 | `niruwm` | `--check-config`, `--version` |
-| `nirubar` | `--check-config`, `--version`, `--modules [all\|add\|remove\|toggle\|move\|default]`, `--settings`, `--set KEY VALUE` (see [Arranging the bar](04-bar-and-quick-settings.md#arranging-the-bar)), `--timer status\|start\|pause\|toggle\|reset\|set N` (see [The timer](04-bar-and-quick-settings.md#the-timer)), `--drives list\|open\|eject` |
+| `nirubar` | `--check-config`, `--version`, `--modules [all\|add\|remove\|toggle\|move\|default]`, `--settings`, `--set KEY VALUE` (see [Arranging the bar](04-bar-and-quick-settings.md#arranging-the-bar)), `--timer status\|start\|pause\|toggle\|reset\|set N` (see [The timer](04-bar-and-quick-settings.md#the-timer)), `--drives list\|open\|eject`, `--menu memo\|copy\|copy-dictation\|mic-test\|display\|weather-place` (the small jobs the panel rows start) |
 | `nirulauncher` | `--apps`, `--actions`, `--modes`, `--help` for every view; see [The launcher](05-launcher.md) |
 | `nirulauncher --find QUERY [--json] [--kinds K,...] [--limit N]` | The search of NIRUPANEL without a window: the best answers across apps, settings, actions, commands, key bindings, clipboard and manual (`--kinds` adds `window`, `computer`, `notification`, `file`) |
-| `nirunotify` | `--center` (the notification centre, a toggle), `--history`, `--open ID`, `--forget ID`, `--clear`, `--dnd on\|off\|toggle\|status`, `--check-config`; see [The notification centre](10-sound-notifications-studio.md#the-notification-centre) |
+| `nirunotify` | `--center` (the notification centre, a toggle), `--history`, `--open ID`, `--forget ID`, `--clear`, `--dnd on\|off\|toggle\|status\|meeting\|hold [--minutes N\|--until HH:MM]`, `--check-config`; see [The notification centre](10-sound-notifications-studio.md#the-notification-centre) |
 | `niru-sessiond` | `status [--json]`, `restart TASK`, `tasks`, `--version`; the session helpers in one process (started with the session), see [The session helpers in one process](13-troubleshooting.md#the-session-helpers-in-one-process-niru-sessiond) |
 | `nirulock` | `--config`; see [Lock screen and screensaver](06-lock-and-screensaver.md) |
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |

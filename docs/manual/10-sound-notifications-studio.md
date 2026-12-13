@@ -1,6 +1,6 @@
 # Sound, notifications and studio mode
 
-This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, the desktop modes (normal, focus, meeting, present, studio and game), and studio mode for recording. Bluetooth, power profiles, the battery, hibernation and the keyboard lighting are at the end.
+This chapter covers volume, outputs and the microphone, NIRUIO (every device, program and camera, and the sound doctor), media keys, the NIRUX event sounds, notifications and Do Not Disturb (NIRUNOTIFY), and the session modes that keep the screen awake or silence the desktop: keep awake, the desktop modes (default, meeting, focus, strict focus, studio, evening, present, game and your own), and studio mode for recording. Bluetooth, power profiles, the battery, hibernation and the keyboard lighting are at the end.
 
 ## Change the volume
 
@@ -360,14 +360,30 @@ Popups wait while the screen is locked. After a lock of 10 minutes or more they 
 |---|---|
 | `Super+Shift+D` | Do Not Disturb on or off |
 
+Do Not Disturb has three levels besides off (NIRUNOTIFY 0.15):
+
+| Level | What pops up |
+|---|---|
+| `on` | Nothing: popups and notification sounds stop |
+| `meeting` | Only calls, reminders, urgent notifications and the apps in `dnd_allow` |
+| `hold` | Nothing at all, no notification, device, network or power sounds either; only urgent notifications break through. When it ends, one card says "N notifications while you focused" and opens the notification centre |
+
+While the screen is presented or shared, nothing pops up at any level. Every notification still lands in the history (`nirunotify --history`).
+
 ```sh
 niructl dnd toggle
 niructl dnd on
 niructl dnd off
-niructl dnd status
+niructl dnd meeting                  # calls and reminders only
+niructl dnd hold                     # everything held, one summary afterwards
+niructl dnd on --minutes 30          # ends by itself
+niructl dnd on --until 07:00         # until tomorrow morning
+niructl dnd status                   # dnd off, dnd on, dnd meeting or dnd hold, plus " until HH:MM"
 ```
 
-`niructl dnd` uses NIRUNOTIFY (`nirunotify --dnd on|off|toggle|status`) and falls back to Dunst when NIRUNOTIFY is not running. While DND is on, popups and notification sounds stop; critical notifications get through only if `critical_ignore_dnd = true`. The bar's `dnd` module (a bell) toggles DND on left click and opens the notification centre on middle click.
+`niructl dnd` uses NIRUNOTIFY (`nirunotify --dnd on|off|toggle|status|meeting|hold [--minutes N|--until HH:MM]`, the same words) and falls back to Dunst when NIRUNOTIFY is not running; an older NIRUNOTIFY gets plain `on`. A timed level and its end are kept in `~/.local/state/nirunotify/dnd`, so they survive a restart and a reboot. Critical notifications get through `on` only if `critical_ignore_dnd = true`; through `meeting` and `hold` they always do. The notification centre's header shows the level and its end.
+
+The bar's `dnd` module (a bell) toggles Do Not Disturb on a left click; a right click opens its panel: 30 minutes, 1 hour, until tomorrow morning (07:00), until turned off, calls and reminders only, off, and Quick Settings. Middle click opens the notification centre. The desktop modes set the level for you: meeting uses `meeting`, strict focus `hold` (see [Desktop modes](#desktop-modes)).
 
 ### Configure notifications
 
@@ -381,7 +397,8 @@ niructl dnd status
 | `default_timeout_ms` | `6000` | Timeout when the sender does not choose one |
 | `max_timeout_ms` | `60000` | Upper bound for any timeout, including "never expire" |
 | `critical_timeout_ms` | `30000` | Timeout for critical notifications |
-| `critical_ignore_dnd` | `false` | Let critical notifications through Do Not Disturb |
+| `critical_ignore_dnd` | `false` | Let critical notifications through Do Not Disturb (`on`; `meeting` and `hold` always let them through) |
+| `dnd_allow` | `["Calendar", "nirureminder", "NIRU Reminder", "Reminders"]` | Apps (by name) whose notifications pop up in meeting Do Not Disturb |
 | `away_summary` | `true` | After a long lock, one "While you were away" card |
 | `away_after_minutes` | `10` | How long the lock must last for the card |
 | `monitor` | `""` | Empty: the screen under the pointer; `"primary"`; or an output name |
@@ -407,36 +424,142 @@ While it is on, the screen saver, the idle lock and display-off wait. The state 
 
 ## Desktop modes
 
-A desktop mode sets up the desktop for what you are doing, and puts everything back when it ends. There are six:
+A desktop mode sets up the computer for what you are doing: notifications, brightness, night light, volume, the microphone, the power profile, how much bar you see and whether the screen stays awake. Choose one from the bar's mode menu, the launcher's **Modes** view (`Super+A`, type `modes`, or just `meeting`, `focus`, `strict` or `evening`), NIRU Settings, or a terminal. (NIRUWM 0.47, NIRUX 0.15.24.)
 
 | Mode | What it does |
 |---|---|
-| `normal` | Nothing: notifications, the power profile and the screen saver as you set them |
-| `focus` | Do Not Disturb |
-| `meeting` | Checks the microphone and camera with NIRUIO's sound doctor (only when NIRUIO is installed; without it the check is skipped quietly), Do Not Disturb, the screen kept awake; NIRUBAR hides private modules |
+| `default` | This computer's own settings, its *baseline* (see below). `normal` and `clear` mean the same |
+| `meeting` | Only calls and reminders pop up (Do Not Disturb `meeting`), the microphone unmuted, the balanced power profile, the screen kept awake, and a microphone and camera check; nothing pops up while you present |
+| `focus` | Do Not Disturb, brightness 15 points down, a quiet bar (the modules in `quiet_hide` are hidden). The menus offer 25 minutes first |
+| `strict` | **Strict focus**: every notification held (Do Not Disturb `hold`, only urgent ones break through, one summary card afterwards), and the bar shows only the date and the clock. The menus offer 25 minutes first |
+| `studio` | [Studio mode](#studio-mode), Do Not Disturb and the performance power profile |
+| `evening` | Night light at 2700 K, screens at 40 %, volume 10 points down |
 | `present` | Presenting: Do Not Disturb, private bar modules hidden, the screen kept awake (the same as `niructl present on`) |
-| `studio` | Studio mode (see [Studio mode](#studio-mode) below) |
-| `game` | The `performance` power profile, Do Not Disturb, the screen kept awake |
+| `game` | The performance power profile, Do Not Disturb, the screen kept awake |
+
+Modes you add yourself come after these (see [Your own modes](#your-own-modes-and-changes-to-the-built-in-ones)).
 
 ```sh
 niructl mode list                    # the modes; the active one has a *
-niructl mode list --json             # name, label, icon, description, active, takes_minutes
+niructl mode list --json             # name, label, icon, nirufont, description, active, takes_minutes, minutes, bar, custom
 niructl mode set focus --minutes 25  # ends by itself after 25 minutes
 niructl mode set meeting
-niructl mode set game
-niructl mode clear                   # back to normal
+niructl mode set evening
+niructl mode default                 # back to this computer's default
 niructl mode status                  # the active mode, why, and the minutes left
+niructl mode status --json           # also bar and label
 ```
 
-Choosing another mode ends the one before. When the time is up the mode ends by itself. The bar's mode picker (the `mode` module, see [04-bar-and-quick-settings.md](04-bar-and-quick-settings.md)) shows the active mode as one icon, with the minutes left of a timed mode; a click opens a panel with every mode and **Back to normal**. `[bar] mode_visibility = "active"` hides the icon while the mode is `normal`. The launcher's **Modes** view (`Super+A`, type `modes`) does the same.
+The bar's `mode` module shows the active mode as one Nirufont icon, with the minutes left of a timed mode; a click opens every mode (the active one with a Solid icon), 25, 50 and 90 minutes under the modes that take minutes, **Default** last, and **More…** for the launcher's Modes view. `[bar] mode_visibility = "active"` hides the icon while the mode is default.
 
-**Who wins.** Studio mode turned on by a DAW comes first: open REAPER during a meeting and the desktop is in studio mode (the mode's source is `auto:reaper`), close it and the meeting is back with its Do Not Disturb and keep-awake. After that comes the mode you chose, then presenting started by NIRUPRES. This keeps working while Teams and the camera are on: automatic studio mode does not look at them.
+### The baseline: every mode starts from this computer's default
 
-**Nothing is fought over.** A mode changes Do Not Disturb, the screen's keep-awake and the power profile only when no other mode holds them, remembers what it changed, and puts back only that, and only if you did not change it yourself meanwhile. If Do Not Disturb was already on, it stays on afterwards. While studio mode is on, it alone decides the power profile.
+Modes never stack. Every switch starts from this computer's *baseline* and puts the chosen mode on top of it: meeting then evening is exactly default then evening, and default puts the baseline back.
 
-The chosen mode survives `niructl restart-wm`, and the session puts everything back when you log out.
+The baseline is `~/.config/niruwm/mode-baseline.toml`. It is taken from the current settings the first time a mode is chosen, and holds what this computer has: brightness per screen, night light (on or off and its Kelvin), volume, microphone level and mute, the power profile and Do Not Disturb. A desktop without a backlight simply has no brightness in it; things a computer lacks are skipped, never an error.
 
-The older commands still work: `niructl mode focus [MINUTES]` (25 minutes when you give none), `niructl mode presentation [MINUTES]` (the present mode, 60 minutes), `niructl mode stop`, `niructl studio on|off` and `niructl present on|off`. Turning studio or presenting on by hand counts as choosing that mode. In the launcher, type `focus mode`, `presentation mode` or `stop context`.
+```sh
+niructl mode baseline show           # what default means on this computer
+niructl mode baseline show --json
+niructl mode baseline save           # take the current settings as the new default
+niructl mode baseline reset          # forget it; taken again at the next mode change
+```
+
+Set things up the way you like them, then **Save current as this computer's default** (in the launcher's Modes view or NIRU Settings, Window manager, Work modes) or `niructl mode baseline save`.
+
+### Leaving strict focus
+
+Strict focus hides almost everything, so there are four ways out, and each always works:
+
+- **Super+Ctrl+Escape** ends strict focus, or any mode, and goes back to default. It is in the key sheet (`Super+/`). (Super+Shift+Escape is still lock and suspend.)
+- Click the clock on the bar: its panel has **End strict focus**.
+- `niructl mode default` in a terminal (`Super+Enter`).
+- The timer: a strict focus with minutes ends by itself.
+
+Nothing breaks without a bar or without NIRUNOTIFY: the key and the command work on their own.
+
+### The mode survives a reboot
+
+The chosen mode is kept in `~/.local/state/niruwm/desktop-mode`, so it is still on after `niructl restart-wm`, a new login or a reboot. A timed mode whose time ran out meanwhile is dropped. Logging out puts back the baseline's Do Not Disturb and power profile; the mode comes back at the next login.
+
+### Your own modes and changes to the built-in ones
+
+Both go in `~/.config/niruwm/config.toml` (or NIRU Settings, Window manager, Work modes). `[modes.NAME]` changes a built-in mode key by key; a key you leave out keeps the built-in choice. `[[modes.custom]]` adds a mode of your own, listed after the built-in ones. Every key is optional; a key a mode does not set keeps the baseline's value.
+
+| Key | Values | Meaning |
+|---|---|---|
+| `dnd` | `"off"`, `"on"`, `"meeting"`, `"hold"` | Do Not Disturb level |
+| `power_profile` | `"power-saver"`, `"balanced"`, `"performance"` | Power profile (needs power-profiles-daemon) |
+| `brightness` | `0` to `100` | Every screen at this percent |
+| `brightness_delta` | `-100` to `100` | Points up or down from the baseline (use this or `brightness`) |
+| `night_light` | `"off"`, `"on"`, or a Kelvin `1000` to `10000` | Night light |
+| `volume` | `0` to `100` | Output volume |
+| `volume_delta` | `-100` to `100` | Points from the baseline (use this or `volume`) |
+| `mic` | `"unmute"`, `"mute"` | The microphone |
+| `mic_level` | `0` to `100` | Microphone level |
+| `bar` | `"full"`, `"quiet"`, `"strict"` | How much bar: all of it, without `quiet_hide`, or only the clock |
+| `studio` | `true`, `false` | Studio mode |
+| `idle_inhibit` | `true`, `false` | Keep the screen awake |
+| `minutes` | `0` or more | The default time limit the menus use; `0` for none |
+| `label` | text | The name the menus show |
+| `icon` | a Nirufont icon name | The icon (for example `night-light`, `mode-focus`, `eye-off`) |
+| `description` | text | The line under the name |
+| `name` | `a-z`, `0-9` and `-` | Only in `[[modes.custom]]`: the name for `niructl mode set` |
+
+The built-in definitions, as `[modes.NAME]` would write them:
+
+```toml
+# meeting  dnd = "meeting", mic = "unmute", power_profile = "balanced", idle_inhibit = true
+# focus    dnd = "on", brightness_delta = -15, bar = "quiet"
+# strict   dnd = "hold", bar = "strict"
+# studio   studio = true, dnd = "on", power_profile = "performance"
+# evening  night_light = 2700, brightness = 40, volume_delta = -10
+# present  idle_inhibit = true (and presenting)
+# game     dnd = "on", power_profile = "performance", idle_inhibit = true
+```
+
+Examples:
+
+```toml
+# Focus a little darker and for 50 minutes by default.
+[modes.focus]
+brightness_delta = -25
+minutes = 50
+
+# A less warm evening.
+[modes.evening]
+night_light = 3000
+
+# A mode of your own.
+[[modes.custom]]
+name = "reading"
+label = "Reading"
+icon = "night-light"
+description = "Warm and quiet for reading"
+brightness = 55
+night_light = 3400
+dnd = "on"
+bar = "quiet"
+
+# Late-night mixing: studio, dim screens, quiet bar.
+[[modes.custom]]
+name = "night-mix"
+label = "Night mix"
+icon = "mode-studio"
+description = "Studio with dim screens"
+studio = true
+brightness = 30
+night_light = 2700
+bar = "quiet"
+```
+
+Run `niructl reload` (or press `Super+Shift+R`); `niruwm --check-config` checks the file first. The modes are then in the bar's menu, the launcher and `niructl mode list`.
+
+### Who wins
+
+Studio mode turned on by a DAW comes first: open REAPER during a meeting and the desktop is in studio mode (the mode's source is `auto:reaper`), close it and the meeting is back. After that comes the mode you chose, then presenting started by NIRUPRES. `niructl studio on|off` and `niructl present on|off` typed by hand still become the desktop mode, but keep their own exact undo: no baseline is applied when they come or go.
+
+The older commands still work: `niructl mode clear` and `niructl mode stop` (both are `mode default`), `niructl mode focus [MINUTES]` (25 minutes when you give none) and `niructl mode presentation [MINUTES]` (the present mode, 60 minutes).
 
 ## Places: settings that follow the network
 
@@ -501,7 +624,7 @@ niructl studio toggle --quiet   # print only the first line ("studio on")
 
 Turning it off puts back exactly what it changed, in reverse order, and leaves alone anything you changed in the meantime: if DND was already on, or you picked another power profile or PipeWire buffer while recording, that stays. The mode belongs to the running X session (it is stored on the root window, not in a file), so it never outlives a logout; the session turns it off on logout, and the screen saver and lock are always back after it.
 
-Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set studio` turns it on, and `niructl mode clear` turns it off when you turned it on yourself. There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's mode picker shows *studio* while it is on, also when REAPER turned it on.
+Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set studio` turns it on, and `niructl mode default` turns it off when you turned it on yourself. There is no default key. Use the launcher (type `studio mode`, `daw mode` or `recording mode`; Swedish `studioläge`), the Quick Settings row **Studio mode**, NIRUSETTINGS' **Studio** page, or bind the `studio_toggle` action in `~/.config/niruwm/config.toml` (see [02-windows-and-layouts.md](02-windows-and-layouts.md)). The bar's mode picker shows *studio* while it is on, also when REAPER turned it on.
 
 ### Automatic studio mode
 

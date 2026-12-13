@@ -263,6 +263,20 @@ step = 5                 # percent per up/down
 dim_below_floor = true   # dim in software below the backlight's floor
 ```
 
+### External monitors (DDC/CI)
+
+Most external monitors can set their own brightness when the computer asks over DDC/CI, the control channel in the display cable. NIRUX does this only after you opt in with `nirux extras install ddc` (it installs `ddcutil` and gives you access to the I2C devices; see [ddc](12-extras.md#ddc-external-monitor-brightness-ddcci)). Then (NIRUWM 0.47):
+
+```sh
+niructl brightness list               # every screen with a brightness: the panel and DDC monitors
+niructl brightness list --json        # [{"name":"eDP-1","kind":"backlight","percent":60,"label":"Built-in"}, {"name":"DP-1","kind":"ddc","percent":40,"label":"DELL U2720Q"}]
+niructl brightness set 40 --display DP-1
+niructl brightness set 40 --display all
+niructl brightness up --display DP-1
+```
+
+Without `--display`, the commands and the brightness keys act on the built-in panel as before. The bar's brightness panel has one slider per screen. The monitors are found once with `ddcutil detect` (DDC is slow) and remembered in `$XDG_RUNTIME_DIR/niruwm/ddc-displays` until other screens are connected; nothing probes them on a timer. A desktop without a backlight and without DDC simply has no brightness, and the desktop modes skip it.
+
 ## Night light
 
 The night light makes the screen warmer and more reddish in the evening, which is easier on the eyes. By default it is gradual: it starts softly at sunset and grows warmer over the evening, so you hardly notice it change. Without a location it uses Stockholm's.

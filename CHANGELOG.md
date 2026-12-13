@@ -11,6 +11,16 @@ Earlier releases are described in their release notes and commit messages.
   undoes only what NIRUX added. `nirux doctor` hints at it when an
   external monitor is connected, and `nirux doctor --fix` finishes a
   half-done setup but never installs ddcutil without the opt-in
+- Manual for 0.15.24: the bar's menus (one pattern with More…, sliders,
+  the microphone meter, the new Wi-Fi, Tailscale, display, brightness,
+  Do Not Disturb, disk, clock, weather and update menus), contextual
+  modules, history graphs, quiet and strict bars; the desktop modes
+  (default, meeting, focus, strict focus, studio, evening, present, game,
+  your own), the baseline, every way out of strict focus, `[modes.NAME]`
+  and `[[modes.custom]]` with every key; Do Not Disturb levels and timers;
+  brightness of external monitors; commands and troubleshooting
+- config.example.toml: the new bar keys (`quiet_hide`, `[bar.contextual]`,
+  `[bar.history]`) and a desktop modes example, commented until NIRUWM 0.47
 
 ## 0.15.23 (2026-12-13)
 

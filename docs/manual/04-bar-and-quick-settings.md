@@ -1,6 +1,6 @@
 # The bar and Quick Settings
 
-NIRUBAR is the status bar: one bar per monitor with workspace cells, status modules, click panels, a system tray and an entry to Quick Settings. This chapter covers every module, the mouse conventions, the calendar, weather, transparency and the `niructl bar` commands.
+NIRUBAR is the status bar: one bar per monitor with workspace cells, status modules, click panels, a system tray and an entry to Quick Settings. This chapter covers every module and its menu, the mouse conventions, sliders, contextual modules, history graphs, the quiet and strict bars of the desktop modes, the calendar, weather, transparency and the `niructl bar` commands.
 
 ## How the bar works
 
@@ -15,27 +15,42 @@ The mouse works the same way in every module:
 | Scroll | Change a value (volume, microphone gain, previous/next track). Over the workspaces: the next or previous workspace. |
 | Middle click | Opens the keyboard-first control view where one exists; on a tray icon, the icon's secondary action. |
 
-**Panel actions.** Many panels end with rows you can use: click one, or choose with `Up`/`Down` and press `Enter` (the chosen row gets a bar in the accent colour). A row that changes a state (mute, a level, a device, a profile) shows the panel again with the new state. The module's own control view, where there is one, is the last row, **Open settings…**
+**Every panel has the same shape** (NIRUBAR 0.44, NIRUX 0.15.24): the state at the top, then quick choices with the current one marked (a Solid icon, or a filled dot without Nirufont), then the devices or items under a header, and at the bottom **More…**, which opens the launcher's view for the same thing. Thin rules separate the sections. Click a row, or choose with `Up`/`Down` and press `Enter` (the chosen row gets a bar in the accent colour). A row that changes a state shows the panel again with the new state. A row whose tool is missing on this computer is left out. What a menu has to look up (networks, peers, folder sizes) is asked only while its panel is open, in the background, and kept for a while.
 
-| Module | Panel actions |
+| Module | What its panel offers |
 |---|---|
-| `volume` | Mute or unmute; 25, 50, 75 or 100 %; the output device (speakers, HDMI, headphones); a mixer when `pavucontrol` is installed |
-| `microphone` | Mute or unmute; the input device |
+| `volume` | A slider; mute or unmute; 25, 50, 75 or 100 %; the output device (speakers, HDMI, headphones); a mixer when `pavucontrol` is installed |
+| `microphone` | A slider and a live level meter; mute or unmute; 25, 50, 75 or 100 %; the input device; **Test the microphone** (3 seconds recorded, played back, a verdict in a notice) |
+| `brightness` | A slider per screen (external monitors too once [DDC/CI](12-extras.md#ddc-external-monitor-brightness-ddcci) is set up); 10, 25, 50, 75 or 100 %; night light on or off and 4500, 3500 or 2700 K |
+| `wifi` | Wi-Fi on or off; the networks nearby with signal, a lock for secured ones and the current one marked. A known network connects at once, an open one too; a new secured one opens the launcher's Wi-Fi view for its password |
+| `tailscale` | Connect or disconnect; the exit node (none, or a peer that offers one); **Copy this machine's IP**; every peer, online or when it was last seen |
+| `display` | Laptop screen only, external screen only, mirror, extend (side by side), and the saved profiles that fit. A layout is a preview you keep with **Keep** in the notification (the laptop screen alone is kept at once) |
+| `dnd` (right click) | 30 minutes, 1 hour, until tomorrow morning (07:00), until turned off, calls and reminders only, off, and Quick Settings |
+| `mode` | Every desktop mode with its icon, 25, 50 and 90 minutes under the modes that take minutes, **Default**, and More… to the launcher's Modes view |
+| `headset` | Play the sound on the headset or on the speakers |
+| `drives` | Open each drive in NIRUFM, or eject it |
+| `disk` | The biggest folders in your home, and **Clean up…**, which shows what `nirux clean` can free and asks you to confirm; it then runs in a terminal |
+| `recording` | Stop, pause or resume, recover an interrupted recording, open the last recording or its folder |
+| `dictation` | Stop, cancel or start; copy the last text; the history |
+| `clock` | The calendar, a quick note or reminder, and a 5, 10 or 25 minute timer (or Stop while one runs). In strict focus: **End strict focus** |
+| `weather` | The forecast, and the places from `[weather] places` to choose between |
+| `niruxupdate` | What is new (the release notes' highlights), **Update now** (in a terminal), **Update tonight** (turns the nightly update on when it is off), **Update and shut down** |
+| `restart` | **Restart them now** and **What's new…** |
 | `media` | Play or pause, next, previous |
 | `bluetooth` | Turn Bluetooth on or off; connect or disconnect each paired device; pair a new device |
 | `timer` | Start 5, 15, 25, 45 or 60 minutes; pause or resume; a minute or five more or less; reset. Typed digits and `Enter` start that many minutes |
 | `powerprofile` | Each profile, or Automatic (follow the charger) |
-| `battery` | The power profile selector |
-| `network` | Choose a Wi-Fi network |
+| `battery` | A graph of the charge (1, 6 or 24 hours), charge cycles, and the power profile selector |
+| `network` | Traffic graphs, today's totals per interface (Tailscale on its own line) |
+| `pulse`, `uptime` | CPU with temperature, or memory with swap, as graphs; a system monitor (`btop`, `htop` or `top`) in a terminal |
 | `updates` | Check now; upgrade the system in a terminal; update NIRUX in a terminal |
 | `notifications` | The notification centre; clear all; Do Not Disturb on or off |
-| `pulse` | A system monitor (`btop`, `htop` or `top`) in a terminal |
 
 Volume steps from the wheel stop at 100 % and unmute on the way up, and quick wheel turns are added up rather than lost.
 
 Only one panel is open at a time. `Escape`, a click elsewhere or a second click on the same module closes it. Quick-glance panels (volume, microphone, network, battery, Bluetooth, media, power profile, brightness, updates, uptime, display and the rest) also close by themselves after `popup_timeout_seconds` (default 6); a panel with actions waits at least 10 seconds, counted from the last move of the pointer in it. Panels you read stay open until you close them: the calendar (clock), weather, tasks, pulse and notifications. See [Panel timeouts](#panel-timeouts). A panel without actions says in its footer whether it is informational or has controls; press `Enter` or click the footer to open the control view (usually a NIRU Launcher view).
 
-A few modules skip the panel and act on a left click: `wifi`, `agent`, `share`, `nirusec`, `dnd` and `quicksettings` (one click opens Quick Settings). A right click on `wifi` shows the connection's details.
+A few modules skip the panel and act on a left click: `agent`, `share`, `nirusec`, `dnd` (toggles Do Not Disturb; a right click opens its panel) and `quicksettings` (one click opens Quick Settings).
 
 When the bar is too narrow, low-priority modules collapse into a clickable `+N`; click it to see the hidden modules.
 
@@ -44,6 +59,52 @@ When the bar is too narrow, low-priority modules collapse into a clickable `+N`;
 Click the Bluetooth mark (`bluetooth` module) to turn Bluetooth on or off and to connect or disconnect the devices this computer has paired. **Pair a new device…** opens the launcher's search (`nirulauncher --bluetooth-pair`): put the device in pairing mode (often by holding its power or Bluetooth button), wait ten seconds, then pick it and press `Enter`. NIRUX pairs it, trusts it so it reconnects by itself, and connects it; a notice says how it went. Each computer pairs its own devices. The Bluetooth view in the launcher and Quick Settings also lists **Forget** for each paired device. From a terminal: `niructl bluetooth scan`, `niructl bluetooth pair MAC`, `niructl bluetooth forget MAC`.
 
 The `headset` module shows the battery of connected headphones, mice and keyboards and warns once at 15 %.
+
+### Sliders
+
+The volume, microphone and brightness panels have sliders. Click or drag on the track, scroll over it (2 % a step), or focus a slider with `Up` and `Down` and move it with `Left` and `Right` (5 % a step). While you drag, the value goes out a few times a second, and the last value always goes out when you let go; only the slider's row is drawn again. Volume uses `wpctl set-volume`, the microphone `niructl audio mic-level set`, brightness `niructl brightness set N --display NAME`: one slider per screen from `niructl brightness list --json` (the built-in panel, and external monitors once [DDC/CI](12-extras.md#ddc-external-monitor-brightness-ddcci) is set up).
+
+While the microphone panel is open, a level meter shows what the microphone hears, from a small `pw-record` stream. It stops when the panel closes and does not count for the privacy dot.
+
+### Contextual modules
+
+Some modules matter only now and then: `headset` (while a Bluetooth device reports its battery), `drives` (while a USB stick or SD card is plugged in), `recording` (while NIRUCLIP records or needs attention), `dictation` (while NIRUDICTATE listens or transcribes) and `media` (while something plays). They show only while they are relevant and leave a moment after (media 20 seconds after a pause, so a short pause does not move the bar); the other modules keep their places. Set one to `false` to keep it on the bar all the time, with an idle icon:
+
+```toml
+[bar.contextual]
+headset = true
+drives = true
+recording = true
+dictation = true
+media = false      # always show the media module
+```
+
+### History graphs
+
+The bar keeps one sample a minute of CPU use, CPU temperature, memory, swap, network traffic and battery charge, read from /proc and /sys in its own loop (no extra process). The panels draw them as graphs with min, max and now: CPU and temperature in `pulse`, memory and swap in `uptime`, download and upload in `network`, the charge (and charge cycles) in `battery`. Click the range, or press `Left` and `Right`, for 1, 6 or 24 hours. The network panel also has today's totals per interface; Tailscale is listed on its own line and not counted, because its traffic also passes the real interface, and virtual interfaces (docker, veth, bridges, VPN tunnels) are left out.
+
+The samples are kept in `~/.local/state/nirubar/history` (written every 15 minutes and when the bar exits), so a restart keeps them.
+
+```toml
+[bar.history]
+enabled = true     # false: no samples and no graphs
+keep_hours = 24    # at most 24
+```
+
+### Quiet and strict bars
+
+A [desktop mode](10-sound-notifications-studio.md#desktop-modes) decides how much bar you see (its `bar` value):
+
+- **full**: the whole bar, as in the default mode.
+- **quiet** (focus): the modules in `quiet_hide` are hidden. The default keeps what you need while working (workspaces, layout, mode, volume, microphone, brightness, network, battery and the clock) and hides media, weather, sun, updates, niruxupdate, restart, nirusec, notifications, tasks, agent, share, pulse, uptime and the tray. `tray`, `title` and `tabs` may be listed too; `quiet_hide = []` keeps everything.
+- **strict** (strict focus): only the date and the clock, nothing else. The clock's panel then has one choice, **End strict focus**, and a More… row to the launcher's Modes view. `Super+Ctrl+Escape` and `niructl mode default` end it too.
+
+```toml
+[bar]
+quiet_hide = ["media", "weather", "sun", "updates", "niruxupdate", "restart", "nirusec", "notifications", "tasks", "agent", "share", "pulse", "uptime", "tray"]
+```
+
+`quiet_hide`, `[bar.contextual]` and `[bar.history]` need NIRUWM 0.47 and NIRUBAR 0.44 (NIRUX 0.15.24): an older NIRUWM refuses unknown `[bar]` keys. Without them the defaults above apply, so the NIRUX example keeps them commented.
 
 ## Modules
 
@@ -54,42 +115,43 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour) | Switch to that workspace | Scroll: next or previous workspace |
 | `tabs` | While the screen shows a monocle or deck workspace: its windows as tabs where the window title goes. The focused tab sits on the active workspace colour with an accent line; long titles end in `…`; a window without a title shows its class. Hidden otherwise | Focus that window | Middle: close that window. Scroll: the previous or next tab |
 | `layout` | Current NIRUWM layout: one icon and its name (`layout_icon = "per-layout"` shows each layout's own icon); Scroll adds its column width (`scroll 1/2`). A binding mode follows it, as `tile [resize]` | The quick list: every layout with its icon, name and key, the current one marked; in Scroll also the column widths 1/3, 1/2, 2/3 and full, and one or two columns | Scroll: next or previous layout. Right: NIRULAYOUT (the quick list when it is not installed) |
-| `media` | Playing title with a progress hairline; long titles scroll | Track information | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
-| `volume` | Output level or mute | Information | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
-| `microphone` | Input mute and gain (not a recording indicator) | Information | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
-| `headset` | Battery of connected Bluetooth devices (headphones, mouse, keyboard) that report it; the lowest percent, red at 15 % or less. Hidden otherwise | Each device and its percent | Middle: device selector (`nirulauncher --bluetooth`) |
-| `brightness` | Backlight percentage on the same eye scale as `niructl brightness` (below 10 % dimmed in software, see chapter 9); follows `[brightness] device`; hidden without a readable backlight | Information | |
-| `display` | This bar's screen position (`Left`, `Center`, `Right`, `Top`, `Bottom`, diagonals or `Mirror`) | Outputs; footer opens display profiles | Middle: `nirulauncher --displays` |
-| `tailscale` | Online Tailscale peers; only when `tailscale` is installed | Peer state; footer opens `nirulauncher --tailscale` | |
-| `network` | Wired link; `!` means link up without a default route. Also Wi-Fi when `wifi = false` | Interface, route and address | |
-| `wifi` | Wi-Fi radio and connection; `!` means radio off or not connected | Opens the Wi-Fi selector (`nirulauncher --wifi`) | Right: connection details |
+| `media` | Playing title with a progress hairline; long titles scroll. Contextual: only while something plays | Track information and controls | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
+| `volume` | Output level or mute | A slider, levels and the output device | Right: mute. Scroll: volume up/down 5 %. Middle: microphone mute |
+| `microphone` | Input mute and gain (not a recording indicator) | A slider, a live level meter, levels, the input device and a microphone test | Right: mute. Scroll: gain. Middle: input selector (`nirulauncher --microphone`) |
+| `headset` | Battery of connected Bluetooth devices (headphones, mouse, keyboard) that report it; the lowest percent, red at 15 % or less. Contextual: only while one reports | Each device and its percent; play on the headset or the speakers | Middle: device selector (`nirulauncher --bluetooth`) |
+| `brightness` | Backlight percentage on the same eye scale as `niructl brightness` (below 10 % dimmed in software, see chapter 9); follows `[brightness] device`. Without a backlight it shows its icon when night light or a DDC/CI monitor is available | A slider per screen, levels and night light | |
+| `display` | This bar's screen position (`Left`, `Center`, `Right`, `Top`, `Bottom`, diagonals or `Mirror`) | Laptop only, external only, mirror, extend, and the saved profiles that fit | Middle: `nirulauncher --displays` |
+| `tailscale` | Online Tailscale peers; only when `tailscale` is installed | Connect or disconnect, exit node, copy this machine's IP, the peers | |
+| `network` | Wired link; `!` means link up without a default route. Also Wi-Fi when `wifi = false` | Interface, route and address; traffic graphs and today's totals | |
+| `wifi` | Wi-Fi radio and connection; `!` means radio off or not connected | Wi-Fi on or off and the networks nearby | Right: connection details. Middle: the Wi-Fi selector (`nirulauncher --wifi`) |
 | `bluetooth` | On the default bar; hidden on a computer without Bluetooth. A mark for off, on and connected; connected shows the device's name and battery in the accent colour. Follows BlueZ's own signals, nothing is polled | Information and actions (power, connect, disconnect, pair a new device) | Right: power on/off. Middle: device selector |
 | `powerprofile` | Active power profile (needs `power-profiles-daemon`) | Information and the profiles to choose | Right: next profile. Middle: `nirulauncher --power` |
-| `battery` | Aggregated charge and state; laptops only. Red at 15 % or less while discharging, with one notice at 15 % and one at 7 % | Charge, state, remaining time, battery health (percent of the design capacity), charge cycles and a graph of the last 24 hours | |
-| `mode` | The mode picker: one icon for the active mode (normal, focus, meeting, present, studio, game), in the accent colour while a mode is on, with the minutes left of a timed mode. Always shown; `mode_visibility = "active"` hides it while normal | Every mode with its icon and description, the active one marked with where it came from (`manual`, `auto (REAPER)`), 25, 50 and 90 minute rows for focus and other timed modes, and **Back to normal** | |
+| `battery` | Aggregated charge and state; laptops only. Red at 15 % or less while discharging, with one notice at 15 % and one at 7 % | Charge, state, remaining time, battery health (percent of the design capacity), charge cycles and a graph of 1, 6 or 24 hours | |
+| `mode` | The mode menu: one Nirufont icon for the active desktop mode (default, meeting, focus, strict focus, studio, evening, present, game or your own), in the accent colour while a mode is on, with the minutes left of a timed mode. Always shown; `mode_visibility = "active"` hides it while default | Every mode with its icon and description, the active one Solid and with where it came from (`manual`, `auto (REAPER)`), 25, 50 and 90 minutes for the modes that take minutes, **Default**, More… | |
 | `tasks` | Running or waiting NIRU/OpenCode tasks (`niructl task list`) | Recent states; footer opens NIRU Actions | |
 | `agent` | OpenCode entry | Opens a one-line prompt (`nirulauncher --agent`) | |
 | `nirusec` | NIRUSEC state mark (an extra) | Opens `nirusec` | |
-| `dnd` | Bell or slashed bell | Toggles Do Not Disturb | Middle: the notification centre; right: Quick Settings |
+| `dnd` | Bell or slashed bell; meeting, hold and a timed level count as on | Toggles Do Not Disturb | Right: the Do Not Disturb panel (timed levels, calls and reminders only, Quick Settings). Middle: the notification centre |
 | `notifications` | NIRUNOTIFY history count | Recent notifications | Right: the notification centre |
 | `scratchpad` | A terminal mark while a scratchpad exists, with a count for several; accent while one is shown; `!` when one asks for attention | Panel with one row per scratchpad; click a row to show or hide it | Right: the default scratchpad |
-| `dictation` | NIRUDICTATE: red `●` recording, `…` transcribing, `AI` in agent mode; nothing when idle or not installed | | Right: stop and insert. Middle: NIRUDICTATE settings |
+| `dictation` | NIRUDICTATE: red `●` recording, `…` transcribing, `AI` in agent mode. Contextual: nothing when idle or not installed | Stop, cancel or start, copy the last text, history | Right: stop and insert. Middle: NIRUDICTATE settings |
 | `privacy` | A red `●` while an app uses the microphone, a camera or NIRUCLIP screen recording, or someone views this computer through NIRUREMOTE; nothing otherwise. The panel names the apps (`microphone: NIRUDICTATE`, `camera: cheese`) and the viewers (`viewer: niru@laptop (own desktop)`) | Status, and **Disconnect** per viewer | |
 | `remote` | NIRUREMOTE sessions this computer views (NIRUBAR 0.41): a screen mark and the count, in the accent colour while every link is good, the normal colour while one is fair and red while one is poor; hidden without a session and without NIRUREMOTE | Each session with its round trip, frames per second, bit rate, codec and loss, **Disconnect** per session and **Disconnect all**; the footer opens `nirulauncher --remote` | |
-| `recording` | NIRUCLIP: `● rec MM:SS`, `○ paused MM:SS`, `· cam off` / `· cam !` on a camera problem | Status; footer opens the capture view | Right: stop and save (or recover an interrupted one). Middle: `nirulauncher --clip` |
+| `recording` | NIRUCLIP: `● rec MM:SS`, `○ paused MM:SS`, `· cam off` / `· cam !` on a camera problem. Contextual: only while it records or needs attention | Stop, pause or resume, recover, open the last recording or its folder | Right: stop and save (or recover an interrupted one). Middle: `nirulauncher --clip` |
 | `share` | NIRUSHARE entry | Opens the inbox (`nirulauncher --share`) | |
 | `updates` | Available package upgrades (`apt`, `pacman` or `xbps`); hidden when there are none. With `niruxupdate` in the list it counts only system packages | Details and the command to run | |
-| `niruxupdate` | A newer NIRUX release, or an installed one that needs a new login; silent otherwise | The command to run (it never installs anything) | |
-| `pulse` | CPU and memory; the accent from 80 °C and red from 90 °C CPU temperature | CPU temperature, graph of the last minute, a system monitor | |
-| `uptime` | Uptime | Memory use and the fullest file system | |
+| `niruxupdate` | A newer NIRUX release, or an installed one that needs a new login; silent otherwise | What is new, Update now, Update tonight, Update and shut down | |
+| `pulse` | CPU and memory; the accent from 80 °C and red from 90 °C CPU temperature | CPU and temperature graphs (1, 6 or 24 hours), a system monitor | |
+| `uptime` | Uptime | Memory and swap graphs, the fullest file system | |
+| `restart` | Programs that were updated and need a restart | Restart them now, What's new… | |
 | `rootname` | Off unless you add it: the root window name a status script sets with `xsetroot -name` (dwm style), at most 120 characters (NIRUBAR 0.38) | | |
 | `sun` | Sunrise and sunset for the top-level coordinates | Details | |
-| `weather` | Icon for the sky and the temperature | Place, conditions, wind and an eight-hour rain timeline | |
+| `weather` | Icon for the sky and the temperature | Place, conditions, wind, an eight-hour rain timeline, and the places to choose between | |
 | `timer` | An hourglass; `MM:SS` while it runs, a pause mark while paused | State and actions: start 5, 15, 25, 45 or 60 minutes; pause or resume, more or less time, reset. Type minutes and press `Enter` to start that long; `Space` pauses | Scroll: set the length (25 minutes by default; while running, add or take a minute). Right: start, pause, resume. Middle: reset |
-| `disk` | Hidden until `/` or your home folder is `disk_warn` percent full (default 90); then a red disk icon with the percentage | Used and free space; `Enter` or a click opens a terminal with `nirux clean`, which shows what it would remove and asks first | |
-| `drives` | Removable USB sticks, SD cards and external disks: the label, or a count for several; hidden when none is attached. A disk in `/etc/fstab` or `crypttab`, or mounted outside `/media`, is never shown | Label, size, mount point and free space; `Enter` opens the first drive | Right: unmount and power off every drive, then a notice that it can be removed (or why not, for example in use). Middle: mount if needed and open in the file manager |
+| `disk` | Hidden until `/` or your home folder is `disk_warn` percent full (default 90); then a red disk icon with the percentage | Used and free space, the biggest folders in your home, and **Clean up…** (confirm, then `nirux clean` in a terminal) | |
+| `drives` | Removable USB sticks, SD cards and external disks: the label, or a count for several. Contextual: hidden when none is attached. A disk in `/etc/fstab` or `crypttab`, or mounted outside `/media`, is never shown | Label, size, mount point and free space; open or eject each drive | Right: unmount and power off every drive, then a notice that it can be removed (or why not, for example in use). Middle: mount if needed and open in the file manager |
 | `quicksettings` | A gear | Panel; `Enter` or a click on it opens Quick Settings | |
-| `clock` | Date and time | Calendar (see below) | |
+| `clock` | Date and time | Calendar (see below), a quick note or reminder, a 5, 10 or 25 minute timer; in strict focus **End strict focus** | |
 
 The `updates` module runs `xbps-install -un` on Void, `pacman -Qu` on Arch and `apt list --upgradable` on Debian, at most every `update_check_minutes`, and caches the answer in `~/.cache/nirubar/updates`. The `niruxupdate` module follows the core suite only; extras are updated separately.
 
@@ -318,6 +380,16 @@ refresh_minutes = 30   # default 30; at most one day
 
 3. Press `Super+R`.
 
+To switch between several places from the weather panel, list them:
+
+```toml
+[weather]
+places = [
+  { name = "Stockholm", latitude = 59.33, longitude = 18.07 },
+  { name = "Göteborg", latitude = 57.71, longitude = 11.97 },
+]
+```
+
 The `sun` module does not use this file. It reads the top-level `weather_latitude` and `weather_longitude` in `~/.config/niruwm/config.toml` (north and east are positive). They stay at the top level, not under `[bar]`. Without a `[weather]` table, the weather module also falls back to these coordinates, and its panel shows the coordinates where the place name would be.
 
 ## Quick Settings
@@ -325,7 +397,7 @@ The `sun` module does not use this file. It reads the top-level `weather_latitud
 Quick Settings is one launcher view with the everyday switches. Open it with:
 
 - the `quicksettings` gear in the bar (click it, then `Enter` or click the panel); since NIRUX 0.12.381 the gear and the `dnd` bell are not in the default list, so add them in the launcher's **Bar** view if you want them;
-- a right click on the `dnd` bell;
+- the last row of the `dnd` bell's panel (right click on the bell);
 - `nirulauncher --quick` from a terminal or a key binding.
 
 It contains, in order:
@@ -414,10 +486,13 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `update_check_minutes` | `30` | Minutes between package update checks |
 | `microphone_visibility` | `"always"` | `"muted"` hides a healthy, unmuted input |
 | `layout_icon` | `"classic"` | `"classic"` shows one layout icon and the layout's name; `"per-layout"` shows each layout's own Nirufont icon (Scroll shows the column width: 1/3, 1/2, 2/3, full). Without Nirufont it falls back to the older glyphs, then to the classic icon (NIRUBAR 0.43.0, NIRUWM 0.46.0) |
-| `mode_visibility` | `"always"` | `"active"` hides the mode icon while the mode is normal; another value warns and behaves as `"always"` (NIRUWM 0.43 and NIRUBAR 0.40) |
+| `mode_visibility` | `"always"` | `"active"` hides the mode icon while the mode is default; another value warns and behaves as `"always"` (NIRUWM 0.43 and NIRUBAR 0.40) |
 | `battery`, `network`, `wifi` | `true` | Switch those modules off without editing `modules` |
 | `disk_warn` | `90` | Percent used (1 to 99) at which the `disk` module appears |
 | `presenting_hide` | `media`, `notifications`, `agent`, `share`, `tailscale`, `updates`, `niruxupdate`, `nirusec`, `dictation`, `tasks`, `weather` | Modules hidden while you present (`niructl present on`, NIRUPRES does it); `[]` keeps all |
+| `quiet_hide` | `media`, `weather`, `sun`, `updates`, `niruxupdate`, `restart`, `nirusec`, `notifications`, `tasks`, `agent`, `share`, `pulse`, `uptime`, `tray` | Modules hidden in a quiet desktop mode (focus); `[]` keeps all. See [Quiet and strict bars](#quiet-and-strict-bars) (NIRUWM 0.47) |
+| `[bar.contextual]` `headset`, `drives`, `recording`, `dictation`, `media` | `true` | The module shows only while relevant; `false` always shows it. See [Contextual modules](#contextual-modules) (NIRUWM 0.47) |
+| `[bar.history]` `enabled`, `keep_hours` | `true`, `24` | The samples behind the panel graphs. See [History graphs](#history-graphs) (NIRUWM 0.47) |
 | `tray` | `true` | Own the system tray |
 | `transparent` | `true` | See-through through the compositor |
 | `opacity` | `94` | Percent used when `transparent` is true |
@@ -439,6 +514,8 @@ settings history. `Super+A` → **Reset bar configuration** does the same after 
 ## Troubleshooting the bar
 
 - **Icons show as boxes.** The bar draws its icons from Nirufont (Outline normally, Solid for alerts and active states such as a muted microphone, a critical battery, recording, unread notifications or the active mode). Each icon is checked against the font: without Nirufont the bar uses the older Font Awesome or Nerd Font glyph, and a letter or word where no font has one. `nirux doctor` checks Nirufont (see [Fonts: Nirufont](08-themes-and-wallpapers.md#fonts-nirufont)); `nirux update` installs it again. `icons = false` shows plain words.
+- **The bar shows only the date and the clock.** Strict focus is on. Click the clock and choose **End strict focus**, press `Super+Ctrl+Escape`, or run `niructl mode default`. See [Leaving strict focus](10-sound-notifications-studio.md#leaving-strict-focus).
+- **Modules such as media, weather or the tray are gone.** A quiet mode (focus) is on and hides `quiet_hide`; `niructl mode default` brings them back. Media, headset, drives, recording and dictation also show only while they are relevant (`[bar.contextual]`).
 - **The bar is not transparent.** picom is not running, or `transparent = false`.
 - **A module is missing.** Its provider is absent, or the name is misspelled (see stderr in the session log). Run `nirubar --check-config`.
 - **The bar runs an old version after an update.** Run `niructl restart-bar`.

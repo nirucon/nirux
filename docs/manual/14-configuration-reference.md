@@ -187,8 +187,9 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar]` | `follow_default_modules` | `true` | true (default): nirux update keeps modules on the default list above, so new modules arrive by themselves (your old file is kept in t... |
 | `[bar]` | `disk_warn` | `90` | Percent used (1-99) at which the "disk" module appears. |
 | `[bar]` | `presenting_hide` | `["media", "notifications", "agent", "share", "tailscale",...` | While you present (niructl present on; NIRUPRES does it for you) these modules disappear from the bar, so a shared screen shows no medi... |
+| `[bar]` | `quiet_hide` | `["media", "weather", "sun", "updates", "niruxupdate", "re...` (commented example) | NIRUWM refuses the shared file with it, so it starts commented. |
 | `[bar]` | `microphone_visibility` | `"always"` | Missing input/provider stays visible even with "muted" visibility. |
-| `[bar]` | `mode_visibility` | `"always"` (commented example) | The desktop mode icon: "always", or "active" to hide it while the mode is normal. |
+| `[bar]` | `mode_visibility` | `"always"` (commented example) | The desktop mode icon: "always", or "active" to hide it while the mode is default. |
 | `[bar]` | `layout_icon` | `"classic"` (commented example) | The layout icon: "classic" (one icon and the layout's name) or "per-layout" (each layout's own glyph; needs a Nerd Font 3, else the class... |
 | `[bar]` | `tags` | `["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]` | Numbered (default): |
 | `[bar]` | `tags` | `["\uf015", "\uf121", "\uf086", "\uf0c0", "\uf001", "\uf03...` (commented example) | Icon labels: comment out the numbered line and uncomment this one. |
@@ -212,6 +213,23 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar]` | `graph_width` | `24` | Width of the graph in the pulse panel, in characters. |
 | `[bar]` | `update_check_minutes` | `30` | Minutes between package update checks. |
 | `[bar]` | `tray` | `true` | Let the bar own a system tray. |
+| `[bar.contextual]` | `headset` | `true` (commented example) |  |
+| `[bar.contextual]` | `drives` | `true` (commented example) |  |
+| `[bar.contextual]` | `recording` | `true` (commented example) |  |
+| `[bar.contextual]` | `dictation` | `true` (commented example) |  |
+| `[bar.contextual]` | `media` | `true` (commented example) |  |
+| `[bar.history]` | `enabled` | `true` (commented example) |  |
+| `[bar.history]` | `keep_hours` | `24` (commented example) |  |
+| `[modes.focus]` | `brightness_delta` | `-25` (commented example) |  |
+| `[modes.focus]` | `minutes` | `50` (commented example) |  |
+| `[modes.custom]` | `name` | `"reading"` (commented example) |  |
+| `[modes.custom]` | `label` | `"Reading"` (commented example) |  |
+| `[modes.custom]` | `icon` | `"night-light"` (commented example) |  |
+| `[modes.custom]` | `description` | `"Warm and quiet for reading"` (commented example) |  |
+| `[modes.custom]` | `brightness` | `55` (commented example) |  |
+| `[modes.custom]` | `night_light` | `3400` (commented example) |  |
+| `[modes.custom]` | `dnd` | `"on"` (commented example) |  |
+| `[modes.custom]` | `bar` | `"quiet"` (commented example) |  |
 | `[scratchpad]` | `command` | `["niruterm", "--class", "scratchpad"]` |  |
 | `[scratchpad]` | `width` | `0.6` |  |
 | `[scratchpad]` | `height` | `0.6` |  |
@@ -642,9 +660,17 @@ disk_warn = 90
 # notifications, updates or other private status. They come back when
 # presenting ends. Set [] to keep them all.
 presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "updates", "niruxupdate", "restart", "nirusec", "dictation", "tasks", "weather"]
+# Desktop modes decide how much bar you see (each mode's `bar` in
+# `niructl mode list --json`). A "quiet" mode (focus) hides these modules;
+# "tray", "title" and "tabs" may be listed too. A "strict" mode (Strict focus)
+# shows only the clock, whatever this says: click the clock ("End strict
+# focus") or press Super+Ctrl+Escape to end it. [] keeps every module in a
+# quiet mode. Needs NIRUWM 0.47 and NIRUBAR 0.44 (NIRUX 0.15.24): an older
+# NIRUWM refuses the shared file with it, so it starts commented.
+# quiet_hide = ["media", "weather", "sun", "updates", "niruxupdate", "restart", "nirusec", "notifications", "tasks", "agent", "share", "pulse", "uptime", "tray"]
 # Missing input/provider stays visible even with "muted" visibility.
 microphone_visibility = "always" # "always" or "muted"
-# The desktop mode icon: "always", or "active" to hide it while the mode is normal.
+# The desktop mode icon: "always", or "active" to hide it while the mode is default.
 # mode_visibility = "always"
 # The layout icon: "classic" (one icon and the layout's name) or "per-layout"
 # (each layout's own glyph; needs a Nerd Font 3, else the classic icon).
@@ -718,6 +744,50 @@ update_check_minutes = 30
 # Let the bar own a system tray. Applications that show a tray icon appear in
 # the bar without any other program. Set false if another tray is running.
 tray = true
+
+# Modules that show only while they are relevant and leave a moment after
+# (media 20 seconds after a pause); the other modules keep their places. Set
+# one to false to show it all the time, with an idle icon. Like quiet_hide
+# these tables need NIRUWM 0.47 (NIRUX 0.15.24); without them every module
+# here is contextual and the history is on.
+# [bar.contextual]
+# headset = true     # while a Bluetooth device reports its battery
+# drives = true      # while a USB stick or SD card is plugged in
+# recording = true   # while NIRUCLIP records (or needs attention)
+# dictation = true   # while NIRUDICTATE listens or transcribes
+# media = true       # while something plays
+#
+# The graphs in the pulse, uptime, network and battery panels (1 h, 6 h and
+# 24 h): one sample a minute, kept in ~/.local/state/nirubar/history.
+# [bar.history]
+# enabled = true
+# keep_hours = 24    # at most 24
+
+# ── Desktop modes ───────────────────────────────────────────────────────────
+# The bar's mode menu, the launcher's Modes view and `niructl mode set NAME
+# [--minutes N]` switch between: default (this computer's own settings;
+# `normal` and `clear` mean the same), meeting, focus, strict (Strict focus),
+# studio, evening, present, game and modes of your own. Every switch starts
+# from this computer's baseline, ~/.config/niruwm/mode-baseline.toml (taken
+# the first time a mode is chosen; `niructl mode baseline save` takes it
+# again), so modes never stack. Super+Ctrl+Escape always goes back to default.
+# Change a built-in mode key by key with [modes.NAME] and add your own with
+# [[modes.custom]]; the keys are listed in the manual (Sound, notifications
+# and studio mode: Desktop modes). Needs NIRUWM 0.47 (NIRUX 0.15.24).
+#
+# [modes.focus]
+# brightness_delta = -25
+# minutes = 50
+#
+# [[modes.custom]]
+# name = "reading"
+# label = "Reading"
+# icon = "night-light"
+# description = "Warm and quiet for reading"
+# brightness = 55
+# night_light = 3400
+# dnd = "on"
+# bar = "quiet"
 
 # ── Scratchpads ─────────────────────────────────────────────────────────────
 # A scratchpad is a floating window you show and hide with one key, above

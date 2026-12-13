@@ -343,14 +343,17 @@ Press `Super+V`. The list shows recent text clipboard entries from `~/.local/sta
 
 ## Modes
 
-*(NIRULAUNCHER 0.28.0 and later, with the NIRUWM mode engine of NIRUX 0.15.0)*
+*(NIRULAUNCHER 0.31.0 and NIRUWM 0.47, NIRUX 0.15.24)*
 
-The Modes view lists the desktop's modes from `niructl mode list --json`: Normal, Focus, Meeting, Present, Studio and Game, each with its icon, name and a line about what it does. Open it with `nirulauncher --modes`, the **Modes** row of NIRU Actions (`Super+A`, type `modes`, or a mode's name such as `meeting`), or the **Modes** row of NIRUX Settings.
+The Modes view lists the desktop's modes from `niructl mode list --json`: Default, Meeting, Focus, Strict focus, Studio, Evening, Present and Game, then your own modes under **Your modes**, each with its Nirufont icon (Solid for the active one), name and a line about what it does. Open it with `nirulauncher --modes`, the **Modes** row of NIRU Actions (`Super+A`, type `modes`), the More… row of the bar's mode menu, or the **Modes** row of NIRUX Settings. The modes themselves are described in [Desktop modes](10-sound-notifications-studio.md#desktop-modes).
 
-- The mode that is on comes first, under **Active now**, marked **On** (Normal when no mode is on). The others follow under **Modes**.
-- `Enter` on a mode turns it on (`niructl mode set NAME`). `Enter` on the mode that is on, or on Normal, turns modes off (`niructl mode clear`).
-- A mode that can run for a while (such as Focus) has a timer row under **Timers**. `Enter` on it steps through no timer, 25, 50 and 90 minutes; the next time you turn that mode on from the view it gets `--minutes N`. The choice lasts while the launcher is open.
+- The mode that is on comes first, under **Active now**, marked **On** (Default when no mode is on). The others follow under **Modes**.
+- `Enter` on a mode turns it on (`niructl mode set NAME`). `Enter` on the mode that is on, or on Default, goes back to this computer's default (`niructl mode default`).
+- A mode that can run for a while has a timer row under **Timers**. Focus and Strict focus offer 25 minutes first; a mode's own `minutes` wins. `Enter` on the row steps through no timer, 25, 50 and 90 minutes; the next time you turn that mode on from the view it gets `--minutes N`. The choice lasts while the launcher is open.
+- **Save current as this computer's default** asks for a second `Enter`, then runs `niructl mode baseline save`: what you have now becomes what Default puts back.
 - The list is read when the view opens and again after each change; nothing polls.
+
+The main search knows the modes too: typing `meeting`, `focus`, `strict` or `evening` offers **Meeting mode**, **Focus mode** (25 min), **Strict focus** (25 min) or **Evening mode**, and `default mode` goes back to default.
 
 NIRUWM decides between modes, so two never fight over Do Not Disturb or the power profile: Studio turns on by itself while REAPER runs and wins over a mode you chose. With an older NIRUWM the view says that modes are not available and suggests `nirux update`. Studio mode itself is described in [Sound, notifications and studio mode](10-sound-notifications-studio.md).
 
@@ -399,7 +402,7 @@ Each settings view is a front end over the same `niructl`, `nirux` and system pr
 | `--input` | Keyboard layout and repeat, pointer settings, reset |
 | `--bar` | The bar's modules, on the bar first and in their order, then the rest. `Enter` turns a module on or off, `Alt+Up` and `Alt+Down` move it. Rows below switch position, icons, window title, date, time, tray and panels, and put the NIRUX default list back. See [Arranging the bar](04-bar-and-quick-settings.md#arranging-the-bar) |
 | `--screensaver` | The screensaver's scenes, the chosen one first with a Preview row; `Enter` chooses another. Rows below choose what shuffle may pick and step through the clock layout, clock panel, track line, seconds per photo and reduced motion. See [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
-| `--modes` | The desktop's modes; `Enter` turns one on or off, timer rows set minutes. See [Modes](#modes) |
+| `--modes` | The desktop's modes; `Enter` turns one on or goes back to default, timer rows set minutes, and the current settings can be saved as this computer's default. See [Modes](#modes) |
 | `--demos` | The NIRUX demos with their length; `Enter` plays one (also `demos` in the launcher; `demo` plays the first). See [The NIRUX demo and music](06-lock-and-screensaver.md#the-nirux-demo-and-music) |
 | `--keys` | Keybinding cheat sheet |
 | `--clip` | NIRUCLIP capture profiles, camera check and preview, export, share, recovery |
