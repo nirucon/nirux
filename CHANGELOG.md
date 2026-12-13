@@ -2,6 +2,22 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.27 (2026-12-14)
+
+- nirulock 0.44.0: NIRUX haxxrain, a new lock layout (layout =
+  "haxxrain"): binary rain whose bits are the real ASCII of NIRUX, A
+  MINIMAL X11 DESKTOP, the time and the host name, in the theme's
+  accent, behind the chrome NIRUX logo; now and then a band resolves
+  into plain text in the retro font and glides by; the prompt under the
+  logo; completely silent
+- niruscreensaver 0.27.0: the haxxrain scene, the same rain without the
+  prompt; the logo dissolves into the rain and forms again elsewhere
+  every 150 seconds
+- nirusettings 0.10.1: haxxrain in the lock layouts and screensaver
+  scenes
+- NIRUKIT 0.12.0: the chrome logo and the haxxrain scene are shared code
+  (NIRULOGIN keeps its own copy for now)
+
 ## 0.15.26 (2026-12-13)
 
 - nirux-audio 0.24.0: NIRUDAMB All Notes Off (CC 123) lets every note go
