@@ -2,6 +2,45 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.24 (2026-12-13)
+
+- Desktop modes from this computer's own baseline (NIRUWM 0.47.0):
+  Default, Meeting (Do Not Disturb for calls and reminders, microphone
+  on, balanced power), Focus (Do Not Disturb, a little dimmer, a quiet
+  bar, 25 min offered), Strict focus (the bar shows only date and clock,
+  notifications held and shown afterwards, critical alerts still come
+  through; leave it by clicking the clock, Super+Ctrl+Escape, niructl
+  mode default or its timer), Studio (plus Do Not Disturb and
+  performance), Evening (night light 2700 K, brightness 40 %, a little
+  quieter), Present, Game and your own modes ([[modes.custom]],
+  [modes.NAME]); modes never stack, persist across a restart and skip
+  what a computer lacks; niructl mode baseline show|save|reset and Save
+  current as this computer's default in NIRU Settings
+- NIRUBAR 0.44.0: every panel follows one pattern (state, quick choices,
+  items, More…); sliders for volume, microphone and brightness; a live
+  microphone level meter; new menus for the microphone, brightness (per
+  display, night light), Wi-Fi (nearby networks), Tailscale (exit node,
+  copy IP, peers), displays, Do Not Disturb (30 min, 1 h, until morning,
+  calls and reminders only), headset, drives, disk (biggest folders,
+  clean up), recording, dictation, clock (note, timer), weather places,
+  updates and restart; headset, drives, recording, dictation and media
+  show only when relevant; 24 h history graphs for CPU and temperature,
+  memory, network (today's totals) and battery with charge cycles
+- NIRUNOTIFY 0.15.0: Do Not Disturb levels (meeting, hold with one
+  summary card afterwards), timed Do Not Disturb (--minutes, --until)
+  that survives a restart, nothing pops up while presenting, dnd_allow
+- NIRULAUNCHER 0.31.1 (the new modes in the Modes view and in search),
+  NIRUSETTINGS 0.10.0 (Work modes, the bar's quiet, contextual and
+  history settings), NIRUTODAY 0.4.1 (a crash on an & next to multi-byte
+  text in a feed)
+- External monitor brightness over DDC/CI is opt-in: nirux extras
+  install ddc (ddcutil, i2c-dev, i2c access; uninstall undoes only what
+  NIRUX added); nirux doctor hints at it and --fix never installs it
+  without the opt-in; niructl brightness list and --display
+- Manual: bar menus, sliders, contextual modules, history graphs, quiet
+  and strict bars, desktop modes with every key, Do Not Disturb levels,
+  DDC brightness, commands and troubleshooting
+
 ## 0.15.23 (2026-12-13)
 
 - Nirufont is the look of the whole suite: NIRUX installs Nirufont 0.1.1
