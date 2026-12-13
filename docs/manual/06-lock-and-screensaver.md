@@ -229,6 +229,7 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 | `hifi` | The lock's [hifi layout](#the-hifi-layout): a 1970s hi-fi rack whose VU needles follow the music, with the clock below; silent (NIRUSCREENSAVER 0.25.0 and later) |
 | `board` | The lock's [board layout](#the-board-layout): a split-flap board with the date, clock, what plays, your next meeting and a quote; silent, and as private as the lock's `[board] show_details` says (NIRUSCREENSAVER 0.25.0 and later) |
 | `noir` | The lock's [noir layout](#the-noir-layout): a 1940s film noir room in the rain, with the clock below; always silent (NIRUSCREENSAVER 0.25.0 and later) |
+| `haxxrain` | The lock's [haxxrain layout](#the-haxxrain-layout) without the prompt: "NIRUX haxxrain", binary rain behind the chrome NIRUX logo, which dissolves into the rain and forms again elsewhere every 150 seconds; silent (NIRUSCREENSAVER 0.27.0 and later) |
 | `shuffle` | One of the scenes in `shuffle` (default `clock`, `photos`, `dark`), a new pick every time |
 
 `dark-sid` and `ascii-sid` use the lock's [pause music](#pause-music) player and folder (`[pause_music] folder` in `lock.toml`, default the NIRUX music in `~/.local/share/nirux/music`). The tunes are shuffled like the lock's (NIRUSCREENSAVER 0.20.0 and later; before, the screensaver played them in natural order): `[pause_music] shuffle = false` in `lock.toml` plays them in natural order (`1-`, `2-`, `10-`) on both. It starts only when nothing else played during the first 2 seconds. Unlike the lock, it also plays when the screensaver starts by itself after the idle timeout, because choosing `dark-sid` or `ascii-sid` is the choice to play. The music stops when the display goes off, when a key or click ends the screensaver, and when the idle lock takes over.
@@ -239,7 +240,7 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 
 ## Choose a layout
 
-Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screensaver.toml` (screensaver). Both programs know the same five; the lock knows more, and `hifi`, `board` and `noir` are also screensaver scenes:
+Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screensaver.toml` (screensaver). Both programs know the same five; the lock knows more, and `hifi`, `board`, `noir` and `haxxrain` are also screensaver scenes:
 
 | Layout | Composition |
 |---|---|
@@ -257,6 +258,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `hifi` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1970s hi-fi rack with VU needles that follow the music, see [The hifi layout](#the-hifi-layout) |
 | `board` | NIRULOCK 0.42.0 and later (also a screensaver scene): a split-flap departure board, see [The board layout](#the-board-layout) |
 | `noir` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1940s film noir room in the rain, see [The noir layout](#the-noir-layout) |
+| `haxxrain` | NIRULOCK 0.44.0 and later (also a screensaver scene): NIRUX haxxrain, binary rain behind the chrome NIRUX logo with the prompt under it; silent, see [The haxxrain layout](#the-haxxrain-layout) |
 
 `show_hostname = true` shows the machine name under the clock (`hostname:~$ lock` in `terminal`); it is off by default. Colours always follow the active NIRUX theme on an opaque background; `[palette]` only overrides content colours.
 
@@ -419,6 +421,16 @@ hifi, board and noir draw nothing with the display off, show a still picture wit
 
 The bbs and hacker screens show Å, Ä and Ö (and É and Ü) in quotes and song titles since NIRULOCK 0.34.0.
 
+## The haxxrain layout
+
+`layout = "haxxrain"` (NIRULOCK 0.44.0 and later), shown as "NIRUX haxxrain" in the pickers, is a digital rain of NIRUX's own. Every column rains bits, 0 and 1 in the suite's monospace font (Nirufont Mono when installed), and the bits are real ASCII: each drop spells, from the top down and eight bits a character, one of "NIRUX", "A MINIMAL X11 DESKTOP", the time (HH:MM) or the host name. Columns differ in speed, length and brightness. A drop's head is nearly white and its tail fades through the theme's accent to a dark ground, so the rain takes the theme's colour (the NIRUX amber when the accent is grey).
+
+Now and then one band of the rain locks: the rain there dims, the bits resolve into one of the four texts in the NIRUX 8x8 retro font, it glides slowly sideways for about nine seconds and dissolves back into bits. Only one text shows at a time, and the host name is spelled out in plain letters only with `show_hostname = true`.
+
+The chrome NIRUX logo of the login screen's `chrome` look stands in the middle: it forms out of the rain when the screen locks, and a glint sweeps across it every twenty seconds. Under it, in the same retro font, are the tagline, the clock, the date, the password field (with the keyboard layout and a blinking block cursor) and the status lines for a wrong password, the failed attempts and Caps Lock, with the rain dimmed behind them. Other monitors show the rain and the logo.
+
+The layout is completely silent: no pause music, no typing click and no lock, unlock or failure sound. It draws 15 frames a second and only the cells that change, nothing while the display is off, and a still rain with reduced motion (`[motion] reduced`) or under `battery_saver`. The screensaver scene `haxxrain` is the same picture without the prompt; there the logo dissolves into the rain every 150 seconds and forms again at another place, so nothing stays on the same pixels (once a minute with `reduced_motion = true`). Try it with `niruscreensaver --preview haxxrain`.
+
 ## The NIRUX demo and music
 
 NIRUDEMO is the NIRUX easter egg: a demoscene demo in the spirit of the home computer and console intros of the 1980s and 1990s, drawn at 320 by 180 pixels and scaled up with sharp pixels, in the colours of the active theme, with its own music.
@@ -442,7 +454,7 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir` |
+| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
@@ -512,7 +524,7 @@ The next lock uses the new layout; nothing needs a restart.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo` or `shuffle`; see [Choose a scene](#choose-a-scene) |
+| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain` or `shuffle`; see [Choose a scene](#choose-a-scene) |
 | `shuffle` | `["clock", "photos", "dark"]` | The scenes `shuffle` picks from |
 | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | Pictures for `photos` |
 | `photos_seconds` | `20` | Seconds per photo, 5 to 3600 |

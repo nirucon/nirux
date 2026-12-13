@@ -96,8 +96,8 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.31.1 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.15.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.43.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.26.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.44.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.27.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2254,7 +2254,7 @@ palette = true
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
-# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | cava | minimal | terminal | runic | corner
+# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | cava | minimal | terminal | runic | corner
 # ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
@@ -2297,6 +2297,10 @@ font_size = 22.0
 # noir: a 1940s film noir room in black and white: rain on the window, the
 # blinds' stripes, a passing car's lights, a quote typed on the wall; silent
 # unless [noir] rain_sound = true.
+# haxxrain: NIRUX haxxrain, binary rain (real ASCII bits of NIRUX, the
+# tagline, the time and the host name) in the theme's accent behind the
+# chrome NIRUX logo, a band of plain text gliding by now and then, the
+# prompt under the logo; no sound at all.
 # cava: a large clock above the spectrum or a quote.
 layout = "ascii-cava"
 visualizer = true
@@ -2490,6 +2494,9 @@ focus = "5a5a60"
 #               [board] show_details = true (lock.toml); silent
 #   "noir"      a 1940s film noir room in black and white: rain on the
 #               window, the blinds' stripes, a quote typed on the wall; silent
+#   "haxxrain"  NIRUX haxxrain: binary rain (real ASCII bits) behind the
+#               chrome NIRUX logo, a band of plain text gliding by now and
+#               then; the logo moves every 150 seconds; silent
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
 scene = "clock"
 shuffle = ["clock", "photos", "dark"]
