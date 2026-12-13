@@ -749,11 +749,13 @@ fn target(w: &Watcher, dev: &Device) -> (String, Vals) {
 
 impl Watcher {
     pub fn new() -> Watcher {
+        // Stamped before reading, as in reload().
+        let stamp = config_stamp();
         let (_, accent) = theme_accent();
         Watcher {
             cfg: Config::load(),
             accent,
-            stamp: config_stamp(),
+            stamp,
             slots: Vec::new(),
             ignored: Vec::new(),
             studio: false,
@@ -1133,10 +1135,15 @@ impl Watcher {
     }
 
     fn reload(&mut self) {
+        // The stamp first, then the files: a file written between the two
+        // (a shell redirection truncates it first, an editor saves in
+        // steps) then differs from the stamp and is read again at the next
+        // tick. Read first and stamped after, a half-written file could be
+        // taken for good.
+        self.stamp = config_stamp();
         self.cfg = Config::load();
         self.accent = theme_accent().1;
         self.paused = fs::metadata(&env().paused).is_ok();
-        self.stamp = config_stamp();
     }
 
     fn check_self(&self) -> bool {
