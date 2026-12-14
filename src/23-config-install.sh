@@ -153,6 +153,45 @@ upgrade_nightlight_softer() {
   : > "$ns_marker"
 }
 
+# 0.15.28 (NIRUWM 0.48): the idle lock and display-off come 5 minutes apart
+# instead of 15 (2 minutes on battery, which NIRUWM's defaults cover without
+# a key). Once, and only for a value that is still the previous default 15:
+# a value the owner chose stays, and a key that is not there already
+# follows the new default. The file as it was is kept in the config history
+# (`niructl config undo`).
+upgrade_idle_shorter() {
+  file=$1 is_original=${2:-$1}
+  is_marker=$STATE/idle-shorter-0.15.28
+  [ -e "$is_marker" ] && return 0
+  mkdir -p "$STATE"
+  is_keys=$(awk '
+    function val(line) { sub(/^[^=]*=[[:space:]]*/, "", line); sub(/[[:space:]]*#.*$/, "", line); sub(/[[:space:]]+$/, "", line); return line }
+    /^[[:space:]]*\[idle\][[:space:]]*(#.*)?$/ { inside = 1; next }
+    /^[[:space:]]*\[/ { inside = 0 }
+    inside && /^[[:space:]]*lock_after_screensaver[[:space:]]*=/ && val($0) == "15" { print "lock_after_screensaver" }
+    inside && /^[[:space:]]*dpms_off_after_lock[[:space:]]*=/ && val($0) == "15" { print "dpms_off_after_lock" }
+  ' "$file")
+  if [ -n "$is_keys" ]; then
+    config_history_keep "$is_original" || say 'nirux: warning: could not keep the old configuration in the history' >&2
+    is_mode=$(stat -c %a "$file") || die "could not read permissions for $file"
+    is_tmp=$(mktemp "$file.nirux-idle.XXXXXX") || die "could not stage $file"
+    awk '
+      function val(line) { sub(/^[^=]*=[[:space:]]*/, "", line); sub(/[[:space:]]*#.*$/, "", line); sub(/[[:space:]]+$/, "", line); return line }
+      function note(line) { return match(line, /[[:space:]]*#.*$/) ? substr(line, RSTART) : "" }
+      /^[[:space:]]*\[idle\][[:space:]]*(#.*)?$/ { inside = 1; print; next }
+      /^[[:space:]]*\[/ { inside = 0 }
+      inside && /^[[:space:]]*lock_after_screensaver[[:space:]]*=/ && val($0) == "15" { print "lock_after_screensaver = 5" note($0); next }
+      inside && /^[[:space:]]*dpms_off_after_lock[[:space:]]*=/ && val($0) == "15" { print "dpms_off_after_lock = 5" note($0); next }
+      { print }
+    ' "$file" > "$is_tmp" && chmod "$is_mode" "$is_tmp" && mv -f "$is_tmp" "$file" || {
+      rm -f "$is_tmp"
+      die "could not update [idle] in $file; original kept"
+    }
+    say "Idle: $(printf '%s' "$is_keys" | tr '\n' ' ' | sed 's/ $//') 15 -> 5 minutes (2 on battery); niructl config undo goes back."
+  fi
+  : > "$is_marker"
+}
+
 # 0.12.266: the privacy dot (microphone, camera, screen recording in use) is
 # added to an existing bar once, next to the recording module; removing it
 # afterwards is respected.
@@ -340,6 +379,8 @@ install_config() {
     # A new file already has the gradual night light; a later change to
     # solar is a choice the 0.12.272 migration must not undo.
     : > "$STATE/nightlight-gradual-0.12.272"
+    # A new file already has the shorter idle chain; a later 15 is a choice.
+    : > "$STATE/idle-shorter-0.15.28"
     say "Created $cfg_file"
     install_appearance || :
     return 0
@@ -400,6 +441,7 @@ install_config() {
   upgrade_nightlight_schedule "$cfg_candidate"
   upgrade_nightlight_gradual "$cfg_candidate" "$cfg_target"
   upgrade_nightlight_softer "$cfg_candidate" "$cfg_target"
+  upgrade_idle_shorter "$cfg_candidate" "$cfg_target"
   add_battery_section "$cfg_candidate"
   upgrade_bar_privacy_module "$cfg_candidate"
   add_localsend_rule "$cfg_candidate"

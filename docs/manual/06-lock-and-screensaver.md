@@ -75,22 +75,38 @@ With external monitors connected (docked), logind ignores the lid (`HandleLidSwi
 2. After `lock_after_screensaver` more minutes: the lock (reason `idle`).
 3. After `dpms_off_after_lock` more minutes, only while locked: display off.
 
+With the defaults (NIRUX 0.15.28, NIRUWM 0.48.0 and later) that is, on AC power: the screensaver after 15 minutes, the lock 5 minutes later and the display off 5 minutes after the lock. On battery the lock comes 2 minutes into the screensaver and the display goes off 2 minutes after the lock. A computer without a battery always uses the AC times. Every lock look and screensaver scene follows the same chain.
+
+The display-off is counted from the lock or from the last input at the lock screen, whichever is later. So a lock by hand (`Super+L`, `niructl lock`) also turns the display off after 5 minutes (2 on battery), and someone typing the password is not left in the dark. Input at a dark lock screen lights it, and the wait starts again.
+
+Plugging in or out takes effect at once, also while the screensaver or the lock is showing. A step whose new time has already passed comes at once: unplug a laptop 3 minutes into the screensaver and it locks within a few seconds; unplug it 3 minutes after the lock and the display goes off. Plugging in never takes a step back: a lock stays a lock, and the next step waits for the longer AC time.
+
 Any input before the lock resets the ladder. Only real input counts: keys, buttons, pointer movement and touch, from any device (including `xdotool` and remote desktop input). Since NIRUWM 0.37.16 a program cannot keep the screen unlocked by resetting the X server's idle clock (`XResetScreenSaver`, `xset s reset`), which a browser window opened by a script, such as Playwright's Chromium, can do every few minutes; before that, such a program kept the screensaver and the lock away. A program that should keep the screen on asks for it the documented way (below), and `niructl idle status` shows it. NIRUIDLE keeps the X server's own blank and DPMS timers (`xset q`) at zero, so the display is not turned off before the ladder gets there; before NIRUWM 0.23.1 the server's defaults switched the display off after 10 minutes, which looked like a lock but was not one. The timers live in `[idle]` in `~/.config/niruwm/config.toml`:
 
 ```toml
 [idle]
 screensaver_timeout = 15      # idle minutes before the screensaver (at least 1)
-lock_after_screensaver = 15   # screensaver minutes before locking
-dpms_off_after_lock = 15      # minutes after locking before the display sleeps; 0 keeps it on
+lock_after_screensaver = 5    # screensaver minutes before locking
+dpms_off_after_lock = 5       # minutes after locking before the display sleeps; 0 keeps it on
+screensaver_timeout_battery = 15      # the same three on battery
+lock_after_screensaver_battery = 2
+dpms_off_after_lock_battery = 2
 lock_on_lid_close = true      # docked: closing the lid locks (no suspend)
 ```
 
 | Key | Default | Range |
 |---|---|---|
 | `screensaver_timeout` | `15` | 1 to 1440 |
-| `lock_after_screensaver` | `15` | 0 to 1440 |
-| `dpms_off_after_lock` | `15` | 0 to 1440 |
+| `lock_after_screensaver` | `5` | 0 to 1440 |
+| `dpms_off_after_lock` | `5` | 0 to 1440 |
+| `screensaver_timeout_battery` | `15` | 1 to 1440, on battery |
+| `lock_after_screensaver_battery` | `2` | 0 to 1440, on battery |
+| `dpms_off_after_lock_battery` | `2` | 0 to 1440, on battery |
 | `lock_on_lid_close` | `true` | `true` or `false`: lock when the lid closes while docked |
+
+A `_battery` key that is not in the file is the shorter of its default and the AC value, so a shorter (or zero) AC value you chose is never made longer on battery: with `dpms_off_after_lock = 0` the display stays on on battery too.
+
+Updating to NIRUX 0.15.28 moves `lock_after_screensaver` and `dpms_off_after_lock` from the old default 15 to 5, once, and only where the value was still 15; any other value is yours and stays. The file as it was is kept in the config history, so `niructl config undo` goes back. The battery keys are not written into an existing file: their defaults apply.
 
 With `lock_after_screensaver = 0` the screen locks at `screensaver_timeout`, and the lock screen is shown instead of the screensaver. Without a lock screen installed, the screensaver stays. (NIRUWM before 0.23.0 showed the screensaver and never locked with `0`.)
 
@@ -101,9 +117,10 @@ niructl timing show
 niructl timing set screensaver_timeout 10
 niructl timing set lock_after_screensaver 5
 niructl timing set dpms_off_after_lock 0
+niructl timing set lock_after_screensaver_battery 1
 ```
 
-The running niruidle picks up the change within a few seconds. The launcher has the same values in **Idle and lock timing** (`nirulauncher --timing`).
+`niructl timing show` also prints the battery values as they apply and the current power source (`power=ac`, `battery` or `unknown` for a computer without a battery). The running niruidle picks up the change within a few seconds. The launcher has the same values in **Idle and lock timing** (`nirulauncher --timing`).
 
 Older `idle_minutes`, `lock_after_minutes` and `dpms_off_minutes` in `~/.config/niruui/screensaver.toml` are only used when the shared file has no `[idle]` section.
 
@@ -118,7 +135,7 @@ Older `idle_minutes`, `lock_after_minutes` and `dpms_off_minutes` in `~/.config/
 | `niructl idle status` | `idle on (no expiry)`, `idle on, N min remaining` or `idle off`; then a `session inhibit: HOLDER` line (studio mode) and an `app inhibit: APP (REASON)` line for each program that asks the screen to stay awake |
 | Launcher | `keep awake` / `håll vaken`, or **Toggle idle inhibition** in Quick Settings |
 
-`niructl idle on` means idle *inhibition* is on: no screensaver, no idle lock, no display off. The state is kept in `~/.local/state/niruui/inhibit`. Studio mode (`niructl studio on`) also inhibits the saver and the idle lock while it is on. Manual locking always works.
+`niructl idle on` means idle *inhibition* is on: no screensaver, no idle lock, no display off. The state is kept in `~/.local/state/niruui/inhibit`. Studio mode (`niructl studio on`, `niructl mode set studio`, or a DAW window opening with `[studio] auto_enable`) also holds the screensaver, the idle lock and the display-off while it is on, on AC and on battery; so do presenting and the meeting, present and game modes. Manual locking always works.
 
 ### Programs that keep the screen awake
 
@@ -544,7 +561,7 @@ The next lock uses the new layout; nothing needs a restart.
 - **The screensaver never appears.** Run `niructl timing show` and `niructl idle status`; keep awake, studio mode or a program's request (an `app inhibit:` line, for example a playing video) stops it. The session log `~/.local/state/niruwm/session.log` has the `niruidle:` lines.
 - **No spectrum.** CAVA is not installed, `visual` is `quotes` or `none`, or (with `auto`) nothing plays loud enough.
 - **No pause music.** Check `enabled = true`, the reason in `on`, `sidplayfp` and the `.sid` files, then read `~/.local/state/nirulock/trace.log`.
-- **The screen does not lock by itself.** The lock comes `screensaver_timeout` + `lock_after_screensaver` minutes after the last input (30 with the defaults). Shorten it with `niructl timing set lock_after_screensaver 5`, or lock as the screensaver starts with `0`. Video players and calls can keep the session awake.
+- **The screen does not lock by itself.** The lock comes `screensaver_timeout` + `lock_after_screensaver` minutes after the last input (20 with the defaults, 17 on battery). Shorten it with `niructl timing set lock_after_screensaver 5`, or lock as the screensaver starts with `0`. Video players and calls can keep the session awake.
 - **Suspend does not happen after `Super+Shift+Escape`.** The lock could not prove it holds the keyboard, so suspend was refused.
 - X11 cannot fully isolate a lock screen from hostile programs on the same display.
 
