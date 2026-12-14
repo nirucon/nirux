@@ -379,6 +379,7 @@ niructl dnd hold                     # everything held, one summary afterwards
 niructl dnd on --minutes 30          # ends by itself
 niructl dnd on --until 07:00         # until tomorrow morning
 niructl dnd status                   # dnd off, dnd on, dnd meeting or dnd hold, plus " until HH:MM"
+niructl dnd                          # the same as status (NIRUWM 0.49.1 and later)
 ```
 
 `niructl dnd` uses NIRUNOTIFY (`nirunotify --dnd on|off|toggle|status|meeting|hold [--minutes N|--until HH:MM]`, the same words) and falls back to Dunst when NIRUNOTIFY is not running; an older NIRUNOTIFY gets plain `on`. A timed level and its end are kept in `~/.local/state/nirunotify/dnd`, so they survive a restart and a reboot. Critical notifications get through `on` only if `critical_ignore_dnd = true`; through `meeting` and `hold` they always do. The notification centre's header shows the level and its end.

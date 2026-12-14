@@ -161,7 +161,7 @@ The `wifi` module is added automatically after `network` when a Wi-Fi adapter ex
 
 ```toml
 [bar]
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 follow_default_modules = true
 ```
 
@@ -396,7 +396,7 @@ The `sun` module does not use this file. It reads the top-level `weather_latitud
 
 Quick Settings is one launcher view with the everyday switches. Open it with:
 
-- the `quicksettings` gear in the bar (click it, then `Enter` or click the panel); since NIRUX 0.12.381 the gear and the `dnd` bell are not in the default list, so add them in the launcher's **Bar** view if you want them;
+- the `quicksettings` gear in the bar (click it, then `Enter` or click the panel); the gear is not in the default list (since NIRUX 0.12.381), so add it in the launcher's **Bar** view if you want it; the `dnd` bell is in the default list again since NIRUX 0.15.30;
 - the last row of the `dnd` bell's panel (right click on the bell);
 - `nirulauncher --quick` from a terminal or a key binding.
 

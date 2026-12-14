@@ -2,6 +2,26 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.30 (2026-12-14)
+
+- NIRUDEMO 0.4.1: a demo you start yourself (nirudemo, Super+Alt+D, the
+  launcher) plays its music even while Do Not Disturb is on; DND is for
+  notifications. The screensaver demo scene stays silent under DND, and
+  --silent still turns the music off.
+- NIRUWM 0.49.2 (0.49.1 included): niructl dnd without a word prints the
+  Do Not Disturb status instead of panicking; niructl subcommands take
+  their remaining arguments checked, so a missing argument is an error,
+  never a panic. Bundles NIRUBAR 0.44.3.
+- NIRUBAR 0.44.3 (0.44.2 included): the dnd bell (left click toggles Do
+  Not Disturb, right click opens its panel) is in the default bar
+  modules again, right after mode; nirux update adds it where [bar]
+  follow_default_modules = true. It renders only when DND changes (a
+  watch on NIRUNOTIFY's state folder), so the idle session keeps its
+  wake-up rate.
+- Manual: demo music and DND (chapter 6), niructl dnd (chapter 10), the
+  bar's default list and Quick Settings (chapter 4), regenerated
+  configuration reference, keys and niructl commands.
+
 ## 0.15.29 (2026-12-14)
 
 - NIRUDEMO 0.4.0: the new default demo NIRUX - DEMO I - THE EPIC WM
