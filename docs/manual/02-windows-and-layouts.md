@@ -1,6 +1,6 @@
 # Windows and layouts
 
-This chapter covers how NIRUWM places windows: the thirteen layouts, the master area, size weights (cfacts), tabs, gaps, focus and stacking, floating, fullscreen and sticky windows, window rules, swallowing, urgency, the mouse and saving a session. NIRUWM is beta: the core is in daily use, while newer pieces such as the Scroll layout still get regular fixes.
+This chapter covers how NIRUWM places windows: the thirteen layouts, the master area, size weights (cfacts), tabs, gaps, focus and stacking, reopening closed windows, floating, fullscreen and sticky windows, window rules, swallowing, urgency, the mouse and saving a session. NIRUWM is beta: the core is in daily use, while newer pieces such as the Scroll layout still get regular fixes.
 
 ## How tiling works
 
@@ -161,6 +161,7 @@ The focused window's border uses the theme's focus colour. `gap`, `border_width`
 | `Super+Shift+K` / `Super+Shift+Left` / `Super+Shift+Up` | Rotate the stack up, the focus stays |
 | `Super+W` / `Alt+Tab` / `` Super+` `` | Window switcher |
 | `Super+Q` | Close the window |
+| `Super+Shift+T` | Reopen the last closed window on its workspace (again: the one before) |
 
 Rotating works like dwm's rotatestack: every tiled window on the workspace moves one place in the order and the focus stays on the window it was on. Each press of `Super+Shift+K` brings the next window into the master position (the middle in `centered`), so you keep pressing until the window you want is there. Floating windows are not part of the order and are not moved. In `scroll` the keys move the focused window one column instead. The focus stays put even when the layout puts another window under a mouse pointer that stands still (in `centered` the master sits right under it); moving the mouse focuses the window under it as usual.
 
@@ -193,6 +194,22 @@ In `[[keys]]` the actions are `focus_dir DIR`, `swap_dir DIR` and `resize DIR`. 
 `Super+Alt+R` starts the resize mode: the arrow keys or `H`, `J`, `K` and `L` resize the focused window (a floating window grows or shrinks, a tiled one moves the border between master and stack), and `Escape` or `Return` end it. The bar's layout module shows `[resize]` meanwhile, and only the resize keys are taken: every other key goes to the program. Locking the screen also ends the mode. `niructl keymode` prints the current mode, `niructl keymode default` ends it.
 
 You can make modes of your own, and key sequences (chords) such as `Super+X` then `T`. Both are described in [15-key-bindings.md](15-key-bindings.md#binding-modes-and-chords).
+
+### Reopen a closed window: Super+Shift+T
+
+Closed a window by mistake? `Super+Shift+T` starts it again, as in a web browser (NIRUWM 0.49.0 and later). NIRUWM remembers the last 10 closed windows: the program's command line and working directory (read when the window opened) and the screen and workspace it was on. The newest one starts again in its directory, and its window lands on its old workspace, which is shown with the window focused. Each press goes one window further back, and a window that has been reopened is no longer on the list.
+
+```sh
+niructl reopen-closed    # the same as Super+Shift+T
+niructl closed           # the remembered windows, newest first (--json for scripts)
+```
+
+What it does not remember: dialogs and other transient windows, scratchpads, the NIRUX overlays (lock, screensaver, demo, launcher, bar, notifications and the like), windows without a process id, and programs started through a shell or interpreter wrapper (`sh -c ...`, `python3 script.py`), which cannot be started again reliably. A program that quits with several windows open becomes one entry. It reopens the program, not its contents: a browser or editor restores what it restores itself. The window is placed on its workspace when it appears within 10 seconds with the same process or window class; a program that hands its window to another process or class opens where new windows normally go. The list lives in memory; it survives `niructl restart-wm` but not a new login. The action is `reopen_closed` in `[[keys]]`; turn the feature off with:
+
+```toml
+[reopen]
+enabled = false
+```
 
 ### Marks: jump back to a window
 

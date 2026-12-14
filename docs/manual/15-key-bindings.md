@@ -104,7 +104,7 @@ so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` nee
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.48.0 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.49.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -202,6 +202,7 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Shift+J` / `Super+Shift+Down` / `Super+Shift+Right` | Rotate the stack down, the focus stays |
 | `Super+Shift+K` / `Super+Shift+Up` / `Super+Shift+Left` | Rotate the stack up, the focus stays |
 | `Super+Shift+U` | Go to the window that asked for attention (urgent) |
+| `Super+Shift+T` | Reopen the last closed window on its workspace |
 | `Super+Alt+Left` | Focus the window to the left (and the next screen) |
 | `Super+Alt+Shift+Left` | Swap the window with the one to the left (or move it to the next screen) |
 | `Super+Alt+Right` | Focus the window to the right (and the next screen) |

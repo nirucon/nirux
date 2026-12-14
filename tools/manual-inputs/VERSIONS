@@ -1,6 +1,6 @@
 # Inputs of the generated manual sections (tools/manual-gen.sh --refresh)
-niruwm 0.48.0
-nirubar 0.44.0
+niruwm 0.49.0
+nirubar 0.44.1
 nirufetch 0.3.0
 nirulauncher 0.32.0
 nirulock 0.45.0

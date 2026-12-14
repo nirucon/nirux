@@ -92,6 +92,7 @@
 | `Super+Shift+J` / `Super+Shift+Down` / `Super+Shift+Right` | Rotate the stack down, the focus stays |
 | `Super+Shift+K` / `Super+Shift+Up` / `Super+Shift+Left` | Rotate the stack up, the focus stays |
 | `Super+Shift+U` | Go to the window that asked for attention (urgent) |
+| `Super+Shift+T` | Reopen the last closed window on its workspace |
 | `Super+Alt+Left` | Focus the window to the left (and the next screen) |
 | `Super+Alt+Shift+Left` | Swap the window with the one to the left (or move it to the next screen) |
 | `Super+Alt+Right` | Focus the window to the right (and the next screen) |

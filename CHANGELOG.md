@@ -2,6 +2,27 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.29 (2026-12-14)
+
+- NIRUDEMO 0.4.0: the new default demo NIRUX - DEMO I - THE EPIC WM
+  (Super+Alt+D, demo in the launcher, the screensaver demo scene):
+  binary rain falls into the chrome NIRUX logo, copper bars and a sheen,
+  a starfield and sine scroller with the logo bouncing on the beat, a
+  key-change flash and a title card, synced to its music. The
+  Ginnungagap demo is retired (its song stays; nirudemo ginnungagap
+  plays the new demo).
+- Song 14, Bifrost (nirux-14-bifrost.ogg): the NIRUX signature tune, an
+  original C64-style piece for strictly three SID voices, E minor at 140
+  BPM with a key change up, about three minutes, looped; installed with
+  the NIRUX music in ~/.local/share/nirux/music.
+- NIRUWM 0.49.0: Super+Shift+T reopens the last closed window on its
+  workspace (the last 10, each press goes further back; niructl
+  reopen-closed, niructl closed; [reopen] enabled = false turns it off).
+  Bundles NIRUBAR 0.44.1, which accepts the new [reopen] table.
+- Manual: the new demo and song (chapter 6), reopening closed windows
+  (chapter 2), regenerated keys, niructl commands and configuration
+  reference.
+
 ## 0.15.28 (2026-12-14)
 
 - Idle chain: screensaver after 15 min, lock 5 min later, display off 5
