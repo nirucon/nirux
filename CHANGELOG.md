@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.28 (2026-12-14)
+
+- Idle chain: screensaver after 15 min, lock 5 min later, display off 5
+  min after the lock on AC; on battery the lock and display-off come
+  after 2 min each (NIRUWM 0.48.0, new [idle] *_battery keys). Plugging
+  in or out takes effect at once, also while the screensaver or lock
+  shows. Display-off is timed from the lock (also a lock by hand) or the
+  last input at it. Values still at the old default 15 move to 5 once,
+  with a config history entry.
+- haxxrain: the lock spells NIRUX, A MINIMAL X11 DESKTOP and the AFK
+  time; the screensaver adds the clock; the host name is gone; AFK
+  counts from the last input (NIRUKIT 0.13.0, NIRULOCK 0.45.0,
+  NIRUSCREENSAVER 0.28.0).
+- NIRUSETTINGS 0.11.0 and NIRULAUNCHER 0.32.0 show the battery timers.
+
 ## 0.15.27 (2026-12-14)
 
 - nirulock 0.44.0: NIRUX haxxrain, a new lock layout (layout =

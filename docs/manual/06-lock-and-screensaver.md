@@ -440,9 +440,11 @@ The bbs and hacker screens show Å, Ä and Ö (and É and Ü) in quotes and song
 
 ## The haxxrain layout
 
-`layout = "haxxrain"` (NIRULOCK 0.44.0 and later), shown as "NIRUX haxxrain" in the pickers, is a digital rain of NIRUX's own. Every column rains bits, 0 and 1 in the suite's monospace font (Nirufont Mono when installed), and the bits are real ASCII: each drop spells, from the top down and eight bits a character, one of "NIRUX", "A MINIMAL X11 DESKTOP", the time (HH:MM) or the host name. Columns differ in speed, length and brightness. A drop's head is nearly white and its tail fades through the theme's accent to a dark ground, so the rain takes the theme's colour (the NIRUX amber when the accent is grey).
+`layout = "haxxrain"` (NIRULOCK 0.44.0 and later), shown as "NIRUX haxxrain" in the pickers, is a digital rain of NIRUX's own. Every column rains bits, 0 and 1 in the suite's monospace font (Nirufont Mono when installed), and the bits are real ASCII: each drop spells, from the top down and eight bits a character, one of the scene's texts. On the lock these are "NIRUX", "A MINIMAL X11 DESKTOP" and the time away from the keyboard, such as "AFK 17 MIN" (the prompt shows the clock already); the screensaver adds the clock (HH:MM). From NIRULOCK 0.45.0 and NIRUSCREENSAVER 0.28.0 (NIRUX 0.15.28) the host name is never shown, in the bits or in the bands. Columns differ in speed, length and brightness. A drop's head is nearly white and its tail fades through the theme's accent to a dark ground, so the rain takes the theme's colour (the NIRUX amber when the accent is grey).
 
-Now and then one band of the rain locks: the rain there dims, the bits resolve into one of the four texts in the NIRUX 8x8 retro font, it glides slowly sideways for about nine seconds and dissolves back into bits. Only one text shows at a time, and the host name is spelled out in plain letters only with `show_hostname = true`.
+Now and then one band of the rain locks: the rain there dims, the bits resolve into one of the texts in the NIRUX 8x8 retro font, it glides slowly sideways for about nine seconds and dissolves back into bits. Only one text shows at a time. `show_hostname` is still accepted in `lock.toml` and `screensaver.toml` (other looks use it), but haxxrain ignores it.
+
+The AFK time counts from the last real input, not from when the screensaver or the lock started: when NIRUIDLE starts the screensaver it already says at least `AFK 15 MIN`, and it keeps counting through the idle lock (NIRUIDLE passes the moment in `NIRU_LAST_INPUT`). After a lock by hand it counts from the last input before the lock. It reads `AFK 17 MIN` under an hour and `AFK 1 H 05 MIN` from one hour up.
 
 The chrome NIRUX logo of the login screen's `chrome` look stands in the middle: it forms out of the rain when the screen locks, and a glint sweeps across it every twenty seconds. Under it, in the same retro font, are the tagline, the clock, the date, the password field (with the keyboard layout and a blinking block cursor) and the status lines for a wrong password, the failed attempts and Caps Lock, with the rain dimmed behind them. Other monitors show the rain and the logo.
 
@@ -478,7 +480,7 @@ The NIRUX music (the default pause music above) is thirteen pieces. Eleven are o
 | `spectrum_smoothing` | `"calm"` | How NIRUAUVI's spectrum moves: `calm`, `balanced`, `direct` |
 | `quotes` | `["*"]` | Collections by name or pattern |
 | `prompt_echo` | `"count"` | `count` or `pulse` |
-| `show_hostname` | `false` | Machine name under the clock |
+| `show_hostname` | `false` | Machine name under the clock (not in haxxrain) |
 | `font_size` | `22.0` | Text size (the NIRUX appearance font size when unset) |
 | `font_path`, `rune_font_path` | unset | Specific font files; by default the clock is in Nirufont Mono, quotes in Nirufont Sans, runes in Nirufont Elderfuthark Carved (then Noto Sans Runic), with the older fonts as fallback |
 | `quote_runes` | `true` | The `runic` layout carves the Hávamál stanza in runes over its text (NIRULOCK 0.43.0, NIRUSCREENSAVER 0.26.0). The runes are a letter-for-letter Elder Futhark transliteration: å as ᚨ, ä as ᛖ, ö as ᛟ, th as ᚦ, ng as ᛜ, ᛫ between words |
@@ -553,7 +555,7 @@ The next lock uses the new layout; nothing needs a restart.
 | `show_away_after_seconds` | `60` | When the away time appears |
 | `dismiss_on_motion` | `false` | Dismiss after 24 px of pointer motion |
 | `reduced_motion` | `false` | No 300 ms fade-in, no photo drift or crossfade, the dark line moves once a minute |
-| `show_hostname` | `false` | Machine name under the clock |
+| `show_hostname` | `false` | Machine name under the clock (not in haxxrain) |
 
 ## Troubleshooting
 
