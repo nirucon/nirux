@@ -228,6 +228,9 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar.workspaces]` | `animate` | `true` (commented example) |  |
 | `[bar.workspaces]` | `icons` | `["web", "ai", "ai", "ai", "terminal", "teams", "outlook",...` (commented example) |  |
 | `[bar.workspaces]` | `words` | `["w", "ai1", "ai2", "ai3", "term", "twrk", "mwrk", "mail"...` (commented example) |  |
+| `[modes.auto_meeting]` | `enabled` | `true` (commented example) |  |
+| `[modes.auto_meeting]` | `start_seconds` | `8` (commented example) |  |
+| `[modes.auto_meeting]` | `end_seconds` | `45` (commented example) |  |
 | `[modes.focus]` | `brightness_delta` | `-25` (commented example) |  |
 | `[modes.focus]` | `minutes` | `50` (commented example) |  |
 | `[modes.custom]` | `name` | `"reading"` (commented example) |  |
@@ -823,6 +826,16 @@ tray = true
 # Change a built-in mode key by key with [modes.NAME] and add your own with
 # [[modes.custom]]; the keys are listed in the manual (Sound, notifications
 # and studio mode: Desktop modes). Needs NIRUWM 0.47 (NIRUX 0.15.24).
+#
+# Meeting mode comes on by itself while a call app (a browser with Teams,
+# Meet or Jitsi, Zoom, Discord, Slack ...) uses the microphone or a camera,
+# and the mode and Do Not Disturb from before come back after the call. It
+# never unmutes the microphone, a mode you choose during the call stays, and
+# DAWs, Wine and JACK clients never count. NIRUWM 0.51 (NIRUX 0.15.33):
+# [modes.auto_meeting]
+# enabled = true
+# start_seconds = 8
+# end_seconds = 45
 #
 # [modes.focus]
 # brightness_delta = -25
