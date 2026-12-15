@@ -50,6 +50,21 @@ config = ["niruwm:bar.workspaces.style"]
 used = ["state:nirubar/workspaces.toml", "config:niruwm:bar.workspaces.style!=numbers"]
 
 [[tip]]
+id = "auto-meeting"
+since = "0.15.33"
+title = "Meeting mode by itself"
+text = "When a call app such as Teams, Zoom or Discord uses the microphone or a camera, NIRUX turns on meeting mode and its Do Not Disturb, and puts back what you had once the call ends. DAWs and JACK never count. Turn it off or edit the app list in NIRUSETTINGS."
+manual = "10-sound-notifications-studio.md#meeting-mode-by-itself-during-calls"
+config = ["niruwm:modes.auto_meeting.enabled"]
+
+[[tip]]
+id = "bar-powerhog"
+since = "0.15.33"
+title = "Power hogs on battery"
+text = "On battery the bar names a program that keeps costing CPU or wake-ups. Click it to see the costliest programs. It stays hidden on AC and when all is calm."
+manual = "04-bar-and-quick-settings.md#power-hogs-on-battery"
+
+[[tip]]
 id = "haxxrain-calm"
 since = "0.15.32"
 title = "A calm haxxrain"
