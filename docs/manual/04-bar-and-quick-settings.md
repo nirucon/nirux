@@ -41,6 +41,7 @@ The mouse works the same way in every module:
 | `timer` | Start 5, 15, 25, 45 or 60 minutes; pause or resume; a minute or five more or less; reset. Typed digits and `Enter` start that many minutes |
 | `powerprofile` | Each profile, or Automatic (follow the charger) |
 | `battery` | A graph of the charge (1, 6 or 24 hours), charge cycles, and the power profile selector |
+| `powerhog` | Hidden normally. On battery, a program over 25 % of one CPU core or over 200 wake-ups a second for 30 s: a CPU icon in red and the program's name (NIRUBAR 0.46) | The costliest programs with their CPU share and wake-ups a second, the thresholds, **System monitor…** and **Power profile…**. Nothing is ever closed for you | |
 | `network` | Traffic graphs, today's totals per interface (Tailscale on its own line) |
 | `pulse`, `uptime` | CPU with temperature, or memory with swap, as graphs; a system monitor (`btop`, `htop` or `top`) in a terminal |
 | `updates` | Check now; upgrade the system in a terminal; update NIRUX in a terminal |
@@ -161,7 +162,7 @@ The `wifi` module is added automatically after `network` when a Wi-Fi adapter ex
 
 ```toml
 [bar]
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 follow_default_modules = true
 ```
 
@@ -226,6 +227,26 @@ dnd = false     # true: Do Not Disturb while it runs, put back afterwards
 `drives` and `headset` stay invisible until they have something to show, so they cost nothing on a desk without USB sticks or Bluetooth headphones. Right-click `drives` before you pull a stick out: it waits until everything is written, powers the drive off and says when it can be removed. `nirubar --drives list|open|eject` does the same from a terminal. `headset` sends one notice per device when its battery drops to 15 %, and not again until it has been charged.
 
 NIRUX 0.12.289 adds `headset`, `timer` and `drives` to the default list.
+
+### Power hogs on battery
+
+`powerhog` (in the default list since NIRUX 0.15.33) shows up only when it matters: the computer runs on its battery and one program has cost far more power than it should for a while. The bar then shows a red CPU icon and the program's name, for example a browser tab gone wild or a stuck build. Click it for the list of the costliest programs: name, CPU share (percent of one core) and wake-ups a second (how often its threads were put on a CPU, which keeps the processor from sleeping). **System monitor…** opens NIRUSYS (or btop, htop or top in a terminal) and **Power profile…** the power profile chooser. The bar never closes a program for you.
+
+A program counts when it stays over `cpu_percent` or `wakeups` for `sustain_seconds` without a break, and it leaves again after half that time under both, so a short burst never makes the module flicker. Kernel threads and the bar itself are left out; `ignore` names programs that are never shown (a DAW you run on battery on purpose, say).
+
+It costs nothing on AC power: the bar does not look at the running programs at all until the power cable is pulled (the kernel says so, nothing is polled). On battery it looks every `interval_seconds`.
+
+```toml
+[bar.powerhog]
+enabled = true          # false: never sample, never show
+cpu_percent = 25        # percent of one CPU core
+wakeups = 200           # wake-ups a second
+sustain_seconds = 30
+interval_seconds = 10   # on battery only
+ignore = []             # e.g. ["reaper"]
+```
+
+NIRU Settings has the same keys under **Bar > Power hogs**. The table needs NIRUBAR 0.46 and NIRUWM 0.51 or later (an older NIRUWM refuses the shared file with it).
 
 ### Arranging the bar
 
@@ -515,6 +536,7 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `workspaces.style` | `"numbers"` | numbers, retro, icons, words, roman |
 | `workspaces.animate` | `true` | The retro transition |
 | `workspaces.icons`, `workspaces.words` | see above | Per workspace, for the icons and words styles |
+| `powerhog.enabled`, `powerhog.cpu_percent`, `powerhog.wakeups`, `powerhog.sustain_seconds`, `powerhog.interval_seconds`, `powerhog.ignore` | `true`, `25`, `200`, `30`, `10`, `[]` | `[bar.powerhog]`, see Power hogs on battery |
 | `title` / `show_title` | `false` | Show the focused window title |
 | `title_max` | `20` | Characters kept from the title |
 | `title_delay_seconds` | `0` | Delay before the title appears |
