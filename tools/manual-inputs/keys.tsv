@@ -1,0 +1,204 @@
+super+space	launcher_panel
+super+a	launcher_actions
+super+s	launcher_search
+super+v	launcher_clipboard
+super+shift+F1	launcher_manual
+super+o	launcher_files
+ctrl+alt+w	window_hints
+super+shift+n	quick_note
+super+shift+a	shell niruio --window
+super+shift+b	launcher_unified
+super+shift+m	launcher_unified
+super+e	overview
+alt+Tab	window_switcher
+super+grave	window_switcher
+super+shift+Escape	suspend
+super+ctrl+Escape	desktop_mode default
+super+shift+r	reload
+super+n	nightlight_toggle
+super+shift+d	dnd_toggle
+super+shift+c	idle_toggle
+super+ctrl+o	shell nirushot ocr
+XF86AudioRaiseVolume	media_key XF86AudioRaiseVolume
+XF86AudioLowerVolume	media_key XF86AudioLowerVolume
+XF86AudioMute	media_key XF86AudioMute
+XF86AudioPlay	media_key XF86AudioPlay
+XF86AudioPause	media_key XF86AudioPause
+XF86AudioNext	media_key XF86AudioNext
+XF86AudioPrev	media_key XF86AudioPrev
+XF86MonBrightnessUp	brightness_step 5
+XF86MonBrightnessDown	brightness_step -5
+super+ctrl+b	layout bstack
+super+ctrl+shift+b	layout bstack-horizontal
+super+ctrl+d	layout deck
+super+ctrl+g	layout grid
+super+ctrl+shift+g	layout gaplessgrid
+super+alt+l	start nirulayout
+super+shift+l	cfact +0.25
+super+shift+h	cfact -0.25
+super+shift+o	cfact reset
+super+ctrl+w	scroll_width next
+super+ctrl+shift+w	scroll_width prev
+super+ctrl+i	scroll_consume
+super+ctrl+x	scroll_expel
+super+ctrl+shift+c	scroll_center
+super+alt+s	toggle_sticky
+super+alt+p	pip_toggle
+super+ctrl+p	pip_corner
+super+alt+b	bar_cycle
+super+alt+w	shell niructl bar workspaces show next
+super+alt+shift+w	shell niructl bar workspaces style next
+super+alt+d	shell nirudemo
+super+alt+z	shell niructl screensaver
+super+shift+s	scratchpad
+super+alt+1	scratchpad 1
+super+alt+shift+1	scratchpad_send 1
+super+alt+2	scratchpad 2
+super+alt+shift+2	scratchpad_send 2
+super+alt+3	scratchpad 3
+super+alt+shift+3	scratchpad_send 3
+super+alt+4	scratchpad 4
+super+alt+shift+4	scratchpad_send 4
+super+alt+5	scratchpad 5
+super+alt+shift+5	scratchpad_send 5
+super+alt+6	scratchpad 6
+super+alt+shift+6	scratchpad_send 6
+super+alt+7	scratchpad 7
+super+alt+shift+7	scratchpad_send 7
+super+alt+8	scratchpad 8
+super+alt+shift+8	scratchpad_send 8
+super+alt+9	scratchpad 9
+super+alt+shift+9	scratchpad_send 9
+super+shift+j	rotate_next
+super+shift+k	rotate_prev
+super+shift+u	focus_urgent
+super+shift+t	reopen_closed
+super+shift+Down	rotate_next
+super+shift+Up	rotate_prev
+super+ctrl+shift+Left	resize_float -20 0
+super+ctrl+shift+Right	resize_float 20 0
+super+ctrl+shift+Up	resize_float 0 -20
+super+ctrl+shift+Down	resize_float 0 20
+super+ctrl+1	toggletag 1
+super+ctrl+shift+1	togglemovetotag 1
+super+ctrl+2	toggletag 2
+super+ctrl+shift+2	togglemovetotag 2
+super+ctrl+3	toggletag 3
+super+ctrl+shift+3	togglemovetotag 3
+super+ctrl+4	toggletag 4
+super+ctrl+shift+4	togglemovetotag 4
+super+ctrl+5	toggletag 5
+super+ctrl+shift+5	togglemovetotag 5
+super+ctrl+6	toggletag 6
+super+ctrl+shift+6	togglemovetotag 6
+super+ctrl+7	toggletag 7
+super+ctrl+shift+7	togglemovetotag 7
+super+ctrl+8	toggletag 8
+super+ctrl+shift+8	togglemovetotag 8
+super+ctrl+9	toggletag 9
+super+ctrl+shift+9	togglemovetotag 9
+super+shift+0	movetotag 10
+super+ctrl+0	toggletag 10
+super+ctrl+shift+0	togglemovetotag 10
+super+ctrl+shift+r	reload
+super+alt+Left	focus_dir left
+super+alt+shift+Left	swap_dir left
+super+alt+Right	focus_dir right
+super+alt+shift+Right	swap_dir right
+super+alt+Up	focus_dir up
+super+alt+shift+Up	swap_dir up
+super+alt+Down	focus_dir down
+super+alt+shift+Down	swap_dir down
+super+BackSpace	tag_back
+super+alt+k	mark_set
+super+alt+g	mark_goto
+super+alt+shift+k	mark_clear
+super+alt+r	mode resize
+Left	resize left
+h	resize left
+Down	resize down
+j	resize down
+Up	resize up
+k	resize up
+Right	resize right
+l	resize right
+Escape	mode default
+Return	mode default
+super+Return	terminal
+super+shift+Return	terminal_alt
+super+b	browser
+super+p	launcher
+super+shift+p	launcher_unified
+super+slash	launcher_keys
+super+F1	launcher_keys
+super+period	launcher_emoji
+super+alt+m	shell nirux meet-check --notify
+super+ctrl+c	shell nirushot pick
+super+alt+period	focusmon 1
+super+alt+comma	focusmon -1
+super+comma	focusmon -1
+super+shift+period	tagmon 1
+super+shift+comma	tagmon -1
+super+shift+w	save_session
+super+w	window_switcher
+super+Escape	lock
+super+shift+q	launcher_unified
+super+q	close
+super+ctrl+shift+q	quit
+super+r	reload
+super+1	tag 1
+super+2	tag 2
+super+3	tag 3
+super+4	tag 4
+super+5	tag 5
+super+6	tag 6
+super+7	tag 7
+super+8	tag 8
+super+9	tag 9
+super+0	tag 10
+super+shift+1	movetotag 1
+super+shift+2	movetotag 2
+super+shift+3	movetotag 3
+super+shift+4	movetotag 4
+super+shift+5	movetotag 5
+super+shift+6	movetotag 6
+super+shift+7	movetotag 7
+super+shift+8	movetotag 8
+super+shift+9	movetotag 9
+super+Tab	tag_next
+super+shift+Tab	tag_prev
+super+j	focus_next
+super+k	focus_prev
+super+Right	focus_next
+super+Down	focus_next
+super+Left	focus_prev
+super+Up	focus_prev
+super+shift+Right	rotate_next
+super+shift+Left	rotate_prev
+super+t	layout tile
+super+y	layout left
+super+m	layout monocle
+super+c	layout centered
+super+u	layout centeredfloat
+super+f	layout floating
+super+ctrl+e	layout fibonacci
+super+ctrl+s	layout scroll
+super+ctrl+shift+s	scroll_columns toggle
+super+ctrl+comma	layout_prev
+super+ctrl+period	layout_next
+super+h	dec_master_ratio
+super+l	inc_master_ratio
+super+i	inc_master
+super+d	dec_master
+super+shift+space	toggle_float
+super+shift+e	toggle_fullscreen
+super+g	toggle_gaps
+super+ctrl+Left	move_float left
+super+ctrl+Right	move_float right
+super+ctrl+Up	move_float up
+super+ctrl+Down	move_float down
+super+shift+f	start nirufm
+super+ctrl+t	launcher_unified
+super+Print	shell nirushot --full
+Print	shell nirushot --region
+super+shift+Print	shell nirushot --window

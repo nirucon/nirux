@@ -1,0 +1,535 @@
+# NIRUX tips (niructl tip): one short tip a day at the first login or unlock.
+#
+# Hand-written tips about features; NIRUWM adds a tip for every default key
+# binding no tip here covers, from the live key table. The file ships with
+# the manual (current/manual/tips.toml) and tests/manual.sh checks it before
+# every release: every key action, command, setting and manual link a tip
+# names must exist.
+#
+# The format is a strict subset of TOML so the shell test can read it: one
+# `key = value` per line, strings in double quotes without escapes, arrays
+# on one line.
+#
+#   id       unique, never reused (the shown list in ~/.local/state keeps it)
+#   since    the NIRUX version that brought the feature; newer than the
+#            version before the last update means "new": shown first
+#   title    the notification's summary after "Tip: "
+#   text     the body. {key:ACTION} becomes the user's own key(s) for the
+#            NIRUWM action ACTION (a tip whose action has no key is left
+#            out); {cmd:COMMAND} is a niructl or nirux command line
+#   manual   CHAPTER-FILE#ANCHOR that "Show more" opens (nirux manual)
+#   config   settings the tip names, FILE:KEY (FILE: niruwm, nirulock,
+#            niruscreensaver, nirunotify, nirulauncher, appearance, sounds)
+#   used     skip the tip when the feature is evidently in use:
+#            config:FILE:KEY (set), config:FILE:KEY=VALUE, config:FILE:KEY!=VALUE,
+#            state:PATH (exists under ~/.local/state)
+
+[[tip]]
+id = "reopen-closed"
+since = "0.15.29"
+title = "Reopen a closed window"
+text = "Closed a window by mistake? {key:reopen_closed} brings it back on its workspace. NIRUWM remembers the last ten."
+manual = "02-windows-and-layouts.md#reopen-a-closed-window-supershiftt"
+
+[[tip]]
+id = "bar-workspaces-show"
+since = "0.15.31"
+title = "Fewer workspaces in the bar"
+text = "{key:shell niructl bar workspaces show next} steps the bar's workspaces through all, only those with windows, only the active one, and none."
+manual = "04-bar-and-quick-settings.md#choose-which-workspaces-show-and-their-style"
+config = ["niruwm:bar.workspaces.show"]
+used = ["state:nirubar/workspaces.toml", "config:niruwm:bar.workspaces.show!=all"]
+
+[[tip]]
+id = "bar-workspaces-style"
+since = "0.15.31"
+title = "Workspace styles"
+text = "{key:shell niructl bar workspaces style next} switches the workspace labels between numbers, retro block digits, icons, words and roman numerals."
+manual = "04-bar-and-quick-settings.md#choose-which-workspaces-show-and-their-style"
+config = ["niruwm:bar.workspaces.style"]
+used = ["state:nirubar/workspaces.toml", "config:niruwm:bar.workspaces.style!=numbers"]
+
+[[tip]]
+id = "haxxrain-calm"
+since = "0.15.32"
+title = "A calm haxxrain"
+text = "The haxxrain-calm layout shows the binary rain without the bands and with a clock under the NIRUX logo. Pick it for the lock screen or the screensaver in NIRUSETTINGS."
+manual = "06-lock-and-screensaver.md#the-haxxrain-layout"
+config = ["nirulock:layout"]
+used = ["config:nirulock:layout=haxxrain-calm", "config:niruscreensaver:layout=haxxrain-calm"]
+
+[[tip]]
+id = "demo"
+since = "0.15.29"
+title = "The NIRUX demo"
+text = "{key:shell nirudemo} plays THE EPIC WM, the NIRUX demo with its own SID music. Any key ends it."
+manual = "06-lock-and-screensaver.md#the-nirux-demo-and-music"
+
+[[tip]]
+id = "overview"
+since = "0.12.267"
+title = "Every workspace at once"
+text = "{key:overview} shows all workspaces with live thumbnails. Click one, or use the arrow keys and Enter."
+manual = "03-workspaces-monitors-scratchpads.md#see-every-workspace-at-once-supere"
+
+[[tip]]
+id = "cheat-sheet"
+since = "0.12.200"
+title = "The key cheat sheet"
+text = "{key:launcher_keys} lists every key binding in effect, your own included. Type to filter, Enter runs the key's action."
+manual = "01-getting-started.md#the-cheat-sheet"
+
+[[tip]]
+id = "manual"
+since = "0.12.200"
+title = "This manual, searchable"
+text = "{key:launcher_manual} searches and reads the NIRUX manual. In a terminal, {cmd:nirux manual lock} opens a chapter or heading by name."
+manual = "01-getting-started.md#read-this-manual"
+
+[[tip]]
+id = "panel"
+since = "0.12.300"
+title = "NIRUPANEL"
+text = "{key:launcher_panel} opens NIRUPANEL: search apps, files, settings and actions, with today's calendar, the system and media in one place."
+manual = "05-launcher.md#nirupanel"
+
+[[tip]]
+id = "emoji"
+since = "0.12.200"
+title = "Emoji and symbols"
+text = "{key:launcher_emoji} opens the emoji and symbol picker. Type a word such as heart or arrow, Enter types the symbol."
+manual = "05-launcher.md#insert-emoji-and-symbols"
+
+[[tip]]
+id = "clipboard"
+since = "0.12.200"
+title = "Clipboard history"
+text = "{key:launcher_clipboard} shows what you copied before. Pick an entry to copy it again."
+manual = "05-launcher.md#use-clipboard-history"
+
+[[tip]]
+id = "find-files"
+since = "0.12.200"
+title = "Find a file fast"
+text = "{key:launcher_files} searches the home folder by name as you type."
+manual = "05-launcher.md#find-files"
+
+[[tip]]
+id = "web-search"
+since = "0.12.200"
+title = "Search the web"
+text = "{key:launcher_search} takes a phrase and opens the search in the browser."
+manual = "05-launcher.md#search-the-web"
+
+[[tip]]
+id = "quick-note"
+since = "0.12.264"
+title = "Quick note"
+text = "{key:quick_note} writes a line to your notes inbox without leaving what you are doing."
+manual = "05-launcher.md#quick-note"
+
+[[tip]]
+id = "niru-actions"
+since = "0.12.200"
+title = "NIRU Actions"
+text = "{key:launcher_actions} lists maintenance, diagnostics and your own saved actions. Save one with {cmd:niructl action save NAME -- COMMAND}."
+manual = "05-launcher.md#niru-actions"
+
+[[tip]]
+id = "window-hints"
+since = "0.12.200"
+title = "Jump to a window by its label"
+text = "{key:window_hints} puts a letter on every visible window. Type it and the focus jumps there."
+manual = "05-launcher.md#jump-to-a-window"
+
+[[tip]]
+id = "window-switcher"
+since = "0.12.200"
+title = "Switch windows"
+text = "{key:window_switcher} opens the window switcher across every workspace. Keep the modifier held and press again to move on."
+manual = "05-launcher.md#switch-windows"
+
+[[tip]]
+id = "marks"
+since = "0.15.0"
+title = "Marks: jump back to a window"
+text = "{key:mark_set} and a letter marks the focused window. Later, {key:mark_goto} and the same letter jumps back to it from anywhere."
+manual = "02-windows-and-layouts.md#marks-jump-back-to-a-window"
+
+[[tip]]
+id = "pip"
+since = "0.12.289"
+title = "Picture in picture"
+text = "{key:pip_toggle} makes a video window small in a corner on every workspace, and back. {key:pip_corner} moves it to the next corner."
+manual = "02-windows-and-layouts.md#picture-in-picture-a-small-video-in-the-corner"
+
+[[tip]]
+id = "scratchpad"
+since = "0.12.200"
+title = "The scratchpad"
+text = "{key:scratchpad} shows or hides a terminal that floats over every workspace. Handy for a quick command."
+manual = "03-workspaces-monitors-scratchpads.md#the-default-scratchpad"
+
+[[tip]]
+id = "scratchpad-slots"
+since = "0.12.200"
+title = "Numbered scratchpads"
+text = "{key:scratchpad_send 1} sends the focused window to scratchpad 1; {key:scratchpad 1} shows or hides it. Nine slots in all."
+manual = "03-workspaces-monitors-scratchpads.md#numbered-slots"
+
+[[tip]]
+id = "tag-back"
+since = "0.12.200"
+title = "Back to the last workspace"
+text = "{key:tag_back} returns to the workspace you used before this one."
+manual = "03-workspaces-monitors-scratchpads.md#switch-workspaces"
+
+[[tip]]
+id = "sticky"
+since = "0.12.200"
+title = "A window on every workspace"
+text = "{key:toggle_sticky} makes the focused window sticky: it follows you to every workspace."
+manual = "02-windows-and-layouts.md#sticky-windows"
+
+[[tip]]
+id = "urgent"
+since = "0.12.200"
+title = "The window that wants you"
+text = "{key:focus_urgent} goes straight to the window that asked for attention."
+manual = "02-windows-and-layouts.md#urgent-windows"
+
+[[tip]]
+id = "scroll-layout"
+since = "0.15.0"
+title = "The Scroll layout"
+text = "{key:layout scroll} lays windows out as columns on an endless strip. {key:scroll_width next} changes the column width."
+manual = "02-windows-and-layouts.md#the-scroll-layout"
+
+[[tip]]
+id = "nirulayout"
+since = "0.15.0"
+title = "Pick a layout from diagrams"
+text = "{key:start nirulayout} shows every layout as a live diagram of your windows. Choose one with the mouse or the arrow keys."
+manual = "02-windows-and-layouts.md#pick-a-layout-with-nirulayout"
+
+[[tip]]
+id = "cfacts"
+since = "0.12.200"
+title = "Give one window more room"
+text = "{key:cfact +0.25} grows the focused window in the stack and {key:cfact -0.25} shrinks it; {key:cfact reset} evens them out again."
+manual = "02-windows-and-layouts.md#size-weights-cfacts"
+
+[[tip]]
+id = "resize-mode"
+since = "0.12.200"
+title = "Resize with the arrow keys"
+text = "{key:mode resize} enters the resize mode: the arrow keys resize, Escape leaves."
+manual = "02-windows-and-layouts.md#resize-mode-superaltr"
+
+[[tip]]
+id = "focus-direction"
+since = "0.12.200"
+title = "Focus by direction"
+text = "{key:focus_dir left} and the other arrows move the focus to the window in that direction, on to the next screen at the edge. {key:swap_dir left} moves the window itself."
+manual = "02-windows-and-layouts.md#focus-and-move-by-direction"
+
+[[tip]]
+id = "bar-cycle"
+since = "0.12.200"
+title = "Move or hide the bar"
+text = "{key:bar_cycle} moves the bar between the top and the bottom, or hides it."
+manual = "04-bar-and-quick-settings.md#move-hide-or-restart-the-bar"
+
+[[tip]]
+id = "gaps"
+since = "0.12.200"
+title = "Gaps on or off"
+text = "{key:toggle_gaps} turns the gaps between windows on or off on this workspace."
+manual = "02-windows-and-layouts.md#gaps-and-borders"
+
+[[tip]]
+id = "save-session"
+since = "0.12.200"
+title = "Keep your windows for next time"
+text = "{key:save_session} saves the open windows and where they are, so the next login opens them again."
+manual = "02-windows-and-layouts.md#save-and-restore-the-session"
+
+[[tip]]
+id = "dnd"
+since = "0.15.0"
+title = "Do Not Disturb"
+text = "{key:dnd_toggle} holds notifications back. {cmd:niructl dnd meeting} lets only calls and reminders through."
+manual = "10-sound-notifications-studio.md#do-not-disturb"
+
+[[tip]]
+id = "keep-awake"
+since = "0.12.200"
+title = "Keep the screen awake"
+text = "{key:idle_toggle} stops the screensaver and the lock until you turn it off again, for a long read or a recipe."
+manual = "06-lock-and-screensaver.md#keep-the-screen-awake"
+
+[[tip]]
+id = "night-light"
+since = "0.12.272"
+title = "Night light"
+text = "{key:nightlight_toggle} turns the night light on or off. In the evening it warms the screen gradually by itself."
+manual = "09-displays.md#night-light"
+
+[[tip]]
+id = "screensaver-now"
+since = "0.12.288"
+title = "The screensaver, now"
+text = "{key:shell niructl screensaver} starts the screensaver at once."
+manual = "06-lock-and-screensaver.md#the-screensaver"
+
+[[tip]]
+id = "lock-suspend"
+since = "0.12.200"
+title = "Lock and sleep in one key"
+text = "{key:suspend} locks the screen, then suspends the computer."
+manual = "06-lock-and-screensaver.md#lock-and-suspend"
+
+[[tip]]
+id = "meet-check"
+since = "0.12.303"
+title = "Ready for a call?"
+text = "{key:shell nirux meet-check --notify} checks the camera, the microphone, the speakers and the network before a meeting."
+manual = "10-sound-notifications-studio.md#ready-for-a-call-meeting-check"
+
+[[tip]]
+id = "niruio"
+since = "0.12.275"
+title = "Sound and cameras in one place"
+text = "{key:shell niruio --window} opens NIRUIO: outputs, microphones, cameras, what each program plays, and the sound doctor."
+manual = "10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor"
+
+[[tip]]
+id = "ocr"
+since = "0.12.200"
+title = "Copy text from the screen"
+text = "{key:shell nirushot ocr} copies the text in a region of the screen, even from a picture or a video call."
+manual = "07-screenshots-and-recording.md#copy-text-from-the-screen-ocr"
+
+[[tip]]
+id = "colour-pick"
+since = "0.12.200"
+title = "Pick a colour"
+text = "{key:shell nirushot pick} picks a colour anywhere on the screen and copies it."
+manual = "07-screenshots-and-recording.md#pick-a-colour-from-the-screen"
+
+[[tip]]
+id = "screenshot-review"
+since = "0.12.200"
+title = "Screenshots with review"
+text = "{key:shell nirushot --region} takes a region, {key:shell nirushot --window} the active window. Both open a review where you can annotate."
+manual = "07-screenshots-and-recording.md#review-and-annotate"
+
+[[tip]]
+id = "desktop-modes"
+since = "0.15.24"
+title = "Desktop modes"
+text = "Focus, meeting, evening and the others change notifications, brightness and sound in one go. Try {cmd:niructl mode set focus --minutes 25}."
+manual = "10-sound-notifications-studio.md#desktop-modes"
+used = ["state:niruwm/desktop-mode"]
+
+[[tip]]
+id = "strict-exit"
+since = "0.15.24"
+title = "Leave any mode"
+text = "{key:desktop_mode default} ends strict focus or any desktop mode and puts this computer's own settings back."
+manual = "10-sound-notifications-studio.md#leaving-strict-focus"
+
+[[tip]]
+id = "mode-baseline"
+since = "0.15.24"
+title = "Modes start from your defaults"
+text = "Every mode starts from this computer's baseline. {cmd:niructl mode baseline save} stores the brightness, volume and the rest as they are now."
+manual = "10-sound-notifications-studio.md#the-baseline-every-mode-starts-from-this-computers-default"
+
+[[tip]]
+id = "places"
+since = "0.12.300"
+title = "Settings that follow the network"
+text = "Places switch settings by the network you are on, at home or at work. Save the current one with {cmd:niructl place save NAME}."
+manual = "10-sound-notifications-studio.md#places-settings-that-follow-the-network"
+
+[[tip]]
+id = "frugal"
+since = "0.13.0"
+title = "Frugal on battery"
+text = "On battery NIRUX goes frugal: the title stops scrolling and the compositor rests. {cmd:niructl frugal} shows the state."
+manual = "10-sound-notifications-studio.md#frugal-mode-on-battery"
+config = ["niruwm:battery.frugal"]
+used = ["config:niruwm:battery.frugal"]
+
+[[tip]]
+id = "battery-limit"
+since = "0.12.264"
+title = "Kinder charging"
+text = "A laptop that is mostly plugged in can stop charging at 80 %. {cmd:niructl battery status} tells if the firmware supports it; {cmd:niructl battery full} charges to 100 % once."
+manual = "10-sound-notifications-studio.md#battery-charge-limit"
+config = ["niruwm:battery.charge_limit"]
+
+[[tip]]
+id = "power-profile"
+since = "0.12.268"
+title = "The power profile follows the charger"
+text = "The power profile changes by itself when the charger comes and goes. {cmd:niructl powerprofile status} shows the current one."
+manual = "10-sound-notifications-studio.md#the-profile-follows-the-charger"
+
+[[tip]]
+id = "stale"
+since = "0.12.303"
+title = "Programs that need a restart"
+text = "After an update, {cmd:nirux stale} lists the programs still running their old version, and restarts them on request."
+manual = "11-updates.md#programs-that-need-a-restart-nirux-stale"
+
+[[tip]]
+id = "rollback"
+since = "0.12.200"
+title = "Undo an update"
+text = "Something broke after an update? {cmd:nirux rollback} goes back to the programs you had before."
+manual = "11-updates.md#undo-an-update-rollback"
+
+[[tip]]
+id = "snapshots"
+since = "0.12.300"
+title = "Configuration snapshots"
+text = "{cmd:nirux snapshot} saves your NIRUX settings; {cmd:nirux restore} brings back an earlier snapshot."
+manual = "11-updates.md#configuration-snapshots"
+
+[[tip]]
+id = "fleet-top"
+since = "0.12.303"
+title = "All your machines at a glance"
+text = "{cmd:nirux fleet top} shows your NIRUX machines live: online, version, load and health."
+manual = "11-updates.md#the-fleet-live-nirux-fleet-top"
+
+[[tip]]
+id = "sync"
+since = "0.12.300"
+title = "Share settings between machines"
+text = "{cmd:nirux sync push HOST} copies your quotes, sounds and other chosen settings to another NIRUX machine."
+manual = "11-updates.md#share-settings-between-machines-sync"
+
+[[tip]]
+id = "handoff"
+since = "0.12.430"
+title = "Take over another machine's session"
+text = "{cmd:nirux handoff HOST} brings the windows, tabs and files you had open on another NIRUX machine over to this one."
+manual = "11-updates.md#take-over-another-machines-session-handoff"
+
+[[tip]]
+id = "doctor"
+since = "0.12.200"
+title = "Ask the doctor"
+text = "Something odd? {cmd:nirux doctor} checks the installation and the session, and {cmd:nirux doctor --fix} repairs what it safely can."
+manual = "13-troubleshooting.md#start-here"
+
+[[tip]]
+id = "display-profiles"
+since = "0.12.300"
+title = "Display profiles"
+text = "{cmd:niructl display save NAME} remembers how your screens are arranged. NIRUX switches profiles by itself when a screen comes or goes."
+manual = "09-displays.md#manage-profiles-from-the-terminal"
+
+[[tip]]
+id = "theme-selector"
+since = "0.12.200"
+title = "Change the theme"
+text = "NIRU Theme Selector shows every theme with a preview. {cmd:niructl themes} lists them in a terminal."
+manual = "08-themes-and-wallpapers.md#niru-theme-selector"
+
+[[tip]]
+id = "signature-wallpapers"
+since = "0.12.258"
+title = "Art or signature wallpapers"
+text = "{cmd:niructl wallpaper style toggle} switches between the theme's art and the signature photographs."
+manual = "08-themes-and-wallpapers.md#art-or-signature"
+
+[[tip]]
+id = "quotes"
+since = "0.12.250"
+title = "Hávamál on the lock screen"
+text = "Without music the lock screen and the screensaver show quotes, Hávamál among them. Add your own as text files in ~/.config/niru/quotes/."
+manual = "06-lock-and-screensaver.md#hávamál-and-other-quotes"
+config = ["nirulock:quotes"]
+
+[[tip]]
+id = "notification-centre"
+since = "0.15.0"
+title = "Missed a notification?"
+text = "The notification centre keeps the last hundred. Click the bell in the bar to open it."
+manual = "10-sound-notifications-studio.md#the-notification-centre"
+
+[[tip]]
+id = "timer"
+since = "0.12.289"
+title = "A timer in the bar"
+text = "The bar's timer counts down a tea, a pause or a meeting and rings when the time is up."
+manual = "04-bar-and-quick-settings.md#the-timer"
+
+[[tip]]
+id = "calendar-feeds"
+since = "0.12.268"
+title = "Your calendar in the bar"
+text = "The bar's calendar can show events from Google Calendar or any iCal feed, with reminders before they start."
+manual = "04-bar-and-quick-settings.md#calendar-events-google-calendar-and-other-ical-feeds"
+
+[[tip]]
+id = "phone-lock"
+since = "0.12.268"
+title = "Lock when your phone leaves"
+text = "Pair your phone and the session locks when it goes out of reach. Start with {cmd:niructl proximity devices}."
+manual = "06-lock-and-screensaver.md#lock-when-your-phone-leaves"
+config = ["niruwm:idle.proximity_device"]
+used = ["config:niruwm:idle.proximity_device"]
+
+[[tip]]
+id = "extras"
+since = "0.12.200"
+title = "Extras"
+text = "{cmd:nirux extras list} shows the optional programs: a music player, dictation, a system monitor, games and more. Install one with {cmd:nirux extras install NAME}."
+manual = "12-extras.md#how-extras-work"
+
+[[tip]]
+id = "settings"
+since = "0.12.300"
+title = "Every setting in one window"
+text = "NIRUSETTINGS shows the settings of the whole suite with help for each, and checks a change before it is saved."
+manual = "12-extras.md#nirusettings-settings"
+
+[[tip]]
+id = "check-config"
+since = "0.12.200"
+title = "Check a configuration file"
+text = "After editing config.toml by hand, {cmd:niructl config check} tells you what is wrong before NIRUWM reloads it."
+manual = "13-troubleshooting.md#check-a-configuration-file"
+
+[[tip]]
+id = "alt-terminal"
+since = "0.12.324"
+title = "The other terminal"
+text = "{key:terminal} opens NIRUTERM and {key:terminal_alt} the alternative terminal."
+manual = "01-getting-started.md#the-terminal-niruterm-and-niruprompt"
+
+[[tip]]
+id = "rotate-stack"
+since = "0.12.200"
+title = "Rotate the stack"
+text = "{key:rotate_next} rotates the windows of the stack while the focus stays put. {key:rotate_prev} goes the other way."
+manual = "02-windows-and-layouts.md#focus-move-and-close-windows"
+
+[[tip]]
+id = "move-follow"
+since = "0.12.200"
+title = "Move a window and follow it"
+text = "{key:togglemovetotag 2} moves the focused window to workspace 2 and takes you along. The same works for every number."
+manual = "03-workspaces-monitors-scratchpads.md#move-windows-between-workspaces"
+
+[[tip]]
+id = "monitors"
+since = "0.12.200"
+title = "Another screen"
+text = "{key:tagmon 1} sends the focused window to the next screen; {key:focusmon 1} moves the focus there."
+manual = "03-workspaces-monitors-scratchpads.md#use-more-than-one-screen"

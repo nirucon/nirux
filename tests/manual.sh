@@ -78,6 +78,9 @@ if grep "$(printf '\342\200\224')\|$(printf '\342\200\223')" "$TEST/text" > "$TE
   problem "long dashes in the manual: $(head -n 3 "$TEST/dashes")"
 fi
 
+# 4b. The tips catalogue (niructl tip): nothing stale, the format holds.
+sh "$SOURCE/tests/tips.sh" || problem 'docs/manual/tips.toml (tests/tips.sh)'
+
 # 5. nirux manual: path, list, topics, opening.
 export NIRUX_MANUAL="$MANUAL"
 [ "$(sh "$SOURCE/nirux" manual --path)" = "$MANUAL" ] || problem 'nirux manual --path'
