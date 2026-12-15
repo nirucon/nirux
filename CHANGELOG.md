@@ -2,6 +2,39 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.33 (2026-12-15)
+
+- NIRUBAR 0.46.0: new powerhog module in the default list (after dnd).
+  Hidden until the computer runs on battery and one program has cost
+  over 25 % of a core or 200 wake-ups a second for 30 s; then it shows
+  the program's name, and a click lists the costliest programs (CPU %,
+  wake-ups a second) with System monitor and Power profile. Nothing is
+  sampled on AC (kernel power_supply events wake it). [bar.powerhog] and
+  NIRUSETTINGS Bar > Power hogs set the thresholds. Manual: chapter 4.
+- NIRUWM 0.51.0: automatic meeting mode, on by default. When a call app
+  (a browser with Teams, Meet or Jitsi, Zoom, Discord, Slack ...) uses
+  the microphone or a camera for 8 s, meeting mode and its Do Not
+  Disturb come on; 45 s after the call the mode and DND from before come
+  back. A mode you choose during the call stays, meeting, strict,
+  studio, present and game are left alone, and DAWs, Wine and JACK never
+  count. [modes.auto_meeting] and NIRUSETTINGS Window manager > Meeting
+  mode. Manual: chapter 10.
+- NIRUX tips: at most one short low-priority tip a day at the first
+  login or unlock (never while locked, in DND or a busy mode), always
+  with your own keys, new features first after an update, tips about
+  features in use skipped. Show more, Next tip and Turn off tips;
+  niructl tip, niructl tip --list; NIRUSETTINGS System > Tips (daily,
+  weekly, after updates). tests/tips.sh checks every tip before each
+  release. NIRUNOTIFY 0.16.0 runs the tip actions. Manual: chapter 10.
+- NIRUDEMO 0.5.0, NIRULOCK 0.47.0, NIRUSCREENSAVER 0.30.0: the demo and
+  the hifi, board and noir lock layouts and screensaver scenes send
+  their frames through shared memory (MIT-SHM, NIRUKIT 0.14.0); the demo
+  draws a frame ahead. Same pixels, fewer wake-ups, far fewer late
+  frames on a slow CPU; NIRU_NO_SHM=1 or a remote display keeps the old
+  path.
+- NIRUSETTINGS 0.14.1: Power hogs, Meeting mode during calls and Tips
+  settings.
+
 ## 0.15.32 (2026-12-15)
 
 - NIRULOCK 0.46.0 / NIRUSCREENSAVER 0.29.0 (NIRUKIT 0.14.0): the
