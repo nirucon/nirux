@@ -456,6 +456,8 @@ The layout is completely silent: no pause music, no typing click and no lock, un
 
 Both draw each frame one frame ahead and hand it to the X server through shared memory (MIT-SHM), so a slow CPU, such as a laptop on battery in its power saver, keeps the even 15 frames a second (NIRUX 0.15.32 and later). Nothing changes in how they look, and a remote display without shared memory gets the same picture the old way.
 
+Since NIRUX 0.15.33 the hifi, board and noir layouts and scenes, and the demo (`nirudemo`), send their frames through shared memory the same way: fewer wake-ups and fewer late frames on a slow CPU, the same pixels. `NIRU_NO_SHM=1` in the environment turns shared memory off for all of them.
+
 ## The NIRUX demo and music
 
 NIRUDEMO is the NIRUX easter egg: a demoscene demo in the spirit of the home computer and console intros of the 1980s and 1990s, drawn at 320 by 180 pixels and scaled up with sharp pixels, in the colours of the active theme, with its own music.
