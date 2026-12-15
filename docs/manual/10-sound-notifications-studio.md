@@ -483,6 +483,34 @@ Nothing breaks without a bar or without NIRUNOTIFY: the key and the command work
 
 The chosen mode is kept in `~/.local/state/niruwm/desktop-mode`, so it is still on after `niructl restart-wm`, a new login or a reboot. A timed mode whose time ran out meanwhile is dropped. Logging out puts back the baseline's Do Not Disturb and power profile; the mode comes back at the next login.
 
+### Meeting mode by itself during calls
+
+When a call starts, meeting mode comes on by itself, and when the call is over the mode you had before comes back. It is on by default. (NIRUWM 0.51, NIRUX 0.15.33.)
+
+- **A call** is a call app using the microphone or a camera for 8 seconds: a browser (Helium, Chromium, Firefox ...) with Teams, Meet, Jitsi or another web app, or a call program such as Zoom, Discord, Slack, Signal, Skype, Webex, Element or Mumble. Testing the microphone for a moment does not count.
+- **Meeting mode** then sets its Do Not Disturb (only calls and reminders pop up), the balanced power profile and keeps the screen awake. It never unmutes the microphone: a muted microphone stays muted, and the call app's own mute is yours.
+- **After the call**, when no call app has used the microphone or a camera for 45 seconds (rejoining or a dropped connection keeps the meeting), the mode from before comes back, and Do Not Disturb as it was before the call. If you changed Do Not Disturb during the call, your change stays.
+- **You always win.** A mode you choose during the call (from the bar, the launcher, a key or `niructl mode set`) stays after the call. If you were already in meeting, strict focus, studio, present or game when the call started, nothing changes at all.
+- **Recording is not a meeting.** REAPER, Ardour, Bitwig, Audacity, NIRUDAMB, Carla, other DAWs, Wine programs (Windows DAWs) and JACK clients never count, even with the microphone open.
+
+`niructl mode status` says `meeting (auto:call)` while a call holds the meeting, and the bar's mode menu shows **auto (call)**. The bar finds the call: its privacy dot already reads PipeWire, and NIRUWM listens to what it publishes, so nothing extra runs and nothing polls. Without the bar there is no automatic meeting mode.
+
+Turn it off, or change the waits and the apps, in NIRU Settings (Window manager, Meeting mode) or in `~/.config/niruwm/config.toml`:
+
+```toml
+[modes.auto_meeting]
+enabled = true            # false: meeting mode only when you choose it
+start_seconds = 8         # how long a call must last first
+end_seconds = 45          # how long after the call the mode before comes back
+# Call apps and apps that never count. Each entry is a whole word of the
+# app's name or program, in any case; a list replaces the built-in one and
+# `ignore` wins over `apps`.
+apps = ["helium", "chromium", "chrome", "firefox", "teams", "zoom", "discord", "slack"]
+ignore = ["reaper", "ardour", "bitwig", "audacity", "wine", "jack"]
+```
+
+The mode before the call is kept in `~/.local/state/niruwm/auto-meeting`, so `niructl restart-wm` during a call still gives it back afterwards; after a new login or a reboot it is back at once.
+
 ### Your own modes and changes to the built-in ones
 
 Both go in `~/.config/niruwm/config.toml` (or NIRU Settings, Window manager, Work modes). `[modes.NAME]` changes a built-in mode key by key; a key you leave out keeps the built-in choice. `[[modes.custom]]` adds a mode of your own, listed after the built-in ones. Every key is optional; a key a mode does not set keeps the baseline's value.
