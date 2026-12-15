@@ -57,6 +57,8 @@
 | `Super+Ctrl+X` | Scroll: move the window out to a column of its own |
 | `Super+Ctrl+Shift+C` | Scroll: centre the focused column |
 | `Super+Alt+B` | Bar: top, bottom, hidden |
+| `Super+Alt+W` | Bar workspaces: all, with windows, active only, none |
+| `Super+Alt+Shift+W` | Bar workspace style: numbers, retro, icons, words, roman |
 | `Super+T` | Layout: Tile |
 | `Super+Y` | Layout: Left stack |
 | `Super+M` | Layout: Monocle (one window at a time) |

@@ -32,7 +32,7 @@ key that enters it; `Escape` and `Return` always leave a mode:
 
 ```toml
 [[keys]]
-keys = "super+alt+w"
+keys = "super+alt+x"
 action = "mode windows"
 
 [[keys]]
@@ -104,7 +104,7 @@ so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` nee
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.49.2 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.50.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 
@@ -167,6 +167,8 @@ that extras register are added on top; `Super+F1` shows the keys in effect.
 | `Super+Ctrl+X` | Scroll: move the window out to a column of its own |
 | `Super+Ctrl+Shift+C` | Scroll: centre the focused column |
 | `Super+Alt+B` | Bar: top, bottom, hidden |
+| `Super+Alt+W` | Bar workspaces: all, with windows, active only, none |
+| `Super+Alt+Shift+W` | Bar workspace style: numbers, retro, icons, words, roman |
 | `Super+T` | Layout: Tile |
 | `Super+Y` | Layout: Left stack |
 | `Super+M` | Layout: Monocle (one window at a time) |

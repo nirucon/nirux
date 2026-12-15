@@ -2,6 +2,25 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.31 (2026-12-15)
+
+- NIRUBAR 0.45.0 / NIRUWM 0.50.0: Super+Alt+W cycles which workspaces
+  the bar shows (all, occupied: with windows and the active one, active,
+  none) and Super+Alt+Shift+W their style (numbers, retro chrome block
+  digits with a 150 ms transition of the active workspace, icons, words,
+  roman). One choice for every screen, an OSD on each change, kept
+  across restarts in ~/.local/state/nirubar/workspaces.toml;
+  [bar.workspaces] (show, style, animate, icons, words) sets the
+  defaults. A workspace asking for attention is always shown (a small
+  mark under none); desktop modes still hide the workspaces as before. A
+  right click on the workspaces chooses both; niructl bar workspaces
+  show|style VALUE does it from a terminal.
+- NIRUSETTINGS 0.12.0: the bar's default module list with dnd after
+  mode; Bar > Workspaces with show, style, animate and editors for the
+  icon (picker with preview) and word of each workspace.
+- Manual: the bar chapter (which workspaces and their style),
+  NIRUSETTINGS, regenerated keys, commands and configuration reference.
+
 ## 0.15.30 (2026-12-14)
 
 - NIRUDEMO 0.4.1: a demo you start yourself (nirudemo, Super+Alt+D, the

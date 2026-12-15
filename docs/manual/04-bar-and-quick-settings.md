@@ -112,7 +112,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 
 | Module | Shows | Left click | Right click / scroll / middle |
 |---|---|---|---|
-| `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour) | Switch to that workspace | Scroll: next or previous workspace |
+| `workspaces` | Ten cells for this monitor: active, occupied (small accent marker), urgent (attention colour); which ones and in which style: see below | Switch to that workspace | Right: which workspaces and their style. Scroll: next or previous workspace |
 | `tabs` | While the screen shows a monocle or deck workspace: its windows as tabs where the window title goes. The focused tab sits on the active workspace colour with an accent line; long titles end in `…`; a window without a title shows its class. Hidden otherwise | Focus that window | Middle: close that window. Scroll: the previous or next tab |
 | `layout` | Current NIRUWM layout: one icon and its name (`layout_icon = "per-layout"` shows each layout's own icon); Scroll adds its column width (`scroll 1/2`). A binding mode follows it, as `tile [resize]` | The quick list: every layout with its icon, name and key, the current one marked; in Scroll also the column widths 1/3, 1/2, 2/3 and full, and one or two columns | Scroll: next or previous layout. Right: NIRULAYOUT (the quick list when it is not installed) |
 | `media` | Playing title with a progress hairline; long titles scroll. Contextual: only while something plays | Track information and controls | Right: play/pause. Scroll up: previous, down: next. Middle: switch to the next player |
@@ -247,6 +247,43 @@ nirubar --set position bottom      # change one of them
 Both write `[bar]` in `~/.config/niruwm/config.toml` and nothing else: comments and other keys stay, a file that would no longer load is never written, and the bar reloads at once. The file as it was goes into the settings history (`niructl config undo`). A list you arrange this way is your own, so `follow_default_modules` becomes `false` and `nirux update` keeps it; `--modules default` (or the default row in the view) follows the NIRUX list again.
 
 Icons that are wider than a character, such as the display, layout and brightness icons, take two character cells and sit centred in them (NIRUBAR 0.29 and later), so every module has the same space between its icon and its text.
+
+## Choose which workspaces show and their style
+
+NIRUX 0.15.31 (NIRUBAR 0.45, NIRUWM 0.50). Two settings, one for every screen (each screen keeps its own workspaces and the same labels):
+
+| Keys | Setting | Values |
+|---|---|---|
+| `Super+Alt+W` | show | `all` (default), `occupied` (workspaces with windows, and the active one even when it is empty), `active` (only the active one), `none` (the workspaces hidden) |
+| `Super+Alt+Shift+W` | style | `numbers` (default: the labels below), `retro`, `icons`, `words`, `roman` (I to X) |
+
+- **retro**: block digits in the chrome of the NIRUX logo, polished metal over the theme's accent (amber with Niru Noir). The active workspace lights up and grows a little in 150 ms while the one before fades down; the bar draws only during that time and adds no timer at rest. `animate = false` changes at once.
+- **icons**: Nirufont icons, by default web, AI (three times), terminal, a video call (meetings), a calendar (work mail and calendar), mail, chat and files. No brand logos.
+- **words**: `w ai1 ai2 ai3 term twrk mwrk mail chat fm` by default.
+- Workspace 10 is `10` in numbers and retro and `X` in roman. A missing list entry (or an icon the font cannot draw) shows the number.
+
+Each change shows a short OSD and is kept for every screen across restarts and logins (`~/.local/state/nirubar/workspaces.toml`). A right click on the workspaces opens a menu with both choices, and `niructl bar workspaces` does it from a terminal:
+
+```sh
+niructl bar workspaces                  # show ... / style ...
+niructl bar workspaces show occupied    # all, occupied, active, none, next, prev
+niructl bar workspaces style retro      # numbers, retro, icons, words, roman, next, prev
+```
+
+The defaults live in `[bar.workspaces]`; NIRUSETTINGS (Bar, Workspaces) edits them, including the icon and word for each workspace. Once the defaults say something else, they win over the last key choice.
+
+```toml
+[bar.workspaces]
+show = "occupied"
+style = "icons"
+animate = true
+icons = ["web", "ai", "ai", "ai", "terminal", "teams", "outlook", "mail", "chat", "filemanager"]
+words = ["w", "ai1", "ai2", "ai3", "term", "twrk", "mwrk", "mail", "chat", "fm"]
+```
+
+An `icons` entry is a role name (web, ai, terminal, teams, outlook, mail, chat, filemanager, code, music), any Nirufont icon name (such as `gamepad` or `book`), or one glyph.
+
+A workspace whose window asks for attention is always shown and filled with the attention colour, in every style; with `none` a small `!` mark stays, and a click on it goes there. Desktop modes still decide first: strict focus and the quiet bar hide the workspaces as before. `Super+1` to `Super+0`, clicks and the wheel work as always.
 
 ## Change the workspace labels
 
@@ -436,6 +473,8 @@ Type to filter the rows, `Enter` runs the selected one, `Escape` closes. The vie
 | `niructl bar toggle` | Hide or show |
 | `niructl bar cycle` | Same as `Super+Alt+B` |
 | `niructl bar status` | Prints `top`, `bottom`, `hidden` or `disabled` |
+| `Super+Alt+W` / `niructl bar workspaces show next` | Which workspaces: all, occupied, active, none |
+| `Super+Alt+Shift+W` / `niructl bar workspaces style next` | Workspace style: numbers, retro, icons, words, roman |
 | `niructl restart-bar` | Restart every bar (for example after `nirux update`) |
 
 `top` and `bottom` are written back to `[bar] position` in the config, so they survive a new login. `hide` is for the running session only. `[bar] enabled = false` is the permanent off switch.
@@ -471,7 +510,11 @@ All keys live in `[bar]` in `~/.config/niruwm/config.toml`. The file is strict: 
 | `modules` | see above | Modules in order |
 | `workspace_layout` | unset | Label preset `1`, `2` or `3` |
 | `tags` | `"1"` to `"10"` | Your own workspace labels |
-| `cell_width` | `30` | Width of one workspace cell, pixels |
+| `cell_width` | `30` | Width of one workspace cell, pixels (a longer label gets a wider cell) |
+| `workspaces.show` | `"all"` | `[bar.workspaces]`: all, occupied, active, none |
+| `workspaces.style` | `"numbers"` | numbers, retro, icons, words, roman |
+| `workspaces.animate` | `true` | The retro transition |
+| `workspaces.icons`, `workspaces.words` | see above | Per workspace, for the icons and words styles |
 | `title` / `show_title` | `false` | Show the focused window title |
 | `title_max` | `20` | Characters kept from the title |
 | `title_delay_seconds` | `0` | Delay before the title appears |

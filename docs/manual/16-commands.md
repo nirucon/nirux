@@ -212,7 +212,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.49.2). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.50.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -235,6 +235,7 @@ without arguments to print it.
 - `niructl handoff-place [FILE|-]`
 - `niructl autostart [list|snapshot|revive [--keep]]`
 - `niructl bar top|bottom|hide|show|toggle|cycle|status`
+- `niructl bar workspaces [show [all|occupied|active|none|next|prev]|style [numbers|retro|icons|words|roman|next|prev]]`
 - `niructl quit`
 - `niructl save`
 - `niructl save-session`

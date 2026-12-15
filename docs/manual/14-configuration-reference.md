@@ -79,20 +79,20 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.15.30 and its components, with every
+The example configuration files of NIRUX 0.15.31 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.30 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.30 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.30 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.30 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.30 `displays.example.toml` |
-| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.30 `login.example.toml` |
-| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.30 `theme-apps.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.44.3 `weather.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.31 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.31 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.31 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.31 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.31 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.31 `login.example.toml` |
+| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.31 `theme-apps.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.45.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.32.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.15.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
@@ -223,6 +223,11 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar.contextual]` | `media` | `true` (commented example) |  |
 | `[bar.history]` | `enabled` | `true` (commented example) |  |
 | `[bar.history]` | `keep_hours` | `24` (commented example) |  |
+| `[bar.workspaces]` | `show` | `"all"` (commented example) |  |
+| `[bar.workspaces]` | `style` | `"numbers"` (commented example) |  |
+| `[bar.workspaces]` | `animate` | `true` (commented example) |  |
+| `[bar.workspaces]` | `icons` | `["web", "ai", "ai", "ai", "terminal", "teams", "outlook",...` (commented example) |  |
+| `[bar.workspaces]` | `words` | `["w", "ai1", "ai2", "ai3", "term", "twrk", "mwrk", "mail"...` (commented example) |  |
 | `[modes.focus]` | `brightness_delta` | `-25` (commented example) |  |
 | `[modes.focus]` | `minutes` | `50` (commented example) |  |
 | `[modes.custom]` | `name` | `"reading"` (commented example) |  |
@@ -785,6 +790,27 @@ tray = true
 # [bar.history]
 # enabled = true
 # keep_hours = 24    # at most 24
+
+# Which workspaces the bar shows and how they look (NIRUBAR 0.45, NIRUWM
+# 0.50, NIRUX 0.15.31). Super+Alt+W cycles show, Super+Alt+Shift+W cycles
+# style; the right click menu on the workspaces and
+# `niructl bar workspaces show|style VALUE` choose directly. That choice is
+# kept in ~/.local/state/nirubar/workspaces.toml for every screen until this
+# table says something else. A workspace whose window asks for attention is
+# always shown (a small mark with show = "none"); desktop modes still hide
+# the workspaces as before.
+#   show   all, occupied (with windows, and the active one), active, none
+#   style  numbers (the tags above), retro (chrome block digits), icons,
+#          words, roman (I to X)
+#   icons  Nirufont icon names or role names (web, ai, terminal, teams,
+#          outlook, mail, chat, filemanager, code, music) or one glyph
+#   words  short words; a missing or empty entry shows the number
+# [bar.workspaces]
+# show = "all"
+# style = "numbers"
+# animate = true     # retro: the active digit lights up and grows in 150 ms
+# icons = ["web", "ai", "ai", "ai", "terminal", "teams", "outlook", "mail", "chat", "filemanager"]
+# words = ["w", "ai1", "ai2", "ai3", "term", "twrk", "mwrk", "mail", "chat", "fm"]
 
 # ── Desktop modes ───────────────────────────────────────────────────────────
 # The bar's mode menu, the launcher's Modes view and `niructl mode set NAME
