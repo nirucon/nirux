@@ -93,12 +93,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.32 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.32 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.32 `theme-apps.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.45.0 `weather.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.46.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.32.0 `config.example.toml` |
-| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.15.0 `config.example.toml` |
+| [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.46.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.29.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.47.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.30.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -224,6 +224,12 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar.contextual]` | `media` | `true` (commented example) |  |
 | `[bar.history]` | `enabled` | `true` (commented example) |  |
 | `[bar.history]` | `keep_hours` | `24` (commented example) |  |
+| `[bar.powerhog]` | `enabled` | `true` (commented example) |  |
+| `[bar.powerhog]` | `cpu_percent` | `25` (commented example) |  |
+| `[bar.powerhog]` | `wakeups` | `200` (commented example) |  |
+| `[bar.powerhog]` | `sustain_seconds` | `30` (commented example) |  |
+| `[bar.powerhog]` | `interval_seconds` | `10` (commented example) |  |
+| `[bar.powerhog]` | `ignore` | `[]` (commented example) |  |
 | `[bar.workspaces]` | `show` | `"all"` (commented example) |  |
 | `[bar.workspaces]` | `style` | `"numbers"` (commented example) |  |
 | `[bar.workspaces]` | `animate` | `true` (commented example) |  |
@@ -680,7 +686,7 @@ position = "top"
 # "timer" is a focus/egg timer: scroll sets minutes, right-click starts/pauses,
 # middle-click resets; [timer] in ~/.config/nirubar/config.toml.
 # Weather settings live in ~/.config/nirubar/config.toml; see weather.example.toml.
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 # true (default): `nirux update` keeps `modules` on the default list above, so
 # new modules arrive by themselves (your old file is kept in the config history:
 # `niructl config undo`). false: your own `modules` list is never changed.
@@ -794,6 +800,20 @@ tray = true
 # [bar.history]
 # enabled = true
 # keep_hours = 24    # at most 24
+
+# The powerhog module stays hidden until, on battery, one program costs far
+# more power than it should: over cpu_percent of one core or over wakeups a
+# second (its threads put on a CPU) for sustain_seconds without a break. It
+# then shows the program's name; a click lists the costliest programs (no
+# kill button). On AC power nothing is sampled. The table needs NIRUBAR
+# 0.46 and NIRUWM 0.51 or later in the shared file.
+# [bar.powerhog]
+# enabled = true
+# cpu_percent = 25        # percent of one CPU core
+# wakeups = 200           # wake-ups a second
+# sustain_seconds = 30    # leaves after half this time calm
+# interval_seconds = 10   # a look at /proc this often, on battery only
+# ignore = []             # program names never shown, e.g. ["reaper"]
 
 # Which workspaces the bar shows and how they look (NIRUBAR 0.45, NIRUWM
 # 0.50, NIRUX 0.15.31). Super+Alt+W cycles show, Super+Alt+Shift+W cycles
