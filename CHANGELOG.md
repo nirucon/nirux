@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.32 (2026-12-15)
+
+- NIRULOCK 0.46.0 / NIRUSCREENSAVER 0.29.0 (NIRUKIT 0.14.0): the
+  haxxrain lock and screensaver keep their even 15 frames a second on a
+  slow CPU, such as a laptop on battery in its power saver. Each frame
+  is drawn one frame ahead and handed to the X server through shared
+  memory (MIT-SHM) instead of the X socket; at its deadline only the
+  copy to the screen is left. The picture is pixel for pixel the same; a
+  remote display without MIT-SHM works as before.
+- New look haxxrain-calm (lock layout and screensaver scene): the
+  haxxrain rain and chrome NIRUX logo without the bands of text gliding
+  by; the lock keeps its prompt with the clock, the screensaver shows
+  the clock under the logo. NIRUSETTINGS 0.13.0 offers it. Manual: the
+  lock and screensaver chapter.
+
 ## 0.15.31 (2026-12-15)
 
 - NIRUBAR 0.45.0 / NIRUWM 0.50.0: Super+Alt+W cycles which workspaces
