@@ -13,6 +13,8 @@
 #                  the inputs were taken from; --check compares it with manifest
 #   keys.md        `niructl keys --markdown` for a fresh NIRUX configuration
 #                  (NIRUWM's defaults plus this repository's config.example.toml)
+#   keys.tsv       `niructl keys` for the same configuration: KEYS<TAB>ACTION,
+#                  what tests/tips.sh checks the tips' {key:ACTION} against
 #   niructl-usage.txt  the usage text `niructl` prints without arguments
 #   config/REPO/FILE   the example configuration files of the components
 #
@@ -94,10 +96,14 @@ refresh() {
   HOME=$home XDG_CONFIG_HOME=$home/.config XDG_DATA_HOME=$home/.local/share \
     "$niructl" keys --markdown > "$TMP/keys.md" || die 'niructl keys --markdown failed'
   grep -q '^| Keys | Action |' "$TMP/keys.md" || die 'niructl keys --markdown printed no table'
+  HOME=$home XDG_CONFIG_HOME=$home/.config XDG_DATA_HOME=$home/.local/share \
+    "$niructl" keys > "$TMP/keys.tsv" || die 'niructl keys failed'
+  grep -q "$(printf '\t')reopen_closed\$" "$TMP/keys.tsv" || die 'niructl keys printed no actions'
   "$niructl" > "$TMP/usage.txt" 2>&1 < /dev/null || :
   grep -q 'Usage: niructl' "$TMP/usage.txt" || die 'niructl printed no usage text'
   sed 's/^niructl: //' "$TMP/usage.txt" > "$INPUTS/niructl-usage.txt"
   cp "$TMP/keys.md" "$INPUTS/keys.md"
+  cp "$TMP/keys.tsv" "$INPUTS/keys.tsv"
   {
     printf '# Inputs of the generated manual sections (tools/manual-gen.sh --refresh)\n'
     printf 'niruwm %s\n' "$wm"
@@ -259,6 +265,7 @@ splice() { # FILE OUT
 inputs_current() {
   status=0
   [ -f "$INPUTS/VERSIONS" ] || { printf 'manual-gen: tools/manual-inputs/VERSIONS is missing\n' >&2; return 1; }
+  [ -f "$INPUTS/keys.tsv" ] || { printf 'manual-gen: tools/manual-inputs/keys.tsv is missing\n' >&2; status=1; }
   for repo in niruwm $(vendored_repos); do
     pinned=$(manifest_version "$repo")
     have=$(awk -v n="$repo" '$1 == n {print $2}' "$INPUTS/VERSIONS")

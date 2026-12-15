@@ -346,13 +346,58 @@ auto_changes = false
 
 This does not silence the rollback notice: that one stays until you close it.
 Other programs cannot borrow the **Settings…** button for anything else:
-NIRUNOTIFY only opens NIRU Settings, the launcher and the manual that way.
+NIRUNOTIFY only opens NIRU Settings, the launcher, the manual and the tips'
+own two actions that way.
 
 ### While you were away
 
 Popups wait while the screen is locked. After a lock of 10 minutes or more they come as one card instead of a pile: "While you were away · 1 h 12 min", then a line per app with how many came and the newest one (for example `Discord  4 · Anna: hej`), and how many files landed in Downloads. Urgent notifications (a low battery, for one) still show on their own, and every notification is in the history (`nirunotify --history`). After a shorter lock they show one by one as before.
 
 `away_summary = false` in `~/.config/nirunotify/config.toml` turns the card off; `away_after_minutes` (1 to 240) sets how long the lock must last.
+
+### NIRUX tips
+
+Once a day NIRUX shows one short tip about something it can do, such as
+`Super+Shift+T` to reopen a closed window or the workspace styles of the bar.
+The tip comes a while after the first login or unlock of the day (90 seconds
+after a login, 20 seconds after an unlock) as a quiet notification from NIRUX,
+and stays in the notification centre. It has three buttons:
+
+- **Show more** opens the section of this manual the tip is about.
+- **Next tip** shows the next one at once.
+- **Turn off tips** turns them off (`niructl tip on` brings them back).
+
+A tip never interrupts: when the screen is locked, Do Not Disturb is on, or
+the desktop is in a mode other than default or evening (meeting, also the
+automatic one, focus, strict, studio, presenting or a game), it waits for the
+next unlock. Nothing keeps running in between: NIRUWM starts `niructl tip
+--auto` at those moments, and it exits at once when no tip is due.
+
+The tips name your own keys: when you have bound an action to another key,
+the tip shows that key, and a tip about a key you have unbound is left out.
+Tips about features you evidently use already (a workspace style other than
+numbers, a desktop mode you have chosen before) are skipped. After an update
+the tips about what is new come first; no tip repeats until all have been
+shown. Besides the written tips there is one for every default key binding.
+Everything stays on the computer: the tips come with this manual
+(`tips.toml`), and which ones you have seen is kept in
+`~/.local/state/nirux/tips`.
+
+```sh
+niructl tip              # a tip now
+niructl tip --list       # every tip with your keys: shown, new, in use, no key
+niructl tip off          # no more tips (on brings them back)
+niructl tip status       # on or off, how often, how many seen
+```
+
+NIRUSETTINGS has them under System, Tips. The file is
+`~/.config/nirux/tips.toml`:
+
+```toml
+[tips]
+enabled = true        # false: no tips (not set: on, except on a server)
+frequency = "daily"   # daily, weekly, or updates (only tips about what an update brought)
+```
 
 ### Do Not Disturb
 

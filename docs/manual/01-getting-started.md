@@ -94,6 +94,9 @@ directory may not be on your `PATH` (Arch and Void do not add it), so use
 
 `Super` is the Windows key.
 
+From the next day on, NIRUX shows one short tip at the first login or unlock
+of the day; see [NIRUX tips](10-sound-notifications-studio.md#nirux-tips).
+
 ## The essentials
 
 | Keys | Action |
