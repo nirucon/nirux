@@ -95,11 +95,11 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.35 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.35 `theme-apps.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.47.0 `weather.example.toml` |
-| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.33.0 `config.example.toml` |
+| [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.34.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.48.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.31.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.49.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.32.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2316,6 +2316,7 @@ palette = true
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `prompt_echo` | `"count"` | How the prompt echoes the password: "count" shows one * per character (the default); "pulse" shows a fixed row of eight cells with one li... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
+| `(top level)` | `show_afk` | `true` | The time away ("afk 12 min") under the password entry in the layouts with a prompt block (cava, minimal, terminal, runic, corner, ascii, ... |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the lock looks as it does on the charger. |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font for the runic layout's ornament row (by default Nirufont Elderfuthark Carved, else Noto Sans Runic). |
 | `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
@@ -2331,6 +2332,20 @@ palette = true
 | `[noir]` | `rain_sound` | `false` | Never SID. |
 | `[afkclock]` | `style` | `"vfd"` | vfd (the default): cyan green, like a vacuum fluorescent display. |
 | `[afkclock]` | `afk` | `true` | The time away under the clock, AFK HH:MM. |
+| `[ready]` | `palette` | `"theme"` | theme (the default): the accent as the border, the theme's dark background and its text colour. |
+| `[ready]` | `border` | `"wide"` | off, narrow or wide (the default). |
+| `[ready]` | `crt` | `"subtle"` | off: sharp square pixels. |
+| `[ready]` | `logo` | `true` | The NIRUX logo in block graphics at the top. |
+| `[ready]` | `afk` | `true` | The time away the program prints under the time (AFK 00:42). |
+| `[ready]` | `banner` | `""` | The first line, at most 38 characters; empty means **** NIRUX BASIC V0.15 **** with the installed NIRUX version. |
+| `[ready]` | `real_figures` | `false` | true: this machine's memory and uptime instead of 64K RAM SYSTEM. |
+| `[ascii]` | `scanlines` | `true` | ascii and ascii-cava: dark scanlines through a large banner. |
+| `[hacker]` | `scanlines` | `true` | Every second screen line a little darker at 2x scale and more. |
+| `[hacker]` | `boot` | `true` | The console boots ([ OK ] lines, handshake, progress bars) before its panes open; false opens them at once. |
+| `[bbs]` | `dial` | `true` | The modem dials and the board comes in at line speed; false shows the board at once. |
+| `[bbs]` | `redial` | `true` | Every 5 minutes the line drops (NO CARRIER) and the board is called again with a new message of the day; false stays connected. |
+| `[jussi]` | `retune` | `true` | Every 5 minutes the radio tunes in again; false tunes once. |
+| `[satie]` | `reload` | `true` | Every 5 minutes the picture loads again from tape; false loads once. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2347,7 +2362,7 @@ palette = true
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
-# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | haxxrain-calm | afkclock | cava | minimal | terminal | runic | corner
+# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | haxxrain-calm | afkclock | ready | cava | minimal | terminal | runic | corner
 # ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
@@ -2403,6 +2418,12 @@ font_size = 22.0
 # chrome NIRUX logo and the prompt; the other monitors show the clock under
 # the logo. Style and time away in [afkclock] below. Near-zero CPU: only
 # what changes is drawn. No sound at all.
+# ready: an 8-bit home computer start screen: a wide border in the theme's
+# accent, the NIRUX logo in block graphics, **** NIRUX BASIC V0.15 ****,
+# READY., a small program that prints the time every second and the time
+# away, and the password asked as a BASIC prompt (LOGIN, PASSWORD? with a
+# blinking block cursor; a wrong one prints ?SYNTAX ERROR). Colours,
+# border, CRT look and lines in [ready] below. Near-zero CPU. No sound.
 # cava: a large clock above the spectrum or a quote.
 layout = "ascii-cava"
 visualizer = true
@@ -2447,6 +2468,12 @@ prompt_echo = "count"
 # Show the machine's hostname under the clock. Off by default, so a locked
 # screen in a shared place does not name the machine.
 show_hostname = false
+
+# The time away ("afk 12 min") under the password entry in the layouts with a
+# prompt block (cava, minimal, terminal, runic, corner, ascii, ascii-cava, demo,
+# attract, satie, jussi, hifi, board, noir). On by default; false leaves the
+# row empty. afkclock has its own switch in [afkclock].
+show_afk = true
 
 # On battery (NIRUWM's frugal mode) the lock looks as it does on the charger.
 # true shows a still scene on battery instead: an animated layout becomes
@@ -2522,6 +2549,57 @@ style = "vfd"
 # The time away under the clock, AFK HH:MM. false hides it.
 afk = true
 
+# The ready layout (NIRUSCREENSAVER's ready scene reads its own [ready] in
+# screensaver.toml, or this one with follow_lock = true there).
+[ready]
+# theme (the default): the accent as the border, the theme's dark
+# background and its text colour. classic: light blue on dark blue.
+# amber, green: phosphor. mono: grey on black.
+palette = "theme"
+# off, narrow or wide (the default).
+border = "wide"
+# off: sharp square pixels. subtle (the default): a slight curvature and
+# light scanlines. strong: more of both and darker corners.
+crt = "subtle"
+# The NIRUX logo in block graphics at the top.
+logo = true
+# The time away the program prints under the time (AFK 00:42).
+afk = true
+# The first line, at most 38 characters; empty means
+# **** NIRUX BASIC V0.15 **** with the installed NIRUX version.
+banner = ""
+# true: this machine's memory and uptime instead of 64K RAM SYSTEM.
+real_figures = false
+
+# Switches of single layouts. Each is on by default, which is the layout's
+# look as it always was.
+[ascii]
+# ascii and ascii-cava: dark scanlines through a large banner.
+scanlines = true
+
+[hacker]
+# Every second screen line a little darker at 2x scale and more.
+scanlines = true
+# The console boots ([ OK ] lines, handshake, progress bars) before its
+# panes open; false opens them at once.
+boot = true
+
+[bbs]
+# The modem dials and the board comes in at line speed; false shows the
+# board at once.
+dial = true
+# Every 5 minutes the line drops (NO CARRIER) and the board is called again
+# with a new message of the day; false stays connected.
+redial = true
+
+[jussi]
+# Every 5 minutes the radio tunes in again; false tunes once.
+retune = true
+
+[satie]
+# Every 5 minutes the picture loads again from tape; false loads once.
+reload = true
+
 [palette]
 background = "000000"
 foreground = "e5e5e5"
@@ -2562,8 +2640,16 @@ focus = "5a5a60"
 | `(top level)` | `reduced_motion` | `false` | The screen fades in from black over 300 ms; true shows it at once, stops the photo drift and crossfade, and moves the dark line once a mi... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the chosen scene runs as on the charger. |
+| `(top level)` | `follow_lock` | `false` | Show the lock's look: when NIRULOCK's layout (lock.toml) has a matching scene (ascii-cava and ascii: ascii, demo: c64, hifi, board, noir,... |
 | `[afkclock]` | `style` | `"vfd"` | vfd (the default): cyan green, like a vacuum fluorescent display. |
 | `[afkclock]` | `afk` | `true` | The time away under the clock, AFK HH:MM. |
+| `[ready]` | `palette` | `"theme"` | theme (the default), classic (light blue on dark blue), amber, green, mono. |
+| `[ready]` | `border` | `"wide"` | off, narrow or wide (the default). |
+| `[ready]` | `crt` | `"subtle"` | off (sharp pixels), subtle (the default: slight curvature, light scanlines) or strong. |
+| `[ready]` | `logo` | `true` | The NIRUX logo in block graphics at the top. |
+| `[ready]` | `afk` | `true` | The time away the program prints. |
+| `[ready]` | `banner` | `""` | The first line, at most 38 characters; empty: **** NIRUX BASIC V0.15 ****. |
+| `[ready]` | `real_figures` | `false` | true: this machine's memory and uptime instead of 64K RAM SYSTEM. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2618,6 +2704,10 @@ focus = "5a5a60"
 #               time away under it (AFK 00:42) and the NIRUX logo above;
 #               style and time away in [afkclock] below; silent, and it
 #               draws only what changes
+#   "ready"     NIRUX ready: an 8-bit home computer start screen (a border,
+#               the NIRUX logo in block graphics, BASIC's banner and
+#               READY.) that types LIST and RUN once a minute: the time,
+#               the time away and the day's quote; [ready] below; silent
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
 scene = "clock"
 shuffle = ["clock", "photos", "dark"]
@@ -2698,6 +2788,13 @@ show_hostname = false
 # true shows the still dark scene on battery instead, without music.
 battery_saver = false
 
+# Show the lock's look: when NIRULOCK's layout (lock.toml) has a matching scene
+# (ascii-cava and ascii: ascii, demo: c64, hifi, board, noir, haxxrain,
+# haxxrain-calm, afkclock, ready), the saver shows that scene with the lock's
+# own settings for it ([afkclock] or [ready] from lock.toml), so they look
+# the same. Otherwise the scene above. Off by default.
+follow_lock = false
+
 # The afkclock scene.
 [afkclock]
 # vfd (the default): cyan green, like a vacuum fluorescent display.
@@ -2706,6 +2803,24 @@ battery_saver = false
 style = "vfd"
 # The time away under the clock, AFK HH:MM. false hides it.
 afk = true
+
+# The ready scene (the same keys as NIRULOCK's [ready]).
+[ready]
+# theme (the default), classic (light blue on dark blue), amber, green, mono.
+palette = "theme"
+# off, narrow or wide (the default).
+border = "wide"
+# off (sharp pixels), subtle (the default: slight curvature, light
+# scanlines) or strong.
+crt = "subtle"
+# The NIRUX logo in block graphics at the top.
+logo = true
+# The time away the program prints.
+afk = true
+# The first line, at most 38 characters; empty: **** NIRUX BASIC V0.15 ****.
+banner = ""
+# true: this machine's memory and uptime instead of 64K RAM SYSTEM.
+real_figures = false
 
 [palette]
 background = "000000"
