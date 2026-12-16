@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.34 (2026-12-16)
+
+- nirux report week (--json): weekly report per host (battery health and
+  change, power hogs sampled on battery, meeting/focus time, WM/bar
+  crashes and restarts, boot to desktop, disk, pending updates), Monday
+  notification, ~/.config/nirux/report.toml; yggdrasil posts one
+  combined Discord report Monday 08:00, hosts with the webhook post a
+  fallback when yggdrasil did not. Numbers and program names only.
+- NIRULOCK 0.48.0 / NIRUSCREENSAVER 0.31.0 / NIRULAUNCHER 0.33.0:
+  afkclock layout and scene (big segment clock, AFK time away, styles
+  vfd, amber, flip, accent), about 0.3 % CPU on a 25 % quota.
+- NIRUBAR 0.47.0: calmer powerhog icon (icon only, 120 s average over 80
+  % of one core or 2000 wake-ups/s, hysteresis), day totals for the
+  weekly report. NIRUWM 0.51.2: event record for the weekly report,
+  bundles NIRUBAR 0.47.0.
+- NIRUX AUDIO 0.25.0: wood cheeks (walnut, ebony, off) on every plugin.
+  NIRUSETTINGS 0.15.0: settings for all of the above.
+
 ## 0.15.33 (2026-12-15)
 
 - NIRUBAR 0.46.0: new powerhog module in the default list (after dnd).
