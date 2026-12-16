@@ -548,3 +548,17 @@ since = "0.12.200"
 title = "Another screen"
 text = "{key:tagmon 1} sends the focused window to the next screen; {key:focusmon 1} moves the focus there."
 manual = "03-workspaces-monitors-scratchpads.md#use-more-than-one-screen"
+
+[[tip]]
+id = "weekly-report"
+since = "0.15.34"
+title = "Your week in numbers"
+text = "Every Monday morning NIRUX sums up the week: battery health, power hogs, meeting and focus time, crashes and disk. {cmd:nirux report week} shows the last seven days now."
+manual = "11-updates.md#the-weekly-report"
+
+[[tip]]
+id = "weekly-report-private"
+since = "0.15.34"
+title = "The weekly report stays private"
+text = "The weekly report keeps only numbers, mode names and program names, never window titles or file names. Turn it, the notification or the Discord post off in ~/.config/nirux/report.toml."
+manual = "11-updates.md#the-weekly-report"

@@ -61,7 +61,7 @@ NIRUSETTINGS (`nirusettings`, an extra) shows every file below as settings you c
 
 ## Other configuration files
 
-These are not generated from an example file. The chapters describe them; NIRUSETTINGS' System section shows the keys of `fleet.toml`, `snapshots.toml`, `sync.toml`, `backup.toml`, `browser.toml` and `tips.toml`.
+These are not generated from an example file. The chapters describe them; NIRUSETTINGS' System section shows the keys of `fleet.toml`, `snapshots.toml`, `sync.toml`, `backup.toml`, `browser.toml`, `tips.toml` and `report.toml`.
 
 | File | Chapter |
 |---|---|
@@ -69,6 +69,7 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 | `~/.config/nirux/browser.toml` (`[browser] hardware_video`) | [Keeping NIRUX up to date](11-updates.md#hardware-video-in-helium) |
 | `nirux widevine on\|off` (kept in `~/.local/share/nirux/widevine-policy`) | [Keeping NIRUX up to date](11-updates.md#netflix-and-other-protected-video-in-helium) |
 | `~/.config/nirux/tips.toml` (`[tips] enabled`, `frequency`) | [NIRUX tips](10-sound-notifications-studio.md#nirux-tips) |
+| `~/.config/nirux/report.toml` (`[report] enabled`, `notify`, `discord`) | [The weekly report](11-updates.md#the-weekly-report) |
 | `~/.config/nirux/sounds/EVENT.ogg` | [Sound, notifications and studio mode](10-sound-notifications-studio.md) |
 | `~/.config/niru/quotes.txt`, `~/.config/niru/quotes/` | [Lock screen and screensaver](06-lock-and-screensaver.md) |
 | `~/.config/niruwm/themes/NAME.toml` | [Themes and wallpapers](08-themes-and-wallpapers.md) |

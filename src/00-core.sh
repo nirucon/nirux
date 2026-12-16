@@ -147,6 +147,7 @@ usage() {
   say "       nirux autoupdate [status|last|enable|disable|run-now]"
   say "       nirux whats-new [--notify] | resume-check [--notify] | update-check [--notify] | clean [--yes] [--dry-run]"
   say "       nirux meet-check [--notify] | stale [--json] | stale restart"
+  say "       nirux report week [--json] [--last] [--notify] | report status | tick | fallback [--test]"
   say "       nirux boot [status|on|off|apply|doctor]"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"

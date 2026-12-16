@@ -69,6 +69,8 @@ main() {
     demo) shift; demo_command "$@" ;;
     resume-check) shift; resume_check_command "$@" ;;
     update-check) shift; update_check_command "$@" ;;
+    report) shift; report_command "$@" ;;
+    __report_extras) update_check_extras ;;
     clean) shift; clean_command "$@" ;;
     restore) shift; restore_command "$@" ;;
     backup) shift; backup_command "$@" ;;

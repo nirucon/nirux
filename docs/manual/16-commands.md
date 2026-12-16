@@ -84,6 +84,9 @@ Options of `install` and `update`:
 | `nirux status` | Programs, session file, PAM, polkit rule, browser, generation and manual |
 | `nirux doctor` | `status`, plus tools, audio, capture, the configuration checks and, in a session, the live WM, bar and services |
 | `nirux doctor --fix [--yes]` | `doctor`, then repairs what it safely can (packages, udev rules, bar and session helpers, audio services) after one question |
+| `nirux report week [--last] [--json]` | The weekly report: battery health, power hogs, mode time, crashes, boot to desktop, disk, updates ([chapter 11](11-updates.md#the-weekly-report)) |
+| `nirux report status` | The weekly report on or off, its data and the next run |
+| `nirux report tick`, `report fallback [--test]` | What the Monday timer and the login and wake-up hooks run; the fallback Discord post when yggdrasil did not post |
 | `nirux manual [TOPIC]` | Open this manual, see [Reading this manual](#reading-this-manual) |
 | `nirux extras [list\|status]` | Pinned, installed and selected extras |
 | `nirux extras install [NAME...]` | Download the pinned extra, verify it and run its installer |
