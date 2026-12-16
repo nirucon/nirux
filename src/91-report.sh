@@ -139,16 +139,18 @@ report_session() {
       printf "count %d %d %d %d %s\n", starts, rest, crash, barc, (first == "" ? 0 : first)
     }' "$REPORT_EVENTS" 2>/dev/null || :)
   RS_MODES=$(printf '%s\n' "$RS_OUT" | awk '$1 == "mode" && $3 > 0 { print $2, $3 }' | sort -k2,2nr)
+  # shellcheck disable=SC2046 # five numbers
   set -- $(printf '%s\n' "$RS_OUT" | awk '$1 == "count" { print $2, $3, $4, $5, $6 }')
   RS_STARTS=${1:-0} RS_RESTARTS=${2:-0} RS_CRASHES=${3:-0} RS_BAR=${4:-0} RS_SINCE=${5:-0}
-  RS_LOGINS=$(printf '%s\n' "$RS_OUT" | awk '$1 == "login"' | wc -l | tr -d ' ')
   RS_LOGIN=$(printf '%s\n' "$RS_OUT" | awk '$1 == "login" { print $2 }' | sort -n |
     awk '{ v[NR] = $1 } END { if (NR) print v[int((NR + 1) / 2)] }')
 }
 report_disk() { # sets RD_ROOT_PCT RD_ROOT_FREE (GB) RD_HOME_PCT RD_HOME_FREE
+  # shellcheck disable=SC2046 # three words
   set -- $(df -Pk / 2>/dev/null | awk 'NR == 2 { sub(/%/, "", $5); printf "%s %.1f %s\n", $5, $4 / 1048576, $1 }')
   RD_ROOT_PCT=${1:-} RD_ROOT_FREE=${2:-} rd_dev=${3:-}
   RD_HOME_PCT='' RD_HOME_FREE=''
+  # shellcheck disable=SC2046 # three words
   set -- $(df -Pk "$HOME" 2>/dev/null | awk 'NR == 2 { sub(/%/, "", $5); printf "%s %.1f %s\n", $5, $4 / 1048576, $1 }')
   if [ -n "${3:-}" ] && [ "${3:-}" != "$rd_dev" ]; then RD_HOME_PCT=$1 RD_HOME_FREE=$2; fi
 }
@@ -184,7 +186,7 @@ report_build() {
     [ -z "$RB_CYCLES" ] || rl_bat="$rl_bat, $RB_CYCLES cycles"
   else rl_bat='Battery: none'; fi
   if [ -n "$RP_TOP" ]; then
-    rl_pow="Power hogs (sampled on battery, $(report_dur "$RP_SAMPLED")): $(printf '%s\n' "$RP_TOP" | while read -r p c w; do
+    rl_pow="Power hogs (sampled on battery, $(report_dur "$RP_SAMPLED")): $(printf '%s\n' "$RP_TOP" | while read -r p c _; do
       printf '%s %s CPU, ' "$p" "$(report_dur "$c")"; done | sed 's/, $//')"
   else rl_pow='Power hogs: nothing sampled on battery'; fi
   if [ -n "$RS_MODES" ]; then
