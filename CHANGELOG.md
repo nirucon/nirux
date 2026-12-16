@@ -2,6 +2,12 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.35 (2026-12-16)
+
+- nirux update (the target installer of an update) now writes the Monday
+  nirux-report.timer too; 0.15.34 wrote it only on a fresh install, so
+  updated hosts relied on the login and wake hooks alone.
+
 ## 0.15.34 (2026-12-16)
 
 - nirux report week (--json): weekly report per host (battery health and
