@@ -82,6 +82,24 @@ config = ["nirulock:layout"]
 used = ["config:nirulock:layout=haxxrain-calm", "config:niruscreensaver:layout=haxxrain-calm"]
 
 [[tip]]
+id = "afkclock"
+since = "0.15.34"
+title = "A big clock while you are away"
+text = "The afkclock layout shows a big phosphor segment clock and how long you have been away, AFK 00:42. Pick it for the lock screen or the screensaver in NIRUSETTINGS."
+manual = "06-lock-and-screensaver.md#the-afkclock-layout"
+config = ["nirulock:layout"]
+used = ["config:nirulock:layout=afkclock", "config:niruscreensaver:scene=afkclock"]
+
+[[tip]]
+id = "afkclock-flip"
+since = "0.15.34"
+title = "Split-flap afkclock"
+text = "Set the afkclock style to flip and the digits sit on split-flap cards that turn over when the minute changes. Also amber, vfd or your theme's accent."
+manual = "06-lock-and-screensaver.md#the-afkclock-layout"
+config = ["nirulock:afkclock.style"]
+used = ["config:nirulock:afkclock.style=flip"]
+
+[[tip]]
 id = "demo"
 since = "0.15.29"
 title = "The NIRUX demo"

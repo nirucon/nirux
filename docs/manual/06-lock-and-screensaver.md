@@ -248,6 +248,7 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 | `noir` | The lock's [noir layout](#the-noir-layout): a 1940s film noir room in the rain, with the clock below; always silent (NIRUSCREENSAVER 0.25.0 and later) |
 | `haxxrain` | The lock's [haxxrain layout](#the-haxxrain-layout) without the prompt: "NIRUX haxxrain", binary rain behind the chrome NIRUX logo, which dissolves into the rain and forms again elsewhere every 150 seconds; silent (NIRUSCREENSAVER 0.27.0 and later) |
 | `haxxrain-calm` | The same rain and logo without the bands of text gliding by, with the clock (HH:MM) under the logo, moving with it; silent, see [The haxxrain layout](#the-haxxrain-layout) (NIRUSCREENSAVER 0.29.0 and later) |
+| `afkclock` | The lock's [afkclock layout](#the-afkclock-layout) without the prompt: "NIRUX afkclock", a big segment clock in dim phosphor with the time away under it and the NIRUX logo above; silent (NIRUSCREENSAVER 0.31.0 and later) |
 | `shuffle` | One of the scenes in `shuffle` (default `clock`, `photos`, `dark`), a new pick every time |
 
 `dark-sid` and `ascii-sid` use the lock's [pause music](#pause-music) player and folder (`[pause_music] folder` in `lock.toml`, default the NIRUX music in `~/.local/share/nirux/music`). The tunes are shuffled like the lock's (NIRUSCREENSAVER 0.20.0 and later; before, the screensaver played them in natural order): `[pause_music] shuffle = false` in `lock.toml` plays them in natural order (`1-`, `2-`, `10-`) on both. It starts only when nothing else played during the first 2 seconds. Unlike the lock, it also plays when the screensaver starts by itself after the idle timeout, because choosing `dark-sid` or `ascii-sid` is the choice to play. The music stops when the display goes off, when a key or click ends the screensaver, and when the idle lock takes over.
@@ -278,6 +279,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `noir` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1940s film noir room in the rain, see [The noir layout](#the-noir-layout) |
 | `haxxrain` | NIRULOCK 0.44.0 and later (also a screensaver scene): NIRUX haxxrain, binary rain behind the chrome NIRUX logo with the prompt under it; silent, see [The haxxrain layout](#the-haxxrain-layout) |
 | `haxxrain-calm` | NIRULOCK 0.46.0 and later (also a screensaver scene): haxxrain without the bands of text gliding by; the rain, the logo and the prompt with the clock; silent, see [The haxxrain layout](#the-haxxrain-layout) |
+| `afkclock` | NIRULOCK 0.48.0 and later (also a screensaver scene): NIRUX afkclock, a big segment clock with the time away under it, then the logo and the prompt; silent, see [The afkclock layout](#the-afkclock-layout) |
 
 `show_hostname = true` shows the machine name under the clock (`hostname:~$ lock` in `terminal`); it is off by default. Colours always follow the active NIRUX theme on an opaque background; `[palette]` only overrides content colours.
 
@@ -458,6 +460,31 @@ Both draw each frame one frame ahead and hand it to the X server through shared 
 
 Since NIRUX 0.15.33 the hifi, board and noir layouts and scenes, and the demo (`nirudemo`), send their frames through shared memory the same way: fewer wake-ups and fewer late frames on a slow CPU, the same pixels. `NIRU_NO_SHM=1` in the environment turns shared memory off for all of them.
 
+## The afkclock layout
+
+`layout = "afkclock"` (NIRULOCK 0.48.0 and NIRUSCREENSAVER 0.31.0 and later, NIRUX 0.15.34), shown as "NIRUX afkclock", is a big segment clock: the time as HH:MM, about two thirds of the screen wide, in the dim glow of an old phosphor display. Scanlines run across it, the unlit segments show faintly behind the lit ones, and the colon blinks once a second. Under the clock stands the time away from the keyboard, `AFK 00:42` (hours and minutes since the last input before the lock or the screensaver). Under that, on the lock's monitor, come the chrome NIRUX logo and the prompt as in `haxxrain-calm` (tagline, date and password field; the big clock replaces the small one). The other monitors, and the screensaver scene `afkclock`, show the logo above the clock instead.
+
+Four styles, set in `[afkclock]`:
+
+| `style` | Look |
+|---|---|
+| `vfd` (default) | Cyan green, like a vacuum fluorescent display |
+| `amber` | Amber phosphor |
+| `flip` | Split-flap cards: each digit on a card with a split across the middle; when the minute changes, the cards that change turn over in about 0.4 seconds |
+| `accent` | Phosphor in the active theme's accent colour |
+
+```toml
+layout = "afkclock"
+
+[afkclock]
+style = "flip"   # vfd, amber, flip or accent
+afk = true       # false hides AFK 00:42
+```
+
+The screensaver reads its own `[afkclock]` in `screensaver.toml`, so the lock and the screensaver can have different styles. Both are also in NIRUSETTINGS (Lock screen > afkclock layout, Screensaver > afkclock scene) and in the launcher's Screensaver view.
+
+The layout is silent and nearly free: it draws only what changes. The background, the faint segments and the logo are drawn once; after that the colon's two dots change twice a second, the digits and the time away once a minute, and a turning card for a few frames. With reduced motion (`[motion] reduced`, or `battery_saver` on battery) the colon stays lit and the cards change without turning, so the screen changes once a minute. Every ten minutes the clock moves a few pixels, so no segment burns in on the same pixels. Measured in a private X server at 1920x1200, limited to a quarter of one core like a laptop's power saver, the lock uses 0.15 to 0.5 % of a core and wakes about twice a second, against 2.4 to 4.5 % and about 20 wake-ups a second for `haxxrain-calm`. Try it with `niruscreensaver --preview afkclock`.
+
 ## The NIRUX demo and music
 
 NIRUDEMO is the NIRUX easter egg: a demoscene demo in the spirit of the home computer and console intros of the 1980s and 1990s, drawn at 320 by 180 pixels and scaled up with sharp pixels, in the colours of the active theme, with its own music.
@@ -483,7 +510,7 @@ The NIRUX music (the default pause music above) is fourteen pieces. Eleven are o
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm` |
+| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
@@ -498,6 +525,8 @@ The NIRUX music (the default pause music above) is fourteen pieces. Eleven are o
 | `[board] show_details` | `false` | `true` shows meeting titles and track names on the board layout |
 | `[board] flap_sound` | `false` | `true` lets the board's flaps rattle quietly |
 | `[noir] rain_sound` | `false` | `true` plays a quiet rain loop on the noir layout (pause music rules) |
+| `[afkclock] style` | `"vfd"` | The afkclock layout's clock: `vfd`, `amber`, `flip` or `accent` |
+| `[afkclock] afk` | `true` | `false` hides the time away (AFK 00:42) under the afkclock |
 | `[palette]` | theme | `background`, `foreground`, `muted`, `border`, `focus`, `warning` |
 
 ```sh
@@ -553,7 +582,7 @@ The next lock uses the new layout; nothing needs a restart.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm` or `shuffle`; see [Choose a scene](#choose-a-scene) |
+| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock` or `shuffle`; see [Choose a scene](#choose-a-scene) |
 | `shuffle` | `["clock", "photos", "dark"]` | The scenes `shuffle` picks from |
 | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | Pictures for `photos` |
 | `photos_seconds` | `20` | Seconds per photo, 5 to 3600 |
@@ -566,6 +595,7 @@ The next lock uses the new layout; nothing needs a restart.
 | `dismiss_on_motion` | `false` | Dismiss after 24 px of pointer motion |
 | `reduced_motion` | `false` | No 300 ms fade-in, no photo drift or crossfade, the dark line moves once a minute |
 | `show_hostname` | `false` | Machine name under the clock (not in haxxrain) |
+| `[afkclock] style`, `[afkclock] afk` | `"vfd"`, `true` | The afkclock scene's clock style and time away, as for the lock |
 
 ## Troubleshooting
 

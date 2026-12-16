@@ -98,8 +98,8 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.32.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.47.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.30.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.48.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.31.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2329,6 +2329,8 @@ palette = true
 | `[board]` | `show_details` | `false` | false (the default): only times and generic words ("MEETING 14:00", "MUSIC PLAYING"), never a meeting's title or a track's name. |
 | `[board]` | `flap_sound` | `false` | true: the flaps rattle quietly when a row changes (only while the display is on). |
 | `[noir]` | `rain_sound` | `false` | Never SID. |
+| `[afkclock]` | `style` | `"vfd"` | vfd (the default): cyan green, like a vacuum fluorescent display. |
+| `[afkclock]` | `afk` | `true` | The time away under the clock, AFK HH:MM. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2345,7 +2347,7 @@ palette = true
 # font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 font_size = 22.0
 
-# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | haxxrain-calm | cava | minimal | terminal | runic | corner
+# ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | haxxrain-calm | afkclock | cava | minimal | terminal | runic | corner
 # ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
@@ -2395,6 +2397,12 @@ font_size = 22.0
 # haxxrain-calm: haxxrain without the bands of text: the rain, the logo and
 # the prompt with the clock; the other monitors show the clock under the
 # logo; no sound at all.
+# afkclock: a big segment clock (HH:MM, about two thirds of the screen wide)
+# in dim phosphor with scanlines and the unlit segments faintly showing, the
+# colon blinking once a second, the time away under it (AFK 00:42), then the
+# chrome NIRUX logo and the prompt; the other monitors show the clock under
+# the logo. Style and time away in [afkclock] below. Near-zero CPU: only
+# what changes is drawn. No sound at all.
 # cava: a large clock above the spectrum or a quote.
 layout = "ascii-cava"
 visualizer = true
@@ -2504,6 +2512,16 @@ flap_sound = false
 # Never SID. Off by default: the room is silent.
 rain_sound = false
 
+# The afkclock layout (NIRUSCREENSAVER's afkclock scene reads its own
+# [afkclock] in screensaver.toml).
+[afkclock]
+# vfd (the default): cyan green, like a vacuum fluorescent display.
+# amber: amber phosphor. flip: split-flap cards that turn over when the
+# minute changes. accent: phosphor in the theme's accent colour.
+style = "vfd"
+# The time away under the clock, AFK HH:MM. false hides it.
+afk = true
+
 [palette]
 background = "000000"
 foreground = "e5e5e5"
@@ -2544,6 +2562,8 @@ focus = "5a5a60"
 | `(top level)` | `reduced_motion` | `false` | The screen fades in from black over 300 ms; true shows it at once, stops the photo drift and crossfade, and moves the dark line once a mi... |
 | `(top level)` | `show_hostname` | `false` | Show the machine's hostname under the clock. |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the chosen scene runs as on the charger. |
+| `[afkclock]` | `style` | `"vfd"` | vfd (the default): cyan green, like a vacuum fluorescent display. |
+| `[afkclock]` | `afk` | `true` | The time away under the clock, AFK HH:MM. |
 | `[palette]` | `background` | `"000000"` |  |
 | `[palette]` | `foreground` | `"e5e5e5"` |  |
 | `[palette]` | `muted` | `"a8a8a8"` |  |
@@ -2593,6 +2613,11 @@ focus = "5a5a60"
 #               then; the logo moves every 150 seconds; silent
 #   "haxxrain-calm"  haxxrain without the bands of text: the rain, the logo
 #               and the clock under it, moving every 150 seconds; silent
+#   "afkclock"  NIRUX afkclock: a big segment clock in dim phosphor
+#               (scanlines, faint unlit segments, a blinking colon), the
+#               time away under it (AFK 00:42) and the NIRUX logo above;
+#               style and time away in [afkclock] below; silent, and it
+#               draws only what changes
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
 scene = "clock"
 shuffle = ["clock", "photos", "dark"]
@@ -2672,6 +2697,15 @@ show_hostname = false
 # On battery (NIRUWM's frugal mode) the chosen scene runs as on the charger.
 # true shows the still dark scene on battery instead, without music.
 battery_saver = false
+
+# The afkclock scene.
+[afkclock]
+# vfd (the default): cyan green, like a vacuum fluorescent display.
+# amber: amber phosphor. flip: split-flap cards that turn over when the
+# minute changes. accent: phosphor in the theme's accent colour.
+style = "vfd"
+# The time away under the clock, AFK HH:MM. false hides it.
+afk = true
 
 [palette]
 background = "000000"
