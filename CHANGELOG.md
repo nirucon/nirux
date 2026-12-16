@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.37 (2026-12-16)
+
+- nirux-audio 0.26.0: NIRU 4T DARKNESS, a four-track composing
+  instrument (CLAP, VST3) and standalone app (niru4tdarkness, in the
+  launcher): eleven sources in six variants (abyss, choir, bowed metal,
+  felt piano, vibraphone, strings, muted brass, upright bass,
+  wavetables, tape loops, atmospheres), two effect slots per track, a
+  cassette console, a master with a huge reverb, tape delay, tape
+  machine, glue and limiter, eight morphing snapshots, Mutate,
+  four-track bounce kept in the project, 62 presets
+- nirux-audio 0.26.0: the reverb, tape, keys, synth, ambience, sampler
+  and decoders are shared engines; the existing plugins sound exactly as
+  before
+- Manual: NIRU 4T DARKNESS in chapters 10 and 12, a new tip
+
 ## 0.15.36 (2026-12-16)
 
 - NIRULOCK 0.49.0 / NIRUSCREENSAVER 0.32.0: `ready`, an 8-bit start
