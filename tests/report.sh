@@ -139,5 +139,11 @@ check empty "$TEST/empty" 'Battery: none'
 check empty "$TEST/empty" 'nothing sampled on battery'
 check empty "$TEST/empty" 'no events recorded yet'
 
+# Both install paths (a fresh install and the target installer of an update)
+# write the Monday timer; 0.15.34 only had it in the first.
+for f in src/71-lifecycle.sh src/50-release.sh; do
+  grep -q '^  install_report_timer$' "$SOURCE/$f" || fail "$f does not install the report timer"
+done
+
 [ "$failures" = 0 ] || exit 1
 echo 'report: ok'

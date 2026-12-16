@@ -288,6 +288,7 @@ apply_target_release() {
   install_checkup
   install_autoupdate
   install_sleep_hook
+  install_report_timer
   install_login_wallpaper_rule
   install_wallpaper_app
   install_file_manager_app
