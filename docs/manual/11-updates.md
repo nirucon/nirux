@@ -819,6 +819,47 @@ nirux checkup discord test
 
 With a webhook set, each computer posts its report to Discord: its name, OK or the number of warnings, and one line per check. Settings are in `/etc/nirux/checkup.conf` (edit with sudo): `enabled`, `discord` (`always`, `warnings` or `off`), `clean` (`full`, `safe` without unused packages and old kernels, or `off`) and `disk_warn`. Reports are in `/var/lib/nirux/checkup/`. The checkup is a root-owned program, `/usr/libexec/nirux-checkup`, started by a systemd timer (`nirux-checkup.timer`) or, on Void, the runit service `nirux-checkup`; `smartmontools` (and `pacman-contrib` on Arch) are installed with NIRUX.
 
+## The weekly report
+
+Every Monday morning each NIRUX computer sums up its week (Monday to Sunday) and shows it as a notification; **Open the report** shows the whole report in NIRUNOTE. `nirux report week` shows the last seven days at any time.
+
+```sh
+nirux report week           # the last seven days, up to now
+nirux report week --last    # the week before this one (Monday to Monday)
+nirux report week --json    # the same as JSON
+nirux report status         # on or off, the data it has, the next run
+```
+
+**What is in it:**
+
+- **Battery:** health (full capacity against design capacity, all packs together), the change since last week and the charge cycles.
+- **Power hogs:** the programs that used the most CPU time while on battery, from NIRUBAR's power-hog sampler (it only samples on battery, so a computer on mains power has nothing here).
+- **Modes:** time in meeting, focus and other desktop modes, without time asleep or switched off.
+- **Session:** logins, the time from boot to the desktop, WM restarts, WM crashes and bar crashes.
+- **Disk:** use and free space of `/` (and of your home when it is on another disk).
+- **Updates:** whether NIRUX is behind the latest release (from the last update check, no extra download), extras waiting, system changes waiting and the package updates the weekly checkup found.
+
+**Privacy:** the report keeps only numbers, mode names and program names. It never records window titles, file names, web addresses or meeting names. NIRUWM writes the session events (one line each, on the event only) to `~/.local/state/nirux/events.log`, kept under 128 KiB; NIRUBAR writes its battery samples per day to `~/.local/state/nirux/power/`. The reports are kept in `~/.local/state/nirux/report/` for twelve weeks.
+
+The events are recorded from NIRUWM 0.51.1 (NIRUX 0.15.34) on, so the first complete week is the one reported on Monday 2026-12-28 at the earliest; earlier reports say since when they have data.
+
+**When it runs:** a systemd user timer, `nirux-report.timer`, Monday at 08:00 and 09:30 with a few minutes of random delay; a computer that was off or asleep catches up when it starts. On Void, and on any computer, NIRUWM's login and wake-up hooks run the same check, so a laptop that sleeps through Monday morning shows the report when it wakes.
+
+**Settings:** `~/.config/nirux/report.toml` (also in NIRUSETTINGS, System > Weekly report):
+
+```toml
+[report]
+enabled = true   # the report on this computer at all
+notify = true    # the Monday notification
+discord = true   # include this computer in the Discord post
+```
+
+### The weekly report on Discord
+
+yggdrasil, the control plane, collects the report of every NIRUX computer that is online over Tailscale SSH (`nirux report week --last --json`) on Monday at 08:00 and posts **one** combined message to the owner's Discord. A computer that is off or asleep is listed as "offline since ..." from Tailscale; nothing is ever woken. A computer with `discord = false` is left out. After a successful post yggdrasil writes `~/.local/state/nirux/weekly-posted-YYYY-Www`.
+
+**Fallback:** the report does not depend on yggdrasil alone. A computer that has the webhook file `~/.config/nirux/weekly-report-webhook` (mode 600, installed from yggdrasil during a rollout, never in a release or a repository) checks from Monday 09:30 whether yggdrasil posted this week. When yggdrasil cannot be reached or did not post, the computer posts its own report, titled "fallback from HOST: yggdrasil unreachable" (or "did not post"), at most once a week; while yggdrasil posted, it stays silent. The webhook address is only read from that file and handed to curl on standard input, never on a command line, in a log or in a report.
+
 ## Nightly update
 
 Every NIRUX computer updates itself at night, on by default: the system packages

@@ -70,6 +70,7 @@ uninstall() {
   fi
   remove_system "$ROOT/usr/share/xsessions/niruwm.desktop"
   remove_wallpaper_app
+  remove_report_timer
   remove_file_manager_app
   remove_viewer_app
   remove_terminal_app
@@ -385,6 +386,7 @@ install_or_update() {
   install_checkup
   install_autoupdate
   install_sleep_hook
+  install_report_timer
   install_login_wallpaper_rule
   install_wallpaper_app
   install_file_manager_app
