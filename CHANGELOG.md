@@ -2,6 +2,25 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.36 (2026-12-16)
+
+- NIRULOCK 0.49.0 / NIRUSCREENSAVER 0.32.0: `ready`, an 8-bit start
+  screen (NIRUX logo in blocks, BASIC prompt, typing screensaver,
+  optional CRT); [ready] palette, border, crt, logo, afk, banner,
+  real_figures (NIRUKIT 0.15.0)
+- NIRULOCK 0.49.0: `nirulock --preview [--config-file PATH]` (a window,
+  never a lock); show_afk and layout switches ([ascii] scanlines,
+  [hacker] scanlines/boot, [bbs] dial/redial, [jussi] retune, [satie]
+  reload)
+- NIRUSCREENSAVER 0.32.0: follow_lock (the lock's own scene and
+  settings)
+- NIRUSETTINGS 0.16.0: only the chosen layout's/scene's settings shown
+  (visible_when), Preview (p) for the lock screen
+- NIRULAUNCHER 0.34.0: ready rows and Follow the lock in the Screensaver
+  view
+- Manual: The ready layout, Layout switches, Preview the lock screen,
+  Follow the lock's look; four new tips
+
 ## 0.15.35 (2026-12-16)
 
 - nirux update (the target installer of an update) now writes the Monday
