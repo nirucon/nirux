@@ -41,7 +41,7 @@ The mouse works the same way in every module:
 | `timer` | Start 5, 15, 25, 45 or 60 minutes; pause or resume; a minute or five more or less; reset. Typed digits and `Enter` start that many minutes |
 | `powerprofile` | Each profile, or Automatic (follow the charger) |
 | `battery` | A graph of the charge (1, 6 or 24 hours), charge cycles, and the power profile selector |
-| `powerhog` | Hidden normally. On battery, a program over 25 % of one CPU core or over 200 wake-ups a second for 30 s: a CPU icon in red and the program's name (NIRUBAR 0.46) | The costliest programs with their CPU share and wake-ups a second, the thresholds, **System monitor…** and **Power profile…**. Nothing is ever closed for you | |
+| `powerhog` | Hidden normally. On battery, a red CPU icon (no name) once one program has averaged at least 80 % of one CPU core or 2000 wake-ups a second over two minutes (NIRUBAR 0.47) | The costliest programs with their CPU share and wake-ups a second, the thresholds, **System monitor…** and **Power profile…**. Nothing is ever closed for you | |
 | `network` | Traffic graphs, today's totals per interface (Tailscale on its own line) |
 | `pulse`, `uptime` | CPU with temperature, or memory with swap, as graphs; a system monitor (`btop`, `htop` or `top`) in a terminal |
 | `updates` | Check now; upgrade the system in a terminal; update NIRUX in a terminal |
@@ -230,23 +230,25 @@ NIRUX 0.12.289 adds `headset`, `timer` and `drives` to the default list.
 
 ### Power hogs on battery
 
-`powerhog` (in the default list since NIRUX 0.15.33) shows up only when it matters: the computer runs on its battery and one program has cost far more power than it should for a while. The bar then shows a red CPU icon and the program's name, for example a browser tab gone wild or a stuck build. Click it for the list of the costliest programs: name, CPU share (percent of one core) and wake-ups a second (how often its threads were put on a CPU, which keeps the processor from sleeping). **System monitor…** opens NIRUSYS (or btop, htop or top in a terminal) and **Power profile…** the power profile chooser. The bar never closes a program for you.
+`powerhog` (in the default list since NIRUX 0.15.33) shows up only when it matters: the computer runs on its battery and one program really costs too much power, for example a browser tab gone wild, a stuck build or a helper spinning in a loop. The bar then shows only a red CPU icon, no name. Click it for the list of the costliest programs: name, CPU share (percent of one core) and wake-ups a second (how often its threads were put on a CPU, which keeps the processor from sleeping), averaged over the window, with the program that turned the icon red. **System monitor…** opens NIRUSYS (or btop, htop or top in a terminal) and **Power profile…** the power profile chooser. The bar never closes a program for you.
 
-A program counts when it stays over `cpu_percent` or `wakeups` for `sustain_seconds` without a break, and it leaves again after half that time under both, so a short burst never makes the module flicker. Kernel threads and the bar itself are left out; `ignore` names programs that are never shown (a DAW you run on battery on purpose, say).
+Since NIRUX 0.15.34 (NIRUBAR 0.47) the module decides on averages over a long window, per process. A process counts once the bar has watched it for the whole `window_seconds` (two minutes) and its average is at least `cpu_percent` of one core (80) or `wakeups` a second (2000; 0 turns this test off). A browser spreads its normal work over many processes (tabs, graphics, network), each well under that and in short bursts, so a busy browser no longer lights the icon; a single tab that runs away still does. The icon has hysteresis: it stays at least `min_shown_seconds` (60) and until the average falls under `clear_percent` (50), and a program that left must stay over the threshold for a whole new window before it comes back, so the icon never flickers. Kernel threads and the bar itself are left out; `ignore` names programs that are never shown (a DAW you run on battery on purpose, say).
 
-It costs nothing on AC power: the bar does not look at the running programs at all until the power cable is pulled (the kernel says so, nothing is polled). On battery it looks every `interval_seconds`.
+It costs nothing on AC power: the bar does not look at the running programs at all until the power cable is pulled (the kernel says so, nothing is polled). On battery it looks every `interval_seconds`. While it looks, it also adds up each program's CPU time and wake-ups per day in `~/.local/state/nirux/power/` for the weekly report (`nirux report week`): program names and numbers only, kept for 15 days.
 
 ```toml
 [bar.powerhog]
 enabled = true          # false: never sample, never show
-cpu_percent = 25        # percent of one CPU core
-wakeups = 200           # wake-ups a second
-sustain_seconds = 30
+cpu_percent = 80        # average share of one CPU core over the window
+wakeups = 2000          # average wake-ups a second (0 = off)
+window_seconds = 120    # the averaging window (30-900)
+clear_percent = 50      # a shown program leaves under this average
+min_shown_seconds = 60  # and stays at least this long
 interval_seconds = 10   # on battery only
 ignore = []             # e.g. ["reaper"]
 ```
 
-NIRU Settings has the same keys under **Bar > Power hogs**. The table needs NIRUBAR 0.46 and NIRUWM 0.51 or later (an older NIRUWM refuses the shared file with it).
+The NIRUBAR 0.46 key `sustain_seconds` is still read: without `window_seconds` it becomes the window (at least 60 seconds). NIRU Settings has the same keys under **Bar > Power hogs**. The table needs NIRUBAR 0.46 and NIRUWM 0.51 or later (an older NIRUWM refuses the shared file with it); the window keys need NIRUBAR 0.47.
 
 ### Arranging the bar
 

@@ -225,9 +225,11 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[bar.history]` | `enabled` | `true` (commented example) |  |
 | `[bar.history]` | `keep_hours` | `24` (commented example) |  |
 | `[bar.powerhog]` | `enabled` | `true` (commented example) |  |
-| `[bar.powerhog]` | `cpu_percent` | `25` (commented example) |  |
-| `[bar.powerhog]` | `wakeups` | `200` (commented example) |  |
-| `[bar.powerhog]` | `sustain_seconds` | `30` (commented example) |  |
+| `[bar.powerhog]` | `cpu_percent` | `80` (commented example) |  |
+| `[bar.powerhog]` | `wakeups` | `2000` (commented example) |  |
+| `[bar.powerhog]` | `window_seconds` | `120` (commented example) |  |
+| `[bar.powerhog]` | `clear_percent` | `50` (commented example) |  |
+| `[bar.powerhog]` | `min_shown_seconds` | `60` (commented example) |  |
 | `[bar.powerhog]` | `interval_seconds` | `10` (commented example) |  |
 | `[bar.powerhog]` | `ignore` | `[]` (commented example) |  |
 | `[bar.workspaces]` | `show` | `"all"` (commented example) |  |
@@ -801,17 +803,22 @@ tray = true
 # enabled = true
 # keep_hours = 24    # at most 24
 
-# The powerhog module stays hidden until, on battery, one program costs far
-# more power than it should: over cpu_percent of one core or over wakeups a
-# second (its threads put on a CPU) for sustain_seconds without a break. It
-# then shows the program's name; a click lists the costliest programs (no
-# kill button). On AC power nothing is sampled. The table needs NIRUBAR
-# 0.46 and NIRUWM 0.51 or later in the shared file.
+# The powerhog module stays hidden until, on battery, one program really
+# costs too much power: its average over window_seconds reaches cpu_percent
+# of one core or wakeups a second (its threads put on a CPU). Then a red
+# icon shows (no name); a click lists the costliest programs (no kill
+# button). It leaves once the average falls under clear_percent, after at
+# least min_shown_seconds. A browser's normal load never qualifies. On AC
+# power nothing is sampled. The table needs NIRUBAR 0.46 and NIRUWM 0.51 or
+# later in the shared file; the window keys need NIRUBAR 0.47 (the old
+# sustain_seconds is still read as the window).
 # [bar.powerhog]
 # enabled = true
-# cpu_percent = 25        # percent of one CPU core
-# wakeups = 200           # wake-ups a second
-# sustain_seconds = 30    # leaves after half this time calm
+# cpu_percent = 80        # average share of one CPU core over the window
+# wakeups = 2000          # or average wake-ups a second (0 = off)
+# window_seconds = 120    # the averaging window (30-900)
+# clear_percent = 50      # a shown program leaves under this average
+# min_shown_seconds = 60  # and stays at least this long
 # interval_seconds = 10   # a look at /proc this often, on battery only
 # ignore = []             # program names never shown, e.g. ["reaper"]
 

@@ -61,8 +61,16 @@ config = ["niruwm:modes.auto_meeting.enabled"]
 id = "bar-powerhog"
 since = "0.15.33"
 title = "Power hogs on battery"
-text = "On battery the bar names a program that keeps costing CPU or wake-ups. Click it to see the costliest programs. It stays hidden on AC and when all is calm."
+text = "On battery a red CPU icon in the bar means one program has kept a core busy for minutes. Click it to see the costliest programs. It stays hidden on AC and when all is calm."
 manual = "04-bar-and-quick-settings.md#power-hogs-on-battery"
+
+[[tip]]
+id = "bar-powerhog-window"
+since = "0.15.34"
+title = "A calmer power hog icon"
+text = "The power hog icon now looks at two minutes of averages, so a busy browser no longer turns it red. Tune it with cpu_percent, window_seconds and clear_percent in [bar.powerhog]."
+manual = "04-bar-and-quick-settings.md#power-hogs-on-battery"
+config = ["niruwm:bar.powerhog.window_seconds", "niruwm:bar.powerhog.clear_percent"]
 
 [[tip]]
 id = "haxxrain-calm"
