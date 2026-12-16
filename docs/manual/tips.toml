@@ -25,6 +25,13 @@
 #            state:PATH (exists under ~/.local/state)
 
 [[tip]]
+id = "audio-wood-cheeks"
+since = "0.15.34"
+title = "Wood cheeks on the audio plugins"
+text = "The NIRUX AUDIO plugins sit between narrow walnut cheeks. Prefer ebony, or none? Set it in NIRUSETTINGS under Studio; open plugin windows follow at once."
+manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
 id = "reopen-closed"
 since = "0.15.29"
 title = "Reopen a closed window"
