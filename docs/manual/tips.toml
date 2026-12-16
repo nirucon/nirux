@@ -25,6 +25,13 @@
 #            state:PATH (exists under ~/.local/state)
 
 [[tip]]
+id = "niru4tdarkness"
+since = "0.15.37"
+title = "A four-track for dark music"
+text = "NIRU 4T DARKNESS is a composing instrument in the nirux-audio extra: four tracks of deep sources (bowed metal, choirs, felt piano, cello, tape loops), a cassette console, eight morphing snapshots and bounce like a four-track. Open it in REAPER or start it from the launcher."
+manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
 id = "ready-layout"
 since = "0.15.36"
 title = "READY. on the lock screen"
