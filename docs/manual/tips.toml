@@ -25,6 +25,40 @@
 #            state:PATH (exists under ~/.local/state)
 
 [[tip]]
+id = "ready-layout"
+since = "0.15.36"
+title = "READY. on the lock screen"
+text = "The ready layout turns the lock screen into an 8-bit start screen: the NIRUX logo in blocks, a program that prints the time, and the password asked as a BASIC prompt. Pick it in NIRUSETTINGS."
+manual = "06-lock-and-screensaver.md#the-ready-layout"
+config = ["nirulock:layout"]
+used = ["config:nirulock:layout=ready", "config:niruscreensaver:scene=ready"]
+
+[[tip]]
+id = "ready-crt"
+since = "0.15.36"
+title = "Sharp pixels or a warm CRT"
+text = "The ready layout has a slight CRT curve and scanlines by default. Set its CRT to strong for an old television, or off for the sharpest pixels; the colours can be classic blue, amber, green or mono."
+manual = "06-lock-and-screensaver.md#the-ready-layout"
+config = ["nirulock:layout"]
+used = ["config:nirulock:layout!=ready"]
+
+[[tip]]
+id = "lock-preview"
+since = "0.15.36"
+title = "Try a lock screen without locking"
+text = "In NIRUSETTINGS, press p on the lock layout to see the lock screen with your settings in a window. It never locks and Escape closes it. From a terminal: nirulock --preview."
+manual = "06-lock-and-screensaver.md#preview-the-lock-screen"
+config = ["nirulock:layout"]
+
+[[tip]]
+id = "saver-follow-lock"
+since = "0.15.36"
+title = "One look for the screensaver and the lock"
+text = "Turn on Follow the lock in the screensaver settings and the screensaver shows your lock layout's own scene, so the lock takes over without a jump."
+manual = "06-lock-and-screensaver.md#follow-the-locks-look"
+config = ["niruscreensaver:scene"]
+
+[[tip]]
 id = "audio-wood-cheeks"
 since = "0.15.34"
 title = "Wood cheeks on the audio plugins"

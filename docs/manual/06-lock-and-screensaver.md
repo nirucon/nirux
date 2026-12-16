@@ -221,7 +221,7 @@ niruscreensaver --config     # print the effective settings
 
 ## Choose a scene
 
-The launcher's **Screensaver** view (NIRUX Settings, or `nirulauncher --screensaver`) lists the scenes with what each shows, the chosen one first with a **Preview** row that shows it on this monitor. `Enter` on another scene chooses it. The rows below choose which scenes `shuffle` may pick and step through the clock layout, the clock panel, the track line, the seconds per photo and reduced motion. The same from a terminal (NIRUSCREENSAVER 0.16.0 and later):
+The launcher's **Screensaver** view (NIRUX Settings, or `nirulauncher --screensaver`) lists the scenes with what each shows, the chosen one first with a **Preview** row that shows it on this monitor. `Enter` on another scene chooses it. The rows below choose which scenes `shuffle` may pick and step through the clock layout, the clock panel, the track line, the seconds per photo, the afkclock and ready settings (NIRULAUNCHER 0.34.0: the ready colours, border and CRT, its logo, time away and real figures), follow the lock and reduced motion. The same from a terminal (NIRUSCREENSAVER 0.16.0 and later):
 
 ```sh
 niruscreensaver --list                      # the scenes, the chosen one, the shuffle list
@@ -249,6 +249,7 @@ Changes are written to `~/.config/niruui/screensaver.toml` with its comments kep
 | `haxxrain` | The lock's [haxxrain layout](#the-haxxrain-layout) without the prompt: "NIRUX haxxrain", binary rain behind the chrome NIRUX logo, which dissolves into the rain and forms again elsewhere every 150 seconds; silent (NIRUSCREENSAVER 0.27.0 and later) |
 | `haxxrain-calm` | The same rain and logo without the bands of text gliding by, with the clock (HH:MM) under the logo, moving with it; silent, see [The haxxrain layout](#the-haxxrain-layout) (NIRUSCREENSAVER 0.29.0 and later) |
 | `afkclock` | The lock's [afkclock layout](#the-afkclock-layout) without the prompt: "NIRUX afkclock", a big segment clock in dim phosphor with the time away under it and the NIRUX logo above; silent (NIRUSCREENSAVER 0.31.0 and later) |
+| `ready` | The lock's [ready layout](#the-ready-layout) without the prompt: "NIRUX ready", an 8-bit home computer start screen that types `LIST` and `RUN` once a minute and prints the time, the time away and the day's quote; silent (NIRUSCREENSAVER 0.32.0 and later) |
 | `shuffle` | One of the scenes in `shuffle` (default `clock`, `photos`, `dark`), a new pick every time |
 
 `dark-sid` and `ascii-sid` use the lock's [pause music](#pause-music) player and folder (`[pause_music] folder` in `lock.toml`, default the NIRUX music in `~/.local/share/nirux/music`). The tunes are shuffled like the lock's (NIRUSCREENSAVER 0.20.0 and later; before, the screensaver played them in natural order): `[pause_music] shuffle = false` in `lock.toml` plays them in natural order (`1-`, `2-`, `10-`) on both. It starts only when nothing else played during the first 2 seconds. Unlike the lock, it also plays when the screensaver starts by itself after the idle timeout, because choosing `dark-sid` or `ascii-sid` is the choice to play. The music stops when the display goes off, when a key or click ends the screensaver, and when the idle lock takes over.
@@ -280,6 +281,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `haxxrain` | NIRULOCK 0.44.0 and later (also a screensaver scene): NIRUX haxxrain, binary rain behind the chrome NIRUX logo with the prompt under it; silent, see [The haxxrain layout](#the-haxxrain-layout) |
 | `haxxrain-calm` | NIRULOCK 0.46.0 and later (also a screensaver scene): haxxrain without the bands of text gliding by; the rain, the logo and the prompt with the clock; silent, see [The haxxrain layout](#the-haxxrain-layout) |
 | `afkclock` | NIRULOCK 0.48.0 and later (also a screensaver scene): NIRUX afkclock, a big segment clock with the time away under it, then the logo and the prompt; silent, see [The afkclock layout](#the-afkclock-layout) |
+| `ready` | NIRULOCK 0.49.0 and later (also a screensaver scene): NIRUX ready, an 8-bit home computer start screen with the password asked as a BASIC prompt; silent, see [The ready layout](#the-ready-layout) |
 
 `show_hostname = true` shows the machine name under the clock (`hostname:~$ lock` in `terminal`); it is off by default. Colours always follow the active NIRUX theme on an opaque background; `[palette]` only overrides content colours.
 
@@ -485,6 +487,81 @@ The screensaver reads its own `[afkclock]` in `screensaver.toml`, so the lock an
 
 The layout is silent and nearly free: it draws only what changes. The background, the faint segments and the logo are drawn once; after that the colon's two dots change twice a second, the digits and the time away once a minute, and a turning card for a few frames. With reduced motion (`[motion] reduced`, or `battery_saver` on battery) the colon stays lit and the cards change without turning, so the screen changes once a minute. Every ten minutes the clock moves a few pixels, so no segment burns in on the same pixels. Measured in a private X server at 1920x1200, limited to a quarter of one core like a laptop's power saver, the lock uses 0.15 to 0.5 % of a core and wakes about twice a second, against 2.4 to 4.5 % and about 20 wake-ups a second for `haxxrain-calm`. Try it with `niruscreensaver --preview afkclock`.
 
+## The ready layout
+
+`layout = "ready"` (NIRULOCK 0.49.0 and NIRUSCREENSAVER 0.32.0 and later, NIRUX 0.15.36), shown as "NIRUX ready", is the start screen of an 8-bit home computer, drawn from scratch for NIRUX: a wide border in the theme's accent around a 40 x 25 text screen in the theme's dark background, the text in the theme's foreground, in the NIRUX 8x8 pixel font. At the top the NIRUX logo stands in block graphics, under it the start text:
+
+```text
+      **** NIRUX BASIC V0.15 ****
+ 64K RAM SYSTEM  38911 BYTES FREE
+READY.
+PRINT TI$:PRINT AFK$
+15:42:07
+AFK 00:42
+READY.
+LOGIN NIRU
+PASSWORD? ********_
+```
+
+The small program prints the time, which counts every second, and the time away from the keyboard (hours and minutes since the last input before the lock). The password is asked as a BASIC prompt with a blinking block cursor: `LOGIN` with your user name, then `PASSWORD?` with a star per character. A wrong password prints `?SYNTAX ERROR` and `READY.`; Caps Lock, failed attempts and messages from the system print in the same style (`?CAPS LOCK IS ON`). With several keyboard layouts the current one stands at the right of the `LOGIN` line. The version in the banner is the installed NIRUX's. The other monitors show the same screen without the prompt.
+
+The screensaver scene `ready` types instead of asking: once a minute it clears the screen under `READY.`, types `LIST` (a small program appears), then `RUN`, which prints the time, the time away and the day's quote from your quote collections (`quotes`, the same one all day), then `READY.` and the cursor blinks. When the text runs past the bottom it scrolls like the old machines. Lock and screensaver draw the same border, logo and banner to the pixel, so when the lock follows the screensaver only the lines under `READY.` change.
+
+Settings, in `[ready]` of `lock.toml` (the screensaver reads its own `[ready]` in `screensaver.toml`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `palette` | `"theme"` | `theme` (the accent as the border, the theme's background and text), `classic` (light blue on dark blue), `amber`, `green` or `mono` |
+| `border` | `"wide"` | `wide`, `narrow` or `off` |
+| `crt` | `"subtle"` | `subtle` (a slight curvature, light scanlines, darker corners), `strong` (more of each) or `off` (sharp square pixels) |
+| `logo` | `true` | `false` leaves out the NIRUX logo; the text moves up |
+| `afk` | `true` | `false` leaves out the time away (`PRINT TI$` only) |
+| `banner` | `""` | The first line, at most 38 characters; empty is `**** NIRUX BASIC V0.15 ****` |
+| `real_figures` | `false` | `true` shows this machine's memory and uptime instead of `64K RAM SYSTEM  38911 BYTES FREE` |
+
+```toml
+layout = "ready"
+
+[ready]
+palette = "classic"
+crt = "off"
+```
+
+The layout is silent and nearly free: the screen is kept as text cells, and only the cells that change are drawn: the time each second and the cursor's blink, both on the second, so the lock wakes twice a second; a typed character; a printed line. The CRT look is computed only for those few cells. Every ten minutes the screen moves by one pixel of the font, the same in the lock and the screensaver, so nothing burns in. With reduced motion (`[motion] reduced`, or `battery_saver` on battery) the cursor stays lit and the screensaver prints its program at once. Measured in a private X server at 1920x1200, limited to a quarter of one core, the lock used under 0.1 % of a core and woke twice a second. Try it with `nirulock --preview` (after setting the layout) or `niruscreensaver --preview ready`.
+
+## Layout switches
+
+Some layouts have a part that moves now and then; each can be turned off in its own table of `lock.toml` (NIRULOCK 0.49.0 and later). Everything is on by default, so the layouts look as before.
+
+| Key | Default | What `false` does |
+|---|---|---|
+| `show_afk` | `true` | Hides the time away under the prompt in the layouts with a prompt block (`cava`, `minimal`, `terminal`, `runic`, `corner`, `ascii`, `ascii-cava`, `demo`, `attract`, `satie`, `jussi`, `hifi`, `board`, `noir`); `afkclock` and `ready` have their own `afk` |
+| `[ascii] scanlines` | `true` | `ascii` and `ascii-cava` draw a large banner without the dark scanline through every third pixel row |
+| `[hacker] scanlines` | `true` | `hacker` draws its screen lines plain |
+| `[hacker] boot` | `true` | `hacker` opens its panes at once, without the boot sequence |
+| `[bbs] dial` | `true` | `bbs` shows the board at once instead of dialling and streaming it in |
+| `[bbs] redial` | `true` | `bbs` stays connected instead of dropping the line (NO CARRIER) and calling again every five minutes |
+| `[jussi] retune` | `true` | `jussi` tunes the radio once instead of again every five minutes |
+| `[satie] reload` | `true` | `satie` loads the picture from tape once instead of again every five minutes |
+
+```toml
+layout = "bbs"
+
+[bbs]
+redial = false
+```
+
+## Preview the lock screen
+
+`nirulock --preview` (NIRULOCK 0.49.0 and later) shows the lock screen with your settings in an ordinary window. It never locks: no keyboard or pointer grab, no password check, no sound or pause music. Typing shows the echo and Enter shows the wrong password look; Escape, a click or closing the window ends it. `--config-file PATH` takes the settings from another file, a complete lock.toml; a value the lock would refuse is named and the preview exits 2.
+
+```sh
+nirulock --preview
+nirulock --preview --config-file ~/try-lock.toml
+```
+
+In NIRUX Settings (NIRUSETTINGS 0.16.0 and later) the Lock screen section shows each layout's own settings only while that layout is chosen (the ready, afkclock, board, noir, hacker, bbs, ascii, satie and jussi groups); a note at the end of the section says how many are hidden, and search still finds them. The Screensaver section does the same for the scenes, the shuffle list and the photo settings. **Preview** (`p` on the layout row, or on a layout in its picker) writes the settings as they stand in the window, saved or not, to a private file and runs `nirulock --preview --config-file` on it. With an older NIRULOCK it says so and runs nothing.
+
 ## The NIRUX demo and music
 
 NIRUDEMO is the NIRUX easter egg: a demoscene demo in the spirit of the home computer and console intros of the 1980s and 1990s, drawn at 320 by 180 pixels and scaled up with sharp pixels, in the colours of the active theme, with its own music.
@@ -510,7 +587,7 @@ The NIRUX music (the default pause music above) is fourteen pieces. Eleven are o
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock` |
+| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock`, `ready` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
@@ -527,10 +604,13 @@ The NIRUX music (the default pause music above) is fourteen pieces. Eleven are o
 | `[noir] rain_sound` | `false` | `true` plays a quiet rain loop on the noir layout (pause music rules) |
 | `[afkclock] style` | `"vfd"` | The afkclock layout's clock: `vfd`, `amber`, `flip` or `accent` |
 | `[afkclock] afk` | `true` | `false` hides the time away (AFK 00:42) under the afkclock |
+| `[ready] palette`, `border`, `crt`, `logo`, `afk`, `banner`, `real_figures` | `"theme"`, `"wide"`, `"subtle"`, `true`, `true`, `""`, `false` | The ready layout, see [The ready layout](#the-ready-layout) |
+| `show_afk` and the layout switches | `true` | See [Layout switches](#layout-switches) |
 | `[palette]` | theme | `background`, `foreground`, `muted`, `border`, `focus`, `warning` |
 
 ```sh
 nirulock --config     # print the effective settings
+nirulock --preview    # the lock screen in a window, see Preview the lock screen
 nirulock --version
 ```
 
@@ -582,7 +662,7 @@ The next lock uses the new layout; nothing needs a restart.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock` or `shuffle`; see [Choose a scene](#choose-a-scene) |
+| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock`, `ready` or `shuffle`; see [Choose a scene](#choose-a-scene) |
 | `shuffle` | `["clock", "photos", "dark"]` | The scenes `shuffle` picks from |
 | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | Pictures for `photos` |
 | `photos_seconds` | `20` | Seconds per photo, 5 to 3600 |
@@ -596,6 +676,12 @@ The next lock uses the new layout; nothing needs a restart.
 | `reduced_motion` | `false` | No 300 ms fade-in, no photo drift or crossfade, the dark line moves once a minute |
 | `show_hostname` | `false` | Machine name under the clock (not in haxxrain) |
 | `[afkclock] style`, `[afkclock] afk` | `"vfd"`, `true` | The afkclock scene's clock style and time away, as for the lock |
+| `[ready] palette`, `border`, `crt`, `logo`, `afk`, `banner`, `real_figures` | as for the lock | The ready scene, see [The ready layout](#the-ready-layout) |
+| `follow_lock` | `false` | `true`: when the lock's layout has a matching scene, show that scene with the lock's own settings for it, so the screensaver and the lock look the same (NIRUSCREENSAVER 0.32.0); see [Follow the lock's look](#follow-the-locks-look) |
+
+### Follow the lock's look
+
+With `follow_lock = true` in `screensaver.toml` (NIRUSCREENSAVER 0.32.0 and later, off by default) the screensaver shows the scene that matches the lock's layout in `lock.toml`, with the lock's own settings for it (`[afkclock]`, `[ready]`), so the step from the screensaver to the lock is quiet: `ascii-cava` and `ascii` give `ascii`, `demo` gives `c64`, and `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock` and `ready` give the scene of the same name. Any other lock layout leaves `scene` as it is. NIRUX Settings has it in the Screensaver section, and the launcher's Screensaver view as a "Follow the lock" row.
 
 ## Troubleshooting
 
