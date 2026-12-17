@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.38 (2026-12-17)
+
+- nirux-reapertheme 0.4.0: NIRUX Studio Wood, a fourth REAPER theme:
+  NIRUX Studio with narrow walnut or ebony cheeks at the ends of the
+  transport and on the sides of the master strip, and a thin wood rail
+  under each mixer strip's name, drawn by the NIRUX AUDIO cheek engine
+  and following the plugins' cheeks setting (off looks like Studio);
+  select it in REAPER under Options, Themes, NIRUX Studio Wood
+- Manual: NIRUX Studio Wood in chapter 12
+
 ## 0.15.37 (2026-12-16)
 
 - nirux-audio 0.26.0: NIRU 4T DARKNESS, a four-track composing
