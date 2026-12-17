@@ -643,3 +643,10 @@ since = "0.15.34"
 title = "The weekly report stays private"
 text = "The weekly report keeps only numbers, mode names and program names, never window titles or file names. Turn it, the notification or the Discord post off in ~/.config/nirux/report.toml."
 manual = "11-updates.md#the-weekly-report"
+
+[[tip]]
+id = "tone3000-external"
+since = "0.15.40"
+title = "TONE3000 comes with NIRUX AUDIO"
+text = "The nirux-audio extra now installs TONE3000, a free third-party NAM amp plugin and app by TONE3000 (MIT license), and keeps it up to date. Run nirux-audio external status to see it; nirux-audio external remove tone3000 removes it and keeps it off."
+manual = "12-extras.md#nirux-audio-audio-plugins"
