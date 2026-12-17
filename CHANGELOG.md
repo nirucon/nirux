@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.40 (2026-12-17)
+
+- nirux-audio 0.27.1: NIRUX AUDIO installs TONE3000 0.0.14, a free
+  third-party NAM guitar and bass amp plugin (CLAP, VST3, LV2) and app
+  by TONE3000 (MIT), unchanged from its own release at a pinned SHA-256,
+  and keeps it up to date; a copy installed by hand is taken over.
+  nirux-audio external list, status, install, update and remove; remove
+  deletes only what it installed and keeps it off on later updates
+- Manual: external plugins and how to opt out in chapter 12, a tip; the
+  extras table shows reaper-suite 1.6.1
+
 ## 0.15.39 (2026-12-17)
 
 - nirux-audio 0.27.0: two new plugins. NIRUDECAY (CLAP, VST3) captures a
