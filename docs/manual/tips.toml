@@ -650,3 +650,10 @@ since = "0.15.40"
 title = "TONE3000 comes with NIRUX AUDIO"
 text = "The nirux-audio extra now installs TONE3000, a free third-party NAM amp plugin and app by TONE3000 (MIT license), and keeps it up to date. Run nirux-audio external status to see it; nirux-audio external remove tone3000 removes it and keeps it off."
 manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
+id = "nirupulse"
+since = "0.15.41"
+title = "NIRUPULSE: ambient percussion"
+text = "NIRUPULSE in the nirux-audio extra plays big ambient drums, bells, chains and thunder from MIDI, each hit a small soundscape, with 41 kits and your own samples. Play C1 to G1 in REAPER, or start NIRUPULSE from the launcher and play the keys A to K."
+manual = "12-extras.md#nirux-audio-audio-plugins"
