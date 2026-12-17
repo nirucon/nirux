@@ -25,6 +25,13 @@
 #            state:PATH (exists under ~/.local/state)
 
 [[tip]]
+id = "nirudecay-niruomen"
+since = "0.15.39"
+title = "Loops that wear out, music that writes itself"
+text = "Two new plugins in the nirux-audio extra: NIRUDECAY captures a loop and lets it erode pass by pass like an old tape loop, and NIRUOMEN writes slow dark melodies, chords, bass and a pedal tone as MIDI for your instruments. Rescan the plugins in REAPER to find them under NIRUX."
+manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
 id = "niru4tdarkness"
 since = "0.15.37"
 title = "A four-track for dark music"
