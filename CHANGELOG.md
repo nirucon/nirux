@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.41 (2026-12-17)
+
+- nirux-audio 0.28.0: NIRUPULSE (CLAP, VST3 and the app nirupulse, in
+  the launcher), big ambient percussion played from MIDI where every hit
+  is a small soundscape: eight pads of thirty original synthesized
+  models or your own samples (up to four layers, Save kit, Find
+  missing), distance, 1 to 12 players, a tempo swell, reverse, choke
+  groups, hold to repeat in time, four macros, a master with drive,
+  sweep, tape delay, a reverb up to a minute, degrade and glue, eight
+  stereo pad outputs, 41 kits in eight worlds
+- Manual: NIRUPULSE in chapters 10 and 12, a tip
+
 ## 0.15.40 (2026-12-17)
 
 - nirux-audio 0.27.1: NIRUX AUDIO installs TONE3000 0.0.14, a free
