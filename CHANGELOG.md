@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.39 (2026-12-17)
+
+- nirux-audio 0.27.0: two new plugins. NIRUDECAY (CLAP, VST3) captures a
+  loop and lets it erode pass by pass like an old tape loop until a
+  ghost remains, in four media (Ferric Loop, Worn Cassette, Wax Acetate,
+  Steel Wire), with Freeze, Rewind, Reset, Print and Overdub; 18
+  presets. NIRUOMEN (CLAP note effect, VST3 MIDI effect) is a slow
+  generative composer that writes melody, voice-led chords, bass and a
+  pedal tone as MIDI in a key, seeded and reproducible, and never leaves
+  a note hanging; 16 presets. NIRU 4T DARKNESS: the loader no longer
+  makes the audio thread wake it
+- Manual: NIRUDECAY and NIRUOMEN in chapters 10 and 12, and a tip
+
 ## 0.15.38 (2026-12-17)
 
 - nirux-reapertheme 0.4.0: NIRUX Studio Wood, a fourth REAPER theme:
