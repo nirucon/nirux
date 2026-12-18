@@ -2,6 +2,35 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.42 (2026-12-18)
+
+- nirux sleep: put other NIRUX machines on the tailnet to sleep from the
+  command line. It lists the online NIRUX machines with their state
+  (free, idle time, or why they are busy), suspends the chosen ones
+  after one question (`HOST...`, `--idle`, `--dry-run`, `--force`,
+  `--yes`, `--verbose`) and checks that each one left Tailscale. Every
+  machine checks itself first: recent keyboard or mouse use, REAPER or
+  audio playing, cargo, rustc or nirurel, a NIRUX update or package
+  manager, or a program that blocks sleep. Open SSH sessions never make
+  a machine busy; `--verbose` notes them. Always a plain suspend, never
+  hibernation
+- The power polkit rule lets the NIRUX account suspend from an SSH
+  session without a password; no hibernate, power-off, reboot or
+  ignoring inhibitors. Installed by `nirux update` with sudo, so each
+  machine needs one such update before it can be put to sleep
+- nirux-audio 0.29.0: NIRUDRONE 2.0 (CLAP, VST3 and the new app
+  nirudrone, in the launcher): five macros (Darkness, Texture, Motion,
+  Distance, Decay), the Arc, a form over 3 to 30 minutes or 16 to 256
+  bars (Descent, Ritual Rising, Storm and Void, Ebb, Long Night), five
+  new sources (grains, choir, abyss, strings, weather), Key and Scale
+  following the held notes, Freeze, the mod wheel adds Darkness,
+  aftertouch Motion, the sustain pedal holds and freezes; an editor with
+  MAIN, SOUND and SHAPE pages; 57 presets in twelve worlds, 1.x projects
+  sound as before. The app plays a whole Arc with PLAY, holds, records
+  to ~/Music/NIRUDRONE and plays from MIDI or the computer keys
+- Manual: nirux sleep in chapter 11 and the command reference, NIRUDRONE
+  in chapters 10 and 12, two tips
+
 ## 0.15.41 (2026-12-17)
 
 - nirux-audio 0.28.0: NIRUPULSE (CLAP, VST3 and the app nirupulse, in
