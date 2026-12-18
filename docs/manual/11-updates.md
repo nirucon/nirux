@@ -675,8 +675,10 @@ with sudo, in the same file as the power menu's rule
 another session such as SSH. Nothing else: no hibernate, power-off or reboot
 over SSH, and no ignoring inhibitors. A machine whose NIRUX
 is too old shows *needs a newer NIRUX*, and one where the rule is missing shows
-*not allowed yet: run nirux update with sudo there*. `nirux uninstall` removes
-the rule with the rest.
+*not allowed yet: run nirux update with sudo there*. `nirux sleep` came with
+NIRUX 0.15.42: every machine needs one `nirux update` with sudo on 0.15.42 or
+newer (the step that installs the rule) before it can be put to sleep.
+`nirux uninstall` removes the rule with the rest.
 
 There is no wake-up over the network: start a sleeping machine with its power
 button, keyboard or lid. Nothing is put to sleep automatically.

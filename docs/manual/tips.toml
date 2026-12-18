@@ -657,3 +657,17 @@ since = "0.15.41"
 title = "NIRUPULSE: ambient percussion"
 text = "NIRUPULSE in the nirux-audio extra plays big ambient drums, bells, chains and thunder from MIDI, each hit a small soundscape, with 41 kits and your own samples. Play C1 to G1 in REAPER, or start NIRUPULSE from the launcher and play the keys A to K."
 manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
+id = "nirudrone-2"
+since = "0.15.42"
+title = "NIRUDRONE 2.0: drones with a form"
+text = "NIRUDRONE in the nirux-audio extra now has five macros, an Arc that shapes the drone over 3 to 30 minutes, 57 presets and its own app. Start NIRUDRONE from the launcher and press PLAY, or play the keys Z to M."
+manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
+id = "nirux-sleep"
+since = "0.15.42"
+title = "Put other machines to sleep"
+text = "nirux sleep lists your other NIRUX machines on Tailscale, shows which are free or busy and suspends the ones you pick. Try nirux sleep --dry-run first; each machine needs one nirux update with sudo before it can be put to sleep."
+manual = "11-updates.md#put-machines-to-sleep-nirux-sleep"
