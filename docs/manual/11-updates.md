@@ -123,13 +123,61 @@ restarts NIRUWM in place (`niructl restart-wm`): the window manager, the bars an
 session helpers whose program changed (notifications, idle daemon, clipboard and
 gesture daemons, NIRUSHARE, the display and night-light watchers) are replaced, and
 every window keeps its screen, workspace, layout, floating state and focus. A locked
-screen stays locked: the restart waits until you unlock. Run `niructl restart-wm`
-yourself after an update over SSH or from outside the session.
+screen stays locked: the restart waits until you unlock. An update over SSH, from a
+rollout or from the nightly update is loaded by the session itself (next section).
 
 A session that is still running NIRUWM 0.22.x or older cannot restart in place. The
 update then restarts the bar only and says so: log out and back in once, and from then
 on updates apply without logging out. `nirux status` says when the running WM is
 still the old generation, and whether `niructl restart-wm` can activate it.
+
+### The desktop reloads by itself after an update
+
+An update that runs without the session's display (`nirux update` over SSH, the
+pending rollout, `nirux fleet update`, the nightly update) cannot restart the
+running NIRUWM itself. It leaves a note instead
+(`~/.local/share/nirux/reload-pending`), and the session reloads at a safe moment:
+by default a few seconds after you next unlock the screen. It is the same restart in
+place as above, so every window, workspace and layout stays, and a notification
+says *NIRUX updated to 0.15.44: desktop reloaded*. It happens once: the note is
+taken before the restart, and a note older than the running session (you logged in
+again since) is simply removed.
+
+It never interrupts you. It waits while the screen is locked, a fullscreen window is
+shown, the desktop is in a mode other than the default or evening one (meeting, also
+the automatic one, focus, strict, studio, presenting, game), studio mode or a
+presentation keeps the screen awake, REAPER runs (recording or not) or NIRUCLIP or
+OBS records, and tries again at the next unlock. When the restart fails, the
+notification says so and names the fix: `niructl restart-wm`, or log out and back in.
+
+When it happens is set in `~/.config/nirux/update.toml`, or in NIRUSETTINGS under
+System > Updates:
+
+```toml
+[update]
+auto_reload = "unlock"         # unlock (default), idle or off
+auto_reload_idle_minutes = 10  # with idle: minutes without input, 1 to 240
+```
+
+| `auto_reload` | The waiting update is loaded |
+|---|---|
+| `unlock` | a few seconds after the next unlock |
+| `idle` | after the next unlock, or after `auto_reload_idle_minutes` without keyboard or mouse input while the screen is unlocked (a playing video counts as activity) |
+| `off` | never by itself; `niructl restart-wm` loads it when it suits you |
+
+A change of the setting takes effect at the next unlock. `niructl auto-reload status`
+shows the setting, what is waiting and why it waits:
+
+```text
+auto_reload: unlock (/home/you/.config/nirux/update.toml)
+waiting: NIRUX 0.15.44 installed 12 min ago
+now: would wait (the desktop is in meeting mode)
+last: NIRUX 0.15.43 2 h ago: ok
+```
+
+This came with NIRUWM 0.52 (NIRUX 0.15.44). The first update to it is loaded the
+same way: an older NIRUWM runs `niructl tip --auto` after each unlock, and the new
+niructl applies the waiting reload there.
 
 ## Teams and Microsoft 365 in Helium
 
@@ -683,6 +731,39 @@ newer (the step that installs the rule) before it can be put to sleep.
 There is no wake-up over the network: start a sleeping machine with its power
 button, keyboard or lid. Nothing is put to sleep automatically.
 
+### Steer the fleet from a machine without NIRUX: control host
+
+`nirux sleep` and `nirux fleet` also run on a machine that is not a NIRUX desktop,
+such as a home server that steers the others. `nirux control install` puts only
+what they need there: the `nirux` script and the static `nirux-core` of one NIRUX
+release, checked like an update checks them (the release's signed `SHA256SUMS`,
+then each file's checksum). No desktop programs, no packages, no system change, no
+sudo and nothing that starts by itself.
+
+```sh
+curl -fsSLO https://github.com/nirucon/nirux/releases/latest/download/nirux
+sh nirux control install     # the release of this nirux, into ~/.local
+nirux control status         # the installed version
+nirux control update         # the latest release, when it is newer
+nirux control remove         # take it away again
+```
+
+The files go to `~/.local/share/nirux-control/vVERSION/`, with
+`~/.local/bin/nirux` and `~/.local/bin/nirux-core` pointing at the current one;
+the version before it stays for one update. `nirux control update --auto` asks
+GitHub at most every six hours and is quiet when nothing changed, for a timer or a
+rollout script on that machine. `nirux control install --from FOLDER` installs a
+local build (a folder with `nirux`, `nirux-core` and their `SHA256SUMS`), checked by
+checksum only; the next `nirux control update` replaces it with the signed release.
+
+On a control host `nirux sleep` lists the NIRUX machines as on a desktop (the
+control host itself is never listed), and `nirux fleet` works the same. Every other
+command says it needs the NIRUX desktop. The other machines see no NIRUX on a
+control host: their `nirux sleep` never offers to put it to sleep, and its own
+`nirux sleep --here` always answers *blocked*. `nirux control install` refuses on a
+NIRUX desktop, which has these commands already, and never replaces a
+`~/.local/bin/nirux` it did not put there. Control hosts came with NIRUX 0.15.44.
+
 ## Share settings between machines: sync
 
 ```sh
@@ -949,10 +1030,10 @@ computer that stays logged in overnight is still updated. An unlocked desktop,
 an SSH login or a text console login makes it wait; the login screen does not
 count. Without `loginctl`, anyone in `who` makes it wait. On battery it waits for the charger
 or at least 50 %. A computer that is off at night simply updates the next night.
-It never restarts the computer and never touches a running session: it does
-not log you out or restart the window manager, so new NIRUWM programs start
-with your next login or `niructl restart-wm`, and Helium uses a new version
-after you restart it. `nirux autoupdate` shows whether the computer counts as
+It never restarts the computer and never logs you out. A session that was left
+locked reloads the new programs a few seconds after you unlock (see *The desktop
+reloads by itself after an update* above), and Helium uses a new version after
+you restart it. `nirux autoupdate` shows whether the computer counts as
 in use right now.
 
 A run checks with `nirux doctor`, runs `nirux update --auto` (which saves a

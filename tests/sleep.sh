@@ -128,6 +128,11 @@ can=yes
 method=suspend
 "
 make_host hotel 0.15.42 "$free"
+# india is a control host (nirux control install): its nirux steers the
+# fleet but has no desktop to put to sleep; the probe sees no NIRUX there.
+make_host india 0.15.44 "$free"
+mkdir -p "$FAKE/hosts/india/home/.local/share/nirux-control"
+: > "$FAKE/hosts/india/home/.local/share/nirux-control/control-host"
 make_host ygg 0.15.42 "$free"
 cat > "$FAKE/peers" <<'PEERS'
 alpha linux true
@@ -138,6 +143,7 @@ echo linux true
 foxtrot linux true
 golf linux true
 hotel linux false
+india linux true
 phone android true
 ygg linux true
 PEERS
@@ -152,9 +158,10 @@ grep -Eq '^2  bravo .*busy: in use \(input 1 min ago\), cargo running$' "$TEST/o
 grep -Eq '^3  charlie .*0\.15\.41 +needs a newer NIRUX' "$TEST/output" || fail 'charlie is not old'
 grep -Eq '^4  foxtrot .*not allowed yet: run nirux update with sudo there$' "$TEST/output" || fail 'foxtrot is not denied'
 grep -Eq '^5  golf .*busy: Backup blocks sleep: Copying$' "$TEST/output" || fail 'golf is not blocked'
-for h in delta echo hotel phone ygg; do
+for h in delta echo hotel india phone ygg; do
   ! grep -q " $h " "$TEST/output" || fail "$h is listed"
 done
+[ ! -s "$FAKE/hosts/india/nirux.log" ] || fail "the control host's nirux was asked: $(cat "$FAKE/hosts/india/nirux.log")"
 ! grep -q 'Would put' "$TEST/output" || fail 'a dry run without a choice chose something'
 grep -q 'ygg\|hotel\|phone' "$FAKE/ssh.log" && fail 'probed this machine, an offline host or a phone'
 for h in alpha bravo golf; do ! grep -qx 'sleep --here' "$FAKE/hosts/$h/nirux.log" || fail "dry run suspended $h"; done
@@ -163,6 +170,7 @@ for h in alpha bravo golf; do ! grep -qx 'sleep --here' "$FAKE/hosts/$h/nirux.lo
 # --verbose also names the machines without NIRUX or without access.
 nirux sleep --dry-run --verbose > "$TEST/output"
 grep -Eq ' delta .*no NIRUX$' "$TEST/output" || fail 'verbose: delta missing'
+grep -Eq ' india .*no NIRUX$' "$TEST/output" || fail 'verbose: the control host india is not "no NIRUX"'
 grep -Eq ' echo .*no access \(echo: Permission denied \(publickey\)\.\)$' "$TEST/output" || fail 'verbose: echo missing'
 grep -qx 'Note: alpha has an SSH session open: niru from 100.1.2.3 (does not count as busy)' "$TEST/output" || fail 'verbose: no SSH note'
 nirux sleep --dry-run > "$TEST/output"

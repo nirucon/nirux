@@ -94,6 +94,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.43 `displays.example.toml` |
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.43 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.43 `theme-apps.example.toml` |
+| [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.43 `update.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.47.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.34.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
@@ -1959,6 +1960,43 @@ browser = true
 
 # btop: a "nirux" theme, selected when btop.conf names no theme of your own.
 btop = true
+```
+
+</details>
+
+### ~/.config/nirux/update.toml
+
+| Section | Key | Example value | Meaning |
+|---|---|---|---|
+| `[update]` | `auto_reload` | `"unlock"` | A change takes effect at the next unlock. |
+| `[update]` | `auto_reload_idle_minutes` | `10` | With auto_reload = "idle": minutes without keyboard or mouse input, 1 to 240. |
+
+<details><summary>The annotated example file (update.example.toml)</summary>
+
+```toml
+# NIRUX after an update: when the running desktop loads the new programs.
+# Location: ~/.config/nirux/update.toml (XDG respected). Read by NIRUWM and
+# niructl (NIRUWM 0.52). Nothing here is needed: without this file NIRUX uses
+# the values shown. Also in NIRUSETTINGS: System > Updates.
+#
+# `nirux update` run inside the NIRU session restarts NIRUWM in place at
+# once. Run without the session's display (over SSH, by a rollout or the
+# nightly update) it leaves a note, and the session reloads by itself at a
+# safe moment: every window, workspace and layout stays, and a notification
+# says "NIRUX updated to X: desktop reloaded". Never while the screen is
+# locked, a fullscreen window is shown, the desktop is in a mode other than
+# the default or evening one (meeting, focus, strict, studio, presenting,
+# game), REAPER runs or NIRUCLIP or OBS records: it then waits for the next
+# chance. Check with: niructl auto-reload status
+[update]
+# unlock: a few seconds after the next unlock.
+# idle:   after the next unlock, or after auto_reload_idle_minutes without
+#         input while the screen is unlocked, whichever comes first.
+# off:    never by itself; run niructl restart-wm when it suits you.
+# A change takes effect at the next unlock.
+auto_reload = "unlock"
+# With auto_reload = "idle": minutes without keyboard or mouse input, 1 to 240.
+auto_reload_idle_minutes = 10
 ```
 
 </details>

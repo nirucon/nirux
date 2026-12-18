@@ -160,8 +160,11 @@ while True:
                 saves += 1
         else:
             p[0] = 0xFF
-        os.write(master, bytes(p))
+        # The state file first, then the answer: nirux-core exits on the
+        # last answer, and a test reading the file right after it must see
+        # that packet's change (a CI run once read the brightness before it).
         dump()
+        os.write(master, bytes(p))
 PY
 
 # fake_device NAME MODE VID PID PRODUCT [VIA]: a sysfs entry and a responder.

@@ -561,9 +561,11 @@ fn parallel_plan() {
         e.server.peak.load(Ordering::SeqCst) >= 3,
         "downloads ran in parallel"
     );
-    // Sequential would be 8 requests of 150 ms each.
+    // The peak above is the proof; the wall time only a backstop against a
+    // hang (sequential would be 8 requests of 150 ms each, and a shared CI
+    // runner can be slow enough to make a tight limit flaky).
     assert!(
-        t.elapsed() < Duration::from_millis(1000),
+        t.elapsed() < Duration::from_secs(10),
         "took {:?}",
         t.elapsed()
     );
@@ -956,13 +958,18 @@ fn extras_fetch_together_then_install_in_order() {
     let t = std::time::Instant::now();
     let o = run(&["install", "alpha", "beta", "gamma", "delta"]);
     ok(&o);
-    // Four archives of 200 ms each, fetched together.
+    // Four archives of 200 ms each, fetched together: the server saw at
+    // least three requests at the same time. The wall time is only a
+    // backstop against a serial fetch on a loaded runner (one serial run of
+    // four 200 ms downloads plus four installers takes far longer), never
+    // the proof: a shared CI runner once took 958 ms for the parallel run.
     assert!(
         e.server.peak.load(Ordering::SeqCst) >= 3,
-        "parallel downloads"
+        "parallel downloads (peak {})",
+        e.server.peak.load(Ordering::SeqCst)
     );
     assert!(
-        t.elapsed() < Duration::from_millis(700),
+        t.elapsed() < Duration::from_secs(10),
         "took {:?}",
         t.elapsed()
     );

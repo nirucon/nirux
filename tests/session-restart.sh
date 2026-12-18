@@ -1,7 +1,8 @@
 #!/bin/sh
 # An update applies the new generation to the running session: NIRUWM 0.23.0
 # and later restart in place (`niructl restart-wm`), an older manager gets the
-# bar restart and a clear "log out once" message, and `nirux status` does not
+# bar restart and a clear "log out once" message, an update without the
+# session's display leaves the reload marker (NIRUWM 0.52), and `nirux status` does not
 # ask for a new login when the running manager can restart.
 # niructl and niruwm are stand-ins; no session, display or host state is used.
 # shellcheck source=tests/hermetic.sh
@@ -70,15 +71,32 @@ grep -q 'niructl restart-wm failed' "$TEST/out" || fail "failed restart not repo
 grep -qx 'restart-bar' "$LOG" || fail 'failed restart: no bar fallback'
 printf 'PASS: a failed restart falls back to the bar\n'
 
+[ ! -e "$STATE/reload-pending" ] || fail 'a reload marker was left with a display'
 run new ''
 [ ! -s "$LOG" ] || fail 'niructl run without a display'
-grep -q 'run niructl restart-wm in the NIRU session' "$TEST/out" || fail "no-display message: $(cat "$TEST/out")"
-printf 'PASS: outside a session the command to run is named\n'
+grep -q 'reloads by itself after its next unlock' "$TEST/out" || fail "no-display message: $(cat "$TEST/out")"
+grep -q 'niructl restart-wm there does it now' "$TEST/out" || fail "no-display message names no command: $(cat "$TEST/out")"
+grep -qx "version $VERSION" "$STATE/reload-pending" || fail "reload marker: $(cat "$STATE/reload-pending")"
+w=$(sed -n 's/^written //p' "$STATE/reload-pending")
+[ "$w" -le "$(date +%s)" ] && [ "$w" -gt $(($(date +%s) - 60)) ] || fail "reload marker time: $w"
+printf 'PASS: outside a session (SSH, rollout) the session is told to reload itself\n'
 
+# A marker that cannot be written: the old hint.
+rm -f "$STATE/reload-pending"
+chmod 500 "$STATE"
+run new ''
+chmod 700 "$STATE"
+[ ! -e "$STATE/reload-pending" ] || [ "$(id -u)" = 0 ] || fail 'marker written into a read-only state folder'
+[ "$(id -u)" = 0 ] || grep -q 'run niructl restart-wm in the NIRU session' "$TEST/out" || fail "fallback message: $(cat "$TEST/out")"
+printf 'PASS: without a marker the command to run is named\n'
+
+rm -f "$STATE/reload-pending"
 : > "$LOG"
 WM_MODE=new DISPLAY=:0 NIRUX_SESSION_RESTART=0 apply_to_running_session 'Updated.' > "$TEST/out" 2>&1
 [ ! -s "$LOG" ] || fail 'session restarted before a power action'
-printf 'PASS: update-reboot and update-shutdown do not restart the session first\n'
+WM_MODE=new DISPLAY='' NIRUX_SESSION_RESTART=0 apply_to_running_session 'Updated.' > "$TEST/out" 2>&1
+[ ! -e "$STATE/reload-pending" ] || fail 'a reload marker before a power action'
+printf 'PASS: update-reboot and update-shutdown do not restart or mark the session first\n'
 
 # nirux status: the line for a running manager from an older generation.
 for v in 0.22.4 0.23.0 0.24.1; do

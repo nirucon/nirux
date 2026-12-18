@@ -37,6 +37,8 @@ const HERE_PROTOCOL: &str = "1";
 /// `n=$HOME/PROGRAM` comes first (remote_program).
 const PROBE: &str = r#"
 if [ ! -x "$n" ]; then echo nirux=absent; exit 0; fi
+# A control host (nirux control install): no desktop to put to sleep.
+if [ -f "$HOME/.local/share/nirux-control/control-host" ] && [ ! -e "$HOME/.local/share/nirux/current" ]; then echo nirux=absent; exit 0; fi
 echo nirux=present
 echo "version=$(sed -n 's/^VERSION=//p' "$n" 2>/dev/null | head -n 1)"
 (. /etc/os-release 2>/dev/null; echo "distro=${ID:-unknown}${VERSION_ID:+ $VERSION_ID}")

@@ -6,6 +6,15 @@ VERSION=0.15.43
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
+# A control host (`nirux control install`, src/92-control.sh): a machine that
+# steers the NIRUX fleet (nirux sleep, nirux fleet) without the desktop. Its
+# state lives in a folder of its own, never in a NIRUX desktop's.
+NIRUX_CONTROL_DIR=${NIRUX_CONTROL_DIR:-$HOME/.local/share/nirux-control}
+NIRUX_CONTROL_HOST=0
+if [ -f "$NIRUX_CONTROL_DIR/control-host" ] && [ ! -e "$STATE/current" ] && [ ! -L "$STATE/current" ]; then
+  NIRUX_CONTROL_HOST=1
+  STATE=$NIRUX_CONTROL_DIR
+fi
 CONFDIR=${XDG_CONFIG_HOME:-$HOME/.config}/niruwm
 NIRUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/nirux
 SOUNDS_STATE=$STATE/sounds
@@ -137,6 +146,7 @@ usage() {
   say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
+  say "       nirux control install [--version X]|update [--auto]|status|remove   (a fleet control host without the desktop)"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"
   say "       nirux snapshot [--note TEXT] | snapshot list | restore [ID|latest] [--dry-run]"
@@ -229,14 +239,34 @@ RESTART_WM_SINCE=0.23.0
 # one more login activates the rest (after that, updates apply in place).
 # NIRUX_SESSION_RESTART=0 (update-reboot and update-shutdown) skips the
 # restart, since the machine powers off next.
+#
+# Without the session's display (over SSH, the pending rollout, the nightly
+# update helper) nothing can be restarted from here: a marker,
+# $STATE/reload-pending, tells the session, which reloads by itself at a safe
+# moment: after the next unlock, or idle, as `[update] auto_reload` in
+# ~/.config/nirux/update.toml says (NIRUWM 0.52; the first update to it is
+# loaded by `niructl tip --auto`, which older managers run after each
+# unlock). See niructl auto-reload status.
+RELOAD_MARKER=$STATE/reload-pending
+mark_session_reload() {
+  mkdir -p "$STATE" 2>/dev/null || return 1
+  { say "version $VERSION"; say "written $(date +%s)"; } > "$RELOAD_MARKER.$$" 2>/dev/null &&
+    mv -f "$RELOAD_MARKER.$$" "$RELOAD_MARKER" 2>/dev/null && return 0
+  rm -f "$RELOAD_MARKER.$$" 2>/dev/null || :
+  return 1
+}
 apply_to_running_session() {
   ars_lead=$1
-  if [ -z "${DISPLAY:-}" ] || [ ! -x "$BIN/niructl" ]; then
-    say "$ars_lead Log out/in to activate the updated programs, or run niructl restart-wm in the NIRU session."
-    return 0
-  fi
   if [ "${NIRUX_SESSION_RESTART:-1}" = 0 ]; then
     say "$ars_lead The running session keeps its programs until the power action."
+    return 0
+  fi
+  if [ -z "${DISPLAY:-}" ] || [ ! -x "$BIN/niructl" ]; then
+    if mark_session_reload; then
+      say "$ars_lead A running NIRU session reloads by itself after its next unlock (niructl auto-reload status; niructl restart-wm there does it now). Open windows are kept."
+    else
+      say "$ars_lead Log out/in to activate the updated programs, or run niructl restart-wm in the NIRU session."
+    fi
     return 0
   fi
   if "$BIN/niructl" restart-wm --check --quiet >/dev/null 2>&1; then

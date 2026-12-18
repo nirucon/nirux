@@ -1,4 +1,6 @@
 main() {
+  # A control host runs the fleet commands only, never an install.
+  if [ "$NIRUX_CONTROL_HOST" = 1 ]; then control_main "$@"; return; fi
   # The bootstrap keeps the one sudo password in a private file, never in the
   # environment: a program NIRUX starts can read its own environment, and a
   # process listing would show an exported secret. The target installer is
@@ -56,6 +58,7 @@ main() {
     extras) shift; extras_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
     sleep) shift; sleep_fleet_command "$@" ;;
+    control) shift; control_command "$@" ;;
     peer-cache) shift; peer_cache_command "$@" ;;
     sync) shift; sync_command "$@" ;;
     snapshot) shift; snapshot_command "$@" ;;

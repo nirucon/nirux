@@ -275,7 +275,7 @@ Run in a terminal: nirux update; nirux extras update" >/dev/null 2>&1 || :
   [ "$uc_answer" = update ] || return 0
   notify-send -a NIRUX "Updating NIRUX" "System packages, NIRUX and extras. You can keep working." >/dev/null 2>&1 || :
   if sudo -n "$AUTOUPDATE_HELPER" run-now >/dev/null 2>&1; then
-    notify-send -a NIRUX "NIRUX is up to date" "New NIRUWM programs start after niructl restart-wm or the next login." >/dev/null 2>&1 || :
+    notify-send -a NIRUX "NIRUX is up to date" "The desktop reloads by itself after the next unlock; niructl restart-wm does it now." >/dev/null 2>&1 || :
   else
     notify-send -a NIRUX -u critical "NIRUX update did not finish" "See: nirux autoupdate last" >/dev/null 2>&1 || :
   fi

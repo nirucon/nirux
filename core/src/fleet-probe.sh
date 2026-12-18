@@ -1,5 +1,7 @@
 n=$HOME/.local/bin/nirux
 if [ ! -e "$n" ]; then echo nirux=absent; exit 0; fi
+# A control host (nirux control install) steers the fleet; it is not part of it.
+if [ -f "$HOME/.local/share/nirux-control/control-host" ] && [ ! -e "$HOME/.local/share/nirux/current" ]; then echo nirux=absent; exit 0; fi
 echo nirux=present
 echo "version=$(sed -n 's/^VERSION=//p' "$n" 2>/dev/null | head -n 1)"
 gen=$(readlink -f "$HOME/.local/share/nirux/current" 2>/dev/null || :)

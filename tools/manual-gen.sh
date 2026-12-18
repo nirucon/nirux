@@ -51,6 +51,7 @@ nirux keyboard.example.toml ~/.config/nirux/keyboard.toml nirux
 nirux displays.example.toml ~/.config/niruwm/displays.toml niruwm,niructl,nirudisplay
 nirux login.example.toml ~/.config/nirux/login.toml nirux,nirulogin
 nirux theme-apps.example.toml ~/.config/nirux/theme-apps.toml nirux
+nirux update.example.toml ~/.config/nirux/update.toml niruwm,niructl
 nirubar weather.example.toml ~/.config/nirubar/config.toml nirubar
 nirulauncher config.example.toml ~/.config/nirulauncher/config.toml nirulauncher
 nirunotify config.example.toml ~/.config/nirunotify/config.toml nirunotify

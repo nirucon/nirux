@@ -45,6 +45,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux fleet set KEY VALUE [HOST...]` | Change one setting on every machine; offline ones get it later |
 | `nirux fleet top [--interval S] [--once]` | Every machine live: load graph, memory, disk, lock, restarts |
 | `nirux sleep [HOST...\|--idle] [--dry-run] [--force] [--yes] [--verbose]` | Put other NIRUX machines to sleep after a busy check on each; confirms once (chapter 11) |
+| `nirux control install [--version X\|--from DIR]\|update [--auto]\|status\|remove` | A control host: `nirux sleep` and `nirux fleet` on a machine without the NIRUX desktop (chapter 11) |
 | `nirux stale [--json] \| stale restart` | Programs still running an old version after an update, and restarting them |
 | `nirux meet-check [--notify]` | Ready for a call: camera, microphone, speakers, stale apps, network (`Super+Alt+M`) |
 | `nirux boot [status\|on\|off\|apply\|doctor]` | The NIRUX boot look: the GRUB menu and the boot splash with the disk password (chapter 8) |
@@ -211,6 +212,11 @@ niructl window focus 0x2a00007 # focus a window by id
 | `niructl brightness up\|down [--display NAME]` | One step on a screen |
 
 See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Disturb](10-sound-notifications-studio.md#do-not-disturb) and [External monitors (DDC/CI)](09-displays.md#external-monitors-ddcci).
+
+| Command | What it does |
+|---|---|
+| `niructl restart-wm` | Load the installed NIRUWM, bars and changed session helpers now; every window stays |
+| `niructl auto-reload status` | The automatic reload after an update: `auto_reload`, what waits and why ([chapter 11](11-updates.md#the-desktop-reloads-by-itself-after-an-update)) |
 
 ### All niructl commands
 
