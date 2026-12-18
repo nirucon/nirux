@@ -2,6 +2,30 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.43 (2026-12-18)
+
+- nirux-audio 0.30.0: hardware controllers without MIDI learn. Eight
+  knobs sending CC 70 to 77 on any channel (an AKAI MPK mini 3 out of
+  the box) move the eight main controls K1 to K8 of NIRUDRONE,
+  NIRUPULSE, NIRUSOUNDSCAPES, NIRUMOOD, NIRU 4T DARKNESS, NIRUDAMB and
+  NIRUDECAY, with soft takeover (K tags in the editors, lit while
+  moving, an arrow while catching up); the moves are recorded as
+  automation; NIRUDAMB's own MIDI learn keeps its CCs; NIRUDECAY gets a
+  MIDI input for the knobs
+- NIRUDRONE: Bend Glide (pitch bend glides slowly down to a fifth below
+  and darkens), Pad Channel (notes 44 to 51, channel 10 by default, play
+  the Arc events Break, Silence, Sub drop, Fifth, Freeze, Swell, Sink
+  and Storm by hand) and Arc Depth. NIRUPULSE: ghosts on notes 44 to 51
+  of the Ghost Channel (pad bank B) and the sustain pedal holds repeats
+- The apps NIRUDRONE, NIRUPULSE and NIRU 4T DARKNESS listen to every
+  hardware keyboard and controller by default (AUTO (HARDWARE) in the
+  MIDI list), also one plugged in later, never to other programs', Midi
+  Through or virtual ports; a picked port stays picked, old all-inputs
+  settings move to AUTO. Projects saved before 0.30 sound as before
+- Manual: Hardware controllers and the AKAI MPK mini 3 in chapter 12
+  (with a pointer from chapter 10), NIRUDRONE, NIRUPULSE, NIRUDECAY and
+  the apps' MIDI list updated, a tip
+
 ## 0.15.42 (2026-12-18)
 
 - nirux sleep: put other NIRUX machines on the tailnet to sleep from the
