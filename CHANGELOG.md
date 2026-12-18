@@ -2,6 +2,31 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.44 (2026-12-18)
+
+- The desktop reloads by itself after an update installed at night or
+  over SSH (NIRUWM 0.52.0, NIRUBAR 0.47.0), keeping every window:
+  auto_reload in ~/.config/nirux/update.toml is unlock (the default, at
+  the next unlock), idle (or after auto_reload_idle_minutes without
+  input) or off; set it in NIRUSETTINGS 0.18.1 under System, Updates;
+  niructl auto-reload status shows what waits
+- nirux control install|update|status|remove: a control host such as a
+  home server gets nirux sleep and nirux fleet without the NIRUX
+  desktop; nirux control update --auto keeps it on the signed release
+- nirux-audio 0.31.0: NIRU SYNC gives the apps NIRUDRONE, NIRUPULSE,
+  NIRU 4T DARKNESS and NIRUDAMB one tempo, one beat and one PLAY without
+  a DAW (SYNC AUTO or OFF, LAN mode off by default, CLOCK OUT sends MIDI
+  clock to hardware such as the AKAI MPK mini 3's arpeggiator)
+- NIRUPULSE Repeat Grid: on Beat (the default) held pads repeat on the
+  song's grid lines; projects saved before 0.31 load on Key. NIRU 4T
+  DARKNESS uses about 6 to 10 % less CPU with the same sound to the bit
+- nirux-reapertheme 0.5.0 with NIRUSETTINGS 0.17: NIRUX Studio Wood
+  follows the plugins' wood cheeks setting at once (nirux-reapertheme
+  sync-wood), and the Reapertips layout's master strip and rail are
+  fixed
+- Flaky tests fixed (NIRUX timing tests, nirux-audio kit and capture
+  tests); manual chapters 11, 12, 14, 15 and 16 and new tips
+
 ## 0.15.43 (2026-12-18)
 
 - nirux-audio 0.30.0: hardware controllers without MIDI learn. Eight
