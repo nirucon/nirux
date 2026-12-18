@@ -606,6 +606,79 @@ otherwise, so `nirux fleet set theme niru-nord` needs no quotes. On one machine,
 `niructl config set KEY VALUE` does the same, and `niructl config get KEY` shows
 the current value.
 
+### Put machines to sleep: nirux sleep
+
+```sh
+nirux sleep                  # list the online NIRUX machines, pick, confirm once
+nirux sleep void3 othala     # these machines, without the list
+nirux sleep --idle           # every machine that is free
+nirux sleep --dry-run        # show the list and what would happen; suspend nothing
+nirux sleep othala --force   # also when it is busy
+```
+
+`nirux sleep` suspends your other NIRUX machines from the command line. It
+looks for the Linux peers that are online on your Tailscale network (or the
+`[fleet] hosts` of `fleet.toml`; `exclude` is honoured), asks each of them over
+SSH in parallel (3 second connect timeout, `NIRUX_SLEEP_TIMEOUT` changes it) and
+shows those that have NIRUX:
+
+```text
+#  host       distro     NIRUX    state
+1  othala     debian 13  0.15.42  busy: cargo running
+2  void3      void       0.15.42  free (idle 2 h)
+3  niruxwork  debian 13  0.15.42  free (idle 25 min)
+Put which to sleep? Numbers or names, a = all free, Enter for none: a
+Put void3, niruxwork to sleep now? [y/N] y
+void3: going to sleep (suspend-then-hibernate)
+niruxwork: going to sleep (suspend)
+Waiting up to 30 s for them to leave Tailscale...
+niruxwork: asleep (left Tailscale after 6 s)
+void3: asleep (left Tailscale after 8 s)
+```
+
+This machine is never listed, nor phones or machines without NIRUX;
+`--verbose` also names the machines without NIRUX or without SSH access. Pick
+by number (`1 3`, `1-3`), by name, or `a` for every free machine. There is one
+question for all of them; `--yes` skips it, and it is needed when standard input
+is not a terminal. After the suspend, `nirux sleep` watches each machine leave
+Tailscale for up to 30 seconds and reports it per machine; a machine Tailscale
+still lists but that no longer answers SSH counts as asleep too.
+
+Each machine decides for itself. It runs `nirux sleep --here`, which checks
+whether it is busy and refuses with the reason when it is:
+
+| Busy when | Shown |
+|---|---|
+| Someone used the keyboard or mouse of the NIRU session in the last 10 minutes | `in use (input 3 min ago)` |
+| REAPER runs, or an application plays audio (a running PipeWire output stream) | `REAPER running`, `audio playing (Helium)` |
+| cargo, rustc or nirurel runs | `cargo running` |
+| A NIRUX update runs, or a package manager (pacman, apt, dpkg, xbps) runs or holds its lock | `NIRUX update running`, `package manager running (apt)` |
+| Another SSH session is open on it, besides the one asking | `SSH session open (niru from 100.x.y.z)` |
+| A program blocks sleep (a logind or elogind inhibitor in block mode) | `Backup blocks sleep: Copying` |
+
+`--force` puts a busy machine to sleep anyway, except when a program blocks
+sleep: NIRUX never ignores an inhibitor. The machine checks again just before
+it suspends, so one that became busy in the meantime still says no.
+
+The machine suspends itself two seconds after the SSH session has returned:
+`systemctl suspend` on systemd (Arch, Debian), `loginctl suspend` on Void
+(elogind). With sleep that saves to disk on (`nirux hibernate on`, chapter 10)
+it uses suspend-then-hibernate, as the suspend key does. The session locks
+before it sleeps, as always. Each request is logged in
+`~/.local/share/nirux/sleep.log` on that machine.
+
+Suspending without a password needs a polkit rule that `nirux update` installs
+with sudo, in the same file as the power menu's rule
+(`/etc/polkit-1/rules.d/49-nirux-power.rules`): your account may suspend, and
+suspend-then-hibernate, from another session such as SSH. Nothing else: no
+power-off or reboot over SSH, and no ignoring inhibitors. A machine whose NIRUX
+is too old shows *needs a newer NIRUX*, and one where the rule is missing shows
+*not allowed yet: run nirux update with sudo there*. `nirux uninstall` removes
+the rule with the rest.
+
+There is no wake-up over the network: start a sleeping machine with its power
+button, keyboard or lid. Nothing is put to sleep automatically.
+
 ## Share settings between machines: sync
 
 ```sh

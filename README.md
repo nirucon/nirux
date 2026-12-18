@@ -335,6 +335,7 @@ your own overrides and the keys of other programs.
 | `nirux update-shutdown` / `nirux update-reboot` | Update everything in a terminal, then power off / restart on success |
 | `nirux extras ...` | Optional extras, see above |
 | `nirux fleet [status\|update\|setup\|set\|pending]` | See, update and configure your other NIRUX machines over SSH, see below |
+| `nirux sleep [HOST...\|--idle] [--dry-run]` | Put other NIRUX machines to sleep, after a busy check on each |
 | `nirux sync [status\|push\|pull\|items]` | Compare and copy settings such as quotes, themes and lock settings between your machines |
 | `nirux sounds ...` | Event sounds: `status`, `list`, `on`, `off`, `toggle`, `test`, `play`, `app` |
 | `nirux wallpapers ...` | Download, inspect or remove optional wallpapers |

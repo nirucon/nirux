@@ -44,6 +44,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux fleet setup [HOST...]` | Let this machine log in to the others with an SSH key |
 | `nirux fleet set KEY VALUE [HOST...]` | Change one setting on every machine; offline ones get it later |
 | `nirux fleet top [--interval S] [--once]` | Every machine live: load graph, memory, disk, lock, restarts |
+| `nirux sleep [HOST...\|--idle] [--dry-run] [--force] [--yes] [--verbose]` | Put other NIRUX machines to sleep after a busy check on each; confirms once (chapter 11) |
 | `nirux stale [--json] \| stale restart` | Programs still running an old version after an update, and restarting them |
 | `nirux meet-check [--notify]` | Ready for a call: camera, microphone, speakers, stale apps, network (`Super+Alt+M`) |
 | `nirux boot [status\|on\|off\|apply\|doctor]` | The NIRUX boot look: the GRUB menu and the boot splash with the disk password (chapter 8) |

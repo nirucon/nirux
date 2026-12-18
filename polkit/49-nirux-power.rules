@@ -1,6 +1,7 @@
 // NIRUX owner: allow the installing account and local administrators to use the
-// power menu. Remote sessions are never matched. The NIRUX polkit agent handles
-// any other identity or session state with the normal authentication prompt.
+// power menu. Remote sessions are not matched by this first rule. The NIRUX
+// polkit agent handles any other identity or session state with the normal
+// authentication prompt.
 polkit.addRule(function(action, subject) {
     var actions = [
         "org.freedesktop.login1.power-off",
@@ -16,6 +17,22 @@ polkit.addRule(function(action, subject) {
         (subject.user == "__NIRUX_USER__" ||
          (subject.active &&
           (subject.isInGroup("wheel") || subject.isInGroup("sudo"))))) {
+        return polkit.Result.YES;
+    }
+});
+// nirux sleep: the installing account may also suspend this computer from a
+// session that is not local or not active (an SSH login from another NIRUX
+// machine), without a password. Sleep only: no power-off or reboot, and never
+// *-ignore-inhibit, so a program that blocks sleep still wins. logind checks
+// suspend-then-hibernate (nirux hibernate on) as hibernate.
+polkit.addRule(function(action, subject) {
+    var sleep = [
+        "org.freedesktop.login1.suspend",
+        "org.freedesktop.login1.suspend-multiple-sessions",
+        "org.freedesktop.login1.hibernate",
+        "org.freedesktop.login1.hibernate-multiple-sessions"
+    ];
+    if (sleep.indexOf(action.id) >= 0 && subject.user == "__NIRUX_USER__") {
         return polkit.Result.YES;
     }
 });

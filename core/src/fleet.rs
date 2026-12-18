@@ -75,7 +75,7 @@ fn valid_key(k: &str) -> bool {
 }
 
 /// `${h#*@}`: the host without a user.
-fn bare(h: &str) -> &str {
+pub(crate) fn bare(h: &str) -> &str {
     h.split_once('@').map(|(_, r)| r).unwrap_or(h)
 }
 
@@ -296,7 +296,7 @@ fn jnum(s: &str) -> String {
 }
 
 /// Columns padded to the widest cell plus two, the last one not padded.
-fn columns(rows: &[Vec<String>]) -> String {
+pub(crate) fn columns(rows: &[Vec<String>]) -> String {
     let m = rows.iter().map(Vec::len).max().unwrap_or(0);
     let mut w = vec![0usize; m];
     for r in rows {
@@ -477,13 +477,13 @@ impl Row {
     }
 }
 
-struct Tailscale {
-    me: String,
-    peers: Vec<(String, bool)>,
+pub(crate) struct Tailscale {
+    pub me: String,
+    pub peers: Vec<(String, bool)>,
 }
 
 /// Linux peers and this machine's name; Err is why Tailscale cannot be used.
-fn tailscale() -> Result<Tailscale, &'static str> {
+pub(crate) fn tailscale() -> Result<Tailscale, &'static str> {
     if which("tailscale").is_none() {
         return Err("tailscale is not installed");
     }
@@ -1845,7 +1845,7 @@ impl Fleet {
 
 /// One line from standard input, read byte by byte so that nothing meant
 /// for the programs started after it is taken (the shell's `read`).
-fn read_line() -> String {
+pub(crate) fn read_line() -> String {
     let Ok(fd) = io::stdin().as_fd().try_clone_to_owned() else {
         return String::new();
     };
@@ -2032,8 +2032,8 @@ pub fn main(args: &[String], default_state: PathBuf) -> Res<u8> {
     }
 }
 
-/// Just enough JSON for `tailscale status --json`.
-mod json {
+/// Just enough JSON for `tailscale status --json` (and `nirux sleep`).
+pub(crate) mod json {
     pub enum J {
         Null,
         Bool(bool),

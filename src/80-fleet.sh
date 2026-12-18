@@ -77,3 +77,10 @@ fleet_command() {
   nirux_core_need 'nirux fleet'
   nirux_core_exec fleet --state "$STATE" --config "$NIRUX_CONFIG" "$@"
 }
+# nirux sleep: put other NIRUX machines to sleep (nirux-core sleep,
+# core/src/sleep.rs). `nirux sleep --here` is what it runs on each machine:
+# the busy check, then that machine's own suspend.
+sleep_fleet_command() {
+  nirux_core_need 'nirux sleep'
+  nirux_core_exec sleep --state "$STATE" --config "$NIRUX_CONFIG" "$@"
+}

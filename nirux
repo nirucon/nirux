@@ -136,6 +136,7 @@ usage() {
   say "       nirux keyboard [status|theme|off|set [--color HEX|theme] [--effect NAME] [--brightness N] [--speed N] [--save]|mode LOOK|effects] [--json]"
   say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
+  say "       nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"
   say "       nirux snapshot [--note TEXT] | snapshot list | restore [ID|latest] [--dry-run]"
@@ -11686,6 +11687,13 @@ fleet_command() {
   nirux_core_need 'nirux fleet'
   nirux_core_exec fleet --state "$STATE" --config "$NIRUX_CONFIG" "$@"
 }
+# nirux sleep: put other NIRUX machines to sleep (nirux-core sleep,
+# core/src/sleep.rs). `nirux sleep --here` is what it runs on each machine:
+# the busy check, then that machine's own suspend.
+sleep_fleet_command() {
+  nirux_core_need 'nirux sleep'
+  nirux_core_exec sleep --state "$STATE" --config "$NIRUX_CONFIG" "$@"
+}
 # nirux snapshot / restore: the user's suite configuration as a tarball in
 # ~/.local/state/nirux/snapshots, taken before every update and on request.
 # A snapshot holds MANIFEST (metadata, roots and one line per file with its
@@ -15010,6 +15018,7 @@ main() {
     widevine) shift; widevine_command "$@" ;;
     extras) shift; extras_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
+    sleep) shift; sleep_fleet_command "$@" ;;
     peer-cache) shift; peer_cache_command "$@" ;;
     sync) shift; sync_command "$@" ;;
     snapshot) shift; snapshot_command "$@" ;;

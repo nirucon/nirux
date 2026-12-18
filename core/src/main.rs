@@ -20,6 +20,7 @@ mod proc;
 mod report;
 mod session;
 mod sig;
+mod sleep;
 mod store;
 mod theme;
 mod util;
@@ -46,6 +47,7 @@ const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status
        nirux-core keyboard [status|theme|on|off|set ...|mode LOOK|effects|hook|watch] [--json] [--quiet]
        nirux-core fleet [--state DIR] [--config DIR] [status|--json|update|setup|set|top|pending|rows|self] ...
+       nirux-core sleep [--state DIR] [--config DIR] [HOST...] [--idle] [--dry-run] [--force] [--yes] [--verbose] | --here [--check] [--force]
        nirux-core peer-cache [--state DIR] serve [--port PORT] [--for SECONDS] [--until-stdin-closes] | fetch SUM OUT
        nirux-core extras [--state DIR] [--manifest FILE] [--selected FILE] [--sudo-path DIRS] COMMAND...
        nirux-core theme-apps apply|status|css|remove [--theme NAME] [--json] [--quiet]";
@@ -105,6 +107,7 @@ fn run(argv: Vec<String>) -> Res<u8> {
         "peer-cache" => return peer::main(&a.rest[1..], default_prefix().join("share/nirux")),
         "extras" => return extras::main(&a.rest[1..], default_prefix().join("share/nirux")),
         "theme-apps" => return Ok(theme::main(&a.rest[1..])),
+        "sleep" => return sleep::main(&a.rest[1..], default_prefix().join("share/nirux")),
         _ => {}
     }
     let mut state = default_prefix().join("share/nirux");
