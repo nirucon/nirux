@@ -76,7 +76,7 @@ config = ["niruscreensaver:scene"]
 id = "audio-wood-cheeks"
 since = "0.15.34"
 title = "Wood cheeks on the audio plugins"
-text = "The NIRUX AUDIO plugins sit between narrow walnut cheeks. Prefer ebony, or none? Set it in NIRUSETTINGS under Studio; open plugin windows follow at once."
+text = "The NIRUX AUDIO plugins sit between narrow walnut cheeks. Prefer ebony, or none? Set it in NIRUSETTINGS under Studio; open plugin windows follow at once, and so does the REAPER theme NIRUX Studio Wood."
 manual = "12-extras.md#nirux-audio-audio-plugins"
 
 [[tip]]
@@ -678,3 +678,17 @@ since = "0.15.43"
 title = "Knobs for the NIRUX AUDIO instruments"
 text = "A controller whose eight knobs send CC 70 to 77, such as the AKAI MPK mini 3, moves the eight main controls of NIRUDRONE, NIRUPULSE, NIRUDAMB, NIRU 4T DARKNESS and more without MIDI learn. The knobs take over softly, and the K1 to K8 tags show which control each knob moves."
 manual = "12-extras.md#hardware-controllers"
+
+[[tip]]
+id = "auto-reload"
+since = "0.15.44"
+title = "Updates load by themselves"
+text = "An update installed at night or over SSH waits for a safe moment and then reloads the desktop, keeping every window: by default at the next unlock. Choose unlock, idle or off in NIRUSETTINGS under System, Updates; {cmd:niructl auto-reload status} shows what waits."
+manual = "11-updates.md#the-desktop-reloads-by-itself-after-an-update"
+
+[[tip]]
+id = "niru-sync"
+since = "0.15.44"
+title = "The audio apps play in time together"
+text = "Start NIRUPULSE and NIRU 4T DARKNESS (or NIRUDRONE and NIRUDAMB) side by side: NIRU SYNC gives them one tempo, one beat and one PLAY. SYNC AUTO or OFF sits in each app's bottom bar."
+manual = "12-extras.md#niru-sync-the-apps-play-together"
