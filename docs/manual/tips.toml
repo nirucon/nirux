@@ -671,3 +671,10 @@ since = "0.15.42"
 title = "Put other machines to sleep"
 text = "nirux sleep lists your other NIRUX machines on Tailscale, shows which are free or busy and suspends the ones you pick. Try nirux sleep --dry-run first; each machine needs one nirux update with sudo before it can be put to sleep."
 manual = "11-updates.md#put-machines-to-sleep-nirux-sleep"
+
+[[tip]]
+id = "hardware-controllers"
+since = "0.15.43"
+title = "Knobs for the NIRUX AUDIO instruments"
+text = "A controller whose eight knobs send CC 70 to 77, such as the AKAI MPK mini 3, moves the eight main controls of NIRUDRONE, NIRUPULSE, NIRUDAMB, NIRU 4T DARKNESS and more without MIDI learn. The knobs take over softly, and the K1 to K8 tags show which control each knob moves."
+manual = "12-extras.md#hardware-controllers"
