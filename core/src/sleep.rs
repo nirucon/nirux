@@ -10,9 +10,9 @@
 //! first. The controller then watches each one leave Tailscale.
 //!
 //! Permission comes from the second rule of 49-nirux-power.rules: the NIRUX
-//! account may suspend (and suspend-then-hibernate) from a session that is
-//! not the local active one, without a password and without ignoring
-//! inhibitors. There is no wake-up and no automatic sleep.
+//! account may suspend from a session that is not the local active one,
+//! without a password and without ignoring inhibitors. Always a plain
+//! suspend, never hibernation. There is no wake-up and no automatic sleep.
 
 use crate::fleet::{self, json};
 use crate::proc::{capture, which};
@@ -71,10 +71,11 @@ Put other NIRUX machines on this Tailscale network to sleep (suspend).
   --dry-run, -n          show what would happen; suspend nothing
   --force                also machines that are busy (a program that blocks sleep still wins)
   --yes, -y              do not ask (needed when standard input is not a terminal)
-  --verbose, -v          also list machines without NIRUX or without SSH access
+  --verbose, -v          also list machines without NIRUX or without SSH access,
+                         and open SSH sessions (a note; they never make a machine busy)
 A machine is busy when someone used its keyboard or mouse in the last 10 minutes,
 REAPER runs or audio plays, cargo, rustc or nirurel runs, a NIRUX update or a
-package manager runs, another SSH session is open, or a program blocks sleep.
+package manager runs, or a program blocks sleep.
 Each machine needs NIRUX with nirux sleep, installed by nirux update with sudo.
 There is no wake-up: start a sleeping machine with its power button or keyboard.";
 
@@ -92,7 +93,8 @@ pub struct Facts {
     pub procs: Vec<String>,
     /// Applications with an audio output stream that is running.
     pub audio: Vec<String>,
-    /// Other remote (SSH) sessions: "USER from HOST".
+    /// Other remote (SSH) sessions: "USER from HOST". Only a note for
+    /// --verbose: you decide, an open SSH session never makes it busy.
     pub ssh: Vec<String>,
     /// Inhibitors: (what, who, why, mode).
     pub inhibitors: Vec<(String, String, String, String)>,
@@ -154,11 +156,6 @@ pub fn busy_reasons(f: &Facts, idle_limit_ms: u64) -> (Vec<String>, Vec<String>)
     }
     if f.pacman_lock && !has("pacman") {
         busy.push("pacman database locked".into());
-    }
-    match f.ssh.len() {
-        0 => {}
-        1 => busy.push(format!("SSH session open ({})", f.ssh[0])),
-        n => busy.push(format!("{n} other SSH sessions open")),
     }
     let mut block = Vec::new();
     for (what, who, why, mode) in &f.inhibitors {
@@ -695,20 +692,15 @@ fn gather(state: &Path) -> Facts {
     f
 }
 
-/// How this machine suspends: (verb, program). nirusleep's
-/// suspend-then-hibernate when it is on and logind allows it.
+/// How this machine suspends: (verb, program, CanSuspend). Always a plain
+/// suspend, also where nirusleep (nirux hibernate) is on: nirux sleep never
+/// hibernates.
 fn method() -> (&'static str, &'static str, String) {
     let program = if sys_path("/run/systemd/system").is_dir() {
         "systemctl"
     } else {
         "loginctl"
     };
-    if sys_path("/var/lib/nirusleep/state").is_file() {
-        let c = can("CanSuspendThenHibernate");
-        if c == "yes" {
-            return ("suspend-then-hibernate", program, c);
-        }
-    }
     ("suspend", program, can("CanSuspend"))
 }
 
@@ -790,16 +782,8 @@ fn start(verb: &str, program: &str, state: &Path) -> Result<(), String> {
 /// machine that asked.
 fn here(state: &Path, check_only: bool, force: bool) -> Res<u8> {
     let limit = env_secs("NIRUX_SLEEP_IDLE_MINUTES", 10) * 60_000;
-    let mut f = gather(state);
-    let (mut busy, mut block) = busy_reasons(&f, limit);
-    // The probe that listed this machine a moment ago may still be closing
-    // its SSH session: when another SSH session is the only reason, look
-    // once more.
-    if !check_only && !force && !f.ssh.is_empty() && busy.len() == 1 && block.is_empty() {
-        thread::sleep(Duration::from_secs(2));
-        f.ssh = remote_sessions();
-        (busy, block) = busy_reasons(&f, limit);
-    }
+    let f = gather(state);
+    let (busy, block) = busy_reasons(&f, limit);
     let (verb, program, can) = method();
     let mut lines = vec![
         format!("sleep={HERE_PROTOCOL}"),
@@ -813,6 +797,9 @@ fn here(state: &Path, check_only: bool, force: bool) -> Res<u8> {
     }
     for b in &block {
         lines.push(format!("block={b}"));
+    }
+    for s in &f.ssh {
+        lines.push(format!("ssh={s}"));
     }
     lines.push(format!(
         "can={}",
@@ -874,8 +861,9 @@ pub struct HostInfo {
     pub idle: Option<u64>,
     pub busy: Vec<String>,
     pub block: Vec<String>,
-    pub method: String,
     pub error: String,
+    /// Open SSH sessions there: a note for --verbose, never busy.
+    pub ssh: Vec<String>,
 }
 
 /// The values of KEY in key=value lines.
@@ -899,8 +887,8 @@ pub fn classify(host: &str, out: &str, err: &str, rc: i32) -> HostInfo {
         idle: value(out, "idle").parse().ok(),
         busy: values(out, "busy").iter().map(|s| s.to_string()).collect(),
         block: values(out, "block").iter().map(|s| s.to_string()).collect(),
-        method: value(out, "method").to_string(),
         error: String::new(),
+        ssh: values(out, "ssh").iter().map(|s| s.to_string()).collect(),
     };
     match value(out, "nirux") {
         "absent" => h.kind = Kind::NoNirux,
@@ -1094,6 +1082,26 @@ fn probe_all(hosts: &[String]) -> Vec<HostInfo> {
         .map(|(j, h)| {
             j.join()
                 .unwrap_or_else(|_| classify(h, "", "probe failed", 1))
+        })
+        .collect()
+}
+
+/// For --verbose: the open SSH sessions per machine. Only a note: an open
+/// SSH session never makes a machine busy.
+pub fn ssh_notes(rows: &[HostInfo]) -> Vec<String> {
+    rows.iter()
+        .filter(|r| !r.ssh.is_empty())
+        .map(|r| {
+            format!(
+                "Note: {} has {} open: {} (does not count as busy)",
+                r.host,
+                if r.ssh.len() == 1 {
+                    "an SSH session".to_string()
+                } else {
+                    format!("{} SSH sessions", r.ssh.len())
+                },
+                r.ssh.join(", ")
+            )
         })
         .collect()
 }
@@ -1361,6 +1369,11 @@ fn controller(config: &Path, o: Opts) -> Res<u8> {
         return Ok(0);
     }
     let _ = io::stdout().lock().write_all(table(&rows).as_bytes());
+    if o.verbose {
+        for n in ssh_notes(&rows) {
+            say(&n);
+        }
+    }
     let chosen: Vec<usize> = if !o.hosts.is_empty() {
         (0..rows.len()).collect()
     } else if o.idle {
@@ -1404,10 +1417,7 @@ fn controller(config: &Path, o: Opts) -> Res<u8> {
     if o.dry {
         let how: Vec<String> = ok
             .iter()
-            .map(|&i| match rows[i].method.as_str() {
-                "" | "suspend" => rows[i].host.clone(),
-                m => format!("{} ({m})", rows[i].host),
-            })
+            .map(|&i| format!("{} (suspend)", rows[i].host))
             .collect();
         say(&format!(
             "Would put to sleep: {}. Dry run: nothing was suspended.",
@@ -1510,8 +1520,8 @@ mod tests {
             idle: Some(7200),
             busy: Vec::new(),
             block: Vec::new(),
-            method: "suspend".into(),
             error: String::new(),
+            ssh: Vec::new(),
         }
     }
 
@@ -1572,7 +1582,6 @@ mod tests {
                 "NIRUX update running",
                 "package manager running (pacman)",
                 "package manager running (unattended-upgrades)",
-                "SSH session open (niru from 100.1.2.3)",
             ]
         );
         assert_eq!(k, ["Backup blocks sleep: Copying"]);
@@ -1581,10 +1590,7 @@ mod tests {
             pacman_lock: true,
             ..Facts::default()
         };
-        assert_eq!(
-            busy_reasons(&f, 1).0,
-            ["pacman database locked", "2 other SSH sessions open"]
-        );
+        assert_eq!(busy_reasons(&f, 1).0, ["pacman database locked"]);
     }
 
     #[test]
@@ -1692,6 +1698,18 @@ mod tests {
         let h = classify("othala", free, "", 0);
         assert_eq!(h.kind, Kind::Free);
         assert_eq!(h.state(), "free (idle 2 h)");
+        // Open SSH sessions are a note, never busy.
+        let h = classify(
+            "othala",
+            &format!("{free}ssh=niru from 100.1.2.3\nssh=anna from 100.1.1.1\n"),
+            "",
+            0,
+        );
+        assert_eq!(h.kind, Kind::Free);
+        assert_eq!(
+            ssh_notes(std::slice::from_ref(&h)),
+            ["Note: othala has 2 SSH sessions open: niru from 100.1.2.3, anna from 100.1.1.1 (does not count as busy)"]
+        );
         let h = classify(
             "othala",
             &format!("{free}busy=cargo running\nbusy=REAPER running\n"),

@@ -8,15 +8,15 @@ Earlier releases are described in their release notes and commit messages.
   command line. It lists the online NIRUX machines with their state
   (free, idle time, or why they are busy), suspends the chosen ones
   after one question (`HOST...`, `--idle`, `--dry-run`, `--force`,
-  `--yes`) and checks that each one left Tailscale. Every machine checks
-  itself first: recent keyboard or mouse use, REAPER or audio playing,
-  cargo, rustc or nirurel, a NIRUX update or package manager, another
-  SSH session, or a program that blocks sleep. It uses
-  suspend-then-hibernate where `nirux hibernate` is on
-- The power polkit rule lets the NIRUX account suspend (and
-  suspend-then-hibernate) from an SSH session without a password; no
-  power-off, reboot or ignoring inhibitors. Installed by `nirux update`
-  with sudo
+  `--yes`, `--verbose`) and checks that each one left Tailscale. Every
+  machine checks itself first: recent keyboard or mouse use, REAPER or
+  audio playing, cargo, rustc or nirurel, a NIRUX update or package
+  manager, or a program that blocks sleep. Open SSH sessions never make
+  a machine busy; `--verbose` notes them. Always a plain suspend, never
+  hibernation
+- The power polkit rule lets the NIRUX account suspend from an SSH
+  session without a password; no hibernate, power-off, reboot or
+  ignoring inhibitors. Installed by `nirux update` with sudo
 - Manual: nirux sleep in chapter 11, the command reference
 
 ## 0.15.41 (2026-12-17)

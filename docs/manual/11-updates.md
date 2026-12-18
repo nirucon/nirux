@@ -629,7 +629,7 @@ shows those that have NIRUX:
 3  niruxwork  debian 13  0.15.42  free (idle 25 min)
 Put which to sleep? Numbers or names, a = all free, Enter for none: a
 Put void3, niruxwork to sleep now? [y/N] y
-void3: going to sleep (suspend-then-hibernate)
+void3: going to sleep (suspend)
 niruxwork: going to sleep (suspend)
 Waiting up to 30 s for them to leave Tailscale...
 niruxwork: asleep (left Tailscale after 6 s)
@@ -637,7 +637,9 @@ void3: asleep (left Tailscale after 8 s)
 ```
 
 This machine is never listed, nor phones or machines without NIRUX;
-`--verbose` also names the machines without NIRUX or without SSH access. Pick
+`--verbose` also names the machines without NIRUX or without SSH access, and
+notes the SSH sessions open on each machine. An open SSH session never makes a
+machine busy: you decide. Pick
 by number (`1 3`, `1-3`), by name, or `a` for every free machine. There is one
 question for all of them; `--yes` skips it, and it is needed when standard input
 is not a terminal. After the suspend, `nirux sleep` watches each machine leave
@@ -653,7 +655,6 @@ whether it is busy and refuses with the reason when it is:
 | REAPER runs, or an application plays audio (a running PipeWire output stream) | `REAPER running`, `audio playing (Helium)` |
 | cargo, rustc or nirurel runs | `cargo running` |
 | A NIRUX update runs, or a package manager (pacman, apt, dpkg, xbps) runs or holds its lock | `NIRUX update running`, `package manager running (apt)` |
-| Another SSH session is open on it, besides the one asking | `SSH session open (niru from 100.x.y.z)` |
 | A program blocks sleep (a logind or elogind inhibitor in block mode) | `Backup blocks sleep: Copying` |
 
 `--force` puts a busy machine to sleep anyway, except when a program blocks
@@ -662,16 +663,17 @@ it suspends, so one that became busy in the meantime still says no.
 
 The machine suspends itself two seconds after the SSH session has returned:
 `systemctl suspend` on systemd (Arch, Debian), `loginctl suspend` on Void
-(elogind). With sleep that saves to disk on (`nirux hibernate on`, chapter 10)
-it uses suspend-then-hibernate, as the suspend key does. The session locks
+(elogind). It is always a plain suspend and never hibernates, also where
+sleep that saves to disk is on (`nirux hibernate on`, chapter 10: that changes
+what closing the lid does, not a plain suspend). The session locks
 before it sleeps, as always. Each request is logged in
 `~/.local/share/nirux/sleep.log` on that machine.
 
 Suspending without a password needs a polkit rule that `nirux update` installs
 with sudo, in the same file as the power menu's rule
-(`/etc/polkit-1/rules.d/49-nirux-power.rules`): your account may suspend, and
-suspend-then-hibernate, from another session such as SSH. Nothing else: no
-power-off or reboot over SSH, and no ignoring inhibitors. A machine whose NIRUX
+(`/etc/polkit-1/rules.d/49-nirux-power.rules`): your account may suspend from
+another session such as SSH. Nothing else: no hibernate, power-off or reboot
+over SSH, and no ignoring inhibitors. A machine whose NIRUX
 is too old shows *needs a newer NIRUX*, and one where the rule is missing shows
 *not allowed yet: run nirux update with sudo there*. `nirux uninstall` removes
 the rule with the rest.

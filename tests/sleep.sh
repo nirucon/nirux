@@ -100,7 +100,9 @@ idle=9000
 can=yes
 method=suspend
 '
-make_host alpha 0.15.42 "$free"
+# alpha has open SSH sessions: a note for --verbose, never busy.
+make_host alpha 0.15.42 "${free}ssh=niru from 100.1.2.3
+"
 make_host bravo 0.15.42 "sleep=1
 session=1
 idle=60
@@ -123,7 +125,7 @@ session=1
 idle=4000
 block=Backup blocks sleep: Copying
 can=yes
-method=suspend-then-hibernate
+method=suspend
 "
 make_host hotel 0.15.42 "$free"
 make_host ygg 0.15.42 "$free"
@@ -162,10 +164,13 @@ for h in alpha bravo golf; do ! grep -qx 'sleep --here' "$FAKE/hosts/$h/nirux.lo
 nirux sleep --dry-run --verbose > "$TEST/output"
 grep -Eq ' delta .*no NIRUX$' "$TEST/output" || fail 'verbose: delta missing'
 grep -Eq ' echo .*no access \(echo: Permission denied \(publickey\)\.\)$' "$TEST/output" || fail 'verbose: echo missing'
+grep -qx 'Note: alpha has an SSH session open: niru from 100.1.2.3 (does not count as busy)' "$TEST/output" || fail 'verbose: no SSH note'
+nirux sleep --dry-run > "$TEST/output"
+! grep -q 'SSH' "$TEST/output" || fail 'SSH sessions shown without --verbose'
 
 # --idle --dry-run: every free machine, the method shown when it is not plain.
 nirux sleep --idle --dry-run > "$TEST/output"
-grep -qx 'Would put to sleep: alpha. Dry run: nothing was suspended.' "$TEST/output" || fail 'idle dry run'
+grep -qx 'Would put to sleep: alpha (suspend). Dry run: nothing was suspended.' "$TEST/output" || fail 'idle dry run'
 
 # Without a terminal, nothing happens without --yes.
 if nirux sleep --idle > "$TEST/output" 2>&1; then fail 'suspended without a terminal and without --yes'; fi

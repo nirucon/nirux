@@ -1893,11 +1893,11 @@ grep -qx 'background = "101010"' "$appearance_test/custom.toml" || fail 'custom 
   grep -q 'subject.isInGroup("wheel")' "$ROOT/etc/polkit-1/rules.d/49-nirux-power.rules" || fail 'missing power polkit rule'
   grep -Fq "subject.user == \"$(id -un)\"" "$ROOT/etc/polkit-1/rules.d/49-nirux-power.rules" || fail 'power rule does not trust the installing account'
   # nirux sleep: the account may suspend from another session (SSH), and
-  # nothing may ignore an inhibitor or power off or reboot from there.
+  # nothing may hibernate, ignore an inhibitor, power off or reboot from there.
   sleep_rule=$(awk '/^\/\/ nirux sleep:/ { on = 1; next } on && !/^\/\//' "$ROOT/etc/polkit-1/rules.d/49-nirux-power.rules")
   printf '%s\n' "$sleep_rule" | grep -q '"org.freedesktop.login1.suspend"' || fail 'power rule has no nirux sleep part'
   printf '%s\n' "$sleep_rule" | grep -Fq "subject.user == \"$(id -un)\"" || fail 'nirux sleep rule does not name the installing account'
-  ! printf '%s\n' "$sleep_rule" | grep -q 'ignore-inhibit\|power-off\|reboot\|subject.local' || fail 'nirux sleep rule allows too much'
+  ! printf '%s\n' "$sleep_rule" | grep -q 'ignore-inhibit\|hibernate\|power-off\|reboot\|subject.local' || fail 'nirux sleep rule allows too much'
   [ -f "$ROOT/usr/share/sddm/themes/nirux/background.png" ] || fail 'missing SDDM background'
   install_greeters lightdm
   [ -f "$ROOT/usr/share/lightdm/lightdm-gtk-greeter.conf.d/50-nirux.conf" ] || fail 'missing LightDM greeter config'
