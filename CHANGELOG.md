@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.49 (2026-12-19)
+
+- Smooth animations on AMD laptop screens: where the amdgpu driver
+  drives an internal eDP panel that supports Panel Self Refresh, nirux
+  update turns PSR off from the next boot (amdgpu.dcdebugmask with 0x10
+  added: a GRUB drop-in on Debian, a marked block in /etc/default/grub
+  on Arch and Void; other boot loaders are reported and left alone). PSR
+  made the lock screen, the screensaver and typing stutter under Xorg.
+  Other dcdebugmask bits are kept; [display] amd_psr = "keep" in
+  ~/.config/nirux/display.toml keeps the driver default. nirux doctor
+  reports it and nirux doctor --fix applies it. Manual chapter 9.
+
 ## 0.15.48 (2026-12-19)
 
 - New extra NIRUNANOK2 0.1.3: the KORG nanoKONTROL2 for the desktop
