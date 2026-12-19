@@ -257,6 +257,11 @@ charge_limit = 80
 # false keeps the compositor (transparency and shadows) on battery while
 # frugal mode does the rest (NIRUWM 0.44).
 # frugal_compositor = true
+# On battery the profile stays balanced while the charge is at or above this
+# percentage and turns to power-saver only below it; back to balanced 5 points
+# higher or on AC (NIRUWM 0.53). 0 never uses power-saver on battery, 100 uses
+# it for the whole battery. Power-saver slows some laptops a lot.
+# power_saver_below_percent = 30
 
 # ── Notices ─────────────────────────────────────────────────────────────────
 # When NIRUX changes something by itself (frugal mode, the power profile, the

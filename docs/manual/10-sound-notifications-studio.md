@@ -331,7 +331,8 @@ that setting in NIRU Settings:
 | Change | Notification | Setting |
 |---|---|---|
 | Frugal mode on or off with the charger | *Frugal mode on: on battery* and what it switched off | Window manager, Battery and power (`[battery] frugal`) |
-| The power profile follows the charger | *Power profile power-saver: on battery* | Window manager, Battery and power (`[battery] auto_profile`) |
+| The power profile follows the charger | *Power profile balanced: on battery*, *Power profile balanced: on AC* | Window manager, Battery and power (`[battery] auto_profile`) |
+| The battery runs low | *Power profile power-saver: battery below 30 %* | Window manager, Battery and power (`[battery] power_saver_below_percent`) |
 | The night light's evening and morning (fixed and gradual modes) | *Night light: evening*, *Night light off for the day* | Window manager, Night light (`[nightlight] mode`); `Super+N` switches it for now |
 | An automatic rollback after two failed logins | *NIRUX went back to the previous version*, with **What happened…** | See [Automatic rollback](11-updates.md#automatic-rollback) |
 
@@ -878,10 +879,14 @@ The bar's `powerprofile` module shows the active profile; right-click selects th
 
 ### The profile follows the charger
 
-On a laptop the profile changes by itself: `power-saver` on battery, `balanced` on the
-charger. It is applied at login and whenever the charger is plugged in or out. Choosing a
+On a laptop the profile changes by itself: `balanced` on the charger, and on battery
+`balanced` too until the charge drops below 30 %, then `power-saver` (NIRUWM 0.53). It
+goes back to `balanced` at 35 % or when the charger comes back. Before 0.53 a laptop used
+`power-saver` for the whole battery, which on some machines caps the processor so hard
+(2 GHz on AMD Strix Point) that the screensaver and the apps lag. It is applied at login,
+whenever the charger is plugged in or out, and when the charge crosses the limit. Choosing a
 profile yourself (`niructl powerprofile set`, the bar or the launcher) holds until the next
-plug or unplug. Studio mode wins while it is on (on battery it leaves the profile alone
+plug or unplug, also when the battery turns low. Studio mode wins while it is on (on battery it leaves the profile alone
 unless `[studio] power_profile_battery` names one), and when it ends the profile for the
 current power source comes back. Desktops (no battery of their own) are left alone.
 Each change by itself is said in a notification (see
@@ -892,12 +897,19 @@ Each change by itself is said in a notification (see
 auto_profile = true                  # false: never change the profile by itself
 profile_on_battery = "power-saver"   # performance, balanced, power-saver, or "keep"
 profile_on_ac = "balanced"
+power_saver_below_percent = 30       # power-saver only below this charge; 0 never, 100 always
 ```
 
 ```sh
 niructl powerprofile auto     # apply the profile for the current power source now
-niructl powerprofile status   # also shows auto=, auto_target= and hold=
+niructl powerprofile status   # also shows auto=, auto_target=, battery_percent= and hold=
 ```
+
+The desktop modes' baseline (`~/.config/niruwm/mode-baseline.toml`) keeps
+`power_profile = "auto"` when the battery settings chose the profile, so saving the
+baseline on battery no longer makes `power-saver` this computer's own (NIRUWM 0.53). An
+older baseline with `power-saver` needs no edit: while the profile follows the charger,
+the charger decides.
 
 ### Frugal mode on battery
 
