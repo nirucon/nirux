@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.47 (2026-12-19)
+
+- The GRUB menu and the boot splash are NIRUX haxxrain calm by default
+  (NIRUSPLASH 0.3.0): the chrome NIRUX logo on black, the kernel list
+  with an accent bar and a countdown; at start the logo fades in over a
+  password field like the lock screen's, with bullets, unlocking... and
+  a red line on a wrong password. The logo and colours come from
+  NIRULOCK, drawn with the same code as the lock and login screens. New
+  installs get it from niruboot; the update switches an existing machine
+  once and keeps a later choice (nirux boot style ascii brings the typed
+  banner back); a machine with the boot look off stays off. It shows at
+  the next start
+
 ## 0.15.46 (2026-12-19)
 
 - The login screen is NIRUX haxxrain calm by default (NIRULOGIN 0.8.0):
