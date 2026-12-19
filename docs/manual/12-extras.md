@@ -32,6 +32,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.1 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
 | [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.1 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
 | [nirux-iv](#nirux-iv-the-firewall) | 0.1.1 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
+| [niruchess](#niruchess-retro-chess) | 1.0.1 | NIRUCHESS: retro pixel-art chess against the computer on five levels, two players at one computer, or over the local network and Tailscale, with chip sounds, a CRT look and the NIRUX theme | beta |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.31.0 | NIRUX AUDIO: thirty-six audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, utility and meters, audio repair, drawn shapes and trance gate, reference tracks, two synthesizers, choirs and strings, keyboard instruments, a drone generator, a sampler, a drum machine, sampled acoustic drums, a dark ambient scene console, a four-track composing instrument, eroding tape loops, a slow generative MIDI composer, big ambient percussion and a tuner, plus the NIRUMASTERLAB mastering app, the NIRUDAMB live app, the NIRU 4T DARKNESS app, the NIRUPULSE app and the NIRUDRONE app, which keep one tempo together with NIRU SYNC | alpha |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.6.1 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults, studio keys, an FCB1010 pedal layout and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.5.0 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) NIRUX Studio (flat and modern) and NIRUX Studio Wood (Studio with the plugins' walnut or ebony cheeks), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
@@ -66,6 +67,7 @@ A few apps need more than files in your home:
 - **NIRUSEC** installs its privileged helper (`/usr/local/libexec/nirusec-helper`) and PolicyKit action, and **NIRUREMOTE** copies of `niruremote` and `niruremote-desktop` in `/usr/local/bin` (for SSH peers; the viewer `niruremote-viewer` stays in your home), with sudo. These system files follow the active generation too: a rollback puts the earlier ones back.
 - **NPLAY** needs mpv and **NIRUSEC** ufw and PolicyKit: the update installs them with the other runtime packages (the nightly update leaves them for the next `nirux update`, as it does with every root step).
 - **NPLAY** gets `~/.config/nplay/config.ini` from its example once, when you have none.
+- **NIRUCHESS** asks for sudo once when the firewall (NIRUSEC, ufw) is on, to allow network games from the local network (see [NIRUCHESS](#niruchess-retro-chess)).
 
 An app whose release cannot be used (a checksum that does not match its pin, a download that fails) never stops a NIRUX update: the installed version stays, and the update says so.
 
@@ -73,7 +75,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv and nirux-reapertheme. The first twelve publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme and niruchess. The first twelve and NIRUCHESS publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -921,6 +923,31 @@ The fourth NIRUX game. The Static builds walls of noise at the edge of the world
 - Settings are in `~/.config/nirux-iv/`, progress and scores in `~/.local/share/nirux-iv/`.
 
 Full documentation: [github.com/nirucon/nirux-iv](https://github.com/nirucon/nirux-iv).
+
+## NIRUCHESS: retro chess
+
+NIRUCHESS is chess in a retro pixel-art look: hand-made pieces and font on a 480x270 picture scaled by whole steps, so it stays crisp on any screen. Play the computer on five levels (BEGINNER, CASUAL, CLUB, ADVANCED and STRONG CLUB, about 700 to 1900 Elo, from its own engine in a background thread), two players at one computer, or anyone on the local network or Tailscale. Pieces slide, the computer types THINKING, the last move and check are marked, and the CRT look adds scanlines and glow. Sounds are SID-style chip sounds made at run time, with a jingle on the title screen. Status: beta.
+
+    nirux extras install niruchess
+    niruchess                     # --fullscreen or --windowed
+
+| Key | Does |
+|---|---|
+| Mouse | Click a piece and then a square, or drag it |
+| Arrows, `Return` | Move the cursor, pick up and put down a piece |
+| `Esc` | Menu: take back, turn the board, offer a draw, resign, save |
+| `F`, `U`, `S` | Turn the board, take back a move, save the game as PGN |
+| `M`, `C`, `P` | Sound on or off, CRT look, next palette |
+| `F11` | Fullscreen |
+
+- **Palettes:** with `palette = "auto"` (the default) NIRUCHESS follows the NIRUX theme and changes with it while it runs, checking the contrast so the pieces stay readable; C64, amber, green phosphor and Noir are built in. All settings are on the settings screen.
+- **All the rules:** castling, en passant, promotion with a picker, stalemate, threefold repetition, the 50-move rule and insufficient material, and optional clocks (3+2 up to 30+0).
+- **Network games:** one player hosts (TCP port 7464, only while hosting, announced on the LAN over UDP 7465), the other picks the game from the join screen, an online Tailscale peer from `tailscale status`, or types a name or address. Only local network and Tailscale addresses are accepted, never the internet. Both sides check every move, and a dropped connection resumes the game.
+- **Firewall:** when the firewall (NIRUSEC, ufw) is on, installing NIRUCHESS allows TCP 7464 and UDP 7465 from the local network (10/8, 172.16/12, 192.168/16, 169.254/16, and fc00::/7 and fe80::/10 when ufw has IPv6) with the comment NIRUCHESS; Tailscale is open in every NIRUSEC profile already. The nightly update leaves this for the next `nirux extras install niruchess` in a terminal. Removing NIRUCHESS keeps the rules; delete them in NIRUSEC or with `sudo ufw status numbered` and `sudo ufw delete N`.
+- **Files:** settings in `~/.config/niruchess/config.toml`, saved games (PGN) in `~/.local/share/niruchess/games`, and the game in progress in `~/.local/share/niruchess/current.pgn`, so quitting never loses a game.
+- NIRUCHESS also runs on Windows and other Linux systems: see the releases on GitHub.
+
+Full documentation: [github.com/nirucon/niruchess](https://github.com/nirucon/niruchess).
 
 ## NIRUX AUDIO: audio plugins
 
