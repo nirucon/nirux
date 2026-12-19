@@ -34,6 +34,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirux-iv](#nirux-iv-the-firewall) | 0.1.1 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
 | [niruchess](#niruchess-retro-chess) | 1.0.1 | NIRUCHESS: retro pixel-art chess against the computer on five levels, two players at one computer, or over the local network and Tailscale, with chip sounds, a CRT look and the NIRUX theme | beta |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.31.0 | NIRUX AUDIO: thirty-six audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, utility and meters, audio repair, drawn shapes and trance gate, reference tracks, two synthesizers, choirs and strings, keyboard instruments, a drone generator, a sampler, a drum machine, sampled acoustic drums, a dark ambient scene console, a four-track composing instrument, eroding tape loops, a slow generative MIDI composer, big ambient percussion and a tuner, plus the NIRUMASTERLAB mastering app, the NIRUDAMB live app, the NIRU 4T DARKNESS app, the NIRUPULSE app and the NIRUDRONE app, which keep one tempo together with NIRU SYNC | alpha |
+| [nirunanok2](#nirunanok2-korg-nanokontrol2) | 0.1.0 | NIRUNANOK2: the KORG nanoKONTROL2 for the desktop (volumes, per-program volume, NPLAY, NIRUAMP's equalizer, brightness, night light, workspaces, Do not disturb, NIRUDICTATE) and for REAPER while REAPER has the focus, with soft takeover, status lights and a settings app with a live picture of the box | beta |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.6.1 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults, studio keys, an FCB1010 pedal layout and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.5.0 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) NIRUX Studio (flat and modern) and NIRUX Studio Wood (Studio with the plugins' walnut or ebony cheeks), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
 | [ddc](#ddc-external-monitor-brightness-ddcci) | distribution package | External monitor brightness over DDC/CI: ddcutil, the `i2c-dev` module and i2c access, so `niructl brightness` and the bar dim an external monitor; opt-in | beta |
@@ -75,7 +76,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme and niruchess. The first twelve and NIRUCHESS publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme, niruchess and nirunanok2. The first twelve, NIRUCHESS and NIRUNANOK2 publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -1092,6 +1093,43 @@ With its factory program, the AKAI MPK mini 3 plays NIRUX AUDIO like this:
 | Pad bank B | Notes 44 to 51 on channel 10 | NIRUPULSE: ghosts; NIRUDRONE: Arc events (Break, Silence, Sub drop, Fifth, Freeze, Swell, Sink, Storm) |
 
 Tip: the pads' Full Level button makes every hit full velocity.
+
+## NIRUNANOK2: KORG nanoKONTROL2
+
+NIRUNANOK2 makes a KORG nanoKONTROL2 (eight faders, eight knobs, S, M and R buttons for eight strips, and a transport) a desk for NIRUX: on the desktop it sets volumes, plays NPLAY and switches workspaces, and while REAPER has the focus it is a REAPER controller. A service, `nirunanok2d`, starts with every session on every computer that has the extra, so the box can move between computers: plug it in anywhere and it works. Status: beta.
+
+    nirux extras install nirunanok2
+    nirunanok2                    # the settings app (NIRUNANOK2 in the launcher)
+    nirunanok2 status             # what the service sees
+    nirunanok2 layer reaper       # or desktop, or auto
+
+**The Desktop layer** (the default preset):
+
+| Control | What it does |
+|---|---|
+| Fader 1, M1 | Master volume, mute |
+| Fader 2, M2 | Microphone level, mute |
+| Fader 3, M3 | NPLAY (and NIRUAMP) volume, mute |
+| Faders 4 to 6, M4 to M6 | The three programs that played sound most recently (a program keeps its fader while it plays), mute |
+| Fader 7 | Screen brightness |
+| Fader 8 | Night light: down is daylight, up is warm (6500 to 2500 K) |
+| Knobs 1 to 8 | NIRUAMP's equalizer, 62 Hz to 8 kHz (the middle is 0 dB) |
+| PLAY, STOP | NPLAY play/pause, stop |
+| REW, FF | Previous, next track |
+| MARKER <, MARKER > | Back and forward 10 seconds |
+| CYCLE | NPLAY repeat mode |
+| TRACK <, TRACK > | Previous, next workspace |
+| MARKER SET | Do not disturb on/off |
+| REC | NIRUDICTATE: dictation on/off |
+
+**The REAPER layer.** While a REAPER window has the focus, the box talks to REAPER through the MIDI port **NIRUX nanoKONTROL2**, and reaper-suite (1.7.0 and later) gives REAPER the layout: faders are the volume of tracks 1 to 8, knobs their pan, S, M and R solo, mute and arm them, PLAY, STOP, REW, FF and REC are REAPER's transport, CYCLE turns loop recording (repeat) on and off, TRACK < > select the previous or next track, MARKER SET inserts a marker and MARKER < > go to the previous or next marker. Each update applies it while REAPER is closed (`reaper-suite --nanok2 status` tells how it stands); the input is switched on for control messages by itself once REAPER has seen the port once. A notice tells when the layer changes.
+
+- **CYCLE + MARKER SET** together switch layer by hand, until the focus moves between REAPER and another program.
+- **Soft takeover:** a fader or knob takes over only once it reaches the current value (the volume, REAPER's track volume), so nothing jumps when you change layer or move something with the mouse.
+- **Status lights:** out of the box the nanoKONTROL2 lights its buttons by itself, and in its toggle mode a light only says which half of the toggle you are in. The **Status lights** button in the app changes two settings in the box: the LEDs are driven from the computer, and the buttons send press and release. The box's setup is read first and saved (`~/.config/nirux/nanokontrol2/backups/`, the first one as `original.syx`), only those two settings change, and what the box stores is read back and compared; anything unexpected puts the backup back. Afterwards the LEDs show what is muted, what plays, Do not disturb and NIRUDICTATE on the desktop, and in REAPER the tracks' solo, mute and arm and the transport. **Restore** (or `nirunanok2 lights restore`) puts the original back.
+- **The app** shows the box as a picture that moves with it. Click a control and choose what it does from the catalogue (sound, per-program volume and mute with the programs that play now, NPLAY, NIRUAMP's equalizer, screen, workspaces, system); the REAPER tab can give a control a desktop action instead. Presets are saved, renamed and switched there; Default is built in and **Restore default** goes back to it. **Test mode** shows what the box sends without doing anything.
+- **Moving between computers:** `nirux sync push HOST nanok2` copies the settings and presets.
+- **Files:** settings in `~/.config/nirux/nanokontrol2.toml`, presets in `~/.config/nirux/nanokontrol2/`, the service's log in `~/.local/state/nirunanok2/service.log`. The service starts from `~/.config/autostart/nirunanok2d.desktop`, which the extra writes.
 
 ## reaper-suite: REAPER and realtime audio
 

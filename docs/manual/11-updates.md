@@ -788,6 +788,7 @@ machine takes a snapshot first. Nothing is deleted on the receiving side.
 | `launcher` | `~/.config/nirulauncher` and the launcher favourites |
 | `sounds` | `~/.config/nirux/sounds.toml` and `~/.config/nirux/sounds/` |
 | `sid` | `~/Music/SID` with `Songlengths.md5` |
+| `nanok2` | NIRUNANOK2's settings and presets: `~/.config/nirux/nanokontrol2.toml` and `~/.config/nirux/nanokontrol2/` |
 
 `config.toml` is never copied as a whole, since it holds each machine's monitors,
 display profiles, brightness device and autostart; only its `theme` key travels.

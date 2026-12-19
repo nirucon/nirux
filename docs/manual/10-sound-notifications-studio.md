@@ -803,6 +803,8 @@ reaper-suite --keys on          # put them back (also a key you removed)
 
 **Pre-roll and count-in.** The REAPER defaults (version 3) turn on *pre-roll before recording*, 2 measures: when you record, REAPER starts playing 2 measures before the record position so you hear the song run in and can play into the take; the take starts at the record position. Pre-roll before playback stays off. Count-in is different: it plays only the metronome (2 measures) before recording, with the project silent. It is a separate switch, `Shift+C`, so you choose per take; both can be on. `Ctrl+Alt+C` turns pre-roll on and off.
 
+**The KORG nanoKONTROL2.** With the extra [NIRUNANOK2](12-extras.md#nirunanok2-korg-nanokontrol2), the nanoKONTROL2 is a REAPER controller while REAPER has the focus (faders and knobs are the volume and pan of tracks 1 to 8, S, M and R solo, mute and arm, plus the transport and markers) and a desk for the desktop otherwise. reaper-suite brings the REAPER layout.
+
 **The Behringer FCB1010.** reaper-suite has a ready layout for the FCB1010 pedal board, two banks of ten switches and both expression pedals, learned from the board itself so any firmware and any MIDI channel works:
 
 | Switch | Bank 0 "Record" | Bank 1 "Tracks" |

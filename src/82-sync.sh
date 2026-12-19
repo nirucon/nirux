@@ -4,7 +4,7 @@
 # only the receiving machine has are kept. niruwm's config.toml is never copied
 # whole (it holds per-machine monitors and display settings); the theme item
 # carries only its top-level `theme` key.
-SYNC_ITEMS_ALL='quotes keys.d theme lock launcher sounds sid'
+SYNC_ITEMS_ALL='quotes keys.d theme lock launcher sounds sid nanok2'
 sync_item_roots() {
   case "$1" in
     quotes) say .config/niru/quotes.txt; say .config/niru/quotes ;;
@@ -14,6 +14,7 @@ sync_item_roots() {
     launcher) say .config/nirulauncher; say .local/state/nirulauncher/favorites.tsv; say .local/state/nirulauncher/favorites-removed.tsv ;;
     sounds) say .config/nirux/sounds.toml; say .config/nirux/sounds ;;
     sid) say Music/SID ;;
+    nanok2) say .config/nirux/nanokontrol2.toml; say .config/nirux/nanokontrol2 ;;
     *) return 1 ;;
   esac
 }

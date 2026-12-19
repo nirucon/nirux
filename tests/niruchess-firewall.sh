@@ -58,5 +58,5 @@ case "$out" in *'could not add'*) ;; *) fail "no warning when ufw fails: $out" ;
 
 # The app spec names the hook, and apps_post runs it.
 app_spec_builtin niruchess | grep -qx 'post niruchess' || fail 'app spec has no post niruchess'
-grep -q 'reapertheme|niruchess)' "$SOURCE/nirux" || fail 'apps_post does not run the niruchess hook'
+grep -q 'reapertheme|niruchess|nirunanok2)' "$SOURCE/nirux" || fail 'apps_post does not run the niruchess hook'
 echo 'niruchess-firewall: ok'

@@ -71,6 +71,11 @@ app_spec_builtin() {
       # One glibc binary (X11 and ALSA); network games need the LAN ports
       # open when the firewall is on (app_post_niruchess).
       say 'bin niruchess'; say 'desktop niruchess.desktop'; say 'icon niruchess.svg'; say 'post niruchess' ;;
+    nirunanok2)
+      # The KORG nanoKONTROL2 service and its settings app, two static
+      # programs; the service starts with the session (app_post_nirunanok2).
+      say 'bin nirunanok2d'; say 'bin nirunanok2'; say 'desktop nirunanok2.desktop'; say 'icon nirunanok2.svg'
+      say 'post nirunanok2' ;;
     nirusys|nirustore|nirux-thegame|nirux-ii|nirux-iii|nirux-iv)
       say "bin prebuilt/$1"; say "desktop assets/$1.desktop"; say "icon assets/$1.svg" ;;
     nirusettings)
@@ -126,6 +131,32 @@ app_post_niruchess() {
     say 'NIRUCHESS: network games allowed through the firewall from the local network (TCP 7464, UDP 7465)'
   else
     say 'NIRUCHESS: could not add the firewall rules; LAN games need TCP 7464 and UDP 7465 open (Tailscale works already)'
+  fi
+}
+
+# NIRUNANOK2's service starts with every session through an XDG autostart
+# entry (NIRUWM's niructl autostart runs it at login and after a wake-up;
+# TryExec skips it once the extra is removed), and an update replaces the
+# running service with the new program at once. The service finds the
+# session's display and bus itself, so this works from an update over SSH.
+app_post_nirunanok2() {
+  apn_dir="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+  apn_file="$apn_dir/nirunanok2d.desktop"
+  apn_entry=$(printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=NIRUNANOK2' \
+    'Comment=KORG nanoKONTROL2 service of NIRUX' 'Exec=nirunanok2d' 'TryExec=nirunanok2d' \
+    'NoDisplay=true' 'X-NIRUX-Managed=nirunanok2')
+  if [ ! -f "$apn_file" ] || grep -q '^X-NIRUX-Managed=nirunanok2' "$apn_file"; then
+    if [ "$(cat "$apn_file" 2>/dev/null)" != "$apn_entry" ]; then
+      mkdir -p "$apn_dir" && printf '%s\n' "$apn_entry" > "$apn_file" ||
+        say 'NIRUNANOK2: could not write the autostart entry; the service will not start with the session'
+    fi
+  fi
+  [ -x "$BIN/nirunanok2d" ] || return 0
+  [ "${NIRUX_SYSTEM_ROOT:-}" = "" ] || return 0
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -f "$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 || :
+  else
+    ("$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 &) || :
   fi
 }
 
@@ -564,7 +595,7 @@ apps_post() {
     [ -f "$ap_rec" ] || continue
     [ "$(sed -n 1p "$ap_rec")" != "$(sed -n 1p "$1/apps/${ap_rec##*/}" 2>/dev/null)" ] || continue
     for ap_hook in $(awk '$1 == "post" {print $2}' "$ap_rec"); do
-      case "$ap_hook" in reapertheme|niruchess) "app_post_$ap_hook" || : ;; esac
+      case "$ap_hook" in reapertheme|niruchess|nirunanok2) "app_post_$ap_hook" || : ;; esac
     done
   done
 }
