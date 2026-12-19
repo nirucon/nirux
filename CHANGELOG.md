@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.45 (2026-12-19)
+
+- The lock screen and the screensaver are NIRUX haxxrain calm by default
+  (NIRULOCK 0.50.0, NIRUSCREENSAVER 0.33.0): binary rain behind the
+  chrome NIRUX logo with the clock under it, silent. New installs get it
+  from the programs' defaults; the update sets lock.toml layout and
+  screensaver.toml scene to haxxrain-calm once on every machine, keeping
+  the files as *.bak-haxxrain-calm-0.15.45; a later choice stays
+- NIRUSETTINGS 0.18.2 shows haxxrain-calm as the default lock layout and
+  screensaver scene
+- New extra: niruchess 1.0.1, retro pixel-art chess against the
+  computer, at one computer, or over LAN and Tailscale (nirux extras
+  install niruchess); with the firewall on it allows LAN games (TCP
+  7464, UDP 7465) from the local network only
+
 ## 0.15.44 (2026-12-18)
 
 - The desktop reloads by itself after an update installed at night or
