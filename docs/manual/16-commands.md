@@ -48,7 +48,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux control install [--version X\|--from DIR]\|update [--auto]\|status\|remove` | A control host: `nirux sleep` and `nirux fleet` on a machine without the NIRUX desktop (chapter 11) |
 | `nirux stale [--json] \| stale restart` | Programs still running an old version after an update, and restarting them |
 | `nirux meet-check [--notify]` | Ready for a call: camera, microphone, speakers, stale apps, network (`Super+Alt+M`) |
-| `nirux boot [status\|on\|off\|apply\|doctor]` | The NIRUX boot look: the GRUB menu and the boot splash with the disk password (chapter 8) |
+| `nirux boot [status\|on\|off\|apply\|style [haxxrain-calm\|ascii]\|doctor]` | The NIRUX boot look: the GRUB menu and the boot splash with the disk password, haxxrain-calm by default (chapter 8) |
 | `nirux webapps [list [SET...]]` | The web app catalogue by set; `*` marks the ones you have (chapter 12) |
 | `nirux webapps add SET\|KEY... [--url URL] [--dry-run]` | Add catalogue web apps (`work`, `ai`, `google`, `proton`, `media`, `other`, `nextcloud`, or single apps) |
 | `nirux webapps check` | Whether the address of each of your web apps still works |

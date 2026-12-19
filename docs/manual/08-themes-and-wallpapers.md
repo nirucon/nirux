@@ -384,7 +384,22 @@ Since NIRUX 0.15.46 the login screen matches the lock screen and the screensaver
 
 ## The boot look: GRUB and the boot splash
 
-Since NIRUX 0.12.304 the computer starts in the same style as the lock and login screens. NIRUSPLASH makes both parts for your screen and your theme's colours:
+Since NIRUX 0.12.304 the computer starts in the same style as the lock and login screens. NIRUSPLASH makes both parts for your screen and your theme's colours.
+
+Since NIRUX 0.15.47 (NIRUSPLASH 0.3.0) the boot look is **haxxrain-calm** by default, like the lock screen, the screensaver and the login screen, without the rain:
+
+- **The GRUB menu.** The chrome NIRUX logo on black, in the same place and colours as on the lock and login screens, and under it every installed kernel (newest first, each with its recovery entry) with a bar in the accent beside the chosen one, then the countdown. The arrow keys stop the countdown, Enter starts the chosen entry, `e` edits it and `c` opens GRUB's console, as always.
+- **The boot splash** (Plymouth). The same logo fades in once; nothing else moves. A computer with an encrypted disk asks for the password in a field like the lock screen's, with a dot for each character, then `unlocking...`; a wrong password shows `wrong password, try again` in red under the field. Shutting down or restarting shows the logo and `powering off...` or `restarting...`.
+
+The logo is drawn by NIRULOCK (`nirulock --boot-look`, the same code as the lock and login screens) in the colours of the active theme; a computer without it yet (a fresh NIRUBOOT install) gets the logo in the NIRUX default colours that comes with NIRUSPLASH, and the next `nirux update` puts the theme's colours in. Updating to NIRUX 0.15.47 switches the boot look to haxxrain-calm once; a style you choose afterwards stays, and a boot look you turned off stays off.
+
+```sh
+nirux boot style               # the boot look's style
+nirux boot style ascii         # back to the typed NIRUX banner (kept by updates)
+nirux boot style haxxrain-calm # the chrome logo (the default)
+```
+
+The `ascii` style is the boot look from before 0.15.47:
 
 - **The GRUB menu.** The NIRUX banner and "A MINIMAL X11 DESKTOP" with the cursor, and under them every installed kernel straight in the menu (newest first, each with its recovery entry), then the firmware settings. The arrow keys stop the three-second countdown, Enter starts the chosen entry, `e` edits it and `c` opens GRUB's console, as always.
 - **The boot splash** (Plymouth). The banner is typed in, the cursor blinks, and a computer with an encrypted disk asks for the password at a prompt in the same style: `$ unlock disk` followed by a dot for each character, `[ .. ] unlocking` once you press Enter, and `[ fail ] wrong password, try again` when it was wrong. Esc shows the start-up messages instead.
