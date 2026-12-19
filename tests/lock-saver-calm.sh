@@ -59,7 +59,7 @@ same_file "$LOCK.bak-haxxrain-calm-0.15.45" "$TEST/lock.before" || fail "lock.to
 same_file "$SAVER.bak-haxxrain-calm-0.15.45" "$TEST/saver.before" || fail "screensaver.toml as it was is not kept"
 grep -q 'lock.toml layout and screensaver.toml scene set to haxxrain-calm' "$TEST/out.log" || fail "the change was not reported: $(cat "$TEST/out.log")"
 [ -e "$MARKER" ] || fail "no marker after the migration"
-ls "$DIR" | grep -q 'nirux-calm' && fail "a staging file was left behind"
+for left in "$DIR"/*.nirux-calm.*; do [ ! -e "$left" ] || fail "a staging file was left behind: $left"; done
 
 # 2. Once only: a later choice stays.
 printf 'layout = "noir"\n' > "$LOCK"
