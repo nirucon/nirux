@@ -99,8 +99,8 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.34.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.49.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.32.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.50.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.33.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -2346,7 +2346,7 @@ palette = true
 |---|---|---|---|
 | `(top level)` | `font_path` | `"/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"` (commented example) | Sans Mono. |
 | `(top level)` | `font_size` | `22.0` |  |
-| `(top level)` | `layout` | `"ascii-cava"` | Without NIRUAUVI the needles rest. |
+| `(top level)` | `layout` | `"haxxrain-calm"` | Without NIRUAUVI the needles rest. |
 | `(top level)` | `visualizer` | `true` |  |
 | `(top level)` | `visual` | `"auto"` | What the cava and ascii-cava layouts show where the spectrum is drawn (demo: "auto" means quotes in the scroller and the beat flash; attr... |
 | `(top level)` | `spectrum_source` | `"auto"` | Where the spectrum comes from: "auto"     NIRUAUVI's shared service when niruauvi is installed (one capture for every visualiser, levelle... |
@@ -2401,7 +2401,7 @@ palette = true
 font_size = 22.0
 
 # ascii-cava | ascii | demo | attract | satie | jussi | bbs | hacker | hifi | board | noir | haxxrain | haxxrain-calm | afkclock | ready | cava | minimal | terminal | runic | corner
-# ascii-cava (the default, "NIRUX ascii"): the NIRUX banner typed out slowly
+# ascii-cava ("NIRUX ascii"): the NIRUX banner typed out slowly
 # on every screen like an old terminal, "A MINIMAL X11 DESKTOP" and a blinking
 # cursor under it, in the theme's accent colour; the CAVA spectrum, as wide as
 # the banner, while music plays; then the clock and the password prompt.
@@ -2447,9 +2447,10 @@ font_size = 22.0
 # tagline and the time away, AFK 17 MIN) in the theme's accent behind the
 # chrome NIRUX logo, a band of plain text gliding by now and then, the
 # prompt under the logo; no sound at all.
-# haxxrain-calm: haxxrain without the bands of text: the rain, the logo and
-# the prompt with the clock; the other monitors show the clock under the
-# logo; no sound at all.
+# haxxrain-calm (the default since NIRULOCK 0.50.0): haxxrain without the
+# bands of text: the rain, the logo and the prompt with the clock; the other
+# monitors show the clock under the logo; no sound at all. Frugal: what
+# changes is put on the screen through MIT-SHM.
 # afkclock: a big segment clock (HH:MM, about two thirds of the screen wide)
 # in dim phosphor with scanlines and the unlit segments faintly showing, the
 # colon blinking once a second, the time away under it (AFK 00:42), then the
@@ -2463,7 +2464,7 @@ font_size = 22.0
 # blinking block cursor; a wrong one prints ?SYNTAX ERROR). Colours,
 # border, CRT look and lines in [ready] below. Near-zero CPU. No sound.
 # cava: a large clock above the spectrum or a quote.
-layout = "ascii-cava"
+layout = "haxxrain-calm"
 visualizer = true
 # What the cava and ascii-cava layouts show where the spectrum is drawn
 # (demo: "auto" means quotes in the scroller and the beat flash; attract and
@@ -2654,7 +2655,7 @@ focus = "5a5a60"
 
 | Section | Key | Example value | Meaning |
 |---|---|---|---|
-| `(top level)` | `scene` | `"clock"` | What is shown: "clock"     the clock with the spectrum or a quote (the layouts below) "photos"    a slide show from photos_folder, slow d... |
+| `(top level)` | `scene` | `"haxxrain-calm"` | What is shown: "clock"     the clock with the spectrum or a quote (the layouts below) "photos"    a slide show from photos_folder, slow d... |
 | `(top level)` | `shuffle` | `["clock", "photos", "dark"]` |  |
 | `(top level)` | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | PNG and JPEG pictures, two folder levels deep. |
 | `(top level)` | `photos_seconds` | `20` |  |
@@ -2737,6 +2738,7 @@ focus = "5a5a60"
 #               then; the logo moves every 150 seconds; silent
 #   "haxxrain-calm"  haxxrain without the bands of text: the rain, the logo
 #               and the clock under it, moving every 150 seconds; silent
+#               (the default since NIRUSCREENSAVER 0.33.0)
 #   "afkclock"  NIRUX afkclock: a big segment clock in dim phosphor
 #               (scanlines, faint unlit segments, a blinking colon), the
 #               time away under it (AFK 00:42) and the NIRUX logo above;
@@ -2747,7 +2749,7 @@ focus = "5a5a60"
 #               READY.) that types LIST and RUN once a minute: the time,
 #               the time away and the day's quote; [ready] below; silent
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
-scene = "clock"
+scene = "haxxrain-calm"
 shuffle = ["clock", "photos", "dark"]
 # PNG and JPEG pictures, two folder levels deep. A -4k file wins over the
 # same -8k file (the NIRUX wallpaper sets).
