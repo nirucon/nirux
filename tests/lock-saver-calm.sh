@@ -95,8 +95,32 @@ upgrade_lock_saver_haxxrain_calm > /dev/null
 [ -L "$LOCK" ] || fail "the symlink was replaced"
 grep -qx 'layout = "haxxrain-calm"' "$TEST/dotfiles/lock.toml" || fail "the link target was not moved"
 
-# 5. install_config runs it (update and install alike).
-awk '/^install_config\(\) \{/ { inside = 1 } inside && /upgrade_lock_saver_haxxrain_calm/ { found = 1 } inside && /^}/ { exit } END { exit !found }' "$SOURCE/nirux" ||
-  fail "install_config does not run the migration"
+# 5. 0.15.46: the login look the same way, once.
+LOGIN=$XDG_CONFIG_HOME/nirux/login.toml
+LMARK=$STATE/login-haxxrain-calm-0.15.46
+mkdir -p "${LOGIN%/*}"
+rm -f "$LMARK"
+printf '# NIRU Login\nstyle = "chrome" # mine\nwallpaper = true\n' > "$LOGIN"
+cp "$LOGIN" "$TEST/login.before"
+upgrade_login_haxxrain_calm > "$TEST/out.log"
+grep -qx 'style = "haxxrain-calm" # mine' "$LOGIN" || fail "the login style was not moved: $(cat "$LOGIN")"
+grep -qx 'wallpaper = true' "$LOGIN" || fail "another login setting changed"
+same_file "$LOGIN.bak-haxxrain-calm-0.15.46" "$TEST/login.before" || fail "login.toml as it was is not kept"
+[ "$(login_style)" = haxxrain-calm ] || fail "login_style does not read haxxrain-calm"
+grep -q 'login.toml style set to haxxrain-calm' "$TEST/out.log" || fail "the login change was not reported"
+[ -e "$LMARK" ] || fail "no login marker"
+printf 'style = "deck"\n' > "$LOGIN"
+upgrade_login_haxxrain_calm > /dev/null
+grep -qx 'style = "deck"' "$LOGIN" || fail "a login style chosen after the migration was undone"
+rm -f "$LMARK" "$LOGIN" "$LOGIN".bak-*
+upgrade_login_haxxrain_calm > /dev/null
+[ ! -e "$LOGIN" ] || fail "a missing login.toml was created"
+[ "$(login_style)" = haxxrain-calm ] || fail "no login.toml is not haxxrain-calm"
+
+# 6. install_config runs them (update and install alike).
+for fn in upgrade_lock_saver_haxxrain_calm upgrade_login_haxxrain_calm; do
+  awk -v fn="$fn" '/^install_config\(\) \{/ { inside = 1 } inside && $1 == fn { found = 1 } inside && /^}/ { exit } END { exit !found }' "$SOURCE/nirux" ||
+    fail "install_config does not run $fn"
+done
 
 printf 'lock-saver-calm: ok\n'

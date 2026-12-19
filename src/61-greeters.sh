@@ -619,13 +619,14 @@ start_selected_dm() {
 
 # ── NIRU Login look ─────────────────────────────────────────────────────────
 # The login screen's look is a user setting, ~/.config/nirux/login.toml:
-#   style = "ascii"      # ascii, classic, chrome, deck or studio
+#   style = "haxxrain-calm"  # haxxrain-calm (default), ascii, classic, chrome, deck or studio
 #   wallpaper = false    # true: the login wallpaper, darkened, under the look
 # NIRUX turns it, with the colours of the active NIRU theme, into the
 # root-owned /etc/nirulogin/theme.toml that the greeter reads. `nirux update`
 # (install_nirulogin), `nirux login sync` and the theme hook keep it current.
-# A NIRULOGIN older than 0.4 reads an unknown style as ascii.
-NIRULOGIN_STYLES='ascii classic chrome deck studio'
+# A NIRULOGIN older than 0.4 reads an unknown style as ascii, and one older
+# than 0.8 haxxrain-calm.
+NIRULOGIN_STYLES='haxxrain-calm ascii classic chrome deck studio'
 NIRULOGIN_PICTURE=/usr/share/nirulogin/wallpaper.png
 
 login_config() {
@@ -646,10 +647,13 @@ login_style_valid() {
   return 1
 }
 
-# The configured style; anything unknown is ascii.
+# The configured style; no style is the default haxxrain-calm (NIRUX
+# 0.15.46), anything unknown is ascii.
 login_style() {
   ls_value=$(login_setting style | tr '[:upper:]' '[:lower:]')
-  if login_style_valid "$ls_value"; then say "$ls_value"; else say ascii; fi
+  if [ -z "$ls_value" ]; then say haxxrain-calm
+  elif login_style_valid "$ls_value"; then say "$ls_value"
+  else say ascii; fi
 }
 
 login_wallpaper_enabled() {

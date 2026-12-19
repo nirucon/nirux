@@ -370,8 +370,8 @@ migrate_picom_backend() {
 # FILE.bak-haxxrain-calm-0.15.45. A file or key that is not there needs
 # nothing: the new built-in default applies. After the first run (marker)
 # a later choice of another layout or scene is never undone.
-haxxrain_calm_set_key() { # FILE KEY: 0 changed, 1 nothing to do or failed
-  hc_file=$1 hc_key=$2
+haxxrain_calm_set_key() { # FILE KEY [RELEASE]: 0 changed, 1 nothing to do or failed
+  hc_file=$1 hc_key=$2 hc_release=${3:-0.15.45}
   [ -e "$hc_file" ] || [ -L "$hc_file" ] || return 1
   if [ -L "$hc_file" ]; then
     hc_file=$(readlink -f "$hc_file" 2>/dev/null || :)
@@ -389,7 +389,7 @@ haxxrain_calm_set_key() { # FILE KEY: 0 changed, 1 nothing to do or failed
   case $hc_counts in
     '0 '*|'1 1') return 1 ;;
   esac
-  hc_backup=$hc_file.bak-haxxrain-calm-0.15.45
+  hc_backup=$hc_file.bak-haxxrain-calm-$hc_release
   [ -e "$hc_backup" ] || cp -p "$hc_file" "$hc_backup" || return 1
   hc_mode=$(stat -c %a "$hc_file") || return 1
   hc_tmp=$(mktemp "$hc_file.nirux-calm.XXXXXX") || return 1
@@ -407,6 +407,23 @@ haxxrain_calm_set_key() { # FILE KEY: 0 changed, 1 nothing to do or failed
   rm -f "$hc_tmp"
   say "nirux: warning: could not set $hc_key in $hc_file; it is unchanged" >&2
   return 1
+}
+# 0.15.46 (NIRULOGIN 0.8): haxxrain-calm is the default login look too.
+# Once per user, a login.toml `style` with another value is set to
+# haxxrain-calm the same way (only that line, the file as it was kept as
+# login.toml.bak-haxxrain-calm-0.15.46); no file or no style needs nothing
+# (login_style's default). A later choice is never undone (marker). The
+# update writes /etc/nirulogin/theme.toml from it afterwards.
+upgrade_login_haxxrain_calm() {
+  hl_marker=$STATE/login-haxxrain-calm-0.15.46
+  [ -e "$hl_marker" ] && return 0
+  mkdir -p "$STATE" || return 0
+  hl_file=${XDG_CONFIG_HOME:-$HOME/.config}/nirux/login.toml
+  if haxxrain_calm_set_key "$hl_file" style 0.15.46; then
+    say "Login screen: login.toml style set to haxxrain-calm, the new NIRUX default (the file as it was is kept as $hl_file.bak-haxxrain-calm-0.15.46; another choice in NIRUX Settings or with nirux login style NAME stays)."
+  fi
+  : > "$hl_marker" || :
+  return 0
 }
 upgrade_lock_saver_haxxrain_calm() {
   hc_marker=$STATE/lock-saver-haxxrain-calm-0.15.45
@@ -429,6 +446,7 @@ install_config() {
   migrate_picom_backend
   migrate_picom_daw
   upgrade_lock_saver_haxxrain_calm
+  upgrade_login_haxxrain_calm
   cfg_example="$WORK/download/nirux/config.example.toml"
   [ -f "$cfg_example" ] || { say 'config example missing; user configuration unchanged'; return 0; }
   mkdir -p "$STATE"

@@ -646,6 +646,15 @@ Screensaver view, `niruscreensaver --set scene NAME` or
 the screen keeps its look until it is unlocked; the next lock and screensaver
 read the new files.
 
+Since NIRUX 0.15.46 (NIRULOCK 0.51.0, NIRUSCREENSAVER 0.34.0) haxxrain calm
+also shows the time away under the clock: `AFK 00:42`, hours and minutes
+since the last key or mouse movement, in the clock's font and a dimmer tone,
+as the `afkclock` layout counts it. It changes once a minute. On the lock it
+stands still under the clock; on the screensaver it moves only together with
+the logo and the clock, every 150 seconds. `show_afk = false` in `lock.toml`
+leaves it out on the lock. The login screen has the same look without the
+time away (see [the login screen look](08-themes-and-wallpapers.md#haxxrain-calm-at-login-by-default)).
+
 ### NIRUX ascii on the lock screen
 
 The lock screen looked like an old terminal by default from NIRULOCK 0.28.0

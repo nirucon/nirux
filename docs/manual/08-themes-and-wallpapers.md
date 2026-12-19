@@ -353,13 +353,14 @@ The picture must be a PNG, and it appears at the next start of the login screen.
 
 ## The login screen look (NIRU Login)
 
-NIRU Login, the NIRUX login screen, comes in five looks. All of them have the same fields, keys and messages: the username, the password with the keyboard layout in its placeholder, the layout switch (F2 or Ctrl+Space), Power off and Restart behind a confirmation, the Caps Lock warning, and Tab to move between them. Every look works with the keyboard alone.
+NIRU Login, the NIRUX login screen, comes in six looks. All of them have the same fields, keys and messages: the username, the password with the keyboard layout in its placeholder, the layout switch (F2 or Ctrl+Space), Power off and Restart behind a confirmation, the Caps Lock warning, and Tab to move between them. Every look works with the keyboard alone.
 
 `F1` shows the keys of the login screen; `Esc`, `F1` or a click outside closes the list, and keys pressed while it is up do nothing. The standard keys of the NIRUX apps do not apply here: `?` and `/` type into the field, `Esc` clears the password (or cancels an extra question) and `Ctrl+Q` and `Ctrl+W` do nothing, since the login screen cannot be quit. The login screen follows the suite's HiDPI scale (`NIRU_UI_SCALE`, `ui_scale`, `Xft.dpi`).
 
 | Look | What it shows |
 |---|---|
-| `ascii` (default) | The NIRUX banner typed out in `#` characters above the clock and the form, like the lock screen and the screensaver |
+| `haxxrain-calm` (default) | The same picture as the lock screen and the screensaver: binary rain in the theme's accent on black behind the chrome NIRUX logo, the clock under it, then the form. The rain never runs into the form or the controls. No time away is shown |
+| `ascii` | The NIRUX banner typed out in `#` characters above the clock and the form, the default before NIRUX 0.15.46 |
 | `classic` | The plain NIRUX title and tagline of the first NIRU Login |
 | `chrome` | The NIRUX logo in shaded chrome letters over raster bars, like the title screens of the NIRUX games; it appears with a short loading flicker, then stands still with a rare glint |
 | `deck` | A hi-fi front panel like NIRUX AUDIO: the clock and date on a dot-matrix LCD, the form in recessed slots, lamp buttons for signing in, the keyboard layout, Power off and Restart |
@@ -369,13 +370,17 @@ Every look takes its colours from the active theme, light or dark. Choose one in
 
 ```sh
 nirux login                    # the current look, the wallpaper setting and what is installed
-nirux login style deck         # ascii, classic, chrome, deck or studio
+nirux login style deck         # haxxrain-calm, ascii, classic, chrome, deck or studio
 nirux login wallpaper on       # the login wallpaper, darkened, under the look (off by default)
 nirux login preview [STYLE]    # show the login screen in a window; nothing is signed in or powered off
 nirux login sync               # write the login screen's theme file again now
 ```
 
-The choice is kept in `~/.config/nirux/login.toml` (`style` and `wallpaper`). NIRUX turns it, with the colours of the active theme, into `/etc/nirulogin/theme.toml`, which only root may write: `nirux login style` asks for the sudo password once, and since NIRUX 0.12.418 a theme change and NIRUSETTINGS update the file without a password through a sudo rule that allows exactly that one copy. Every `nirux update` writes it as well, and the nightly update lists a changed file as a root step for the next `nirux update`. The new look appears the next time the login screen starts (after logging out or a restart); greetd does not need a restart. The new looks need NIRULOGIN 0.4.0 or newer; an older NIRU Login shows `ascii` for them. A look that does not fit a very small screen, or that fails to draw, is replaced by `ascii`, so the login screen always works.
+The choice is kept in `~/.config/nirux/login.toml` (`style` and `wallpaper`). NIRUX turns it, with the colours of the active theme, into `/etc/nirulogin/theme.toml`, which only root may write: `nirux login style` asks for the sudo password once, and since NIRUX 0.12.418 a theme change and NIRUSETTINGS update the file without a password through a sudo rule that allows exactly that one copy. Every `nirux update` writes it as well, and the nightly update lists a changed file as a root step for the next `nirux update`. The new look appears the next time the login screen starts (after logging out or a restart); greetd does not need a restart. The new looks need NIRULOGIN 0.4.0 or newer (`haxxrain-calm` 0.8.0); an older NIRU Login shows `ascii` for them. A look that does not fit a very small screen, or that fails to draw, is replaced by `ascii`, so the login screen always works.
+
+### haxxrain-calm at login by default
+
+Since NIRUX 0.15.46 the login screen matches the lock screen and the screensaver: `haxxrain-calm` is the default look on new installs, and a `login.toml` without a `style` gets it too. The first update to 0.15.46 also switches an existing `style` once to `haxxrain-calm`: only that line changes, the file as it was is kept as `~/.config/nirux/login.toml.bak-haxxrain-calm-0.15.46`, and a marker in `~/.local/share/nirux` makes sure it happens only once. Choose another look afterwards (NIRUSETTINGS or `nirux login style NAME`) and it stays. The update writes `/etc/nirulogin/theme.toml` from it, so the new look shows the next time the login screen starts.
 
 ## The boot look: GRUB and the boot splash
 

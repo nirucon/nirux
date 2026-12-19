@@ -699,3 +699,10 @@ since = "0.15.45"
 title = "haxxrain-calm on the lock and the screensaver"
 text = "The lock screen and the screensaver are now NIRUX haxxrain calm by default: the binary rain and the chrome NIRUX logo with the clock under it. The update set it once on every machine and kept the old files as .bak-haxxrain-calm-0.15.45; choose another look in NIRUSETTINGS and it stays."
 manual = "06-lock-and-screensaver.md#haxxrain-calm-by-default"
+
+[[tip]]
+id = "haxxrain-calm-login"
+since = "0.15.46"
+title = "haxxrain-calm at login, and the time away on the lock"
+text = "The login screen now has the same rain, logo and clock as the lock screen, and haxxrain calm shows AFK 00:42 under the clock on the lock and the screensaver. The update set the login look once and kept login.toml as .bak-haxxrain-calm-0.15.46; another choice in NIRUSETTINGS stays."
+manual = "08-themes-and-wallpapers.md#haxxrain-calm-at-login-by-default"

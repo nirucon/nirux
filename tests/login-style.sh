@@ -40,8 +40,14 @@ login_command style STUDIO >/dev/null
 [ "$(login_style)" = studio ] || fail 'upper case style not accepted'
 printf 'style = "future"\n' > "$XDG_CONFIG_HOME/nirux/login.toml"
 [ "$(login_style)" = ascii ] || fail 'unknown style in the file is not ascii'
-[ "$(login_command styles | tr '\n' ' ')" = 'ascii classic chrome deck studio ' ] || fail 'style list'
-echo 'OK   styles are validated; an unknown one is ascii'
+[ "$(login_command styles | tr '\n' ' ')" = 'haxxrain-calm ascii classic chrome deck studio ' ] || fail 'style list'
+printf 'wallpaper = false\n' > "$XDG_CONFIG_HOME/nirux/login.toml"
+[ "$(login_style)" = haxxrain-calm ] || fail 'no style is not the default haxxrain-calm'
+rm "$XDG_CONFIG_HOME/nirux/login.toml"
+[ "$(login_style)" = haxxrain-calm ] || fail 'no login.toml is not the default haxxrain-calm'
+login_command style haxxrain-calm >/dev/null
+[ "$(login_style)" = haxxrain-calm ] || fail 'haxxrain-calm not accepted'
+echo 'OK   styles are validated; an unknown one is ascii, none is haxxrain-calm'
 
 # 3. NIRU Login is the greeter: the theme file follows the theme and style.
 printf '# NIRULOGIN owner: %s\n[default_session]\n' "$PREFIX" > "$ROOT/etc/greetd/config.toml"
