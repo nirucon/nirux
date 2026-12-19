@@ -627,7 +627,10 @@ From NIRUX 0.15.45 (NIRULOCK 0.50.0, NIRUSCREENSAVER 0.33.0) the lock screen
 and the screensaver are NIRUX haxxrain calm by default: binary rain in the
 theme's accent behind the chrome NIRUX logo, with the clock under it, silent
 and frugal, see [The haxxrain layout](#the-haxxrain-layout). A new
-installation gets it from the programs' own defaults.
+installation gets it from the programs' own defaults. Like every haxxrain
+layout it is completely silent: no pause music on a manual lock and no typing
+click. Choose a layout with sound, such as `ascii-cava` or `cava`, to have
+them back.
 
 Updating to NIRUX 0.15.45 sets `layout` in `~/.config/niruui/lock.toml` and
 `scene` in `~/.config/niruui/screensaver.toml` to `haxxrain-calm` once, on
