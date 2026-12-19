@@ -2,6 +2,25 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.46 (2026-12-19)
+
+- The login screen is NIRUX haxxrain calm by default (NIRULOGIN 0.8.0):
+  binary rain behind the chrome NIRUX logo, the clock and the login
+  form, with the same Tab order and the same safety net. New installs
+  get it from the example config; the update sets login.toml style to
+  haxxrain-calm once on every machine, keeping the file as
+  login.toml.bak-haxxrain-calm-0.15.46; a later choice stays
+- The haxxrain calm lock screen and screensaver show a steady AFK line
+  (AFK 00:42) under the clock: fixed on the lock, and on the screensaver
+  it moves only with the block (NIRULOCK 0.51.0, NIRUSCREENSAVER 0.34.0,
+  NIRUKIT 0.16.0)
+- NIRUSETTINGS 0.19.0 shows haxxrain-calm as the default login style and
+  the new battery setting
+- On battery the laptop stays on balanced down to 30 % (`[battery]
+  power_saver_below_percent`), then power-saver with a notice; a desktop
+  mode no longer pins power-saver from a baseline saved on battery
+  (NIRUWM 0.53.0, niru-sessiond 0.1.2)
+
 ## 0.15.45 (2026-12-19)
 
 - The lock screen and the screensaver are NIRUX haxxrain calm by default

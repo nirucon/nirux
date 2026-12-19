@@ -81,26 +81,26 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.15.45 and its components, with every
+The example configuration files of NIRUX 0.15.46 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.45 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.45 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.45 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.45 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.45 `displays.example.toml` |
-| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.45 `login.example.toml` |
-| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.45 `theme-apps.example.toml` |
-| [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.45 `update.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.46 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.46 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.46 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.46 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.46 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.46 `login.example.toml` |
+| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.46 `theme-apps.example.toml` |
+| [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.46 `update.example.toml` |
 | [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.47.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.34.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
-| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.50.0 `config.example.toml` |
-| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.33.0 `config.example.toml` |
+| [`~/.config/niruui/lock.toml`](#configniruuilocktoml) | nirulock | nirulock 0.51.0 `config.example.toml` |
+| [`~/.config/niruui/screensaver.toml`](#configniruuiscreensavertoml) | niruscreensaver | niruscreensaver 0.34.0 `config.example.toml` |
 | [`~/.config/nirushare/webhooks.toml`](#confignirusharewebhookstoml) | nirushare | nirushare 0.4.1 `webhooks.example.toml` |
 
 ### ~/.config/niruwm/config.toml
@@ -167,6 +167,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[battery]` | `charge_limit` | `80` | Stop charging at this percentage, which is kinder to the battery when the laptop is mostly plugged in. |
 | `[battery]` | `frugal` | `true` (commented example) | Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the compositor stops; all of it returns on AC. |
 | `[battery]` | `frugal_compositor` | `true` (commented example) | false keeps the compositor (transparency and shadows) on battery while frugal mode does the rest (NIRUWM 0.44). |
+| `[battery]` | `power_saver_below_percent` | `30` (commented example) | On battery the profile stays balanced while the charge is at or above this percentage and turns to power-saver only below it; back to bal... |
 | `[notices]` | `auto_changes` | `true` (commented example) |  |
 | `[monitors]` | `workspaces` | `10` |  |
 | `[monitors]` | `master_ratios` | `[0.55, 0.65, 0.45]` (commented example) | Per-workspace tiling state written by NIRUWM after Super+H/L or Super+I/D: |
@@ -530,6 +531,11 @@ charge_limit = 80
 # false keeps the compositor (transparency and shadows) on battery while
 # frugal mode does the rest (NIRUWM 0.44).
 # frugal_compositor = true
+# On battery the profile stays balanced while the charge is at or above this
+# percentage and turns to power-saver only below it; back to balanced 5 points
+# higher or on AC (NIRUWM 0.53). 0 never uses power-saver on battery, 100 uses
+# it for the whole battery. Power-saver slows some laptops a lot.
+# power_saver_below_percent = 30
 
 # ── Notices ─────────────────────────────────────────────────────────────────
 # When NIRUX changes something by itself (frugal mode, the power profile, the
@@ -1900,7 +1906,7 @@ primary = true
 
 | Section | Key | Example value | Meaning |
 |---|---|---|---|
-| `(top level)` | `style` | `"ascii"` | ascii (default), classic, chrome, deck or studio. |
+| `(top level)` | `style` | `"haxxrain-calm"` | haxxrain-calm (default: the lock screen's rain, logo and clock), ascii, classic, chrome, deck or studio. |
 | `(top level)` | `wallpaper` | `false` | true: the login wallpaper, darkened, under the look. |
 
 <details><summary>The annotated example file (login.example.toml)</summary>
@@ -1911,9 +1917,10 @@ primary = true
 # Change it with `nirux login style NAME`, `nirux login wallpaper on|off`
 # or NIRUSETTINGS (Appearance, Login screen).
 
-# ascii (default), classic, chrome, deck or studio. chrome, deck and studio
-# need NIRULOGIN 0.4.0 or newer; an older one shows ascii.
-style = "ascii"
+# haxxrain-calm (default: the lock screen's rain, logo and clock), ascii,
+# classic, chrome, deck or studio. chrome, deck and studio need NIRULOGIN
+# 0.4.0 or newer, haxxrain-calm 0.8.0; an older one shows ascii.
+style = "haxxrain-calm"
 
 # true: the login wallpaper, darkened, under the look.
 wallpaper = false
