@@ -361,10 +361,74 @@ migrate_picom_backend() {
   say "Compositor moved to the graphics card (glx); the previous picom.conf is $mpb_conf.bak-xrender-0.12.278. It applies at the next login."
 }
 
+# 0.15.45 (NIRULOCK 0.50, NIRUSCREENSAVER 0.33): haxxrain-calm is the
+# default lock screen and screensaver. Once per user, an existing lock.toml
+# `layout` and screensaver.toml `scene` with another value are set to
+# haxxrain-calm: only that line changes (a comment after the value stays),
+# a repeated top-level key is reduced to the one line, every other setting
+# and comment is kept. The file as it was is kept next to it as
+# FILE.bak-haxxrain-calm-0.15.45. A file or key that is not there needs
+# nothing: the new built-in default applies. After the first run (marker)
+# a later choice of another layout or scene is never undone.
+haxxrain_calm_set_key() { # FILE KEY: 0 changed, 1 nothing to do or failed
+  hc_file=$1 hc_key=$2
+  [ -e "$hc_file" ] || [ -L "$hc_file" ] || return 1
+  if [ -L "$hc_file" ]; then
+    hc_file=$(readlink -f "$hc_file" 2>/dev/null || :)
+    [ -n "$hc_file" ] || return 1
+  fi
+  [ -f "$hc_file" ] || return 1
+  # Top-level lines (before the first table) that set the key, and how many
+  # of them already say haxxrain-calm.
+  hc_counts=$(awk -v k="$hc_key" '
+    function val(line) { sub(/^[^=]*=[[:space:]]*/, "", line); sub(/[[:space:]]*#.*$/, "", line); sub(/[[:space:]]+$/, "", line); return line }
+    /^[[:space:]]*\[/ { exit }
+    $0 ~ "^[[:space:]]*" k "[[:space:]]*=" { n++; if (val($0) == "\"haxxrain-calm\"" || val($0) == "\047haxxrain-calm\047") calm++ }
+    END { print n + 0, calm + 0 }
+  ' "$hc_file") || return 1
+  case $hc_counts in
+    '0 '*|'1 1') return 1 ;;
+  esac
+  hc_backup=$hc_file.bak-haxxrain-calm-0.15.45
+  [ -e "$hc_backup" ] || cp -p "$hc_file" "$hc_backup" || return 1
+  hc_mode=$(stat -c %a "$hc_file") || return 1
+  hc_tmp=$(mktemp "$hc_file.nirux-calm.XXXXXX") || return 1
+  if awk -v k="$hc_key" '
+    function note(line) { return match(line, /[[:space:]]+#[^"\047]*$/) ? substr(line, RSTART) : "" }
+    /^[[:space:]]*\[/ { table = 1 }
+    !table && $0 ~ "^[[:space:]]*" k "[[:space:]]*=" {
+      if (!done) { print k " = \"haxxrain-calm\"" note($0); done = 1 }
+      next
+    }
+    { print }
+  ' "$hc_file" > "$hc_tmp" && chmod "$hc_mode" "$hc_tmp" && mv -f "$hc_tmp" "$hc_file"; then
+    return 0
+  fi
+  rm -f "$hc_tmp"
+  say "nirux: warning: could not set $hc_key in $hc_file; it is unchanged" >&2
+  return 1
+}
+upgrade_lock_saver_haxxrain_calm() {
+  hc_marker=$STATE/lock-saver-haxxrain-calm-0.15.45
+  [ -e "$hc_marker" ] && return 0
+  mkdir -p "$STATE" || return 0
+  hc_dir=${XDG_CONFIG_HOME:-$HOME/.config}/niruui
+  hc_changed=
+  if haxxrain_calm_set_key "$hc_dir/lock.toml" layout; then hc_changed="lock.toml layout"; fi
+  if haxxrain_calm_set_key "$hc_dir/screensaver.toml" scene; then
+    hc_changed="${hc_changed:+$hc_changed and }screensaver.toml scene"
+  fi
+  [ -z "$hc_changed" ] ||
+    say "Lock screen and screensaver: $hc_changed set to haxxrain-calm, the new NIRUX default (the files as they were are kept as *.bak-haxxrain-calm-0.15.45 in $hc_dir; another choice in NIRUX Settings stays)."
+  : > "$hc_marker" || :
+  return 0
+}
+
 install_config() {
   install_picom_config
   migrate_picom_backend
   migrate_picom_daw
+  upgrade_lock_saver_haxxrain_calm
   cfg_example="$WORK/download/nirux/config.example.toml"
   [ -f "$cfg_example" ] || { say 'config example missing; user configuration unchanged'; return 0; }
   mkdir -p "$STATE"

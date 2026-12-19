@@ -210,7 +210,7 @@ phone lies on the desk, raise `proximity_lock_after`.
 
 ## The screensaver
 
-NIRUSCREENSAVER covers every screen with one of its scenes: by default the date, a large clock, how long you have been away and, while music plays, a CAVA spectrum with the playing track. It is **not a lock**: any key or click dismisses it, and that key or click is swallowed so it never reaches the window underneath. Pointer motion does not dismiss it unless `dismiss_on_motion = true` (after 24 px).
+NIRUSCREENSAVER covers every screen with one of its scenes: by default (NIRUX 0.15.45 and later) NIRUX haxxrain calm, binary rain behind the chrome NIRUX logo with the clock under it, the same look as the lock screen, see [haxxrain-calm by default](#haxxrain-calm-by-default). It is **not a lock**: any key or click dismisses it, and that key or click is swallowed so it never reaches the window underneath. Pointer motion does not dismiss it unless `dismiss_on_motion = true` (after 24 px).
 
 ```sh
 niructl screensaver          # show it now on every monitor (also Super+Alt+Z)
@@ -264,7 +264,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 
 | Layout | Composition |
 |---|---|
-| `cava` | Default. Large clock above the spectrum or a quote; on the lock, state, away time and prompt below |
+| `cava` | Large clock above the spectrum or a quote; on the lock, state, away time and prompt below (the screensaver's clock scene uses it by default) |
 | `minimal` | Centred clock (and on the lock: state, away time and prompt) |
 | `terminal` | Left-aligned monospace screen with a `~$ lock` / `~$ idle` line |
 | `runic` | The minimal composition with a rune row; with Nirufont a Hávamál stanza carved in Nirufont Elderfuthark Carved over its Swedish text, a new one every five minutes (`quote_runes = false` turns that off) |
@@ -279,7 +279,7 @@ Set `layout` in `~/.config/niruui/lock.toml` (lock) or `~/.config/niruui/screens
 | `board` | NIRULOCK 0.42.0 and later (also a screensaver scene): a split-flap departure board, see [The board layout](#the-board-layout) |
 | `noir` | NIRULOCK 0.42.0 and later (also a screensaver scene): a 1940s film noir room in the rain, see [The noir layout](#the-noir-layout) |
 | `haxxrain` | NIRULOCK 0.44.0 and later (also a screensaver scene): NIRUX haxxrain, binary rain behind the chrome NIRUX logo with the prompt under it; silent, see [The haxxrain layout](#the-haxxrain-layout) |
-| `haxxrain-calm` | NIRULOCK 0.46.0 and later (also a screensaver scene): haxxrain without the bands of text gliding by; the rain, the logo and the prompt with the clock; silent, see [The haxxrain layout](#the-haxxrain-layout) |
+| `haxxrain-calm` | The default (NIRULOCK 0.50.0, NIRUX 0.15.45); NIRULOCK 0.46.0 and later (also a screensaver scene, the default there too): haxxrain without the bands of text gliding by; the rain, the logo and the prompt with the clock; silent, see [The haxxrain layout](#the-haxxrain-layout) |
 | `afkclock` | NIRULOCK 0.48.0 and later (also a screensaver scene): NIRUX afkclock, a big segment clock with the time away under it, then the logo and the prompt; silent, see [The afkclock layout](#the-afkclock-layout) |
 | `ready` | NIRULOCK 0.49.0 and later (also a screensaver scene): NIRUX ready, an 8-bit home computer start screen with the password asked as a BASIC prompt; silent, see [The ready layout](#the-ready-layout) |
 
@@ -385,7 +385,7 @@ If it does not start, `~/.local/state/nirulock/trace.log` says why (for example 
 
 `layout = "demo"` in `lock.toml` turns the lock screen into a small Commodore 64 style demo: a big chunky NIRUX logo, built from NIRUSID's own 8x8 pixel font, wobbles over moving raster bars and a starfield, and a sine scroller along the bottom carries the time, how long the screen has been locked, the tune that plays and a quote (the hostname too with `show_hostname = true`). While music plays the bars and the logo flash on the beat. The colours come from the active NIRUX theme on a black background.
 
-The clock, the password prompt, the keyboard layout, Caps Lock and every failure message stay in the theme font in the calm black middle of the screen; a failed attempt also turns the bars to the warning colour. Every monitor shows the logo and the scroller. It animates at 25 frames a second (fewer on very large screens) and stops drawing when the display is off. The default layout is still `ascii-cava`.
+The clock, the password prompt, the keyboard layout, Caps Lock and every failure message stay in the theme font in the calm black middle of the screen; a failed attempt also turns the bars to the warning colour. Every monitor shows the logo and the scroller. It animates at 25 frames a second (fewer on very large screens) and stops drawing when the display is off.
 
 The scroller names the tune by artist and title only (`NOW PLAYING  NIRUX - GIMLE`), as its own segment after the quote, and the quote is in quotation marks with its source.
 
@@ -587,7 +587,7 @@ The NIRUX music (the default pause music above) is fourteen pieces. Eleven are o
 
 | Key | Default | Meaning |
 |---|---|---|
-| `layout` | `"ascii-cava"` | `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock`, `ready` |
+| `layout` | `"haxxrain-calm"` | `haxxrain-calm` (the default from NIRULOCK 0.50.0; `ascii-cava` before), `ascii-cava`, `ascii`, `cava`, `minimal`, `terminal`, `runic`, `corner`, `demo`, `attract`, `satie`, `bbs`, `hacker`, `jussi`, `hifi`, `board`, `noir`, `haxxrain`, `afkclock`, `ready` |
 | `visualizer` | `true` | `false` keeps the layout without the spectrum |
 | `visual` | `"auto"` | `auto`, `music`, `cava`, `quotes`, `none` (`auto` in `ascii-cava`: the spectrum while music plays, otherwise nothing) |
 | `spectrum_source` | `"auto"` | `auto` (NIRUAUVI when installed, else CAVA), `niruauvi`, `cava` |
@@ -621,10 +621,32 @@ allowed. `nirux doctor` reports it. Unknown keys are only listed as "unknown
 keys (ignored)". A lock with a bad value still locks, with the default for
 that key, and the screensaver still runs.
 
+### haxxrain-calm by default
+
+From NIRUX 0.15.45 (NIRULOCK 0.50.0, NIRUSCREENSAVER 0.33.0) the lock screen
+and the screensaver are NIRUX haxxrain calm by default: binary rain in the
+theme's accent behind the chrome NIRUX logo, with the clock under it, silent
+and frugal, see [The haxxrain layout](#the-haxxrain-layout). A new
+installation gets it from the programs' own defaults.
+
+Updating to NIRUX 0.15.45 sets `layout` in `~/.config/niruui/lock.toml` and
+`scene` in `~/.config/niruui/screensaver.toml` to `haxxrain-calm` once, on
+every machine and for every user, where the file has another value. Only
+that line changes (a repeated key becomes one line); every other setting
+and comment stays. The files as they were are kept beside them as
+`lock.toml.bak-haxxrain-calm-0.15.45` and
+`screensaver.toml.bak-haxxrain-calm-0.15.45`; copy one back to return. A
+file without the key, or without a file, needs nothing. After that first
+update a layout or scene you choose (in NIRUX Settings, the launcher's
+Screensaver view, `niruscreensaver --set scene NAME` or
+`nirux fleet set lock.layout NAME`) is never changed again. A lock already on
+the screen keeps its look until it is unlocked; the next lock and screensaver
+read the new files.
+
 ### NIRUX ascii on the lock screen
 
-The lock screen looks like an old terminal by default (`ascii-cava`,
-NIRULOCK 0.28.0 and later). When the screen locks, the NIRUX banner is typed
+The lock screen looked like an old terminal by default from NIRULOCK 0.28.0
+to 0.49.0 (`ascii-cava`; choose it with `layout = "ascii-cava"`). When the screen locks, the NIRUX banner is typed
 out slowly on every monitor, one `#` at a time, with "A MINIMAL X11 DESKTOP"
 under it and a block cursor that blinks after the line when the text is done.
 The character just typed glows white and settles into the theme's accent
@@ -639,7 +661,7 @@ screensaver's `ascii` banner sits on the same pixels (NIRUSCREENSAVER 0.25.2).
 
 | `layout` | Looks like |
 |---|---|
-| `ascii-cava` | The banner, the spectrum while music plays, the prompt (default) |
+| `ascii-cava` | The banner, the spectrum while music plays, the prompt (the default from 0.12.299 to 0.15.44) |
 | `ascii` | The banner and the prompt, no spectrum |
 | `cava` | The large clock above the spectrum or a quote (the default before 0.12.299) |
 
@@ -648,6 +670,7 @@ Switch in `~/.config/niruui/lock.toml`, or on every machine at once:
 ```sh
 nirux fleet set lock.layout cava         # back to the spectrum and quotes
 nirux fleet set lock.layout ascii-cava   # NIRUX ascii again
+nirux fleet set lock.layout haxxrain-calm   # the default
 ```
 
 ```toml
@@ -662,7 +685,7 @@ The next lock uses the new layout; nothing needs a restart.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `scene` | `"clock"` | `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `haxxrain-calm`, `afkclock`, `ready` or `shuffle`; see [Choose a scene](#choose-a-scene) |
+| `scene` | `"haxxrain-calm"` | `haxxrain-calm` (the default from NIRUSCREENSAVER 0.33.0; `clock` before), `clock`, `photos`, `dark`, `dark-sid`, `ascii`, `ascii-sid`, `demo`, `c64`, `c64-sid`, `hifi`, `board`, `noir`, `haxxrain`, `afkclock`, `ready` or `shuffle`; see [Choose a scene](#choose-a-scene) |
 | `shuffle` | `["clock", "photos", "dark"]` | The scenes `shuffle` picks from |
 | `photos_folder` | `"~/Pictures/Wallpapers/NIRU"` | Pictures for `photos` |
 | `photos_seconds` | `20` | Seconds per photo, 5 to 3600 |

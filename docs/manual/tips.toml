@@ -692,3 +692,10 @@ since = "0.15.44"
 title = "The audio apps play in time together"
 text = "Start NIRUPULSE and NIRU 4T DARKNESS (or NIRUDRONE and NIRUDAMB) side by side: NIRU SYNC gives them one tempo, one beat and one PLAY. SYNC AUTO or OFF sits in each app's bottom bar."
 manual = "12-extras.md#niru-sync-the-apps-play-together"
+
+[[tip]]
+id = "haxxrain-calm-default"
+since = "0.15.45"
+title = "haxxrain-calm on the lock and the screensaver"
+text = "The lock screen and the screensaver are now NIRUX haxxrain calm by default: the binary rain and the chrome NIRUX logo with the clock under it. The update set it once on every machine and kept the old files as .bak-haxxrain-calm-0.15.45; choose another look in NIRUSETTINGS and it stays."
+manual = "06-lock-and-screensaver.md#haxxrain-calm-by-default"
