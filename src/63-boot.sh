@@ -30,7 +30,7 @@ except Exception:
 boot_splash_state() { sed -n "s/^$1=//p" "$BOOT_SPLASH_STATE" 2>/dev/null | tail -1; }
 
 # The haxxrain-calm look of the active theme for the boot: the chrome logo
-# and its colours, drawn by NIRULOCK (0.52 or newer) with the same code as
+# and its colours, drawn by NIRULOCK (0.51 or newer) with the same code as
 # the lock screen and the login screen, in DIR. Prints DIR, or nothing when
 # that NIRULOCK is missing (nirusplash then uses the look it comes with).
 boot_look_dir() {
