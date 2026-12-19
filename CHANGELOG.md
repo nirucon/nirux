@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.48 (2026-12-19)
+
+- New extra NIRUNANOK2 0.1.3: the KORG nanoKONTROL2 for the desktop
+  (volumes, per-program volume, NPLAY, NIRUAMP's equalizer, brightness,
+  night light, workspaces, Do not disturb, NIRUDICTATE) and for REAPER
+  while REAPER has the focus, with soft takeover, status lights and a
+  settings app; the service starts with the session on every computer
+  that has the extra. nirux sync item nanok2 carries the presets.
+- reaper-suite 1.7.0: the nanoKONTROL2 layout for REAPER (track 1 to 8
+  volume, pan, solo, mute, arm, transport, loop, markers) with LED
+  feedback, applied by the studio keys step.
+- NIRUWM 0.54.0: after a wake from display-off every screen is checked
+  and a screen that did not wake (seen with a dock's MST ultrawide) is
+  re-set once; [idle] display_wake_check = true | "mst" | false.
+
 ## 0.15.47 (2026-12-19)
 
 - The GRUB menu and the boot splash are NIRUX haxxrain calm by default
