@@ -166,6 +166,7 @@ doctor_fix_text() {
     hwvideo) say 'install the hardware video packages and turn on hardware video decoding in Helium (sudo)' ;;
     widevine) say 'download the Widevine module from Google so Netflix and other protected video play in Helium' ;;
     fonts) say 'rebuild the font cache so fontconfig finds Nirufont (fc-cache -f)' ;;
+    psr) say 'turn Panel Self Refresh off on this AMD laptop screen from the next boot (sudo)' ;;
     ddc) say "finish the DDC/CI setup you chose (nirux extras install ddc): $(ddc_missing) (sudo)" ;;
   esac
 }
@@ -192,6 +193,7 @@ doctor_fix_one() {
     widevine) widevine_command on ;;
     fonts) fc-cache -f >/dev/null 2>&1 ;;
     ddc) ddc_opted_in && OS=$(distro) && ddc_apply ;;
+    psr) WORK=$(mktemp -d "${TMPDIR:-/tmp}/nirux-psr.XXXXXX") && { amd_psr_apply; dfp_rc=$?; rm -rf "$WORK"; return "$dfp_rc"; } ;;
     *) return 1 ;;
   esac
 }
@@ -469,6 +471,8 @@ doctor() {
   fi
   # External monitor brightness is opt-in: only a hint until chosen.
   ddc_doctor || result=1
+  # AMD laptop panels whose Panel Self Refresh makes animations stutter.
+  amd_psr_doctor || result=1
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

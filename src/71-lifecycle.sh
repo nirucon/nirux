@@ -85,6 +85,7 @@ uninstall() {
   remove_greeters
   boot_look_remove
   sleep_remove
+  amd_psr_remove
   nirulink_browser_remove "$STATE/current/bin/nirulink-browser"
   # Every front link into the generations goes, core programs and apps.
   for front in "$BIN"/*; do

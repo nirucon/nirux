@@ -1,6 +1,6 @@
 # Displays
 
-This chapter covers arranging screens with NIRU Display and `niructl display`: resolution, refresh rate, position, rotation and primary screen, saved profiles, the profile at login, automatic switching on hotplug and lid, and the doctor. It ends with brightness and night light.
+This chapter covers arranging screens with NIRU Display and `niructl display`: resolution, refresh rate, position, rotation and primary screen, saved profiles, the profile at login, automatic switching on hotplug and lid, and the doctor. It ends with brightness, night light and smooth animations on AMD laptop screens.
 
 ## How it fits together
 
@@ -345,6 +345,63 @@ An example with the defaults in Stockholm:
 The watcher reads `config.toml` again a few seconds after you save it and applies the new settings at once, also when you switch between `manual` and a schedule; no new login is needed. A file with a mistake keeps the last good settings (the session log says so). In `manual` mode the watcher never changes the screen.
 
 NIRUX 0.12.264 moved installations that still had the old defaults (`manual`, 3400 K) to the schedule once, and NIRUX 0.12.272 moves installations that still have the previous `solar` defaults (2700 K, 20:00 and 07:00, 6500 K) to `gradual` once. NIRUX 0.12.291 fixes a night light that got far redder during the evening than the schedule said (each small step was laid on top of the previous one). NIRUX 0.12.289 makes a gradual night light that still has the previous temperatures (4500 K to 2700 K) softer once, 5500 K to 3500 K, because 2700 K is very red; the file as it was is kept, so `niructl config undo` goes back. For a warmer night, set `temperature` lower, for example 3000. Set `mode = "solar"` or `mode = "manual"` to choose otherwise; that is not changed again.
+
+## Smooth animations on AMD laptop screens
+
+On a laptop with an AMD graphics chip (the `amdgpu` driver), an internal screen
+that supports Panel Self Refresh (PSR) makes animations stutter under Xorg: the
+lock screen, the screensaver's rain and even typing in an editor move in uneven
+steps. With PSR the panel keeps showing its own copy of the picture while
+nothing changes, and waking it for each small update costs a frame now and
+then. NIRUX turns PSR off on these machines, and only there; everything else in
+the driver stays as it is. The cost is a little more power while the picture
+stands still.
+
+`nirux update` (and a new install) checks whether `amdgpu` drives an internal
+eDP screen and whether that screen supports PSR (the driver's debug file
+`psr_capability`, or the kernel log line `eDP-1: PSR support ..., sink PSR ver
+N` with N above 0). Only then it adds `amdgpu.dcdebugmask=0x10` to the kernel
+command line. It takes effect at the next start; nothing is restarted.
+
+- **Debian** (GRUB reads `/etc/default/grub.d`): the file
+  `/etc/default/grub.d/60-nirux-amdgpu-psr.cfg`, then `update-grub`.
+- **Arch and Void** (GRUB without that folder): a marked block at the end of
+  `/etc/default/grub`, between `# NIRUX amd_psr begin` and `# NIRUX amd_psr
+  end`, then `update-grub` or `grub-mkconfig -o /boot/grub/grub.cfg`. The rest
+  of the file is not touched.
+- **Another boot loader** (systemd-boot, Limine): NIRUX says so once and
+  changes nothing; add `amdgpu.dcdebugmask=0x10` to the kernel command line
+  yourself.
+
+A `dcdebugmask` you set yourself (in GRUB's settings or as an `options amdgpu`
+line in `/etc/modprobe.d`) keeps its bits: NIRUX writes your value with `0x10`
+added, and nothing at all when `0x10` is already in it. A drop-in at the same
+path in the same form, made by hand, is kept as it is.
+
+**The setting** lives in `~/.config/nirux/display.toml`, a NIRUX file:
+
+```toml
+[display]
+# auto: turn PSR off where amdgpu drives a laptop screen that supports it
+#       (the default, also without this file)
+# keep: leave the driver's default (PSR on); NIRUX removes its own setting
+amd_psr = "auto"
+```
+
+Run `nirux update` after a change; it applies from the next start.
+
+**Check it** with `nirux doctor`, which says one of:
+
+```text
+panel self refresh (amdgpu): off (dcdebugmask 0x10); animations stay smooth
+panel self refresh (amdgpu): off from the next boot (set in the GRUB settings)
+panel self refresh (amdgpu): on, which makes animations stutter on this panel; nirux doctor --fix turns it off
+panel self refresh (amdgpu): the laptop panel does not use it; nothing to do
+```
+
+To try it before a restart, as root: `echo 1 >
+/sys/kernel/debug/dri/PCI/eDP-1/disallow_edp_enter_psr` (PCI is the card's
+address, such as `0000:c4:00.0`). It lasts until the next start.
 
 ## See also
 

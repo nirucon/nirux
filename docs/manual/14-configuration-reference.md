@@ -67,6 +67,7 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 |---|---|
 | `~/.config/nirux/fleet.toml`, `snapshots.toml`, `sync.toml`, `backup.toml` | [Keeping NIRUX up to date](11-updates.md) |
 | `~/.config/nirux/browser.toml` (`[browser] hardware_video`) | [Keeping NIRUX up to date](11-updates.md#hardware-video-in-helium) |
+| `~/.config/nirux/display.toml` (`[display] amd_psr`) | [Displays](09-displays.md#smooth-animations-on-amd-laptop-screens) |
 | `nirux widevine on\|off` (kept in `~/.local/share/nirux/widevine-policy`) | [Keeping NIRUX up to date](11-updates.md#netflix-and-other-protected-video-in-helium) |
 | `~/.config/nirux/tips.toml` (`[tips] enabled`, `frequency`) | [NIRUX tips](10-sound-notifications-studio.md#nirux-tips) |
 | `~/.config/nirux/report.toml` (`[report] enabled`, `notify`, `discord`) | [The weekly report](11-updates.md#the-weekly-report) |
