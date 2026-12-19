@@ -49,7 +49,7 @@ runs() { if [ -f "$TEST/update-runs" ]; then wc -l < "$TEST/update-runs" | tr -d
 # A fresh machine: GRUB with Debian's settings, a PCI GPU with DRIVER and an
 # eDP panel whose debugfs says SINK (yes, no or nothing).
 machine() {
-  rm -rf "$SYS" "$TEST/sys" "$TEST/debug" "$TEST/update-runs" "$TEST/klog" "$STATE/amd-psr" "$PENDING_SYSTEM" "$XDG_CONFIG_HOME/nirux"
+  rm -rf "${SYS:?}" "${TEST:?}/sys" "$TEST/debug" "$TEST/update-runs" "$TEST/klog" "$STATE/amd-psr" "$PENDING_SYSTEM" "$XDG_CONFIG_HOME/nirux"
   mkdir -p "$SYS/boot/grub" "$SYS/etc/default" "$TEST/sys/class/drm/card0-eDP-1" "$TEST/sys/devices/0000:c4:00.0" "$TEST/sys/bus/pci/drivers/$1"
   printf 'GRUB_DEFAULT=0\nGRUB_CMDLINE_LINUX_DEFAULT="quiet splash"\nGRUB_CMDLINE_LINUX=""\n' > "$SYS/etc/default/grub"
   echo '# fake grub.cfg' > "$SYS/boot/grub/grub.cfg"
