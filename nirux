@@ -8154,7 +8154,9 @@ app_post_niruchess() {
 # entry (NIRUWM's niructl autostart runs it at login and after a wake-up;
 # TryExec skips it once the extra is removed), and an update replaces the
 # running service with the new program at once. The service finds the
-# session's display and bus itself, so this works from an update over SSH.
+# session's display, bus and runtime directory from NIRUWM itself, so this
+# works from an update over SSH; with no NIRUWM running it is left to the
+# autostart entry at the next login.
 app_post_nirunanok2() {
   apn_dir="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
   apn_file="$apn_dir/nirunanok2d.desktop"
@@ -8169,6 +8171,10 @@ app_post_nirunanok2() {
   fi
   [ -x "$BIN/nirunanok2d" ] || return 0
   [ "${NIRUX_SYSTEM_ROOT:-}" = "" ] || return 0
+  # Only into a running session: the service takes the session's
+  # environment from NIRUWM. Without a session, its autostart entry starts
+  # it at the next login.
+  [ "${NIRUX_NANOK2_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
   if command -v setsid >/dev/null 2>&1; then
     setsid -f "$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 || :
   else

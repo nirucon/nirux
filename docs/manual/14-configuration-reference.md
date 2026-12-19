@@ -188,6 +188,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[idle]` | `honor_app_inhibit` | `true` |  |
 | `[idle]` | `proximity_device` | `""` |  |
 | `[idle]` | `proximity_lock_after` | `30` |  |
+| `[idle]` | `display_wake_check` | `true` | After each wake from display-off, NIRUWM checks that every screen woke and re-sets one that did not (true, default); "mst" also re-sets e... |
 | `[bar]` | `enabled` | `true` | The bar is a separate process; NIRUWM starts it from PATH. |
 | `[bar]` | `position` | `"top"` | Screen edge: "top" (default) or "bottom". |
 | `[bar]` | `modules` | `["workspaces", "tabs", "dictation", "privacy", "recording...` | Weather settings live in ~/.config/nirubar/config.toml; see weather.example.toml. |
@@ -639,6 +640,10 @@ dpms_off_after_lock_battery = 2
 honor_app_inhibit = true
 proximity_device = ""
 proximity_lock_after = 30
+# After each wake from display-off, NIRUWM checks that every screen woke and
+# re-sets one that did not (true, default); "mst" also re-sets every dock
+# (MST) screen once after each wake; false turns the check off.
+display_wake_check = true
 
 # ── Bar ─────────────────────────────────────────────────────────────────────
 [bar]

@@ -124,6 +124,8 @@ niructl timing set lock_after_screensaver_battery 1
 
 Older `idle_minutes`, `lock_after_minutes` and `dpms_off_minutes` in `~/.config/niruui/screensaver.toml` are only used when the shared file has no `[idle]` section.
 
+**A screen that stays black after display-off.** Some screens behind a dock (DisplayPort MST, named like `DP-1-1`) stay black after waking although X says they are on. From NIRUWM 0.54, 3 seconds after every wake NIRUWM checks each screen (RandR link status and the kernel's connector) and writes one line per screen to `~/.local/state/niruwm/session.log`; a screen that did not wake is switched off and on once with the same mode, and a screen that woke is never touched. When the log shows everything good while a dock screen is black, `display_wake_check = "mst"` in `[idle]` re-sets every dock screen once after each wake (a short blank); `false` turns the check off.
+
 ## Keep the screen awake
 
 | Keys / command | Effect |

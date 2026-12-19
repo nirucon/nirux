@@ -19,6 +19,14 @@ printf '#!/bin/sh\necho "$*" >> %s/started\n' "$TEST" > "$BIN/nirunanok2d"
 chmod 755 "$BIN/nirunanok2d"
 unset NIRUX_SYSTEM_ROOT
 
+# No session (no NIRUWM of this user): the entry, but no service.
+printf '#!/bin/sh\nexit 1\n' > "$BIN/pgrep"; chmod 755 "$BIN/pgrep"
+PATH=$BIN:$PATH app_post_nirunanok2
+sleep 0.3
+[ ! -e "$TEST/started" ] || fail 'the service was started outside a session'
+rm -f "$XDG_CONFIG_HOME/autostart/nirunanok2d.desktop"
+
+export NIRUX_NANOK2_ANY_SESSION=1
 app_post_nirunanok2
 ENTRY=$XDG_CONFIG_HOME/autostart/nirunanok2d.desktop
 grep -qx 'Exec=nirunanok2d' "$ENTRY" || fail 'no Exec line'
