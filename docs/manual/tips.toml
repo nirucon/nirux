@@ -713,3 +713,10 @@ since = "0.15.47"
 title = "The boot in haxxrain-calm"
 text = "GRUB and the boot splash now show the chrome NIRUX logo of the lock and login screens, and the disk password is typed in a field like the lock screen's. It shows from the next start; nirux boot style ascii brings back the typed banner."
 manual = "08-themes-and-wallpapers.md#the-boot-look-grub-and-the-boot-splash"
+
+[[tip]]
+id = "nirusvartsynth"
+since = "0.15.56"
+title = "NIRUSVARTSYNTH: the room is the instrument"
+text = "NIRUSVARTSYNTH in the nirux-audio extra is a dark instrument of eight impossible resonating objects: play a bed low and a melody above it, and a shadow of noise, sympathetic strings and a ghost of your old phrases answer. Start it from the launcher and press PLAY, or play the keys Z to M."
+manual = "12-extras.md#nirux-audio-audio-plugins"
