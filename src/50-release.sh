@@ -263,6 +263,7 @@ apply_target_release() {
   browser_m365_apply
   if [ "$LOCALSEND_EFFECTIVE" = yes ]; then localsend_install; else localsend_remove_managed; fi
   if [ "$OPENCODE_EFFECTIVE" = yes ]; then opencode_install; else opencode_remove_managed; fi
+  share_localsend_ports || :
   ensure_user_dirs
   say 'Installing configuration and desktop assets...'
   install_config
@@ -285,6 +286,7 @@ apply_target_release() {
   boot_look_apply
   sleep_apply
   amd_psr_apply
+  spell_apply
   # A session with no NIRUX greeter still must not keep a grant from a release
   # that installed one; the helper writes nothing when no greeter is present.
   [ -n "${rule_user:-}" ] || rule_user=${SUDO_USER:-$(id -un)}

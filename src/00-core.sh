@@ -160,6 +160,7 @@ usage() {
   say "       nirux meet-check [--notify] | stale [--json] | stale restart"
   say "       nirux report week [--json] [--last] [--notify] | report status | tick | fallback [--test]"
   say "       nirux boot [status|on|off|apply|doctor]"
+  say "       nirux spell [status] | spell install [sv|en] [--user]   (spell checking dictionaries for NIRUNOTE)"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"

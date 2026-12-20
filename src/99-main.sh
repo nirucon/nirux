@@ -68,6 +68,7 @@ main() {
     stale) shift; stale_command "$@" ;;
     meet-check) shift; meet_check_command "$@" ;;
     boot) shift; boot_command "$@" ;;
+    spell) shift; spell_command "$@" ;;
     hibernate) shift; sleep_command "$@" ;;
     webapps) shift; webapps_command "$@" ;;
     demo) shift; demo_command "$@" ;;

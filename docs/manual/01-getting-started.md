@@ -177,7 +177,7 @@ one view. See [The bar and Quick Settings](04-bar-and-quick-settings.md).
 ## Files and folders
 
 `Super+Shift+F` opens **NIRUFM**, the file manager of NIRUX. It starts in a few
-hundredths of a second, uses about 15 MB of memory and follows the theme. Press
+hundredths of a second, uses about 10 MB of memory and follows the theme. Press
 `?` or `F1` in it for every key (also over the gallery).
 
 - **Views:** icons, thumbnails, compact and a detailed list (`Ctrl+1` to `Ctrl+4`
@@ -197,10 +197,13 @@ hundredths of a second, uses about 15 MB of memory and follows the theme. Press
   never replaces another file. The path bar (`Ctrl+L`), search (`Ctrl+F`)
   and the Connect form edit the same way.
 - **Rename many:** `F2` with several items selected. *Find* (empty means the
-  whole name) and *Replace* take `{n}`, `{n:03}`, `{name}`, `{ext}` and `{date}`;
-  `Alt+R` makes Find a regular expression (`$1` for groups) and `Alt+C`
-  changes the case (lower, UPPER, Title). The preview shows every new name,
-  clashes are shown in red and refused, and one `Ctrl+Z` undoes it all.
+  whole name) and *Replace* take `{n}`, `{n:03}` (three digits),
+  `{n:03:10:5}` (from 10 in steps of 5), `{name}`, `{ext}`, `{date}`,
+  `{taken}` (the day a photo was taken, from EXIF) and `{parent}` (the
+  folder's name); `Alt+R` makes Find a regular expression (`$1` for groups)
+  and `Alt+C` changes the case (lower, UPPER, Title). The preview shows every
+  new name, clashes are shown in red and refused, and one `Ctrl+Z` undoes it
+  all.
 - **Type to filter:** typing in a folder shows only the names that contain
   what you typed; case and accents do not matter. `Backspace` removes a
   letter, `Esc` shows everything again and `/` starts typing a path. The first
@@ -213,24 +216,69 @@ hundredths of a second, uses about 15 MB of memory and follows the theme. Press
   edges and `Esc` cancels.
 - **Look:** `Space` previews a picture, PDF or text; `Enter` on a photo (or
   `Ctrl+G`) opens the gallery with a film strip, slideshow and full screen.
-- **Find:** `Ctrl+F` searches the folder and everything below it.
+- **Find:** `Ctrl+F` searches the names in the folder and everything below
+  it; `Ctrl+Shift+F` searches the text inside the files (`Tab` in the field
+  switches between the two). Case and accents do not matter and every word
+  must be on the same line. A text hit is listed as `folder/file:LINE  the
+  line`, with how many more lines match. Binary files, files over 50 MB and
+  `.git`, `node_modules` and `target` folders are skipped.
 - **Properties** (`Alt+Enter`): read, write and run boxes for owner, group
   and others, and `X` to make a script executable. Nothing is counted by
   itself: `C` (*Count size*) counts a folder, `S` computes the SHA-256 and
-  `Ctrl+C` copies it. `Alt+S` opens the sheet already counting.
+  `Ctrl+C` copies it. When a checksum file lies beside the file
+  (`SHA256SUMS`, `NAME.sha256`), the sum is checked against it at once:
+  "✓ matches" or "✗ DIFFERS". `Alt+S` opens the sheet already counting.
 - **Two panes:** `F3` opens them, `Shift+F3` compares them (`+` only on this
   side, an arrow for the newer copy, a bar for the older) and selects what
-  the other side lacks; `F6` copies the selection to the other pane.
+  the other side lacks; `F6` copies the selection to the other pane and
+  `Shift+F6` moves it. The right-click menu can also unpack an archive into
+  the other pane.
 - **Send to** in the right-click menu: a NIRUSHARE device or all of them,
   Proton Drive (upload, or copy a link) when NIRUPRODRIVE is installed, and
   e-mail with the files attached.
-- **Work:** tabs (`Ctrl+T`), pack and unpack archives from the right-click menu, a
-  terminal here (`F4`). *Open with…* lists every program for the type and can
-  make one the default (*Always open … with it*, kept in
-  `~/.config/mimeapps.list`).
+- **Work:** tabs (`Ctrl+T`), a terminal here (`F4`). *Open with…* lists every
+  program for the type and can make one the default (*Always open … with
+  it*, kept in `~/.config/mimeapps.list`).
+- **Archives:** `Enter` on a zip, 7z, rar, iso or tar (gz, bz2, xz, zst)
+  looks inside it like a folder, read only: preview, gallery, copy out, drag
+  out and `F6` all work, and the path bar shows `Downloads / photos.zip /
+  sub`. `Ctrl+E` unpacks it (inside an archive: all of it, beside the
+  archive); `Backspace` at its top goes back to the archive. `Space` on an
+  archive lists what is in it without unpacking. *Pack as…* in the
+  right-click menu packs into zip, tar.gz, tar.xz, tar.zst (small and fast,
+  the default) or 7z. Archives up to 4 GB unpacked can be looked inside;
+  the look is kept in `~/.cache/nirufm/archives` and removed when NIRUFM
+  closes.
+- **Your own actions:** commands of your own in the right-click menu, from
+  `~/.config/nirufm/actions.toml`:
+
+  ```toml
+  [[action]]
+  name = "Convert to MP3"
+  command = "ffmpeg -n -i %f %n.mp3"
+  types = ["audio/*"]        # or extensions = ["wav", "flac"]
+  multiple = true            # also folders = true, terminal = true
+  ```
+
+  `%f` is each file (the command runs once per file), `%F` all of them,
+  `%n` the file without its extension and `%d` the folder; every value is
+  quoted for the shell, so any name is safe. `terminal = true` runs it in
+  your terminal to see what it prints; otherwise a failure shows the last
+  line the command printed.
 - **Drives and servers:** USB sticks appear under DEVICES; click to mount,
-  ⏏ to eject. `Ctrl+K` connects to `sftp://`, `ftp://`, `smb://` or `davs://`
-  servers; SSH hosts from `~/.ssh/config` complete with `Tab`.
+  ⏏ to eject. `Ctrl+K` (or *Connect to server…*) lists the servers you used
+  lately, the hosts in `~/.ssh/config` and the devices of your Tailscale
+  network with their online state: `Up` and `Down` pick one, `Enter` (or a
+  double-click) connects. SFTP uses your own SSH config, keys and agent, as
+  `ssh HOST` does, and opens your home folder there; `sftp://host/folder`
+  and `smb://host/share/folder` open that folder, and an SMB server asks
+  for a user name and password when it wants one. *Add to bookmarks*
+  (`Alt+B`) keeps the server in the side panel, and `Ctrl+D` in a folder on
+  a server bookmarks its address, so the bookmark connects again by itself.
+  A server that is off, asleep or unknown is told at once in plain words; a
+  folder on a slow or lost server is read without freezing the window
+  ("Reading", then "No answer": `F5` tries again, the side panel
+  disconnects).
 - **Recent** in the side panel lists the files and folders you used lately.
 - **Bookmarks:** `Ctrl+D` or "Add to bookmarks" on a folder. Drag them in the
   side panel to put them in order; right-click one to move it up or down,
@@ -244,6 +292,78 @@ hundredths of a second, uses about 15 MB of memory and follows the theme. Press
   `icons = "theme"` in `~/.config/nirufm/config.toml`.
 
 Folders that other programs open ("show in folder") open in NIRUFM too.
+
+## Send to phones: LocalSend
+
+NIRU Share speaks the LocalSend protocol (NIRUSHARE 0.5 or newer). Phones and
+computers with the free LocalSend app (Android, iPhone, Windows, macOS, Linux)
+can send files, folders and text to NIRUX, and NIRUX can send to them, without
+a cloud service and without the LocalSend app on the NIRUX side. Everything
+stays on the local network.
+
+**Turn it on.** It is off until you turn it on: NIRUSETTINGS, System,
+*LocalSend (NIRU Share)*, *Receive with LocalSend*; or *Receive with LocalSend*
+in the Share view of the launcher (`nirulauncher --share`); or
+`nirushare localsend on` in a terminal. The computer then appears in
+LocalSend's list on the phone under its host name (*Name others see* changes
+it).
+
+**Receive.** Pick the computer in LocalSend on the phone and send. A device
+you have not accepted before is asked about in a notification: *Accept*,
+*Always accept from …* or *Decline* (after two minutes it counts as declined).
+Files go to `~/Downloads` (or the folder you chose), never overwrite one
+another (`name (1).ext`), and land in the NIRU Share inbox, where a notification
+opens them. A text message is shown in a notification; *Copy* puts it on
+the clipboard.
+
+**Who may send** (*Accept transfers*):
+
+| Choice | Known devices | Other devices |
+| --- | --- | --- |
+| known devices directly (default) | accepted at once | asked in a notification |
+| ask every time | asked | asked |
+| known devices only | accepted at once | declined without asking |
+
+A known device is recognised by its certificate fingerprint, not by its name,
+so another phone cannot pose as yours by taking its name. A *PIN* can be
+required on top: the phone asks for it, and three wrong tries block that
+device for ten minutes. `nirushare localsend known` lists the known devices,
+`nirushare localsend known remove NAME` forgets one.
+
+**Send.** The launcher's Share view lists every LocalSend device nearby as
+*Share clipboard with NAME* (or the pending screenshot or recording, when the
+view was opened from NIRUSHOT or NIRUCLIP). LocalSend must be open on the
+phone; the receiver accepts as usual. From a terminal:
+
+```sh
+nirushare localsend devices --scan        # who is nearby (LocalSend open)
+nirushare localsend send --to Pixel photo.jpg Album/
+nirushare localsend send --to Pixel --text 'the wifi password is in the note'
+nirushare localsend send --to Pixel --clipboard
+nirushare localsend status                # on or off, name, folder, port
+```
+
+`--to` takes a device name or its fingerprint; `--pin` answers a receiver that
+asks for a PIN.
+
+**Firewall.** LocalSend uses TCP and UDP port 53317. With the firewall on
+(NIRUSEC), `nirux update` allows both from the local network only (the rule
+comment is `LocalSend`) when LocalSend is on in NIRU Share; the nightly update
+only reminds you. Over Tailscale it works already, but phones find the
+computer only on the same local network.
+
+**The LocalSend app as well.** While the stock LocalSend app runs on this
+computer it owns port 53317, and NIRU Share pauses its own LocalSend service
+until the app is closed (`nirushare localsend status` says *paused*). Both can
+stay installed. `nirux remove localsend` removes the app when NIRU Share is
+enough.
+
+Settings are in `~/.config/nirushare/localsend.toml` (written by NIRUSETTINGS
+and `nirushare localsend set KEY VALUE`): `enabled`, `alias`, `accept`
+(`known`, `ask`, `known-only`), `pin`, `folder`, `max_size_mb` and `https`. The
+certificate the devices recognise is kept next to it; delete
+`localsend-cert.der` and `localsend-key.der` to get a new identity (the phones
+then ask again).
 
 ## Pictures and PDFs: NIRUEDITVIEW
 

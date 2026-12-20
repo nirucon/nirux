@@ -406,7 +406,7 @@ Each settings view is a front end over the same `niructl`, `nirux` and system pr
 | `--demos` | The NIRUX demos with their length; `Enter` plays one (also `demos` in the launcher; `demo` plays the first). See [The NIRUX demo and music](06-lock-and-screensaver.md#the-nirux-demo-and-music) |
 | `--keys` | Keybinding cheat sheet |
 | `--clip` | NIRUCLIP capture profiles, camera check and preview, export, share, recovery |
-| `--share`, `--share-pair` | NIRUSHARE devices, inbox, pairing and Discord webhooks |
+| `--share`, `--share-pair` | NIRUSHARE devices, LocalSend devices and receiving on/off, inbox, pairing and Discord webhooks. See [Send to phones: LocalSend](01-getting-started.md#send-to-phones-localsend) |
 | `--health` | Installed/running, session, audio, network, display and capture status |
 
 Wi-Fi works through NetworkManager or standalone `wpa_supplicant`; iwd and ConnMan are detected but not controlled.

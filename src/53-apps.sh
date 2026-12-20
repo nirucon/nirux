@@ -34,7 +34,12 @@ mf_field() {
 # src:PATH in the pinned source archive.
 app_spec_builtin() {
   case "$1" in
-    nirunote|niruflow|nirugame|nirutoday)
+    nirunote)
+      # NIRUNOTE 1.4: two launcher entries for the notes folder besides the
+      # editor itself (today's note and the search over all notes).
+      say 'bin nirunote'; say 'desktop nirunote.desktop'; say 'icon nirunote.svg'
+      say 'gendesktop nirunote_daily'; say 'gendesktop nirunote_search' ;;
+    niruflow|nirugame|nirutoday)
       say "bin $1"; say "desktop $1.desktop"; say "icon $1.svg" ;;
     nirupres)
       say 'bin nirupres'; say 'desktop nirupres.desktop'; say 'icon nirupres.svg'; say 'mime nirupres.xml' ;;
@@ -100,6 +105,16 @@ app_spec() {
 app_gendesktop_nplay() {
   printf '[Desktop Entry]\nType=Application\nName=NPLAY\nComment=Terminal-native music player\nExec=%s/nplay\nTerminal=true\nCategories=Audio;AudioVideo;Player;\n' "$BIN"
 }
+app_gendesktop_nirunote_entry() { # NAME COMMENT ARGS KEYWORDS
+  printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=%s/nirunote %s\nIcon=nirunote\nTerminal=false\nCategories=Utility;TextEditor;\nKeywords=%s\nStartupWMClass=nirunote\n' \
+    "$1" "$2" "$BIN" "$3" "$4"
+}
+app_gendesktop_nirunote_daily() {
+  app_gendesktop_nirunote_entry "Today's note" "Open today's note in the NIRUNOTE notes folder (Ctrl+D in NIRUNOTE)" --daily 'daily;journal;today;diary;notes;'
+}
+app_gendesktop_nirunote_search() {
+  app_gendesktop_nirunote_entry 'Search notes' 'Search the text of every note in the NIRUNOTE notes folder' --search= 'search;find;notes;vault;wiki;'
+}
 # NIRUX's REAPER theme follows the NIRUX theme once REAPER has been set up.
 app_post_reapertheme() {
   for apr_dir in "${XDG_CONFIG_HOME:-$HOME/.config}/REAPER" "$HOME/.local/opt/reaper"; do
@@ -117,12 +132,15 @@ app_post_reapertheme() {
 # already. ufw skips rules it has, so this is safe to repeat.
 NIRUX_LAN4='10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16'
 NIRUX_LAN6='fc00::/7 fe80::/10'
-app_lan_ports() { # LABEL ID TCP-PORT UDP-PORT
+app_lan_ports() { # LABEL ID TCP-PORT UDP-PORT [HINT WHAT]
+  # HINT: the command the nightly update names; WHAT: what the ports are for.
   apc_root=${NIRUX_SYSTEM_ROOT:-}
   grep -qs '^ENABLED=yes' "$apc_root/etc/ufw/ufw.conf" || return 0
   command -v ufw >/dev/null 2>&1 || return 0
+  apc_hint=${5:-nirux extras install $2}
+  apc_what=${6:-LAN games}
   if [ "$NIRUX_AUTO" = 1 ]; then
-    say "$1: the firewall is on; run nirux extras install $2 once in a terminal to allow LAN games (Tailscale works already)"
+    say "$1: the firewall is on; run $apc_hint once in a terminal to allow $apc_what (Tailscale works already)"
     return 0
   fi
   apc_nets=$NIRUX_LAN4
@@ -133,13 +151,31 @@ app_lan_ports() { # LABEL ID TCP-PORT UDP-PORT
     as_root ufw allow in proto udp from "$apc_net" to any port "$4" comment "$1" >/dev/null 2>&1 || apc_ok=0
   done
   if [ "$apc_ok" = 1 ]; then
-    say "$1: network games allowed through the firewall from the local network (TCP $3, UDP $4)"
+    if [ -n "${6:-}" ]; then
+      say "$1: $apc_what allowed through the firewall from the local network (TCP $3, UDP $4)"
+    else
+      say "$1: network games allowed through the firewall from the local network (TCP $3, UDP $4)"
+    fi
   else
-    say "$1: could not add the firewall rules; LAN games need TCP $3 and UDP $4 open (Tailscale works already)"
+    say "$1: could not add the firewall rules; $apc_what need TCP $3 and UDP $4 open (Tailscale works already)"
   fi
 }
 app_post_niruchess() { app_lan_ports NIRUCHESS niruchess 7464 7465; }
 app_post_nirutank() { app_lan_ports NIRUTANK nirutank 7466 7467; }
+
+# LocalSend in NIRU Share (NIRUSHARE 0.5): phones and computers with the
+# LocalSend app find this computer by UDP multicast on port 53317 and send
+# to it over TCP 53317. When LocalSend is turned on in NIRU Share
+# (~/.config/nirushare/localsend.toml: enabled = true) and the firewall is
+# on, both are allowed from the local network only, with the comment
+# LocalSend. Off: nothing is opened (rules added before stay; the stock
+# LocalSend app uses the same port). Install and every interactive update
+# run this; the nightly update only says what to run.
+share_localsend_ports() {
+  grep -qsE '^[[:space:]]*enabled[[:space:]]*=[[:space:]]*true([[:space:]]|#|$)' \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/nirushare/localsend.toml" || return 0
+  app_lan_ports LocalSend nirushare 53317 53317 'nirux update' 'phones with LocalSend'
+}
 
 # NIRUNANOK2's service starts with every session through an XDG autostart
 # entry (NIRUWM's niructl autostart runs it at login and after a wake-up;

@@ -10,7 +10,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 
 | Extra | Pinned | What it is | Status |
 |---|---|---|---|
-| [nirunote](#nirunote-markdown-editor) | 1.0.0 | Minimal Markdown editor and viewer | beta |
+| [nirunote](#nirunote-markdown-editor-and-notes) | 1.4.0 | Markdown editor and notes: notes folder, links, search, spell checking, export | beta |
 | [nirupres](#nirupres-presentations) | 3.1.1 | Presentation studio | beta |
 | [nplay](#nplay-terminal-music-player) | 2.3.0 | Terminal music, radio and podcast player; also fully standalone | beta |
 | [niruspot](#niruspot-spotify-engine-for-nplay) | 0.3.0 | NPLAY's local Spotify engine: a lean Spotify Connect receiver on the librespot crates (Premium); installed with NPLAY | alpha |
@@ -26,7 +26,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirutoday](#nirutoday-today-at-a-glance) | 0.1.1 | Today at a glance in a teletext look: SMHI weather, Sveriges Radio news, VMA, electricity price, name day and calendar | alpha |
 | [nirusid](#nirusid-sid-music-player) | 0.1.1 | SID music player with HVSC lengths and STIL, raster bars and a chip view; the default player for .sid files | alpha |
 | [nirusys](#nirusys-system-monitor) | 0.1.1 | Retro system monitor: CPU, memory, disks, network, GPU, sensors, battery, processes and system panels with phosphor graphs, 24-hour history and alerts; full window, desktop widget or mini strip | alpha |
-| [nirusettings](#nirusettings-settings) | 0.18.1 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
+| [nirusettings](#nirusettings-settings) | 0.21.0 | The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written | alpha |
 | [nirustore](#nirustore-updates-and-app-store) | 0.1.1 | Updates and app store in one retro window: system packages, NIRUX, the extras and Flatpak, with search across all of them as you type | alpha |
 | [nirux-thegame](#nirux-the-game) | 0.3.1 | NIRUX, the game: an original C64-style shooter in eight sectors, starring the silent guardian NIRUX, with SID-style music, three play modes, gamepad support and crisp scaling on any screen | alpha |
 | [nirux-ii](#nirux-ii-night-of-the-daemons) | 0.2.1 | NIRUX II - Night of the Daemons: the second NIRUX game, a gothic C64-style action platformer in seven stages where NIRUX follows NULL into the Undercroft | alpha |
@@ -109,11 +109,11 @@ NIRUORG was replaced by NIRUFM, the file manager that ships with NIRUX
 NIRUORG with its own uninstaller. Its settings in `~/.config/NIRU` and
 `~/.config/niruorg` are left in place.
 
-## NIRUNOTE: Markdown editor
+## NIRUNOTE: Markdown editor and notes
 
-A small, quiet editor and viewer for plain Markdown files with a styled preview, find and replace, an outline, crash recovery and optional Hunspell spell checking (the installer fetches a Swedish dictionary). No accounts, no cloud. Status: beta.
+A small, quiet editor and viewer for plain Markdown files with a styled preview, and from 1.4 a notes app: a notes folder with today's note, `[[links]]` between notes, backlinks, tags, templates and search over every note, built-in Swedish and English spell checking, table editing, pasted pictures and export to PDF, HTML and Word. Find and replace, an outline and crash recovery as before. No accounts, no cloud. Status: beta.
 
-The preview renders CommonMark and GitHub Markdown: nested lists and quotes, task lists, aligned tables, strikethrough, footnotes, reference links, bare URLs, GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) and fenced code highlighted in the theme colours (skipped above 300k characters). Long lines and wide tables wrap. Local images are scaled to the page; remote images load in the background while visible (turn them off with **Remote images in Preview** in Preferences). Raw HTML is not run: a small formatting subset such as `kbd`, `sub`, `sup` and `mark` is kept. Relative Markdown links open in the same window, `#anchor` links scroll, and `Alt+Left` goes back. The manual (`nirux manual`) opens in NIRUNOTE as a read-only viewer at the chosen heading.
+The preview renders CommonMark and GitHub Markdown: nested lists and quotes, task lists, aligned tables, strikethrough, footnotes, reference links, bare URLs, GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) and fenced code highlighted in the theme colours (skipped above 300k characters). Long lines and wide tables wrap. Local images are scaled to the page; remote images load in the background while visible (turn them off with **Remote images in Preview** in Preferences). Raw HTML is not run: a small formatting subset such as `kbd`, `sub`, `sup` and `mark` is kept. Relative Markdown links and `[[wiki links]]` open in the same window, `#anchor` links scroll, and `Alt+Left` goes back. The manual (`nirux manual`) opens in NIRUNOTE as a read-only viewer at the chosen heading.
 
 ```sh
 nirux extras install nirunote
@@ -122,10 +122,56 @@ nirunote notes.md
 nirunote --new
 nirunote --focus         # start in focus mode
 nirunote --scratchpad    # a separate scratch note
+nirunote --daily         # today's note in the notes folder
+nirunote --search "kitchen"              # search every note
 nirunote README.md --read-only           # viewer: no editing, saving or recovery data
 nirunote notes.md --heading "Next steps" # open at a heading (title, part of it, or #slug)
 nirunote notes.md --preview              # start in Preview
+nirunote --export pdf notes.md           # notes.pdf; also html and docx, -o OUT
+nirunote --check-spelling notes.md       # list the unknown words
 ```
+
+### Spell checking (Swedish and English)
+
+NIRUNOTE checks spelling itself; it needs only a Hunspell dictionary, not the `hunspell` program. NIRUX installs the Swedish and English dictionaries with the desktop packages (`hunspell-sv` and the English one on Debian and Void; on Arch, which has no Swedish package, `nirux update` puts the pinned LibreOffice dictionary, checked by SHA-256, in `/usr/share/hunspell`).
+
+The language is chosen per note: automatically from the words in it (Swedish or English), or by hand in the spelling menu, and remembered for that file. Click the spelling text in the status line (or **Edit → Spelling…**) for the menu: spell checking on or off, Automatic, each installed dictionary, and Install Swedish or English when one is missing.
+
+When a dictionary is missing the status line says **Spelling: Swedish not installed, click to install**. One click offers:
+
+- **Install**: the distribution's package with a graphical password prompt (pkexec). On Arch the dictionary is downloaded and checked instead, without a password.
+- **For me only**: the same pinned, checked download into `~/.local/share/nirunote/dictionaries`, no password.
+
+From a terminal:
+
+```sh
+nirux spell                      # what NIRUNOTE finds
+nirux spell install sv           # the package (sudo); Arch: the pinned download
+nirux spell install sv --user    # into your home folder, no sudo
+nirunote --install-spelling sv   # the same without NIRUX (also --user)
+nirunote --spell-status
+```
+
+Wrong words get a wavy underline; the context menu (`Shift+F10` or right click) has suggestions, **Add to dictionary** and **Ignore**. Your words are in `~/.local/share/nirunote/dictionaries/personal.txt`.
+
+### The notes folder
+
+Notes live in `~/Notes` (change it in **Preferences**, Notes folder). The first time it is used, NIRUNOTE makes it with `Templates/Daily.md` and `Templates/Meeting.md`.
+
+The launcher (`Super+P`) has two entries of its own for the notes folder: **Today's note** and **Search notes**.
+
+- **Today's note** (`Ctrl+D`, `nirunote --daily`): `Daily/YYYY-MM-DD.md` from the Daily template, with links to yesterday and tomorrow.
+- **Links**: type `[[` for a list of the notes and pick one, or type a new name. `[[Note#Heading]]` links to a heading and `[[Note|text]]` shows other text. `Ctrl+Enter` or `Ctrl`+click follows the link under the cursor (also Markdown links and web addresses); a link to a note that does not exist yet makes it. Renaming a note offers to update the links to it.
+- **Backlinks** (`Ctrl+Shift+B`): the notes that link to this one; `Enter` opens one at the line.
+- **Tags**: `#tags` anywhere in a note; **Notes → Tags…** lists them with counts, and `Enter` searches for one.
+- **Search** (`Ctrl+Alt+F`): words or `"a phrase"` in every note, names first, results as you type; `Enter` opens the note at the line with the word selected.
+- **Templates** (`Ctrl+Alt+N`, or **Notes → Insert template…**): any note in `Templates/`. `{{title}}`, `{{date}}`, `{{time}}`, `{{weekday}}`, `{{yesterday}}`, `{{tomorrow}}` are filled in and `{{cursor}}` is where the cursor starts.
+
+### Tables, pictures and export
+
+- **Tables**: `Ctrl+Alt+T` inserts a table, or aligns the columns of the table under the cursor. `Tab` and `Shift+Tab` move between cells and select the cell's text; `Tab` after the last cell adds a row, and so does `Ctrl+Alt+Enter`. **Edit → Table** adds and deletes rows and columns.
+- **Pictures**: paste a picture with `Ctrl+V` (a screenshot from NIRUSHOT, say) into a saved note: it is stored beside the note in `NOTE.assets/` and linked at the cursor. Picture files dropped on the window are copied there too.
+- **Export**: **File → Export** to PDF, HTML or Word (DOCX), or `nirunote --export pdf|html|docx FILE`. No LibreOffice or other program is used. The PDF looks like the Preview (A4, Nirufont, clickable links, an outline of the headings, page numbers); the HTML is one file with the pictures inside; the DOCX uses Word's heading, list, code, quote and table styles.
 
 | Keys | Action |
 |---|---|
@@ -134,12 +180,20 @@ nirunote notes.md --preview              # start in Preview
 | `Ctrl+Shift+E` | Toggle Edit and Preview |
 | `Ctrl+F` / `Ctrl+H` | Find (in the Preview when it is shown) / replace |
 | `F3` / `Shift+F3` | Find next / previous (`Esc` closes the find bar) |
-| `Alt+Left` | Back, after following a link in the Preview |
+| `Alt+Left` | Back, after following a link |
 | `Ctrl++` / `Ctrl+-` / `Ctrl+0`, `Ctrl`+wheel | Zoom in / out / reset |
 | `Ctrl+B` / `Ctrl+I` / `Ctrl+K` | Bold / italic / link |
 | `Ctrl+Shift+X` | Toggle a checkbox |
 | `Ctrl+G` / `Ctrl+Shift+O` | Go to heading / outline (also in the Preview) |
-| `Ctrl+Shift+P` | Command palette |
+| `Ctrl+D` | Today's note |
+| `Ctrl+Alt+F` | Search notes |
+| `Ctrl+Shift+B` | Backlinks |
+| `Ctrl+Alt+N` | New note from a template |
+| `[[` | Link to a note |
+| `Ctrl+Enter`, `Ctrl`+click | Follow the link under the cursor |
+| `Ctrl+Alt+T` / `Ctrl+Alt+Enter` | Insert or align a table / add a table row |
+| `Tab` / `Shift+Tab` | Next / previous table cell; indent / outdent a list item |
+| `Ctrl+Shift+P` | Command palette (every command above is there too) |
 | `F11` | Focus mode |
 | `Ctrl+Shift+F` | Toggle floating window |
 | `F1` | Show every key (`?` too, in the Preview) |
@@ -148,10 +202,11 @@ nirunote notes.md --preview              # start in Preview
 
 With **Follow NIRUX** the colours come from the window manager's theme and change with it at once; `kitty.conf` is only read when no NIRU theme can be found.
 
-Settings are in **View** and **View → Preferences…**; the default save folder is `~/Documents`.
+Settings are in **View** and **View → Preferences…**; the default save folder is `~/Documents` and the notes folder `~/Notes`.
 
 - Preferences: `~/.config/NIRU/NIRUNOTE.conf`
 - Scratch note and recovery: `~/.local/state/nirunote/`
+- Your dictionaries and words: `~/.local/share/nirunote/dictionaries/`
 
 Full documentation: [github.com/nirucon/nirunote](https://github.com/nirucon/nirunote).
 
