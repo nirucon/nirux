@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.50 (2026-12-20)
+
+- New extra: nirutank 1.0.0, retro hidden-grid artillery on land: a
+  campaign of fifteen missions in five theatres that unlocks new
+  vehicles, the computer on three levels, two players at one computer,
+  or LAN and Tailscale with placements verified at the end (nirux extras
+  install nirutank); with the firewall on it allows LAN games (TCP 7466,
+  UDP 7467) from the local network only
+- NIRUCHESS and NIRUTANK share one firewall post hook
+
 ## 0.15.49 (2026-12-19)
 
 - Smooth animations on AMD laptop screens: where the amdgpu driver
