@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.52 (2026-12-20)
+
+- NIRUCLIP 0.16.0: video tools (niruclip tools window and niruclip tool
+  trim, compress, convert, audio, rotate, gif, merge, speed), with a
+  NIRUCLIP Video Tools menu entry that NIRUFM offers under Open with.
+- Recording: sound only (--audio-only, profile podcast), keys and clicks
+  on the screen (--show-keys, --show-clicks, profile tutorial), a cursor
+  and click log beside screen recordings, --zoom-clicks, drawing on the
+  screen (Super+Alt+A while recording), a replay buffer (niruclip
+  --replay start, Super+Alt+Print saves) and camera background blur
+  (--camera-blur, --blur-background FILE, local model).
+- Editor: keyframes with easing, auto zoom to clicks, 9:16, 1:1 and 4:5
+  films with reframing, freeze frames, reverse, stabilise, looks and
+  .cube LUTs, green screen, editing copies for 4K.
+- NIRU Launcher 0.35.0: Sound only, Tutorial, Draw on screen, Replay
+  buffer, Save replay, Video tools and Video editor in the capture view.
+
 ## 0.15.51 (2026-12-20)
 
 - RETROMODE (NIRUTERM 0.6.0): Super+Ctrl+R, nirux retromode or RETROMODE
