@@ -374,6 +374,21 @@ viewer_default() {
   mkdir -p "$STATE" 2>/dev/null || :
   say "$vd_before" > "$vd_mark" 2>/dev/null || :
 }
+# Phone photos (NIRUEDITVIEW 0.7.0): opened here only when nothing else is
+# set for them, once per user.
+VIEWER_TYPES_PHONE="image/heic image/heif image/avif"
+viewer_default_phone() {
+  [ -x "$BIN/nirueditview" ] || [ -f "$WORK/download/nirueditview/nirueditview.desktop" ] || return 0
+  command -v xdg-mime >/dev/null 2>&1 || return 0
+  vp_mark=$STATE/viewer-default-phone
+  [ ! -f "$vp_mark" ] || return 0
+  for vp_type in $VIEWER_TYPES_PHONE; do
+    vp_now=$(xdg-mime query default "$vp_type" 2>/dev/null || :)
+    [ -n "$vp_now" ] || xdg-mime default nirueditview.desktop "$vp_type" 2>/dev/null || :
+  done
+  mkdir -p "$STATE" 2>/dev/null || :
+  say "$VIEWER_TYPES_PHONE" > "$vp_mark" 2>/dev/null || :
+}
 # NIRUTERM, the terminal: entry and pixel icon from its release. kitty stays
 # the terminal of Super+Enter until the owner switches.
 install_terminal_app() {

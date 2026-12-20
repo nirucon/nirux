@@ -273,12 +273,53 @@ follows the theme, uses a few tens of megabytes and shows every key with `?` or
 - **Privacy:** `I` warns in colour when a photo stores where it was taken
   (GPS). `Ctrl+L` saves `photo-private.jpg` without the location and the
   camera details; the picture itself is copied unchanged and stays upright.
+- **More picture edits:** `Shift+A` enhances light, contrast and colour in
+  one key. `Shift+L` changes saturation (`Up`, `Down`) and warmth (`Left`,
+  `Right`), `D` blurs (`Left`) or sharpens (`Right`), `W` puts a watermark
+  (type a text, or drop a logo picture on the window; `Left` `Right` choose
+  the corner, `Up` `Down` the size, `PgUp` `PgDn` the strength) and
+  `Shift+F` a frame (width and colour). Each is shown before `Enter` makes
+  it. `Shift+C` is a colour picker: a click copies the colour as `#rrggbb`.
+- **HEIC, AVIF and camera RAW:** phone photos (HEIC, HEIF, AVIF) and RAW
+  files (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF and more) open like any
+  photo. Edits of them are saved as JPEG.
+- **Many pictures at once:** `M` marks a picture (`Ctrl+A` all, `Ctrl+click`
+  in the gallery), `Ctrl+B` (or `B` in the gallery) opens the batch: resize,
+  convert (JPEG with a quality, PNG, WebP), rename by a pattern (`{name}`,
+  `{n:3}`, `{date}`), leave out the location, write photos upright, or make
+  one PDF of them. It runs in the background (`Esc` stops it) and writes to
+  a new folder `batch-DATE` beside the pictures, so the originals stay and
+  undoing is removing that folder. In NIRUFM, right-click pictures for
+  "Batch edit pictures…" and "Make one PDF of them".
+- **Recent files and printing:** `Ctrl+O` lists the files opened lately (also
+  shown when NIRUEDITVIEW starts without a file), and a PDF opens on the page
+  it was left on. `Ctrl+P` prints a picture or a PDF: printer, pages and
+  copies.
 - **Wallpaper:** `Shift+W` makes the picture the desktop wallpaper through
   NIRUWALLPAPER.
 - **Find and copy in a PDF:** `Ctrl+F` or `/` finds text: every match is highlighted,
   `Enter` goes to the next and `Shift+Enter` to the one before. Hold `Shift`
-  and drag over text, then `Ctrl+C` copies it. Scanned PDFs have no text to
-  find.
+  and drag over text, then `Ctrl+C` copies it. A scanned PDF has no text
+  until it is made searchable (`M`, then `O`).
+- **Notes and marks on a PDF:** `H` highlights, `U` underlines and `Shift+X`
+  strikes out text (drag over it, or choose it first with `Shift`), `N` puts
+  a sticky note where you click, `Shift+D` draws freehand, `K` changes their
+  colour. `A` lists them: `Enter` goes to one, `E` changes its text, `Delete`
+  removes it. They are standard PDF annotations that every PDF program shows.
+  `Ctrl+S` saves `form-annotated.pdf` beside the original.
+- **Redact a PDF:** `R` and a drag over what must go (or choose text, then
+  `R`; or find it with `Ctrl+F`, then `M` and `R` for every place). `Ctrl+S`
+  asks, then saves `form-redacted.pdf` where it is really removed, not just
+  covered: the pages with a black box become pictures, and their other text
+  is read again so it can still be found.
+- **PDF tools** (`M`): `O` makes a scan searchable (OCR, Swedish and
+  English), `C` a smaller copy, `L` a copy locked with a password, `I` and
+  `J` every page as a PNG or JPEG picture. A PDF locked with a password asks
+  for it when it opens. `B` shows the outline (bookmarks), a click follows a
+  link (web links open in the browser) and `2` shows two pages side by side.
+- **Without the window:** `nirueditview batch`, `topdf`, `pages`, `ocr`,
+  `compress`, `lock`, `redact` and `print` do the same in a terminal
+  (`nirueditview --help`).
 - **Fill in a PDF form:** `E` shows the form fields; click one or `Tab` to it,
   and `Enter` or `Space` fills it in (check boxes tick, lists take a number or
   a name). `Ctrl+S` saves `form-filled.pdf` beside the original.
@@ -295,7 +336,7 @@ follows the theme, uses a few tens of megabytes and shows every key with `?` or
   scanned one, not a cryptographic signature.
 
 NIRUX makes NIRUEDITVIEW the viewer for photos (JPEG, PNG, GIF, WebP, BMP,
-TIFF) and PDFs once; what opened them before is written in
+TIFF, and HEIC, HEIF and AVIF when nothing else opens them) and PDFs once; what opened them before is written in
 `~/.local/share/nirux/viewer-default`. To choose another viewer later, use
 "Open with" in NIRUFM or `xdg-mime default other.desktop image/jpeg`; NIRUX
 keeps that choice.

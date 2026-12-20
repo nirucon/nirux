@@ -2334,6 +2334,21 @@ grep -q 'image/jpeg=photocraft.desktop' "$vd/state/viewer-default" || fail 'the 
 printf 'other.desktop\n' > "$vd/image_jpeg"
 (PATH="$vd/bin:$PATH" VD_DIR=$vd BIN=$vd/prefix WORK=$vd/work STATE=$vd/state; export VD_DIR; viewer_default)
 [ "$(cat "$vd/image_jpeg")" = other.desktop ] || fail 'a viewer chosen afterwards was replaced'
+# Phone photos (HEIC, HEIF, AVIF): only where nothing is set yet, once.
+cat > "$vd/bin/xdg-mime" <<'EOF'
+#!/bin/sh
+case "$1" in
+  query) cat "$VD_DIR/$(printf '%s' "$3" | tr / _)" 2>/dev/null || : ;;
+  default) printf '%s\n' "$2" > "$VD_DIR/$(printf '%s' "$3" | tr / _)"; echo "default $3" >> "$VD_DIR/calls" ;;
+esac
+EOF
+printf 'phoneapp.desktop\n' > "$vd/image_avif"; : > "$vd/calls"
+(PATH="$vd/bin:$PATH" VD_DIR=$vd BIN=$vd/prefix WORK=$vd/work STATE=$vd/state; export VD_DIR; viewer_default_phone)
+[ "$(cat "$vd/image_heic")" = nirueditview.desktop ] || fail 'HEIC did not open in NIRUEDITVIEW'
+[ "$(cat "$vd/image_avif")" = phoneapp.desktop ] || fail 'a viewer set for AVIF was replaced'
+rm "$vd/image_heic"
+(PATH="$vd/bin:$PATH" VD_DIR=$vd BIN=$vd/prefix WORK=$vd/work STATE=$vd/state; export VD_DIR; viewer_default_phone)
+[ ! -f "$vd/image_heic" ] || fail 'the phone photo default was set twice'
 rm -rf "$vd"
 
 # K5: nirux clean --dry-run lists what can go and changes nothing.

@@ -394,6 +394,7 @@ install_or_update() {
   file_manager_default
   install_viewer_app
   viewer_default
+  viewer_default_phone
   install_terminal_app
   install_video_editor_app
   install_display_app
