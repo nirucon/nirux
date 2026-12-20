@@ -31,3 +31,7 @@ if [ -z "${HOME:-}" ] || [ "$HOME" = "$(nirux_test_real_home)" ]; then
   echo "FAIL: ${0##*/} would run in the real home ($HOME); tests must use their own HOME" >&2
   exit 1
 fi
+# Tests never download the Arch Swedish dictionary from the network during an
+# install or update (tests/spell.sh turns it on with a local copy).
+NIRUX_SPELL_APPLY=${NIRUX_SPELL_APPLY:-0}
+export NIRUX_SPELL_APPLY

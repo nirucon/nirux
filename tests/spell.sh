@@ -51,7 +51,7 @@ spell_pinned() {
   say "sv_SE/sv_SE.dic sv_SE.dic $(sum sv_SE.dic)"
   say "sv_SE/LICENSE_sv_SE.txt LICENSE_sv_SE.txt $(sum LICENSE_sv_SE.txt)"
 }
-export NIRUX_SPELL_DICT_URL="file://$TEST/dl"
+export NIRUX_SPELL_DICT_URL="file://$TEST/dl" NIRUX_SPELL_APPLY=1
 
 # Not Arch: nothing.
 OS=debian spell_apply

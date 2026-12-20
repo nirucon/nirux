@@ -11545,6 +11545,7 @@ spell_pinned_ours() {
 # install/update: Swedish on Arch, where no package has it. Never stops the
 # update; a Swedish dictionary from elsewhere is left as it is.
 spell_apply() {
+  [ "${NIRUX_SPELL_APPLY:-1}" = 1 ] || return 0
   [ -z "${ROOT:-}" ] || [ "${NIRUX_TEST_AS_ROOT:-0}" = 1 ] || return 0
   [ "${OS:-}" = arch ] || return 0
   if [ -n "$(spell_found_system sv)" ] && ! spell_pinned_ours sv; then return 0; fi
