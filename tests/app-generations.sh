@@ -89,6 +89,7 @@ core_fixture() {
       printf '<svg xmlns="http://www.w3.org/2000/svg"/>\n' > "$dir/$repo.svg" ;;
     niruclip)
       printf '[Desktop Entry]\nType=Application\nName=Clip\nExec=niruclip edit %%F\n' > "$dir/niruclip-edit.desktop"
+      printf '[Desktop Entry]\nType=Application\nName=Clip tools\nExec=niruclip tools %%F\n' > "$dir/niruclip-tools.desktop"
       printf '<svg xmlns="http://www.w3.org/2000/svg"/>\n' > "$dir/niruclip.svg" ;;
     nirufont)
       # The font archive in the release layout, placeholder faces.
