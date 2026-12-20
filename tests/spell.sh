@@ -105,4 +105,13 @@ spell_install sv 1 >/dev/null || fail "--user install"
 # The command line.
 ( spell_command install fr ) 2>/dev/null && fail "accepted fr"
 usage | grep -q 'nirux spell' || fail "usage"
+
+# The command itself runs under set -eu: a language without a dictionary in
+# the last folder looked at must still get its line (0.15.54 printed nothing).
+mkdir -p "$XDG_DATA_HOME/nirunote/dictionaries"
+printf 'SET UTF-8\n' > "$XDG_DATA_HOME/nirunote/dictionaries/sv_SE.aff"
+printf '1\nhej\n' > "$XDG_DATA_HOME/nirunote/dictionaries/sv_SE.dic"
+out=$(sh "$SOURCE/nirux" spell status 2>&1) || fail "nirux spell status failed with Swedish present: $out"
+printf '%s\n' "$out" | grep -q '^Swedish .*sv_SE' || fail "nirux spell status has no Swedish line: $out"
+printf '%s\n' "$out" | grep -q '^English' || fail "nirux spell status has no English line: $out"
 echo "spell: ok"

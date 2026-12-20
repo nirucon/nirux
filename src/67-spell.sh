@@ -59,14 +59,14 @@ spell_system_dirs() {
 spell_found() {
   { spell_user_dir; spell_system_dirs; } | while read -r sf_dir; do
     for sf_dic in "$sf_dir/$1"_*.dic "$sf_dir/$1".dic; do
-      [ -s "$sf_dic" ] && [ -s "${sf_dic%.dic}.aff" ] && say "${sf_dic%.dic}"
+      if [ -s "$sf_dic" ] && [ -s "${sf_dic%.dic}.aff" ]; then say "${sf_dic%.dic}"; fi
     done
   done
 }
 spell_found_system() {
   spell_system_dirs | while read -r sf_dir; do
     for sf_dic in "$sf_dir/$1"_*.dic "$sf_dir/$1".dic; do
-      [ -s "$sf_dic" ] && [ -s "${sf_dic%.dic}.aff" ] && say "${sf_dic%.dic}"
+      if [ -s "$sf_dic" ] && [ -s "${sf_dic%.dic}.aff" ]; then say "${sf_dic%.dic}"; fi
     done
   done
 }
