@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.56 (2026-12-20)
+
+- nirux-audio 0.32.0: NIRUSVARTSYNTH, a dark instrument (CLAP, VST3 and
+  the app nirusvartsynth) where the room is the instrument: eight
+  impossible resonating objects struck, bowed, scraped or breathed into,
+  a bed (VEIL) and a melody (WRAITH) that makes the bed sing along, a
+  shadow of noise with the notes carved out of it, a ghost that plays
+  old phrases back worn, all tuned to one key; eight macros on K1 to K8
+  with MIDI learn, pads on channel 10, 63 presets; manual chapters 10
+  and 12, tip
+
 ## 0.15.55 (2026-12-20)
 
 - nirux spell status printed nothing (and failed) when the last folder
