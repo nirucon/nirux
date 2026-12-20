@@ -41,7 +41,7 @@ spell_packages_for() {
   case "$1:$2" in
     debian:sv|void:sv) say 'hunspell hunspell-sv' ;;
     debian:en) say 'hunspell hunspell-en-us' ;;
-    void:en) say 'hunspell hunspell-en_US' ;;
+    void:en) say 'hunspell hunspell-en' ;;
     arch:en) say 'hunspell hunspell-en_us' ;;
   esac
 }

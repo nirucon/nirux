@@ -55,7 +55,7 @@ distribution_packages_for() {
   case "$1" in
     arch) say "hunspell hunspell-en_us" ;;
     debian) say "hunspell hunspell-sv hunspell-en-us" ;;
-    void) say "hunspell hunspell-sv hunspell-en_US" ;;
+    void) say "hunspell hunspell-sv hunspell-en" ;;
   esac
   # Qt 5 and Qt 6 programs take the NIRU theme through qt5ct and qt6ct
   # (nirux-core theme-apps; manual chapter 8). The same names everywhere.
