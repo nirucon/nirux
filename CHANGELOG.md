@@ -2,6 +2,36 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.54 (2026-12-20)
+
+- NIRUFM 0.13.0: servers over SFTP and SMB (Ctrl+K lists recent servers,
+  ~/.ssh/config hosts and Tailscale devices with online state, Alt+B
+  bookmarks, offline and slow servers told in plain words without
+  freezing), look inside archives as read-only folders (zip, 7z, rar,
+  iso, tar.gz/bz2/xz/zst), Pack as zip/tar.gz/tar.xz/tar.zst/7z, text
+  search inside files (Ctrl+Shift+F), Shift+F6 move to the other pane,
+  rename numbering {n:03:10:5}, {taken}, {parent}, checksum check
+  against SHA256SUMS, own menu actions in ~/.config/nirufm/actions.toml
+- NIRUSHARE 0.5.0: LocalSend protocol v2 (multicast discovery, HTTPS,
+  send and receive), phones with the LocalSend app see this computer;
+  trust known/ask/known-only, optional PIN, notification with
+  Accept/Always/Decline, received files in the share inbox; nirushare
+  localsend on/off/status/devices/send; off by default
+- NIRUSETTINGS 0.21.0: System > LocalSend (NIRU Share); NIRULAUNCHER
+  0.36.0: LocalSend devices and receiving toggle in the Share view
+- NIRUNOTE 1.4.0: notes folder (~/Notes) with today's note (Ctrl+D),
+  [[links]] and backlinks, tags, search over all notes (Ctrl+Alt+F),
+  templates, table helpers (Ctrl+Alt+T, Tab), pasted pictures, export to
+  PDF, HTML and DOCX, built-in Swedish/English spelling with per-note
+  auto-detect and one-click dictionary install
+- nirux spell [status|install sv|en [--user]]; hunspell and the Swedish
+  dictionary installed by default (Debian/Void packages, Arch the
+  checked LibreOffice dictionary); launcher entries Today's note and
+  Search notes; LocalSend ports (TCP+UDP 53317) opened from the local
+  network only when LocalSend is on and the firewall is on
+- Manual: NIRUFM and LocalSend in chapter 1, NIRUNOTE in chapter 12,
+  nirux spell in chapter 16
+
 ## 0.15.53 (2026-12-20)
 
 - NIRUEDITVIEW 0.7.0: notes and marks on PDFs (H highlight, U underline,
