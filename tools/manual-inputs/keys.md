@@ -14,6 +14,7 @@
 | `Super+Shift+B` / `Super+Shift+M` / `Super+Shift+P` / `Super+Shift+Q` / `Super+Ctrl+T` | Unified launcher: apps, windows, actions and settings |
 | `Alt+Tab` / `` Super+` `` / `Super+W` | Window switcher |
 | `Super+Alt+D` | Play the NIRUX demo (any key ends it) |
+| `Super+Ctrl+R` | RETROMODE: the retro terminal, open or close (C64) |
 | `Super+Enter` | Open a terminal |
 | `Super+Shift+Enter` | Open the alternative terminal |
 | `Super+B` | Open the web browser |

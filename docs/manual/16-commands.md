@@ -53,6 +53,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux webapps add SET\|KEY... [--url URL] [--dry-run]` | Add catalogue web apps (`work`, `ai`, `google`, `proton`, `media`, `other`, `nextcloud`, or single apps) |
 | `nirux webapps check` | Whether the address of each of your web apps still works |
 | `nirux demo [N\|KEY]` | Play a NIRUX demo (`Super+Alt+D`; any key ends it); `nirux demo list` and `nirux demo songs` list the demos and the NIRUX music (chapter 6) |
+| `nirux retromode [PROFILE\|list\|toggle]` | RETROMODE: NIRUTERM on the whole screen as an 8-bit home computer (`Super+Ctrl+R` opens and closes it; the profile used last, C64 at first; chapter 1) |
 | `nirux hibernate [status\|on\|off\|apply\|delay MINUTES\|doctor]` | Sleep that saves to disk: suspend, then hibernate to an encrypted swap file after `[battery] hibernate_after_minutes` (chapter 10) |
 | `nirux fleet pending [apply\|clear [HOST]]` | Settings waiting for an offline machine |
 | `nirux peer-cache serve [--port PORT] [--for SECONDS]` | Hand this machine's release files to the other NIRUX machines on the tailnet (`NIRUX_MIRROR=peer:HOST` there; chapter 11) |
@@ -222,7 +223,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.54.0). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.55.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`

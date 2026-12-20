@@ -109,6 +109,20 @@ webapps_command() {
 
 # `nirux demo [N|KEY|list|songs]`: the NIRUX demo (NIRUDEMO), also on
 # Super+Alt+D and `demo` in the launcher.
+# RETROMODE: NIRUTERM on the whole screen as an 8-bit home computer
+# (Super+Ctrl+R). A bare start opens the profile used last.
+retromode_command() {
+  retro_bin=$BIN/niruterm
+  [ -x "$retro_bin" ] || die 'niruterm is not installed; run nirux update'
+  "$retro_bin" retromode --list >/dev/null 2>&1 || die 'RETROMODE needs NIRUTERM 0.6.0 or newer; run nirux update'
+  case "${1:-}" in
+    -h|--help) say 'usage: nirux retromode [PROFILE|list|toggle]   (Super+Ctrl+R opens and closes it; HELP inside lists the commands)' ;;
+    list|--list) exec "$retro_bin" retromode --list ;;
+    toggle|--toggle) exec "$retro_bin" retromode --toggle ;;
+    '') exec "$retro_bin" retromode ;;
+    *) exec "$retro_bin" retromode "$1" ;;
+  esac
+}
 demo_command() {
   demo_bin=$BIN/nirudemo
   [ -x "$demo_bin" ] || die 'nirudemo is not installed; run nirux update'

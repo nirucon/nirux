@@ -383,9 +383,36 @@ install_terminal_app() {
   { say "# NIRUX owner: $PREFIX"; sed "s|^Exec=niruterm$|Exec=$BIN/niruterm|" "$term_dir/niruterm.desktop"; } > "$WORK/niruterm.desktop"
   write_system "$ROOT/usr/share/applications/niruterm.desktop" "$WORK/niruterm.desktop"
   write_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruterm.svg" "$term_dir/niruterm.svg"
+  install_retromode_app
+}
+# RETROMODE (NIRUTERM 0.6): the launcher entry, written here so it needs no
+# file of its own in the release; only when the installed terminal has it.
+install_retromode_app() {
+  retro_bin=$term_dir/niruterm
+  [ -x "$retro_bin" ] || retro_bin=$BIN/niruterm
+  if [ -x "$retro_bin" ] && "$retro_bin" retromode --list >/dev/null 2>&1; then
+    {
+      say "# NIRUX owner: $PREFIX"
+      say '[Desktop Entry]'
+      say 'Type=Application'
+      say 'Name=RETROMODE'
+      say 'GenericName=Retro terminal'
+      say 'Comment=NIRUTERM as an 8-bit home computer: READY., POKE, LOAD "$",8 and SID music (Super+Ctrl+R)'
+      say "Exec=$BIN/niruterm retromode"
+      say 'Icon=niruterm'
+      say 'Terminal=false'
+      say 'Categories=System;TerminalEmulator;'
+      say 'Keywords=retro;c64;commodore;8-bit;basic;terminal;sid;'
+      say 'StartupWMClass=retromode'
+    } > "$WORK/niruterm-retromode.desktop"
+    write_system "$ROOT/usr/share/applications/niruterm-retromode.desktop" "$WORK/niruterm-retromode.desktop"
+  else
+    remove_system "$ROOT/usr/share/applications/niruterm-retromode.desktop"
+  fi
 }
 remove_terminal_app() {
   remove_system "$ROOT/usr/share/applications/niruterm.desktop"
+  remove_system "$ROOT/usr/share/applications/niruterm-retromode.desktop"
   remove_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruterm.svg"
 }
 # The NIRUCLIP editor: entry and pixel icon from its release, so videos get

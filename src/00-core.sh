@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.15.50
+VERSION=0.15.51
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -163,6 +163,7 @@ usage() {
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
+  say "       nirux retromode [PROFILE|list|toggle]"
   say "       nirux update-shutdown [--yes] [--dry-run] [--no-power]"
   say "       nirux update-reboot [--yes] [--dry-run] [--no-power]"
   say "       nirux rollback | gc [--keep N] [--dry-run] | status | doctor [--fix [--yes]] | uninstall [--purge] | --version | --help"

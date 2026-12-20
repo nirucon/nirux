@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.15.50
+VERSION=0.15.51
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -163,6 +163,7 @@ usage() {
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
+  say "       nirux retromode [PROFILE|list|toggle]"
   say "       nirux update-shutdown [--yes] [--dry-run] [--no-power]"
   say "       nirux update-reboot [--yes] [--dry-run] [--no-power]"
   say "       nirux rollback | gc [--keep N] [--dry-run] | status | doctor [--fix [--yes]] | uninstall [--purge] | --version | --help"
@@ -9548,9 +9549,36 @@ install_terminal_app() {
   { say "# NIRUX owner: $PREFIX"; sed "s|^Exec=niruterm$|Exec=$BIN/niruterm|" "$term_dir/niruterm.desktop"; } > "$WORK/niruterm.desktop"
   write_system "$ROOT/usr/share/applications/niruterm.desktop" "$WORK/niruterm.desktop"
   write_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruterm.svg" "$term_dir/niruterm.svg"
+  install_retromode_app
+}
+# RETROMODE (NIRUTERM 0.6): the launcher entry, written here so it needs no
+# file of its own in the release; only when the installed terminal has it.
+install_retromode_app() {
+  retro_bin=$term_dir/niruterm
+  [ -x "$retro_bin" ] || retro_bin=$BIN/niruterm
+  if [ -x "$retro_bin" ] && "$retro_bin" retromode --list >/dev/null 2>&1; then
+    {
+      say "# NIRUX owner: $PREFIX"
+      say '[Desktop Entry]'
+      say 'Type=Application'
+      say 'Name=RETROMODE'
+      say 'GenericName=Retro terminal'
+      say 'Comment=NIRUTERM as an 8-bit home computer: READY., POKE, LOAD "$",8 and SID music (Super+Ctrl+R)'
+      say "Exec=$BIN/niruterm retromode"
+      say 'Icon=niruterm'
+      say 'Terminal=false'
+      say 'Categories=System;TerminalEmulator;'
+      say 'Keywords=retro;c64;commodore;8-bit;basic;terminal;sid;'
+      say 'StartupWMClass=retromode'
+    } > "$WORK/niruterm-retromode.desktop"
+    write_system "$ROOT/usr/share/applications/niruterm-retromode.desktop" "$WORK/niruterm-retromode.desktop"
+  else
+    remove_system "$ROOT/usr/share/applications/niruterm-retromode.desktop"
+  fi
 }
 remove_terminal_app() {
   remove_system "$ROOT/usr/share/applications/niruterm.desktop"
+  remove_system "$ROOT/usr/share/applications/niruterm-retromode.desktop"
   remove_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruterm.svg"
 }
 # The NIRUCLIP editor: entry and pixel icon from its release, so videos get
@@ -11161,6 +11189,20 @@ webapps_command() {
 
 # `nirux demo [N|KEY|list|songs]`: the NIRUX demo (NIRUDEMO), also on
 # Super+Alt+D and `demo` in the launcher.
+# RETROMODE: NIRUTERM on the whole screen as an 8-bit home computer
+# (Super+Ctrl+R). A bare start opens the profile used last.
+retromode_command() {
+  retro_bin=$BIN/niruterm
+  [ -x "$retro_bin" ] || die 'niruterm is not installed; run nirux update'
+  "$retro_bin" retromode --list >/dev/null 2>&1 || die 'RETROMODE needs NIRUTERM 0.6.0 or newer; run nirux update'
+  case "${1:-}" in
+    -h|--help) say 'usage: nirux retromode [PROFILE|list|toggle]   (Super+Ctrl+R opens and closes it; HELP inside lists the commands)' ;;
+    list|--list) exec "$retro_bin" retromode --list ;;
+    toggle|--toggle) exec "$retro_bin" retromode --toggle ;;
+    '') exec "$retro_bin" retromode ;;
+    *) exec "$retro_bin" retromode "$1" ;;
+  esac
+}
 demo_command() {
   demo_bin=$BIN/nirudemo
   [ -x "$demo_bin" ] || die 'nirudemo is not installed; run nirux update'
@@ -15876,6 +15918,7 @@ main() {
     hibernate) shift; sleep_command "$@" ;;
     webapps) shift; webapps_command "$@" ;;
     demo) shift; demo_command "$@" ;;
+    retromode) shift; retromode_command "$@" ;;
     resume-check) shift; resume_check_command "$@" ;;
     update-check) shift; update_check_command "$@" ;;
     report) shift; report_command "$@" ;;

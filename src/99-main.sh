@@ -71,6 +71,7 @@ main() {
     hibernate) shift; sleep_command "$@" ;;
     webapps) shift; webapps_command "$@" ;;
     demo) shift; demo_command "$@" ;;
+    retromode) shift; retromode_command "$@" ;;
     resume-check) shift; resume_check_command "$@" ;;
     update-check) shift; update_check_command "$@" ;;
     report) shift; report_command "$@" ;;

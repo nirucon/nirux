@@ -50,6 +50,7 @@ super+alt+w	shell niructl bar workspaces show next
 super+alt+shift+w	shell niructl bar workspaces style next
 super+alt+d	shell nirudemo
 super+alt+z	shell niructl screensaver
+super+ctrl+r	shell niruterm retromode --toggle
 super+shift+s	scratchpad
 super+alt+1	scratchpad 1
 super+alt+shift+1	scratchpad_send 1

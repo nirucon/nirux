@@ -359,6 +359,46 @@ niruprompt install bash           # the prompt, aliases and a large shared histo
 
 **Icons in the prompt.** NIRUTERM draws in Nirufont Mono (`ligatures = true` takes Nirufont Mono Lig; a `font` you set wins) and tells the programs in it whether its font has the Nirufont icons (`NIRUFONT_ICONS=1` or `0`). The nirux, powerline and minimal styles then show icons for the git state (branch, staged, changed, untracked, conflict, ahead and behind, stash), a read-only folder, the exit status, jobs, SSH, root and a Python venv. `icons = "auto"` (the default) in `~/.config/nirux/prompt.toml` shows them only where the terminal says it can; elsewhere (kitty, SSH, the console) the prompt keeps its plain look. `niruprompt icons nirufont` always shows them, `niruprompt icons classic` never; `NIRUPROMPT_ICONS` overrides it for one shell. `git_untracked = false` skips counting untracked files in very large work trees.
 
+## RETROMODE: the terminal as a home computer
+
+`Super+Ctrl+R` (or `nirux retromode`, or *RETROMODE* in the launcher) opens
+NIRUTERM on the whole screen as an 8-bit home computer of the early eighties:
+a light blue border, light blue text on blue, a blinking block cursor, and
+`READY.` when a command has finished. The start screen shows this machine's
+memory and free memory. `Super+Ctrl+R` again (or `EXIT`) closes it. The
+first profile is `c64`; a bare `nirux retromode` opens the one used last.
+
+The characters are NIRUPIX 8, a NIRUX 8x8 pixel font with upper and lower
+case, at a whole-number scale picked from the screen height (about 30 rows;
+the columns fill the width). `Ctrl+Plus` and `Ctrl+Minus` change the scale,
+`Ctrl+0` picks it again. The CRT look adds scan lines and a soft glow; an
+idle screen uses no CPU, only the cursor blinks.
+
+Your own shell (fish, with your configuration) runs everything you type.
+These commands are RETROMODE's own, in any case:
+
+| Command | |
+|---|---|
+| `MUSIC ON` / `MUSIC OFF` / `MUSIC NEXT` | SID tunes from `~/Music/SID` with sidplayfp; they stop when the screen locks and when RETROMODE closes |
+| `LOAD "$",8` | This folder as a disk directory |
+| `LOAD "NAME",8` | Go into a folder |
+| `LIST` / `RUN` / `RUN 20` | The commands typed so far as lines 10, 20, 30; run the last one, or line 20, again |
+| `POKE 53280,X` / `POKE 53281,X` / `POKE 646,X` | Border, background and text colour (0 to 15), kept for next time |
+| `RETRO RESET` | The first colours again |
+| `SYS 64738` | A cold start: the start screen |
+| `HELP` / `EXIT` | The commands; back to NIRUX |
+
+Settings: Appearance, RETROMODE in NIRUSETTINGS, or
+`~/.config/niruterm/retromode.toml`:
+
+```toml
+profile = "last"        # or c64
+scale = 0               # 0 picks it from the screen height
+crt = true              # scan lines and glow
+music_on_start = false  # MUSIC ON as it opens
+music_folder = "~/Music/SID"
+```
+
 ## Read this manual
 
 ```sh

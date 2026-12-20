@@ -2,6 +2,22 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.51 (2026-12-20)
+
+- RETROMODE (NIRUTERM 0.6.0): Super+Ctrl+R, nirux retromode or RETROMODE
+  in the launcher opens NIRUTERM on the whole screen as an 8-bit home
+  computer: the C64 profile with its border and colours, NIRUPIX 8 (an
+  original 8x8 font with upper and lower case) at a scale chosen from
+  the screen height, a CRT look with no idle CPU, READY. after each
+  command in your own shell, and MUSIC ON/OFF/NEXT (SID tunes, stopped
+  by the lock), LOAD "$",8, LIST, RUN, POKE 53280/53281/646, RETRO
+  RESET, SYS 64738, HELP and EXIT. The same key closes it (NIRUWM
+  0.55.0)
+- NIRUSETTINGS 0.20.1: Appearance, RETROMODE (profile, scale, CRT look,
+  music when it opens, SID folder)
+- Manual: RETROMODE in chapter 1, nirux retromode in chapter 16, the key
+  in chapter 15
+
 ## 0.15.50 (2026-12-20)
 
 - New extra: nirutank 1.0.0, retro hidden-grid artillery on land: a
