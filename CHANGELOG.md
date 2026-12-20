@@ -2,6 +2,11 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.55 (2026-12-20)
+
+- nirux spell status printed nothing (and failed) when the last folder
+  it looked in had no dictionary; the test now runs the command itself
+
 ## 0.15.54 (2026-12-20)
 
 - NIRUFM 0.13.0: servers over SFTP and SMB (Ctrl+K lists recent servers,
