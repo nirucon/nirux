@@ -40,6 +40,6 @@ app_post_nirunanok2
 grep -qx 'Hidden=true' "$ENTRY" || fail "the user's entry was overwritten"
 
 app_spec_builtin nirunanok2 | grep -qx 'post nirunanok2' || fail 'app spec has no post nirunanok2'
-grep -q 'reapertheme|niruchess|nirunanok2)' "$SOURCE/nirux" || fail 'apps_post does not run the nirunanok2 hook'
+grep -q 'reapertheme|niruchess|nirutank|nirunanok2)' "$SOURCE/nirux" || fail 'apps_post does not run the nirunanok2 hook'
 sync_item_roots nanok2 | grep -qx '.config/nirux/nanokontrol2' || fail 'nirux sync has no nanok2 item'
 echo 'nirunanok2-autostart: ok'

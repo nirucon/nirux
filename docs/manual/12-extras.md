@@ -33,6 +33,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirux-iii](#nirux-iii-chambers-of-doom) | 0.1.1 | NIRUX III - Chambers of Doom: the third NIRUX game, a C64-style digging and falling-block puzzle game in ten growing chambers where NIRUX gathers the shards of ECHO, with a chamber editor | alpha |
 | [nirux-iv](#nirux-iv-the-firewall) | 0.1.1 | NIRUX IV - The Firewall: the fourth NIRUX game, an original C64-style paddle and ball game in five zones of seven walls with a guardian each, where NIRUX and ECHO break the walls of the Static | alpha |
 | [niruchess](#niruchess-retro-chess) | 1.0.1 | NIRUCHESS: retro pixel-art chess against the computer on five levels, two players at one computer, or over the local network and Tailscale, with chip sounds, a CRT look and the NIRUX theme | beta |
+| [nirutank](#nirutank-retro-artillery) | 1.0.0 | NIRUTANK: retro hidden-grid artillery on land with terrain that hides and protects, a campaign of fifteen missions that unlocks new vehicles, the computer on three levels, two players at one computer, or the local network and Tailscale, with chip sounds, a radar look and the NIRUX theme | beta |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.31.0 | NIRUX AUDIO: thirty-six audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, utility and meters, audio repair, drawn shapes and trance gate, reference tracks, two synthesizers, choirs and strings, keyboard instruments, a drone generator, a sampler, a drum machine, sampled acoustic drums, a dark ambient scene console, a four-track composing instrument, eroding tape loops, a slow generative MIDI composer, big ambient percussion and a tuner, plus the NIRUMASTERLAB mastering app, the NIRUDAMB live app, the NIRU 4T DARKNESS app, the NIRUPULSE app and the NIRUDRONE app, which keep one tempo together with NIRU SYNC | alpha |
 | [nirunanok2](#nirunanok2-korg-nanokontrol2) | 0.1.3 | NIRUNANOK2: the KORG nanoKONTROL2 for the desktop (volumes, per-program volume, NPLAY, NIRUAMP's equalizer, brightness, night light, workspaces, Do not disturb, NIRUDICTATE) and for REAPER while REAPER has the focus, with soft takeover, status lights and a settings app with a live picture of the box | beta |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.7.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults, studio keys, an FCB1010 pedal layout and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
@@ -68,7 +69,7 @@ A few apps need more than files in your home:
 - **NIRUSEC** installs its privileged helper (`/usr/local/libexec/nirusec-helper`) and PolicyKit action, and **NIRUREMOTE** copies of `niruremote` and `niruremote-desktop` in `/usr/local/bin` (for SSH peers; the viewer `niruremote-viewer` stays in your home), with sudo. These system files follow the active generation too: a rollback puts the earlier ones back.
 - **NPLAY** needs mpv and **NIRUSEC** ufw and PolicyKit: the update installs them with the other runtime packages (the nightly update leaves them for the next `nirux update`, as it does with every root step).
 - **NPLAY** gets `~/.config/nplay/config.ini` from its example once, when you have none.
-- **NIRUCHESS** asks for sudo once when the firewall (NIRUSEC, ufw) is on, to allow network games from the local network (see [NIRUCHESS](#niruchess-retro-chess)).
+- **NIRUCHESS** and **NIRUTANK** ask for sudo once when the firewall (NIRUSEC, ufw) is on, to allow network games from the local network (see [NIRUCHESS](#niruchess-retro-chess) and [NIRUTANK](#nirutank-retro-artillery)).
 
 An app whose release cannot be used (a checksum that does not match its pin, a download that fails) never stops a NIRUX update: the installed version stays, and the update says so.
 
@@ -76,7 +77,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme, niruchess and nirunanok2. The first twelve, NIRUCHESS and NIRUNANOK2 publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme, niruchess, nirutank and nirunanok2. The first twelve, NIRUCHESS, NIRUTANK and NIRUNANOK2 publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -949,6 +950,36 @@ NIRUCHESS is chess in a retro pixel-art look: hand-made pieces and font on a 480
 - NIRUCHESS also runs on Windows and other Linux systems: see the releases on GitHub.
 
 Full documentation: [github.com/nirucon/niruchess](https://github.com/nirucon/niruchess).
+
+## NIRUTANK: retro artillery
+
+NIRUTANK is hidden-grid artillery on land. Both sides hide their vehicles (jeep, truck, tank, command vehicle and an L-shaped radar truck; more on the bigger boards) on a map of forests, hills, lakes, dunes, ruins and snow, then take turns shelling the other's sector. The enemy's sector is a green radar screen with a sweeping beam that shows only what you have found; your own is a field map with your vehicles and the enemy's craters. Destroyed vehicles stay as burning wrecks. Sounds are chip sounds made at run time, with a march on the title screen. Status: beta.
+
+    nirux extras install nirutank
+    nirutank                      # --fullscreen or --windowed
+
+| Key | Does |
+|---|---|
+| Arrows, mouse | Aim |
+| `Return`, click | Fire; when deploying, place a vehicle (on a placed one: pick it up) |
+| `1` `2` `3` `4`, `Tab`, wheel | Shell, cluster shell, drone, smoke (smoke is aimed at your own sector) |
+| `5` or `B` | Artillery barrage: two targets in one turn |
+| `R`, right click | Turn a vehicle when deploying; `A` places the rest, `F` is ready |
+| `Esc` | Menu: resume, resign, settings, help |
+| `M`, `C`, `P` | Sound on or off, CRT look, next palette |
+| `F11` | Fullscreen |
+
+- **Terrain:** forest and palm groves hide what a shell hits (UNCERTAIN until a second shell, a drone or a wreck confirms it); hills, dunes and ruins need two hits per vehicle cell, and ruins stop cluster splash; water holds no vehicles; frozen lakes carry only tracked vehicles; in winter a snowstorm drifts across the map and hides what it covers.
+- **Ammunition** is limited by the board: the shell never runs out, the cluster shell hits five cells, the drone shows which of nine cells hide a vehicle, and smoke hides nine cells of your own sector for two enemy turns. Boards: 8x8 QUICK (about 5 minutes), 10x10, 12x12 and 14x14 LONG.
+- **Campaign:** fifteen missions in five theatres (forest, fjord, desert, city, winter), three each, which unlock anti-air (shoots down drones next to it), artillery (two shells in one turn, then three turns to reload), the armoured carrier and the snow tracker. Unlocked vehicles can be added to skirmish and network games. The computer plays EASY, NORMAL or HARD; HARD reasons over every way the remaining vehicles can stand on the terrain, and never sees your board.
+- **Network games:** one player hosts (TCP port 7466, only while hosting, announced on the LAN over UDP 7467) and picks the map and vehicles; the other picks the game from the join screen, an online Tailscale peer, or types a name or address. Only local network and Tailscale addresses are accepted. Neither side sends its board: each answers the other's shots, commits to its placement with SHA-256 before the first shot, and reveals it at the end, when every answer is checked (PLACEMENT VERIFIED). A dropped connection resumes the battle.
+- **Firewall:** when the firewall (NIRUSEC, ufw) is on, installing NIRUTANK allows TCP 7466 and UDP 7467 from the local network (10/8, 172.16/12, 192.168/16, 169.254/16, and fc00::/7 and fe80::/10 when ufw has IPv6) with the comment NIRUTANK; Tailscale is open in every NIRUSEC profile already. The nightly update leaves this for the next `nirux extras install nirutank` in a terminal. Removing NIRUTANK keeps the rules; delete them in NIRUSEC or with `sudo ufw status numbered` and `sudo ufw delete N`.
+- **Palettes:** with `palette = "auto"` (the default) NIRUTANK follows the NIRUX theme while it runs; FIELD MAP, RADAR, AMBER and NOIR are built in. The radar sweep, the CRT look, sound and animation speed are on the settings screen. An idle game uses no CPU.
+- **Files:** settings in `~/.config/nirutank/config.toml`, campaign progress in `~/.local/share/nirutank/campaign.toml`, and the battle in progress in `~/.local/share/nirutank/battle.json`, so quitting never loses a battle.
+- **Data:** vehicles, terrain, ammunition, boards, theatres and missions are TOML files built into the program; see the repository to add more.
+- NIRUTANK also runs on Windows and other Linux systems: see the releases on GitHub.
+
+Full documentation: [github.com/nirucon/nirutank](https://github.com/nirucon/nirutank).
 
 ## NIRUX AUDIO: audio plugins
 

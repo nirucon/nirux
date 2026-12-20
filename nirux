@@ -8088,6 +8088,10 @@ app_spec_builtin() {
       # One glibc binary (X11 and ALSA); network games need the LAN ports
       # open when the firewall is on (app_post_niruchess).
       say 'bin niruchess'; say 'desktop niruchess.desktop'; say 'icon niruchess.svg'; say 'post niruchess' ;;
+    nirutank)
+      # One glibc binary (X11 and ALSA), like NIRUCHESS; network games need
+      # the LAN ports open when the firewall is on (app_post_nirutank).
+      say 'bin nirutank'; say 'desktop nirutank.desktop'; say 'icon nirutank.svg'; say 'post nirutank' ;;
     nirunanok2)
       # The KORG nanoKONTROL2 service and its settings app, two static
       # programs; the service starts with the session (app_post_nirunanok2).
@@ -8123,33 +8127,36 @@ app_post_reapertheme() {
   done
 }
 
-# NIRUCHESS hosts network games on TCP 7464 and finds games on the LAN by
-# their UDP 7465 announcements. With the firewall on (NIRUSEC, ufw) both are
-# allowed from the local network only; tailscale0 is open in every NIRUSEC
-# profile already. ufw skips rules it has, so this is safe to repeat.
-NIRUCHESS_LAN4='10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16'
-NIRUCHESS_LAN6='fc00::/7 fe80::/10'
-app_post_niruchess() {
+# The network games (NIRUCHESS: TCP 7464 and UDP 7465; NIRUTANK: TCP 7466
+# and UDP 7467) host on a TCP port and find games on the LAN by UDP
+# announcements. With the firewall on (NIRUSEC, ufw) both are allowed from
+# the local network only; tailscale0 is open in every NIRUSEC profile
+# already. ufw skips rules it has, so this is safe to repeat.
+NIRUX_LAN4='10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16'
+NIRUX_LAN6='fc00::/7 fe80::/10'
+app_lan_ports() { # LABEL ID TCP-PORT UDP-PORT
   apc_root=${NIRUX_SYSTEM_ROOT:-}
   grep -qs '^ENABLED=yes' "$apc_root/etc/ufw/ufw.conf" || return 0
   command -v ufw >/dev/null 2>&1 || return 0
   if [ "$NIRUX_AUTO" = 1 ]; then
-    say 'NIRUCHESS: the firewall is on; run nirux extras install niruchess once in a terminal to allow LAN games (Tailscale works already)'
+    say "$1: the firewall is on; run nirux extras install $2 once in a terminal to allow LAN games (Tailscale works already)"
     return 0
   fi
-  apc_nets=$NIRUCHESS_LAN4
-  grep -qs '^IPV6=yes' "$apc_root/etc/default/ufw" && apc_nets="$apc_nets $NIRUCHESS_LAN6"
+  apc_nets=$NIRUX_LAN4
+  grep -qs '^IPV6=yes' "$apc_root/etc/default/ufw" && apc_nets="$apc_nets $NIRUX_LAN6"
   apc_ok=1
   for apc_net in $apc_nets; do
-    as_root ufw allow in proto tcp from "$apc_net" to any port 7464 comment NIRUCHESS >/dev/null 2>&1 || apc_ok=0
-    as_root ufw allow in proto udp from "$apc_net" to any port 7465 comment NIRUCHESS >/dev/null 2>&1 || apc_ok=0
+    as_root ufw allow in proto tcp from "$apc_net" to any port "$3" comment "$1" >/dev/null 2>&1 || apc_ok=0
+    as_root ufw allow in proto udp from "$apc_net" to any port "$4" comment "$1" >/dev/null 2>&1 || apc_ok=0
   done
   if [ "$apc_ok" = 1 ]; then
-    say 'NIRUCHESS: network games allowed through the firewall from the local network (TCP 7464, UDP 7465)'
+    say "$1: network games allowed through the firewall from the local network (TCP $3, UDP $4)"
   else
-    say 'NIRUCHESS: could not add the firewall rules; LAN games need TCP 7464 and UDP 7465 open (Tailscale works already)'
+    say "$1: could not add the firewall rules; LAN games need TCP $3 and UDP $4 open (Tailscale works already)"
   fi
 }
+app_post_niruchess() { app_lan_ports NIRUCHESS niruchess 7464 7465; }
+app_post_nirutank() { app_lan_ports NIRUTANK nirutank 7466 7467; }
 
 # NIRUNANOK2's service starts with every session through an XDG autostart
 # entry (NIRUWM's niructl autostart runs it at login and after a wake-up;
@@ -8618,7 +8625,7 @@ apps_post() {
     [ -f "$ap_rec" ] || continue
     [ "$(sed -n 1p "$ap_rec")" != "$(sed -n 1p "$1/apps/${ap_rec##*/}" 2>/dev/null)" ] || continue
     for ap_hook in $(awk '$1 == "post" {print $2}' "$ap_rec"); do
-      case "$ap_hook" in reapertheme|niruchess|nirunanok2) "app_post_$ap_hook" || : ;; esac
+      case "$ap_hook" in reapertheme|niruchess|nirutank|nirunanok2) "app_post_$ap_hook" || : ;; esac
     done
   done
 }
