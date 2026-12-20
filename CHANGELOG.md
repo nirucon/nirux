@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.53 (2026-12-20)
+
+- NIRUEDITVIEW 0.7.0: notes and marks on PDFs (H highlight, U underline,
+  Shift+X strike out, N sticky note, Shift+D ink, A list), true
+  redaction (R, pages with a box become pictures, text read again by
+  OCR), tools (M: OCR searchable copy, smaller copy, lock with a
+  password, pages as pictures), password prompt for locked PDFs, outline
+  (B), links, two pages (2), print (Ctrl+P), recent files (Ctrl+O) and
+  the last page kept; pictures: auto-enhance, colour, detail, watermark,
+  frame, colour picker, HEIC/HEIF/AVIF and camera RAW, batch panel
+  (Ctrl+B) and nirueditview
+  batch/topdf/pages/ocr/compress/lock/redact/print
+- NIRUFM 0.12.0: Batch edit pictures, Make one PDF of them and Make
+  searchable (OCR) in the menu
+- Packages: libheif, libraw and CUPS (lp) on Arch, Debian and Void;
+  HEIC, HEIF and AVIF open in NIRUEDITVIEW when nothing else is set
+- Manual: NIRUEDITVIEW in chapter 1
+
 ## 0.15.52 (2026-12-20)
 
 - NIRUCLIP 0.16.0: video tools (niruclip tools window and niruclip tool
