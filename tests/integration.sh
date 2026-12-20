@@ -163,8 +163,9 @@ fixture nirulogin "$login_version" nirulogin
 fixture nirushare "$share_version" nirushare
 fixture nirunotify "$notifier_version" nirunotify
 fixture nirushot "$shot_version" nirushot
-fixture niruclip "$clip_version" niruclip niruclip-edit.desktop niruclip.svg
+fixture niruclip "$clip_version" niruclip niruclip-edit.desktop niruclip-tools.desktop niruclip.svg
 printf '[Desktop Entry]\nType=Application\nName=NIRUCLIP Editor\nExec=niruclip edit %%F\n' > "$FIXTURE/niruclip/$clip_version/niruclip-edit.desktop"
+printf '[Desktop Entry]\nType=Application\nName=NIRUCLIP Video Tools\nExec=niruclip tools %%F\n' > "$FIXTURE/niruclip/$clip_version/niruclip-tools.desktop"
 printf '<svg xmlns="http://www.w3.org/2000/svg"/>\n' > "$FIXTURE/niruclip/$clip_version/niruclip.svg"
 fixture nirufetch "$fetch_version" nirufetch
 fixture niruio "$io_version" niruio
@@ -758,6 +759,7 @@ for TEST_OS in arch debian void; do
   clip_desktop=$ROOT/usr/share/applications/niruclip-edit.desktop
   grep -qxF "Exec=$BIN/niruclip edit %F" "$clip_desktop" || fail 'video editor entry does not use the managed binary'
   [ -f "$ROOT/usr/share/icons/hicolor/scalable/apps/niruclip.svg" ] || fail 'video editor icon was not installed'
+  grep -qxF "Exec=$BIN/niruclip tools %F" "$ROOT/usr/share/applications/niruclip-tools.desktop" || fail 'video tools entry does not use the managed binary'
   display_desktop=$ROOT/usr/share/applications/nirudisplay.desktop
   grep -qxF "Exec=$BIN/nirudisplay" "$display_desktop" || fail 'display app entry does not use the managed binary'
   display_icon=$ROOT/usr/share/icons/hicolor/256x256/apps/nirudisplay.png
@@ -821,6 +823,7 @@ for TEST_OS in arch debian void; do
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q niruwallpaper.png && fail 'icon ownership record remained after uninstall'
   [ ! -e "$ROOT/usr/share/applications/nirudisplay.desktop" ] || fail 'display app entry remained after uninstall'
   [ ! -e "$ROOT/usr/share/applications/niruclip-edit.desktop" ] || fail 'video editor entry remained after uninstall'
+  [ ! -e "$ROOT/usr/share/applications/niruclip-tools.desktop" ] || fail 'video tools entry remained after uninstall'
   [ ! -e "$ROOT/usr/share/icons/hicolor/scalable/apps/niruclip.svg" ] || fail 'video editor icon remained after uninstall'
   [ ! -e "$ROOT/usr/share/icons/hicolor/256x256/apps/nirudisplay.png" ] || fail 'display app icon remained after uninstall'
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q nirudisplay.png && fail 'display icon ownership record remained after uninstall'

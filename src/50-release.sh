@@ -1,3 +1,5 @@
+# NIRUCLIP 0.16.0 and later also ship the video tools' desktop entry.
+NIRUCLIP_TOOLS_SINCE=0.16.0
 manifest_version() {
   value=$(awk -v n="$1" '$1 == n {print $2}' "$WORK/download/nirux/manifest")
   valid_version "$value" || die "invalid manifest entry: $1"
@@ -26,7 +28,9 @@ component_assets() {
     nirufm) say "nirufm nirufm.desktop nirufm.svg" ;;
     nirueditview) say "nirueditview nirueditview.desktop nirueditview.svg" ;;
     niruterm) say "niruterm niruprompt niruterm.desktop niruterm.svg" ;;
-    niruclip) say "niruclip niruclip-edit.desktop niruclip.svg" ;;
+    niruclip)
+      if version_at_least "$2" "$NIRUCLIP_TOOLS_SINCE"; then say "niruclip niruclip-edit.desktop niruclip-tools.desktop niruclip.svg"
+      else say "niruclip niruclip-edit.desktop niruclip.svg"; fi ;;
     nirufont) fonts_archive_name "$2" ;;
     nirulink)
       if version_at_least "$2" "$NIRULINK_BROWSER_SINCE"; then say "nirulink nirulink-browser nirulink-extension.crx"

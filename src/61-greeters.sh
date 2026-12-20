@@ -424,9 +424,17 @@ install_video_editor_app() {
   { say "# NIRUX owner: $PREFIX"; sed "s|^Exec=niruclip |Exec=$BIN/niruclip |" "$clip_dir/niruclip-edit.desktop"; } > "$WORK/niruclip-edit.desktop"
   write_system "$ROOT/usr/share/applications/niruclip-edit.desktop" "$WORK/niruclip-edit.desktop"
   write_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruclip.svg" "$clip_dir/niruclip.svg"
+  # NIRUCLIP 0.16 and later: the video tools window, also for "Open with".
+  if [ -f "$clip_dir/niruclip-tools.desktop" ]; then
+    { say "# NIRUX owner: $PREFIX"; sed "s|^Exec=niruclip |Exec=$BIN/niruclip |" "$clip_dir/niruclip-tools.desktop"; } > "$WORK/niruclip-tools.desktop"
+    write_system "$ROOT/usr/share/applications/niruclip-tools.desktop" "$WORK/niruclip-tools.desktop"
+  else
+    remove_system "$ROOT/usr/share/applications/niruclip-tools.desktop"
+  fi
 }
 remove_video_editor_app() {
   remove_system "$ROOT/usr/share/applications/niruclip-edit.desktop"
+  remove_system "$ROOT/usr/share/applications/niruclip-tools.desktop"
   remove_binary "$ROOT/usr/share/icons/hicolor/scalable/apps/niruclip.svg"
 }
 # Folders opened by other programs ("show in folder", xdg-open DIR) go to

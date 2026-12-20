@@ -125,7 +125,7 @@ NIRUWM has no default recording key. Start a recording from:
 - the capture view: `nirulauncher --clip` (also a middle click on the bar's `recording` module);
 - a terminal, with `niruclip`.
 
-The capture view offers Full screen, Region, Webcam only, the four camera corners, your saved profiles, Stop, Check camera, Camera preview, MP4/GIF export, Share and Recover. Its recordings start with a 3-second countdown.
+The capture view offers Full screen, Region, Webcam only, the four camera corners, Sound only, Tutorial, Draw on screen, Replay buffer on/off, Save replay, Video tools, Video editor, your saved profiles, Stop, Check camera, Camera preview, MP4/GIF export, Share and Recover. Its recordings start with a 3-second countdown.
 
 While recording, the bar's `recording` module shows `● rec MM:SS` (`○ paused MM:SS` while paused). Right-click it to stop and save.
 
@@ -156,6 +156,65 @@ description = "Stop and save the NIRUCLIP recording"
 
 Check that the key is free first with `Super+F1` and `Ctrl+R`.
 
+## Tutorials, drawing and the replay buffer
+
+*(NIRUCLIP 0.16)*
+
+```sh
+niruclip --profile tutorial                  # screen + mic, shortcuts and clicks shown, zoomed copy
+niruclip --full --show-keys --show-clicks    # keys you press and your clicks on the screen
+niruclip --full --zoom-clicks                # also NAME-zoom.mp4 that glides in where you click
+niruclip --audio-only --audio mic            # sound only, a podcast: NAME.mka
+niruclip --annotate                          # draw on the screen
+niruclip --replay start                      # keep the last 30 s
+niruclip --replay save                       # write them to a file
+niruclip --replay stop
+niruclip --blur-background ~/Videos/talk.mkv # NAME-blur.mp4 with the background blurred
+```
+
+**Keys and clicks.** `--show-keys` shows the keys you press in a small pill at the bottom of the screen, so they are in the recording. `shortcuts` (the default value) shows only combinations with Ctrl, Alt or Super and keys such as Enter, Tab, Escape and the arrows, never what you type in a text; `all` shows everything. `--show-clicks` draws a short ring where you click. Nothing else changes: clicks go through to the window below.
+
+**The input log.** Every screen recording also gets `NAME.input.json` beside it: the cursor, the clicks and the shortcuts on the recording's own clock. The editor's auto zoom (`G`) uses it; `--no-input-track` (or `track_input = false`) turns it off.
+
+**Draw on the screen.** While recording, `Super+Alt+A` opens a drawing layer (also `niruclip --annotate`, with or without a recording):
+
+| Key | Action |
+|---|---|
+| drag | draw |
+| `1` to `6` | colour: accent, red, amber, green, white, black |
+| `P`, `A`, `R`, `E` | pen, arrow, rectangle, ellipse |
+| `+`, `-` | wider, thinner |
+| `Z`, right click | undo |
+| `C` | clear |
+| `Esc` | keep the drawing, give the mouse back |
+| `Q` | clear and close |
+
+`Super+Alt+A` again draws more. The layer closes when the recording stops. NIRUCLIP grabs the key only while a recording runs; `annotate_key` in `~/.config/niruclip/config.toml` changes it (`""` grabs nothing).
+
+**Sound only.** `--audio-only` records no picture: the microphone (treated for speech: rumble filter, light noise reduction, de-essing and gentle compression, with the raw track kept), the desktop, or both. The built-in profile `podcast` does it with the microphone. `--voice off` keeps the microphone untreated.
+
+**Replay buffer.** Off until you start it. `niruclip --replay start` keeps the last 30 seconds of the screen and the desktop sound in a small ring under `~/.cache/niruclip`; `Super+Alt+Print` (while it runs) or `niruclip --replay save` writes them to `~/Videos/NIRUCLIP-replay-DATE.mkv` without encoding again, and `niruclip --replay stop` ends it and removes the ring. `--replay-seconds 5..300` and `--replay-audio none|mic|desktop|both` (or `replay_seconds`, `replay_audio` and `replay_key` in the config) change it. The capture view has *Replay buffer on/off* and *Save replay*.
+
+**Background blur.** `--camera-blur` makes, after saving, a copy `NAME-blur.mp4` where what is behind you on the camera is blurred; `niruclip --blur-background FILE` does it for any recording or camera video. A small person model built into NIRUCLIP finds you, on the CPU; nothing is downloaded or sent anywhere. The blur is not live: the recording itself keeps the camera on its own track, and the copy is made in the background.
+
+## Video tools
+
+*(NIRUCLIP 0.16)* Quick jobs without opening the editor: `niruclip tools` (the **NIRUCLIP Video Tools** menu entry, *Video tools* in the capture view, or *Open with* in NIRUFM) opens a small window: open or drop a file, pick a tool, mark a part with `I` and `O`, and press Enter. Jobs run in the background with a notification at the end, and continue when the window closes. The same tools work in a terminal:
+
+```sh
+niruclip tool trim film.mp4 --from 1:05 --to 2:30          # lossless, starts at a keyframe
+niruclip tool trim film.mp4 --from 1:05 --to 2:30 --exact  # to the frame
+niruclip tool compress film.mp4 --size 25M                 # under 25 MB
+niruclip tool convert film.mkv --to mp4
+niruclip tool audio film.mp4 --format mp3                  # the sound only
+niruclip tool rotate phone.mp4 --by auto                   # fix a phone video's turn
+niruclip tool gif film.mp4 --from 4 --to 9 --width 480
+niruclip tool merge a.mp4 b.mp4 c.mp4
+niruclip tool speed film.mp4 --factor 2 --mute
+```
+
+Results go next to the source with a describing name (`film-trim.mp4`, `film-25MB.mp4`); a file is never overwritten. `niruclip tool --help` lists every option.
+
 ## Recording options
 
 | Option | Values |
@@ -180,6 +239,12 @@ Check that the key is free first with `Super+F1` and `Ctrl+R`.
 | `--screen OUTPUT` | A connected RandR output |
 | `--profile NAME` | A saved or built-in profile |
 | `--no-notify` | No desktop notifications (also `NIRUCLIP_NOTIFY=0`) |
+| `--audio-only` | Sound only, saved as `.mka` (`--voice on` or `off`) |
+| `--show-keys` | `shortcuts`, `all`, `off` (default) |
+| `--show-clicks` | Show each click as a ring |
+| `--zoom-clicks` | After saving, a copy that zooms to the clicks (`NAME-zoom.mp4`) |
+| `--camera-blur` | After saving, a copy with the camera background blurred (`NAME-blur.mp4`) |
+| `--no-input-track` | No `NAME.input.json` cursor and click log |
 
 `--audio both` mixes microphone and desktop audio at full level with a peak limiter that only acts when the sum would clip.
 
@@ -256,6 +321,8 @@ Built-in profiles:
 | `screen-camera` | Full screen with camera overlay and microphone |
 | `camera-mic` | Camera only with microphone |
 | `screen-desktop` | Full screen with desktop audio |
+| `podcast` | Sound only: the microphone, treated for speech |
+| `tutorial` | Full screen and microphone, shortcuts and clicks shown, a copy that zooms to the clicks |
 
 Save the current options as a profile, list them, and use one:
 
@@ -489,6 +556,16 @@ there; both can be changed under Settings. Ctrl+S saves a small
 `niruclip edit --export film.niruclip --format webm --height 720` renders a
 saved project without opening a window; `--limit 10` fits it in 10 MB and
 `--captions burn` or `--captions track` adds the captions.
+
+**More in NIRUCLIP 0.16.** Keyframes for zoom, position, opacity and volume
+with five easings (`A` adds one, `Shift+A` removes it, `,` and `.` jump
+between them). Auto zoom to the clicks of a NIRUCLIP recording (`G`, or
+`niruclip edit --export REC.mkv --auto-zoom`). Film shapes 16:9, 9:16, 1:1
+and 4:5 (`Ctrl+F`) with each clip filled, fitted on a blurred copy or
+fitted with bars. Freeze frames (`H`), clips played backwards, stabilisation,
+colour looks and `.cube` LUTs, and green screen for picture in picture.
+Films larger than 2560x1440 get a smaller editing copy in the background so
+the preview stays smooth; the export uses the original.
 
 ## Recover an interrupted recording
 
