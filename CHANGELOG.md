@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.58 (2026-12-21)
+
+- nirux-audio 0.34.0: NIRUDAW 1.0.1, a polish release: smooth
+  anti-aliased drawing everywhere (waveforms, curves, crisp grid and
+  playhead), clear seven-segment figures (70 BPM no longer reads as 78)
+  and a smooth Live clock, bigger labels for small laptops, track header
+  icons with tooltips, a real piano keyboard in the piano roll, note and
+  waveform previews in Record clips, a mixer without the gap before the
+  master and about 40 % less CPU while playing, a keys card on ?, chase
+  of held notes when playing from the middle of a clip, and a richer
+  ENSAMVERK template; manual chapter 12
+
 ## 0.15.57 (2026-12-21)
 
 - nirux-audio 0.33.0: NIRUDAW 1.0.0, a lean DAW (the app nirudaw) that
