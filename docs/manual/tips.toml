@@ -720,3 +720,10 @@ since = "0.15.56"
 title = "NIRUSVARTSYNTH: the room is the instrument"
 text = "NIRUSVARTSYNTH in the nirux-audio extra is a dark instrument of eight impossible resonating objects: play a bed low and a melody above it, and a shadow of noise, sympathetic strings and a ghost of your old phrases answer. Start it from the launcher and press PLAY, or play the keys Z to M."
 manual = "12-extras.md#nirux-audio-audio-plugins"
+
+[[tip]]
+id = "nirudaw"
+since = "0.15.57"
+title = "NIRUDAW: a DAW made of the NIRUX AUDIO plugins"
+text = "NIRUDAW in the nirux-audio extra records, edits, mixes and plays live with every NIRUX AUDIO instrument and effect inside it. Start it from the launcher, pick your sound card, and try the ENSAMVERK template; F1 to F4 switch between RECORD, EDIT, MIX and LIVE."
+manual = "12-extras.md#nirudaw-the-daw-of-the-suite"
