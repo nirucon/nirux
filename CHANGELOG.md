@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.57 (2026-12-21)
+
+- nirux-audio 0.33.0: NIRUDAW 1.0.0, a lean DAW (the app nirudaw) that
+  records, edits, mixes and plays live with every NIRUX AUDIO plugin
+  hosted inside it: four views on F1 to F4 (RECORD, EDIT, MIX, LIVE),
+  automation written with TOUCH or LATCH from faders, plugin knobs and
+  the MPK mini 3, export of mixes, stems and a REAPER project, the MPK
+  mini 3, nanoKONTROL2 and FCB1010 without setup, and a backup laptop
+  that follows on stage; the engine and the window are separate
+  programs, so the sound goes on if the window crashes; manual chapters
+  10 and 12, tip
+
 ## 0.15.56 (2026-12-20)
 
 - nirux-audio 0.32.0: NIRUSVARTSYNTH, a dark instrument (CLAP, VST3 and
