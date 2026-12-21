@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.59 (2026-12-21)
+
+- nirux-audio 0.35.0: NIRUDAW 1.0.2: the take grows on its track while
+  it records (waveform and notes, like REAPER); REAPER's recording keys
+  E (record, or throw the take away and again), Alt+E (stop and keep)
+  and Shift+E (keep and again, a stacked take); new MIDI clips by
+  dragging on an empty instrument lane, a double-click or Insert, opened
+  in Edit with draw mode; every key can be changed in Settings, KEYS
+  (search, swap, reset, MIDI learn; ~/.config/nirudaw/keys.toml); the
+  FCB1010 records with reaper-suite's studio pedals; nanoKONTROL2 banks
+  follow the selected track; MPK pads can choose Live parts; clearer
+  note names and a status line that says what is going on
+- nirunanok2 0.2.0: the nanoKONTROL2 drives NIRUDAW while NIRUDAW has
+  the focus, as it drives REAPER (daw_classes)
+
 ## 0.15.58 (2026-12-21)
 
 - nirux-audio 0.34.0: NIRUDAW 1.0.1, a polish release: smooth
