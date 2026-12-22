@@ -227,7 +227,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.55.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.55.2). Run `niructl`
 without arguments to print it.
 
 - `niructl status`

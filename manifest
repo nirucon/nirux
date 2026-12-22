@@ -1,7 +1,7 @@
 schema 1
 suite 0.15.63
-niruwm 0.55.1
-nirubar 0.47.1
+niruwm 0.55.2
+nirubar 0.48.0
 niruscreensaver 0.34.0
 nirulock 0.51.0
 nirulauncher 0.36.0
@@ -51,6 +51,7 @@ nirux-iv 0.1.2 app repo=nirux-iv sums=cd9cb5b7ba39dcefa9d7282197496c04550e0602a6
 niruchess 1.0.1 app repo=niruchess sums=e862f8ed7e3ed6a49dff1245690200573b20e9b2628e24da28fa4e3940e185dc source=85e1fa7111b30a6824764539e021995f49cfb97bef9d5ac136d1f3fa1dae0390
 nirutank 1.0.0 app repo=nirutank sums=8eb44c3296260974f4ab540aeb78bff1973b5e5ab5de0271bd55e4e37b4e7357 source=78a487822646499c356e33ab16bea155ea3d45a127051e8474deff92cc8a88c3
 nirunanok2 0.2.0 app repo=nirunanok2 sums=1ced08bd627051f55ef1a61cef2bb0e2823a4ce2fdfac5b2cfce9d8783f9fc1d source=b0c52a96005b007e48bc0abbdabd5f0faa0df5c46b80cd84bbe7c588644b6300
-nirux-audio 0.38.0 vendor repo=nirux-audio source=827c9b77109ab01d88dc156241826f9b3ffd47c879d5002c720458752f413282 bundle=d66a71d503c8a7384e5a6fb673b39e0295ebf10dabf72e1390fd500b2fafdf52
-reaper-suite 1.7.0 vendor repo=reaper source=0e79fd778e5f3e7a858cc9d73321c062eaff364f9fc14079bfbf1ef1601afa81
+niruvault 0.1.0 app repo=niruvault sums=58e58385e5a98ea6b883730a2e3afbc33328eb6488ef38c96cab38cf69f2ae3f source=6990770b4f74ca9ff2d27b1fa0bdfed2a7c451e8bfb4ec03ae848893e0ebac0a
+nirux-audio 0.39.0 vendor repo=nirux-audio source=1942ca0917a7f8069a1727cdbd5bf341930b71dd322c087b356fcdb821c6f6a3 bundle=37a396ce546c804124eeb4131e3b72dee8f30fa7ab7dced1f4f3ebc9520945fa
+reaper-suite 1.8.0 vendor repo=reaper source=21c3c6946024c1fe2a5eb797662163fef31b6c2b15554cabd9dd64a1246de88d
 nirux-reapertheme 0.5.0 app repo=nirux-reapertheme sums=5d6fc7426f4b682cf088fa649ebccb1f410b5a6f6d2af470c82fae4219399696 source=ce251bb5959b6807cfe76299b8c5426b46611f0af250c2b27e8df627fc2d45e7
