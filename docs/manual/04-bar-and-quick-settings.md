@@ -32,6 +32,7 @@ The mouse works the same way in every module:
 | `disk` | The biggest folders in your home, and **Clean up…**, which shows what `nirux clean` can free and asks you to confirm; it then runs in a terminal |
 | `recording` | Stop, pause or resume, recover an interrupted recording, open the last recording or its folder |
 | `dictation` | Stop, cancel or start; copy the last text; the history |
+| `vault` | The last sync and the projects that need a look, Choose a version for a conflict, Sync now, Pause or Resume, and NIRUVAULT |
 | `clock` | The calendar, a quick note or reminder, and a 5, 10 or 25 minute timer (or Stop while one runs). In strict focus: **End strict focus** |
 | `weather` | The forecast, and the places from `[weather] places` to choose between |
 | `niruxupdate` | What is new (the release notes' highlights), **Update now** (in a terminal), **Update tonight** (turns the nightly update on when it is off), **Update and shut down** |
@@ -136,6 +137,7 @@ Choose and order the modules with `[bar] modules`. A module without a provider h
 | `notifications` | NIRUNOTIFY history count | Recent notifications | Right: the notification centre |
 | `scratchpad` | A terminal mark while a scratchpad exists, with a count for several; accent while one is shown; `!` when one asks for attention | Panel with one row per scratchpad; click a row to show or hide it | Right: the default scratchpad |
 | `dictation` | NIRUDICTATE: red `●` recording, `…` transcribing, `AI` in agent mode. Contextual: nothing when idle or not installed | Stop, cancel or start, copy the last text, history | Right: stop and insert. Middle: NIRUDICTATE settings |
+| `vault` | NIRUVAULT (NIRUBAR 0.48): a sync mark when in sync, an arrow up or down in the accent colour while sending or fetching (with a progress line), red when a conflict, an error or a held folder waits, a struck cloud while the server is away, a pause mark when paused. Nothing without NIRUVAULT or while it is off | The last sync, the transfer, the projects that need a look, Choose a version of a project, Sync now, Pause or Resume, Open NIRUVAULT | Middle: sync now |
 | `privacy` | A red `●` while an app uses the microphone, a camera or NIRUCLIP screen recording, or someone views this computer through NIRUREMOTE; nothing otherwise. The panel names the apps (`microphone: NIRUDICTATE`, `camera: cheese`) and the viewers (`viewer: niru@laptop (own desktop)`) | Status, and **Disconnect** per viewer | |
 | `remote` | NIRUREMOTE sessions this computer views (NIRUBAR 0.41): a screen mark and the count, in the accent colour while every link is good, the normal colour while one is fair and red while one is poor; hidden without a session and without NIRUREMOTE | Each session with its round trip, frames per second, bit rate, codec and loss, **Disconnect** per session and **Disconnect all**; the footer opens `nirulauncher --remote` | |
 | `recording` | NIRUCLIP: `● rec MM:SS`, `○ paused MM:SS`, `· cam off` / `· cam !` on a camera problem. Contextual: only while it records or needs attention | Stop, pause or resume, recover, open the last recording or its folder | Right: stop and save (or recover an interrupted one). Middle: `nirulauncher --clip` |
@@ -162,7 +164,7 @@ The `wifi` module is added automatically after `network` when a Wi-Fi adapter ex
 
 ```toml
 [bar]
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
 follow_default_modules = true
 ```
 
