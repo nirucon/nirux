@@ -2,6 +2,29 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.61 (2026-12-22)
+
+- NIRUDAW 1.1.0 (nirux-audio 0.37.0): Mix in three looks, DEFAULT,
+  COMPACT and CONSOLE (a vintage desk on NIRUSTRIP with VU needles and
+  eight desk models), HEAT (an analogue desk's colour with a
+  loudness-matched A/B), macro knobs, MP3 export, drum mode in Edit, a
+  sample panel, project versions, an undo history list, track templates,
+  sixteen named colours, wood cheeks and a hardware checklist on the
+  TEST page
+- NIRUEDITVIEW 0.8.0: PDF form filling: forms open lit, click and type
+  on flat PDFs, editable placements with undo, snapping to lines, boxes
+  and combs, ✓ ✗ ● marks, my details, a saved signature and
+  initials, fillable or locked save, styles with embedded åäö fonts,
+  pictures, make a flat form fillable, and a notice for XFA forms
+- MP3 for NIRUDAW: the LAME runtime library is installed on every
+  distribution (Debian libmp3lame0, Arch and Void lame)
+- nirux update brings the selected vendor extras to the pinned versions
+  as well (the nightly run only says what to run; NIRUX_UPDATE_EXTRAS=0
+  skips it)
+- Services restarted by an update no longer inherit its open files or
+  environment; a wallpaper lock held by an old NIRUNANOK2 heals by
+  itself
+
 ## 0.15.60 (2026-12-22)
 
 - NIRUDAW 1.0.3 (nirux-audio 0.36.0): every track shows its instrument,
