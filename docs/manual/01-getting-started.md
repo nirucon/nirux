@@ -440,20 +440,40 @@ follows the theme, uses a few tens of megabytes and shows every key with `?` or
 - **Without the window:** `nirueditview batch`, `topdf`, `pages`, `ocr`,
   `compress`, `lock`, `redact` and `print` do the same in a terminal
   (`nirueditview --help`).
-- **Fill in a PDF form:** `E` shows the form fields; click one or `Tab` to it,
-  and `Enter` or `Space` fills it in (check boxes tick, lists take a number or
-  a name). `Ctrl+S` saves `form-filled.pdf` beside the original.
+- **Fill in a PDF form:** a form opens with its fields softly lit up
+  (required ones in red). Click a field and type; `Tab` and `Shift+Tab` go on
+  in the PDF's order and `Ctrl+Enter` to the next empty field. Check boxes
+  tick with a click or `Space`, lists open under the field. On a flat PDF or
+  a scan, `E` shows the fill bar: click anywhere and type. Text snaps onto
+  the line you clicked, into a box, and one character per box in a row of
+  boxes; `X` (or the bar's ✓ ✗ ●) ticks a box with a click. Everything stays
+  editable (click a text to change it, drag, `Delete`), and `Ctrl+Z` and
+  `Ctrl+Y` undo and redo every step.
+- **My details** (`Ctrl+D`): your name, address, phone, e-mail,
+  personnummer and so on, kept only on this computer in
+  `~/.config/nirueditview/details.toml` (mode 600). A field that asks for one
+  shows it underneath (a click or `Ctrl+Space` puts it in), and
+  `Ctrl+Shift+D` fills every empty field they fit.
+- **Save a filled form:** `Ctrl+S` saves `name (filled).pdf`, still
+  fillable; `Ctrl+Shift+S` saves `name (filled, locked).pdf` with the values
+  drawn into the pages. The original is never changed. The bar's Save menu
+  also makes a flat form fillable (`name (fillable).pdf`). XFA forms (Adobe
+  Reader only) are not supported; type on their pages instead.
 - **PDF pages:** `P` shows every page. `R` turns a page, `Delete` removes it,
   `Shift` and the arrows move it, `M` adds another PDF at the end (or drop one
   on the window), `E` saves some pages (`2-5`) as a new file, `Ctrl+Z` undoes
   and `Ctrl+S` saves `form-pages.pdf`. The original is never changed.
-- **Sign a PDF:** `S` puts your signature on the page. The first time you
-  draw it with the mouse or the touchpad (or drop a picture of it); it is
-  kept in `~/.local/share/nirueditview/signature.png`. `T` adds text, `D`
-  today's date and `X` a cross. Drag to move, drag the corner to resize,
-  `Delete` removes. `Ctrl+S` saves `form-signed.pdf` beside the original,
-  which is left as it was. The signature is a picture on the page, like a
-  scanned one, not a cryptographic signature.
+- **Sign a PDF:** `S` puts your signature on the page with one click,
+  settled on the signing line under the pointer, and `Shift+I` your
+  initials (`Ctrl+E` then puts them on every page). The first time you draw
+  them with the mouse, the touchpad, a pen or a finger (or drop a picture);
+  they are kept in `~/.local/share/nirueditview/` (mode 600). `D` puts
+  today's date (`2026-12-22`; `D` on a date changes its format), `Shift+P` a
+  picture, `Shift+T` sets the font, size, colour (black or blue) and
+  alignment. Drag to move, drag the corner to resize, `Delete` removes, and
+  `Ctrl+S` saves `name (filled).pdf` beside the original, which is left as
+  it was. The signature is a picture on the page, like a scanned one, not a
+  cryptographic signature.
 
 NIRUX makes NIRUEDITVIEW the viewer for photos (JPEG, PNG, GIF, WebP, BMP,
 TIFF, and HEIC, HEIF and AVIF when nothing else opens them) and PDFs once; what opened them before is written in

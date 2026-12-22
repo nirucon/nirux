@@ -22,6 +22,19 @@ A failed download, a checksum mismatch or a rejected configuration stops the upd
 and keeps the current installation. Your settings are kept: an update only adds new
 keys with their defaults.
 
+**Vendor extras come along.** From 0.15.61 `nirux update` also brings the selected
+vendor extras (NIRUX AUDIO, reaper-suite and the others you chose) to the versions
+the release pins, so one command updates everything; a failed extras round does not
+undo the update and says to run `nirux extras update`. The nightly update leaves
+them (their installers may need sudo) and says what to run. `NIRUX_UPDATE_EXTRAS=0`
+skips the step.
+
+**Services restart cleanly.** From 0.15.61 the session services an update restarts
+(the bar, NIRUNANOK2 and the others) start without the update's open files and with
+the session's own environment. An older update could leave NIRUNANOK2 holding the
+wallpaper lock, so that changing the wallpaper said "another wallpaper operation is
+running"; NIRUX now notices that, takes a new lock and starts NIRUNANOK2 again.
+
 **Small downloads.** An update downloads only what changed. A program already in a
 generation is copied from there; an archive (wallpapers, sounds, the NIRUDEMO music)
 whose content did not change is taken from the cache in
