@@ -71,7 +71,7 @@ fleet_pending_background() {
   [ -s "$FLEET_PENDING" ] || return 0
   fpb_self=$HOME/.local/bin/nirux
   [ -x "$fpb_self" ] || return 0
-  (cd / && "$fpb_self" fleet pending apply --quiet >> "$STATE/fleet-pending.log" 2>&1 < /dev/null &) || :
+  (cd / && "$fpb_self" fleet pending apply --quiet >> "$STATE/fleet-pending.log" 2>&1 < /dev/null 9>&- &) || :
 }
 fleet_command() {
   nirux_core_need 'nirux fleet'

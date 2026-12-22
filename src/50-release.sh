@@ -338,6 +338,7 @@ apply_target_release() {
   apply_to_running_session 'Applied through the target installer.'
   refresh_running_theme
   tailscale_setup
+  vendor_extras_after_update
   studio_tune
   studio_defaults
   studio_keys

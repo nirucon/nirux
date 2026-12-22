@@ -13,11 +13,51 @@ pictures_directory() {
 wallpaper_manifest() {
   say "$STATE/wallpapers.sha256"
 }
+# The processes (pid and name) that hold FILE open, of this user.
+lock_holders() {
+  for lh_fd in /proc/[0-9]*/fd/*; do
+    [ "$(readlink "$lh_fd" 2>/dev/null)" = "$1" ] || continue
+    lh_pid=${lh_fd#/proc/}; lh_pid=${lh_pid%%/*}
+    [ "$lh_pid" != "$$" ] || continue
+    printf '%s %s\n' "$lh_pid" "$(cat "/proc/$lh_pid/comm" 2>/dev/null)"
+  done 2>/dev/null | sort -u
+}
+# Whether every holder of FILE is something other than a nirux run (a
+# session service that inherited the lock from an update before 0.15.61).
+lock_held_by_strays() {
+  lsh_h=$(lock_holders "$1")
+  [ -n "$lsh_h" ] || return 1
+  printf '%s\n' "$lsh_h" | while read -r lsh_pid lsh_comm; do
+    case "$lsh_comm" in nirux|nirux-core|sh|dash|bash) exit 1 ;; esac
+    if tr '\000' ' ' < "/proc/$lsh_pid/cmdline" 2>/dev/null | grep -q '/nirux '; then exit 1; fi
+  done
+}
 wallpapers_lock() {
   [ "${WP_LOCKED_STATE:-}" != "$STATE" ] || return 0
   mkdir -p "$STATE" || die 'could not create wallpaper state directory'
   exec 9>"$STATE/wallpapers.lock"
-  flock -w 5 9 || die 'another wallpaper operation is running; try again shortly'
+  if ! flock -w 5 9; then
+    # Self-heal: a session service started by an older update kept the
+    # lock (it inherited fd 9). Nothing of NIRUX holds it, so the lock file
+    # is replaced (the service keeps the old one, which nothing uses) and
+    # NIRUNANOK2, the one service that did this, starts again from the
+    # session without it.
+    wl_file=$STATE/wallpapers.lock
+    # Our own descriptor first, so only the others are counted.
+    exec 9>&-
+    if lock_held_by_strays "$wl_file"; then
+      say "The wallpaper lock was held by a session service ($(lock_holders "$wl_file" | awk '{print $2}' | sort -u | tr '\n' ' ' | sed 's/ $//')); taking a new lock."
+      mv -f "$wl_file" "$wl_file.stale" 2>/dev/null || rm -f "$wl_file"
+      exec 9>"$wl_file"
+      if lock_holders "$wl_file.stale" | awk '{print $2}' | grep -qx nirunanok2d &&
+         [ -x "${BIN:-}/nirunanok2d" ] && pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1; then
+        session_spawn "$BIN/nirunanok2d" --replace || :
+      fi
+      flock -w 5 9 || die 'another wallpaper operation is running; try again shortly'
+    else
+      die 'another wallpaper operation is running; try again shortly'
+    fi
+  fi
   WP_LOCKED_STATE=$STATE
 }
 install_wallpapers() {

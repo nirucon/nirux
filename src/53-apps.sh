@@ -202,11 +202,8 @@ app_post_nirunanok2() {
   # environment from NIRUWM. Without a session, its autostart entry starts
   # it at the next login.
   [ "${NIRUX_NANOK2_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
-  if command -v setsid >/dev/null 2>&1; then
-    setsid -f "$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 || :
-  else
-    ("$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 &) || :
-  fi
+  # Never with this update's descriptors or environment (see session_spawn).
+  session_spawn "$BIN/nirunanok2d" --replace || :
 }
 
 # "NAME VERSION sums=SHA" or "... bundle=SHA": the identity of a staged app.

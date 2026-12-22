@@ -121,6 +121,42 @@ SYSTEM_SUMS=$STATE/system-sums
 
 say() { printf '%s\n' "$*"; }
 die() { say "nirux: $*" >&2; sudo_secret_forget; exit 1; }
+# The environment of the user's running NIRUWM session, one NAME=VALUE per
+# line (nothing when no session runs or it cannot be read).
+session_environ() {
+  se_pid=$(pgrep -u "$(id -u)" -x niruwm 2>/dev/null | head -n 1) || :
+  [ -n "$se_pid" ] && [ -r "/proc/$se_pid/environ" ] || return 0
+  tr '\000' '\n' < "/proc/$se_pid/environ" 2>/dev/null |
+    grep -E '^[A-Za-z_][A-Za-z0-9_]*=' || :
+}
+# Start a long-running program of the desktop session (a service an update
+# replaces) the way the session itself would: detached, with no descriptor
+# of this run (an update holds locks on fd 9; a service that inherits one
+# blocks the next update for as long as it runs) and with the session's own
+# environment (DISPLAY, XAUTHORITY, DBUS_SESSION_BUS_ADDRESS, ...) instead
+# of the environment of the update. Without a running session it keeps this
+# environment.
+session_spawn() (
+  ss_envf=$(mktemp "${TMPDIR:-/tmp}/nirux-session-env.XXXXXX" 2>/dev/null) || ss_envf=
+  if [ -n "$ss_envf" ]; then
+    session_environ > "$ss_envf"
+    if [ -s "$ss_envf" ]; then
+      # The command goes after the session's variables: env -i VAR=... CMD.
+      ss_n=$#
+      while IFS= read -r ss_l; do set -- "$@" "$ss_l"; done < "$ss_envf"
+      ss_i=0
+      while [ "$ss_i" -lt "$ss_n" ]; do ss_a=$1; shift; set -- "$@" "$ss_a"; ss_i=$((ss_i + 1)); done
+      set -- env -i "$@"
+    fi
+    rm -f "$ss_envf"
+  fi
+  cd / || :
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -f "$@" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-
+  else
+    ("$@" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- &)
+  fi
+)
 usage() {
   say "NIRUX $VERSION"
   say "Usage: nirux install [--minimal|--no-packages] [--display-manager auto|startx|nirulogin|sddm|lightdm]"

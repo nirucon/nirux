@@ -121,6 +121,42 @@ SYSTEM_SUMS=$STATE/system-sums
 
 say() { printf '%s\n' "$*"; }
 die() { say "nirux: $*" >&2; sudo_secret_forget; exit 1; }
+# The environment of the user's running NIRUWM session, one NAME=VALUE per
+# line (nothing when no session runs or it cannot be read).
+session_environ() {
+  se_pid=$(pgrep -u "$(id -u)" -x niruwm 2>/dev/null | head -n 1) || :
+  [ -n "$se_pid" ] && [ -r "/proc/$se_pid/environ" ] || return 0
+  tr '\000' '\n' < "/proc/$se_pid/environ" 2>/dev/null |
+    grep -E '^[A-Za-z_][A-Za-z0-9_]*=' || :
+}
+# Start a long-running program of the desktop session (a service an update
+# replaces) the way the session itself would: detached, with no descriptor
+# of this run (an update holds locks on fd 9; a service that inherits one
+# blocks the next update for as long as it runs) and with the session's own
+# environment (DISPLAY, XAUTHORITY, DBUS_SESSION_BUS_ADDRESS, ...) instead
+# of the environment of the update. Without a running session it keeps this
+# environment.
+session_spawn() (
+  ss_envf=$(mktemp "${TMPDIR:-/tmp}/nirux-session-env.XXXXXX" 2>/dev/null) || ss_envf=
+  if [ -n "$ss_envf" ]; then
+    session_environ > "$ss_envf"
+    if [ -s "$ss_envf" ]; then
+      # The command goes after the session's variables: env -i VAR=... CMD.
+      ss_n=$#
+      while IFS= read -r ss_l; do set -- "$@" "$ss_l"; done < "$ss_envf"
+      ss_i=0
+      while [ "$ss_i" -lt "$ss_n" ]; do ss_a=$1; shift; set -- "$@" "$ss_a"; ss_i=$((ss_i + 1)); done
+      set -- env -i "$@"
+    fi
+    rm -f "$ss_envf"
+  fi
+  cd / || :
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -f "$@" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&-
+  else
+    ("$@" </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- &)
+  fi
+)
 usage() {
   say "NIRUX $VERSION"
   say "Usage: nirux install [--minimal|--no-packages] [--display-manager auto|startx|nirulogin|sddm|lightdm]"
@@ -1598,11 +1634,51 @@ pictures_directory() {
 wallpaper_manifest() {
   say "$STATE/wallpapers.sha256"
 }
+# The processes (pid and name) that hold FILE open, of this user.
+lock_holders() {
+  for lh_fd in /proc/[0-9]*/fd/*; do
+    [ "$(readlink "$lh_fd" 2>/dev/null)" = "$1" ] || continue
+    lh_pid=${lh_fd#/proc/}; lh_pid=${lh_pid%%/*}
+    [ "$lh_pid" != "$$" ] || continue
+    printf '%s %s\n' "$lh_pid" "$(cat "/proc/$lh_pid/comm" 2>/dev/null)"
+  done 2>/dev/null | sort -u
+}
+# Whether every holder of FILE is something other than a nirux run (a
+# session service that inherited the lock from an update before 0.15.61).
+lock_held_by_strays() {
+  lsh_h=$(lock_holders "$1")
+  [ -n "$lsh_h" ] || return 1
+  printf '%s\n' "$lsh_h" | while read -r lsh_pid lsh_comm; do
+    case "$lsh_comm" in nirux|nirux-core|sh|dash|bash) exit 1 ;; esac
+    if tr '\000' ' ' < "/proc/$lsh_pid/cmdline" 2>/dev/null | grep -q '/nirux '; then exit 1; fi
+  done
+}
 wallpapers_lock() {
   [ "${WP_LOCKED_STATE:-}" != "$STATE" ] || return 0
   mkdir -p "$STATE" || die 'could not create wallpaper state directory'
   exec 9>"$STATE/wallpapers.lock"
-  flock -w 5 9 || die 'another wallpaper operation is running; try again shortly'
+  if ! flock -w 5 9; then
+    # Self-heal: a session service started by an older update kept the
+    # lock (it inherited fd 9). Nothing of NIRUX holds it, so the lock file
+    # is replaced (the service keeps the old one, which nothing uses) and
+    # NIRUNANOK2, the one service that did this, starts again from the
+    # session without it.
+    wl_file=$STATE/wallpapers.lock
+    # Our own descriptor first, so only the others are counted.
+    exec 9>&-
+    if lock_held_by_strays "$wl_file"; then
+      say "The wallpaper lock was held by a session service ($(lock_holders "$wl_file" | awk '{print $2}' | sort -u | tr '\n' ' ' | sed 's/ $//')); taking a new lock."
+      mv -f "$wl_file" "$wl_file.stale" 2>/dev/null || rm -f "$wl_file"
+      exec 9>"$wl_file"
+      if lock_holders "$wl_file.stale" | awk '{print $2}' | grep -qx nirunanok2d &&
+         [ -x "${BIN:-}/nirunanok2d" ] && pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1; then
+        session_spawn "$BIN/nirunanok2d" --replace || :
+      fi
+      flock -w 5 9 || die 'another wallpaper operation is running; try again shortly'
+    else
+      die 'another wallpaper operation is running; try again shortly'
+    fi
+  fi
   WP_LOCKED_STATE=$STATE
 }
 install_wallpapers() {
@@ -4675,6 +4751,28 @@ extras_update() {
   studio_defaults
   studio_keys
 }
+# `nirux update` also brings the selected vendor extras (NIRUX AUDIO,
+# reaper-suite, ...) to the versions this release pins, so one command
+# updates everything. The nightly update leaves them (their installers may
+# need sudo and take a while) and only says what to run. A failed extras
+# round does not undo the update; it says how to run it again.
+# NIRUX_UPDATE_EXTRAS=0 skips the step.
+vendor_extras_after_update() {
+  [ "${operation:-}" = update ] || return 0
+  [ -z "${NIRUX_SYSTEM_ROOT:-}" ] || return 0
+  [ -s "$EXTRAS_SELECTED" ] || return 0
+  veu_pending=$(extras_core pending 2>/dev/null) || return 0
+  veu_list=$(printf '%s\n' "$veu_pending" | awk 'NF {printf "%s%s %s", (n++ ? ", " : " "), $1, $2}')
+  [ -n "$veu_list" ] || return 0
+  if [ "$NIRUX_AUTO" = 1 ] || [ "${NIRUX_UPDATE_EXTRAS:-1}" = 0 ]; then
+    say "Extras with a newer version:$veu_list. Run: nirux extras update"
+    return 0
+  fi
+  say "Updating the selected extras:$veu_list"
+  if ! (extras_update) 9>&-; then
+    say 'The extras update did not finish; run it again with: nirux extras update'
+  fi
+}
 # ddc (src/36-ddc.sh) is a distribution package and system setup, not a
 # pinned release: it is taken out of the names before nirux-core sees them.
 extras_without_ddc() {
@@ -7040,6 +7138,7 @@ apply_target_release() {
   apply_to_running_session 'Applied through the target installer.'
   refresh_running_theme
   tailscale_setup
+  vendor_extras_after_update
   studio_tune
   studio_defaults
   studio_keys
@@ -8235,11 +8334,8 @@ app_post_nirunanok2() {
   # environment from NIRUWM. Without a session, its autostart entry starts
   # it at the next login.
   [ "${NIRUX_NANOK2_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
-  if command -v setsid >/dev/null 2>&1; then
-    setsid -f "$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 || :
-  else
-    ("$BIN/nirunanok2d" --replace </dev/null >/dev/null 2>&1 &) || :
-  fi
+  # Never with this update's descriptors or environment (see session_spawn).
+  session_spawn "$BIN/nirunanok2d" --replace || :
 }
 
 # "NAME VERSION sums=SHA" or "... bundle=SHA": the identity of a staged app.
@@ -11808,13 +11904,7 @@ doctor_fix_text() {
   esac
 }
 # Start a session helper detached from this shell, as the session would.
-doctor_spawn() {
-  if command -v setsid >/dev/null 2>&1; then
-    setsid -f "$@" >/dev/null 2>&1 </dev/null
-  else
-    ("$@" >/dev/null 2>&1 </dev/null &)
-  fi
-}
+doctor_spawn() { session_spawn "$@"; }
 doctor_fix_one() {
   case "$1" in
     packages) provision_packages missing ;;
@@ -12619,7 +12709,7 @@ fleet_pending_background() {
   [ -s "$FLEET_PENDING" ] || return 0
   fpb_self=$HOME/.local/bin/nirux
   [ -x "$fpb_self" ] || return 0
-  (cd / && "$fpb_self" fleet pending apply --quiet >> "$STATE/fleet-pending.log" 2>&1 < /dev/null &) || :
+  (cd / && "$fpb_self" fleet pending apply --quiet >> "$STATE/fleet-pending.log" 2>&1 < /dev/null 9>&- &) || :
 }
 fleet_command() {
   nirux_core_need 'nirux fleet'
@@ -14723,7 +14813,7 @@ Run in a terminal: nirux update; nirux extras update" >/dev/null 2>&1 || :
 update_check_background() {
   ucb_self=$HOME/.local/bin/nirux
   [ -x "$ucb_self" ] || return 0
-  (cd / && "$ucb_self" update-check --notify >/dev/null 2>&1 < /dev/null &) || :
+  (cd / && "$ucb_self" update-check --notify >/dev/null 2>&1 < /dev/null 9>&- &) || :
 }
 
 # ── nirux backup and nirux migrate (docs: manual chapter 11) ────────────────
@@ -15812,7 +15902,7 @@ report_tick() {
 report_background() {
   rbg_self=$HOME/.local/bin/nirux
   [ -x "$rbg_self" ] || return 0
-  (cd / && "$rbg_self" report tick >/dev/null 2>&1 < /dev/null &) || :
+  (cd / && "$rbg_self" report tick >/dev/null 2>&1 < /dev/null 9>&- &) || :
 }
 
 # The systemd user timer (Monday 08:00 and 09:30, a few minutes' random

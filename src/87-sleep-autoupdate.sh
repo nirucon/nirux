@@ -284,5 +284,5 @@ Run in a terminal: nirux update; nirux extras update" >/dev/null 2>&1 || :
 update_check_background() {
   ucb_self=$HOME/.local/bin/nirux
   [ -x "$ucb_self" ] || return 0
-  (cd / && "$ucb_self" update-check --notify >/dev/null 2>&1 < /dev/null &) || :
+  (cd / && "$ucb_self" update-check --notify >/dev/null 2>&1 < /dev/null 9>&- &) || :
 }

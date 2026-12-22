@@ -326,7 +326,7 @@ report_tick() {
 report_background() {
   rbg_self=$HOME/.local/bin/nirux
   [ -x "$rbg_self" ] || return 0
-  (cd / && "$rbg_self" report tick >/dev/null 2>&1 < /dev/null &) || :
+  (cd / && "$rbg_self" report tick >/dev/null 2>&1 < /dev/null 9>&- &) || :
 }
 
 # The systemd user timer (Monday 08:00 and 09:30, a few minutes' random

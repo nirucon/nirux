@@ -233,6 +233,28 @@ extras_update() {
   studio_defaults
   studio_keys
 }
+# `nirux update` also brings the selected vendor extras (NIRUX AUDIO,
+# reaper-suite, ...) to the versions this release pins, so one command
+# updates everything. The nightly update leaves them (their installers may
+# need sudo and take a while) and only says what to run. A failed extras
+# round does not undo the update; it says how to run it again.
+# NIRUX_UPDATE_EXTRAS=0 skips the step.
+vendor_extras_after_update() {
+  [ "${operation:-}" = update ] || return 0
+  [ -z "${NIRUX_SYSTEM_ROOT:-}" ] || return 0
+  [ -s "$EXTRAS_SELECTED" ] || return 0
+  veu_pending=$(extras_core pending 2>/dev/null) || return 0
+  veu_list=$(printf '%s\n' "$veu_pending" | awk 'NF {printf "%s%s %s", (n++ ? ", " : " "), $1, $2}')
+  [ -n "$veu_list" ] || return 0
+  if [ "$NIRUX_AUTO" = 1 ] || [ "${NIRUX_UPDATE_EXTRAS:-1}" = 0 ]; then
+    say "Extras with a newer version:$veu_list. Run: nirux extras update"
+    return 0
+  fi
+  say "Updating the selected extras:$veu_list"
+  if ! (extras_update) 9>&-; then
+    say 'The extras update did not finish; run it again with: nirux extras update'
+  fi
+}
 # ddc (src/36-ddc.sh) is a distribution package and system setup, not a
 # pinned release: it is taken out of the names before nirux-core sees them.
 extras_without_ddc() {

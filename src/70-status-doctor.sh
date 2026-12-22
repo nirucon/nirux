@@ -171,13 +171,7 @@ doctor_fix_text() {
   esac
 }
 # Start a session helper detached from this shell, as the session would.
-doctor_spawn() {
-  if command -v setsid >/dev/null 2>&1; then
-    setsid -f "$@" >/dev/null 2>&1 </dev/null
-  else
-    ("$@" >/dev/null 2>&1 </dev/null &)
-  fi
-}
+doctor_spawn() { session_spawn "$@"; }
 doctor_fix_one() {
   case "$1" in
     packages) provision_packages missing ;;
