@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.64 (2026-12-22)
+
+- NIRUVAULT 0.1.0 (new extra, nirux extras install niruvault): REAPER
+  and NIRUDAW projects and sample libraries the same on every computer
+  through your own server over SSH (nifelheim /srv/vault). Whole
+  projects swapped in atomically, every version kept, conflicts keep
+  both, deletes go to the server trash, open-elsewhere warnings, a
+  window, the command line and an agent that starts with the session.
+  Off until niruvault enable (which first backs up the folders on the
+  server).
+- NIRUBAR 0.48.0 (in NIRUWM 0.55.2): the vault module, NIRUVAULT's
+  status icon with a menu (projects that need a look, Sync now, Pause,
+  NIRUVAULT); added to existing default module lists.
+- NIRUX AUDIO 0.39.0 (NIRUDAW 1.2.1) and reaper-suite 1.8.0: NIRUDAW and
+  REAPER tell NIRUVAULT about opened, saved and closed projects, fetch
+  the newest version before opening and warn when a project is open on
+  another computer.
+
 ## 0.15.63 (2026-12-22)
 
 - Photos and music from a home server: nirux media set SERVER mounts its
