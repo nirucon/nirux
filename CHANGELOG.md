@@ -2,6 +2,26 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.63 (2026-12-22)
+
+- Photos and music from a home server: nirux media set SERVER mounts its
+  read-only NFSv4 share on first use (systemd automount, autofs on Void;
+  soft, gives up after about ten seconds, ten idle minutes), installs
+  the NFS client, nirux media / media off, doctor line;
+  ~/.config/nirux/media.toml
+- NIRUFM 0.14.1: Photos on nifelheim in the side bar, freedesktop shared
+  thumbnails (.sh_thumbnails) used as they are, thumbnails on screen
+  first, x-large on HiDPI, year and month headings, EXIF date and GPS
+  place in the viewer, next and previous photos read in the background,
+  network folders read off the window's thread, the window comes first
+  when the server does not answer
+- NPLAY 2.5.0 and NIRUAMP 0.12.0: the server's music folders in the
+  library, offline sources keep their tracks and say so, playing one
+  answers at once
+- NIRUBAR 0.47.1 (in NIRUWM 0.55.1) and nirux checkup: the disk warnings
+  skip network filesystems
+- Manual chapter 1: Photos and music from a home server
+
 ## 0.15.62 (2026-12-22)
 
 - NIRUDAW 1.2.0 (nirux-audio 0.38.0), live and creativity: NIRUSAMPLE
