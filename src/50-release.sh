@@ -286,6 +286,7 @@ apply_target_release() {
   boot_look_apply
   sleep_apply
   amd_psr_apply
+  media_apply
   spell_apply
   # A session with no NIRUX greeter still must not keep a grant from a release
   # that installed one; the helper writes nothing when no greeter is present.

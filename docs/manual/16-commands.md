@@ -50,6 +50,8 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux meet-check [--notify]` | Ready for a call: camera, microphone, speakers, stale apps, network (`Super+Alt+M`) |
 | `nirux spell [status]` | The spell checking dictionaries NIRUNOTE finds, Swedish and English (chapter 12) |
 | `nirux spell install [sv\|en] [--user]` | Install a spelling dictionary: the distribution's package (on Arch the pinned Swedish download into `/usr/share/hunspell`); `--user` downloads it into your home folder without sudo (chapter 12) |
+| `nirux media [status]` | The home media share: the server in `~/.config/nirux/media.toml`, whether it is mounted now and whether it answers (chapter 1) |
+| `nirux media set SERVER [--mount PATH]` / `nirux media off` | Turn the read-only NFS share of a home server on (photos in NIRUFM, music in NPLAY) or off; asks for sudo (chapter 1) |
 | `nirux boot [status\|on\|off\|apply\|style [haxxrain-calm\|ascii]\|doctor]` | The NIRUX boot look: the GRUB menu and the boot splash with the disk password, haxxrain-calm by default (chapter 8) |
 | `nirux webapps [list [SET...]]` | The web app catalogue by set; `*` marks the ones you have (chapter 12) |
 | `nirux webapps add SET\|KEY... [--url URL] [--dry-run]` | Add catalogue web apps (`work`, `ai`, `google`, `proton`, `media`, `other`, `nextcloud`, or single apps) |

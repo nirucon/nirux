@@ -467,6 +467,8 @@ doctor() {
   ddc_doctor || result=1
   # AMD laptop panels whose Panel Self Refresh makes animations stutter.
   amd_psr_doctor || result=1
+  # The home media share (nirux media), when a server is set.
+  media_doctor || result=1
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

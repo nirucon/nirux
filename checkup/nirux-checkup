@@ -129,7 +129,7 @@ check_disks() {
   limit=$(conf disk_warn 85)
   out=
   # Real file systems only; one line per mount point.
-  df -P -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs 2>/dev/null |
+  df -P -l -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs 2>/dev/null |
     awk 'NR > 1 && $6 !~ "^/(snap|run|dev|sys|proc)" { sub("%", "", $5); print $6, $5, $4 }' > "$WORK/df"
   while read -r mnt pct free; do
     case "$mnt" in /|/home|/boot|/boot/efi|/efi|/var|/media/*|/mnt/*) ;; *) continue ;; esac
@@ -138,7 +138,7 @@ check_disks() {
     else out="${out:+$out · }$item"; fi
   done < "$WORK/df"
   [ -z "$out" ] || add Disk "$out"
-  df -Pi -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs 2>/dev/null |
+  df -Pi -l -x tmpfs -x devtmpfs -x squashfs -x overlay -x efivarfs 2>/dev/null |
     awk 'NR > 1 { sub("%", "", $5); if ($5 + 0 >= 90) print $6, $5 }' |
     while read -r mnt pct; do say "$mnt $pct%"; done > "$WORK/inodes"
   [ ! -s "$WORK/inodes" ] || warn Inodes "$(tr '\n' ' ' < "$WORK/inodes")"

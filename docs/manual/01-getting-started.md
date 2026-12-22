@@ -293,6 +293,56 @@ hundredths of a second, uses about 10 MB of memory and follows the theme. Press
 
 Folders that other programs open ("show in folder") open in NIRUFM too.
 
+## Photos and music from a home server
+
+A home server that shares its photos and music over NFS (the owner's is
+nifelheim) shows up on every NIRUX computer as a folder, with nothing to log
+in to and no web app in between:
+
+    nirux media set nifelheim
+
+writes `~/.config/nirux/media.toml`, installs the NFS client (nfs-common on
+Debian, nfs-utils on Arch, nfs-utils and autofs on Void) and sets up the
+mount (it asks for your password once). The server's share appears at
+`/mnt/nifelheim`, read-only:
+
+- **NIRUFM** gets a **Photos** place in the side bar (`/mnt/nifelheim/photos`).
+  Thumbnails come ready-made from the server (a freedesktop shared thumbnail
+  repository, `.sh_thumbnails` in each photo folder), so a month of photos
+  shows at once; the gallery has year and month headings, and the viewer
+  shows the date the photo was taken and, when the photo has one, the place
+  as coordinates. Folders on the server are read in the background: a slow or
+  absent server never freezes the window.
+- **NPLAY** and **NIRUAMP** add the music folders (`/mnt/nifelheim/music`
+  by default) to the library. When the server is away the tracks stay in the
+  library, marked offline, and play again when it is back
+  ([Extras](12-extras.md)).
+
+The share is mounted when a program first looks inside it and let go after ten
+idle minutes. Nothing waits for it at boot or login; when the server does not
+answer, opening the folder gives up after about ten seconds with an error, and
+the bar and `nirux checkup` never look at network folders.
+
+```toml
+# ~/.config/nirux/media.toml
+[media]
+server = "nifelheim"          # name or address; empty = off
+# mount = "/mnt/nifelheim"    # default: /mnt/ + the server's first name label
+#                             # (/mnt/media for an address)
+# photos = ["photos"]         # folders below the mount for NIRUFM's Photos place
+# music = ["music"]           # folders below the mount for NPLAY's library
+```
+
+| Command | What it does |
+|---|---|
+| `nirux media` | The setting, whether the share is mounted now and whether the server answers |
+| `nirux media set SERVER [--mount PATH]` | Turn it on (or change the server); `PATH` must be under `/mnt` or `/media` |
+| `nirux media off` | Remove NIRUX's mount again |
+
+`nirux update` keeps the mount in step with the file, so editing
+`media.toml` by hand and running `nirux update` works as well. `nirux doctor`
+reports a server that is set but not mounted.
+
 ## Send to phones: LocalSend
 
 NIRU Share speaks the LocalSend protocol (NIRUSHARE 0.5 or newer). Phones and
