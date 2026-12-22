@@ -8371,7 +8371,7 @@ app_post_niruvault() {
   # REAPER's side (reaper-suite 1.8+): the script that tells NIRUVAULT about
   # opened, saved and closed projects. It respects `reaper-suite --vault off`
   # and needs REAPER neither closed nor running.
-  apv_rs=$(studio_tune_bin)
+  apv_rs=$(studio_tune_bin) || apv_rs=
   if [ -n "$apv_rs" ] && "$apv_rs" --help 2>/dev/null | grep -q -- '--vault'; then
     PATH=$BIN:$PATH "$apv_rs" --vault auto </dev/null >/dev/null 2>&1 ||
       say 'NIRUVAULT: reaper-suite --vault auto did not finish; run it by hand for REAPER'
