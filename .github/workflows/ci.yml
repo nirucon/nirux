@@ -49,6 +49,7 @@ jobs:
       - run: sh tests/nirutank-firewall.sh
       - run: sh tests/localsend-firewall.sh
       - run: sh tests/nirunanok2-autostart.sh
+      - run: sh tests/niruvault-autostart.sh
       - run: sh tests/session-spawn.sh
       - run: sh tests/update-extras.sh
       - run: sh tests/nirulink-browser.sh
