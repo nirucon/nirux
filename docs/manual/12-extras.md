@@ -36,6 +36,7 @@ A normal `nirux install` never installs an extra: you ask for each one by name. 
 | [nirutank](#nirutank-retro-artillery) | 1.0.0 | NIRUTANK: retro hidden-grid artillery on land with terrain that hides and protects, a campaign of fifteen missions that unlocks new vehicles, the computer on three levels, two players at one computer, or the local network and Tailscale, with chip sounds, a radar look and the NIRUX theme | beta |
 | [nirux-audio](#nirux-audio-audio-plugins) | 0.37.0 | NIRUX AUDIO: thirty-seven audio plugins for REAPER and every Linux DAW (CLAP, VST3, LV2) with the NIRUX look: tape, reverb, convolution, delay, EQ, modulation, distortion, lo-fi, vocal chain, pitch correction, NAM amp modeler, gate, compressor, mastering, mix assistant, console channel strip, dark effects, utility and meters, audio repair, drawn shapes and trance gate, reference tracks, two synthesizers, choirs and strings, keyboard instruments, a drone generator, a sampler, a drum machine, sampled acoustic drums, a dark ambient scene console, a four-track composing instrument, eroding tape loops, a slow generative MIDI composer, big ambient percussion, a dark modal instrument where the room is the instrument and a tuner, plus NIRUDAW, a lean DAW with every plugin inside it, the NIRUMASTERLAB mastering app, the NIRUDAMB live app, the NIRU 4T DARKNESS app, the NIRUPULSE app, the NIRUDRONE app and the NIRUSVARTSYNTH app, which keep one tempo together with NIRU SYNC | alpha |
 | [nirunanok2](#nirunanok2-korg-nanokontrol2) | 0.2.0 | NIRUNANOK2: the KORG nanoKONTROL2 for the desktop (volumes, per-program volume, NPLAY, NIRUAMP's equalizer, brightness, night light, workspaces, Do not disturb, NIRUDICTATE) and for REAPER or NIRUDAW while one of them has the focus, with soft takeover, status lights and a settings app with a live picture of the box | beta |
+| [niruvault](#niruvault-daw-projects-on-every-computer) | 0.1.0 | NIRUVAULT: REAPER and NIRUDAW projects and sample libraries the same on every computer through your own server over SSH: whole projects swapped in at once, every version kept, conflicts keep both, "open on HOST" warnings in REAPER and NIRUDAW, a window, the command line and a bar module | beta |
 | [reaper-suite](#reaper-suite-reaper-and-realtime-audio) | 1.7.0 | Installs and updates REAPER, SWS and ReaPack, sets recording defaults, studio keys, an FCB1010 pedal layout and NIRUX Auto Color (tracks coloured by name prefix), and tunes the computer for realtime audio: realtime group and limits, rtkit, PipeWire profile, USB audio kept awake | beta |
 | [nirux-reapertheme](#nirux-reapertheme-reaper-theme) | 0.5.0 | REAPER themes in the colours of the NIRUX theme: NIRUX and NIRUX Vintage (drawn like the NIRUX AUDIO plugins, Vintage with backlit cream meters) NIRUX Studio (flat and modern) and NIRUX Studio Wood (Studio with the plugins' walnut or ebony cheeks), NIRUVU needle VU meters per channel, and menus and dialogs in the theme colours; keeps an installed Reapertips layout | alpha |
 | [ddc](#ddc-external-monitor-brightness-ddcci) | distribution package | External monitor brightness over DDC/CI: ddcutil, the `i2c-dev` module and i2c access, so `niructl brightness` and the bar dim an external monitor; opt-in | beta |
@@ -77,7 +78,7 @@ The bar's update module tracks the NIRUX release; the apps come with it. `nirux 
 
 ### Apps and vendor extras
 
-Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme, niruchess, nirutank and nirunanok2. The first twelve, NIRUCHESS, NIRUTANK and NIRUNANOK2 publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
+Apps (in program generations): nirunote, nirupres, nplay, niruspot, niruamp, niruauvi, niruflow, nirusec, nirugame, niruremote, docker-stacks, nirutoday, nirusys, nirusettings, nirustore, nirux-thegame, nirux-ii, nirux-iii, nirux-iv, nirux-reapertheme, niruchess, nirutank, nirunanok2 and niruvault. The first twelve, NIRUCHESS, NIRUTANK, NIRUNANOK2 and NIRUVAULT publish their programs as single files (NIRUREMOTE 0.3 has three: `niruremote`, `niruremote-viewer` and `niruremote-desktop`, built against glibc on Ubuntu 22.04 and need glibc 2.34 or newer and libstdc++); the others prebuilt bundles built on Debian 12, which need x86_64 and glibc 2.34 or newer.
 
 Vendor extras keep their own installer, run from the pinned source as before, because what they install cannot live in a program generation:
 
@@ -1252,6 +1253,31 @@ NIRUNANOK2 makes a KORG nanoKONTROL2 (eight faders, eight knobs, S, M and R butt
 - **The app** shows the box as a picture that moves with it. Click a control and choose what it does from the catalogue (sound, per-program volume and mute with the programs that play now, NPLAY, NIRUAMP's equalizer, screen, workspaces, system); the REAPER tab can give a control a desktop action instead. Presets are saved, renamed and switched there; Default is built in and **Restore default** goes back to it. **Test mode** shows what the box sends without doing anything.
 - **Moving between computers:** `nirux sync push HOST nanok2` copies the settings and presets.
 - **Files:** settings in `~/.config/nirux/nanokontrol2.toml`, presets in `~/.config/nirux/nanokontrol2/`, the service's log in `~/.local/state/nirunanok2/service.log`. The service starts from `~/.config/autostart/nirunanok2d.desktop`, which the extra writes.
+
+## NIRUVAULT: DAW projects on every computer
+
+NIRUVAULT keeps your REAPER and NIRUDAW projects and your sample libraries the same on every computer, through one server that each computer reaches over SSH (at home: `nifelheim`, store `/srv/vault`). It knows what a project is: a REAPER project is the folder with its `.RPP`, a NIRUDAW project the folder with `project.json`. A whole project moves at once, and nothing is ever overwritten that is not kept as a version on the server. Status: beta.
+
+    nirux extras install niruvault
+    niruvault init --enable           # turn it on for this computer
+    niruvault                         # the window (NIRUVAULT in the launcher)
+    niruvault status                  # every project and its state
+    niruvault sync                    # now (it also happens by itself)
+    niruvault log "TFO 2027"          # the versions of a project
+    niruvault restore "TFO 2027" 3f2a9c
+    niruvault conflicts
+    niruvault resolve "TFO 2027" mine|theirs|both
+    niruvault pause | resume
+
+- **Folders:** `~/Music/Reaper-projects` and `~/Music/NIRUDAW` (one project per subfolder), `~/Music/Drum-machines` and `~/Music/Samples` (each one library). The same paths on every computer. Folders without a project file (`_Unsaved`, `Backups`) are listed and left alone; peak files, `.RPP-bak` and partial files never travel, and a `.niruvaultignore` adds your own patterns.
+- **By itself:** the agent starts with the session. When a project has been quiet for a moment after a change (20 seconds; at once after a save in REAPER or NIRUDAW) it is sent, and the other computers that are on get it within seconds. A project that is open in a DAW on a computer is never replaced there; the newer version waits until you close it. Off the network, changes wait and go later.
+- **Open elsewhere:** when REAPER or NIRUDAW opens a project, NIRUVAULT first fetches the newest version if nothing here is unsent, and tells you when the project is open on another computer ("open on niruxwork since 19:10"). It never stops you from opening it.
+- **Changed on two computers:** both versions are kept (yours safely on the server too). Choose in the window or with `niruvault resolve`: keep mine, take theirs (yours stays in the history) or keep both (the other one appears beside it as `NAME (HOST DATE)`). Libraries combine both sides instead.
+- **The first time on a computer** that already has projects, nothing is overwritten: identical projects are recognised, and a project that differs from the vault's becomes a conflict to resolve. NIRUX makes a backup of the four folders on the server before it turns NIRUVAULT on.
+- **Deleting** a project folder moves it to the server's trash; `niruvault restore` brings it back. If a whole folder disappears, or many projects at once, nothing is moved to the trash until you run `niruvault confirm ROOT`.
+- **Versions:** every save is a version (time and computer); compare a version with this computer, restore any of them. `niruvault prune` keeps everything of the last 30 days, then one a day to 90 days, then one a week, and frees the space; `niruvault du` shows the vault's size.
+- **The bar:** the `vault` module shows a status icon (in sync, syncing, needs you, offline, paused); click it for each project's state, Sync now, Pause and NIRUVAULT.
+- **Files:** settings in `~/.config/niruvault/config.toml`, the agent's log in `~/.local/state/niruvault/agent.log`. The agent starts from `~/.config/autostart/niruvault-agent.desktop`, which the extra writes.
 
 ## reaper-suite: REAPER and realtime audio
 

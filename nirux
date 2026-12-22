@@ -8225,6 +8225,10 @@ app_spec_builtin() {
       # programs; the service starts with the session (app_post_nirunanok2).
       say 'bin nirunanok2d'; say 'bin nirunanok2'; say 'desktop nirunanok2.desktop'; say 'icon nirunanok2.svg'
       say 'post nirunanok2' ;;
+    niruvault)
+      # One static program: the window, the command line, the agent and the
+      # server side; the agent starts with the session (app_post_niruvault).
+      say 'bin niruvault'; say 'desktop niruvault.desktop'; say 'icon niruvault.svg'; say 'post niruvault' ;;
     nirusys|nirustore|nirux-thegame|nirux-ii|nirux-iii|nirux-iv)
       say "bin prebuilt/$1"; say "desktop assets/$1.desktop"; say "icon assets/$1.svg" ;;
     nirusettings)
@@ -8344,6 +8348,30 @@ app_post_nirunanok2() {
   [ "${NIRUX_NANOK2_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
   # Never with this update's descriptors or environment (see session_spawn).
   session_spawn "$BIN/nirunanok2d" --replace || :
+}
+
+# NIRUVAULT's agent starts with every session through an XDG autostart entry
+# (TryExec skips it once the extra is removed), and an update replaces a
+# running agent with the new program. The agent only syncs once the owner
+# turned it on (`niruvault init --enable`); until then it sleeps.
+app_post_niruvault() {
+  apv_dir="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+  apv_file="$apv_dir/niruvault-agent.desktop"
+  apv_entry=$(printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=NIRUVAULT agent' \
+    'Comment=Keeps DAW projects in sync through the vault' 'Exec=niruvault agent --replace' 'TryExec=niruvault' \
+    'NoDisplay=true' 'X-NIRUX-Managed=niruvault')
+  if [ ! -f "$apv_file" ] || grep -q '^X-NIRUX-Managed=niruvault' "$apv_file"; then
+    if [ "$(cat "$apv_file" 2>/dev/null)" != "$apv_entry" ]; then
+      mkdir -p "$apv_dir" && printf '%s\n' "$apv_entry" > "$apv_file" ||
+        say 'NIRUVAULT: could not write the autostart entry; the agent will not start with the session'
+    fi
+  fi
+  [ -x "$BIN/niruvault" ] || return 0
+  [ "${NIRUX_SYSTEM_ROOT:-}" = "" ] || return 0
+  # Only into a running session (the agent needs its runtime folder);
+  # otherwise the autostart entry starts it at the next login.
+  [ "${NIRUX_VAULT_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
+  session_spawn "$BIN/niruvault" agent --replace || :
 }
 
 # "NAME VERSION sums=SHA" or "... bundle=SHA": the identity of a staged app.
@@ -8781,7 +8809,7 @@ apps_post() {
     [ -f "$ap_rec" ] || continue
     [ "$(sed -n 1p "$ap_rec")" != "$(sed -n 1p "$1/apps/${ap_rec##*/}" 2>/dev/null)" ] || continue
     for ap_hook in $(awk '$1 == "post" {print $2}' "$ap_rec"); do
-      case "$ap_hook" in reapertheme|niruchess|nirutank|nirunanok2) "app_post_$ap_hook" || : ;; esac
+      case "$ap_hook" in reapertheme|niruchess|nirutank|nirunanok2|niruvault) "app_post_$ap_hook" || : ;; esac
     done
   done
 }

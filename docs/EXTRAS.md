@@ -16,6 +16,7 @@ explicit request, and never pulled in by a core `nirux update`.
 | niruremote | 0.2.0 | Graphical remote desktop over Tailscale and SSH (no open port); Linux/X11 host, Windows/macOS clients |
 | nirudictate | 0.2.1 | Local speech-to-text dictation: Ctrl+Alt+Space, Swedish (KB-Whisper) by default, English; whisper.cpp on the CPU, nothing leaves the computer. Agent mode: Shift+Alt+Space sends what you say to opencode (scratchpad 9) |
 | nirunanok2 | 0.1.3 | The KORG nanoKONTROL2 for the desktop and REAPER: a service that starts with the session, a REAPER layer while REAPER has the focus (with reaper-suite's layout), soft takeover, status lights, and a settings app with a live picture of the box |
+| niruvault | 0.1.0 | DAW projects and sample libraries the same on every computer through your own server over SSH: whole projects at once, every version kept, conflicts keep both, "open on HOST" warnings in REAPER and NIRUDAW, a window and a bar module |
 | niruchess | 1.0.1 | Retro pixel-art chess: the computer on five levels, two players at one computer, or the local network and Tailscale; opens TCP 7464 and UDP 7465 for the LAN when ufw is on |
 | nirutank | 1.0.0 | Retro hidden-grid artillery on land: a campaign of fifteen missions in five theatres, the computer on three levels, two players at one computer, or the local network and Tailscale with placements verified at the end; opens TCP 7466 and UDP 7467 for the LAN when ufw is on |
 
