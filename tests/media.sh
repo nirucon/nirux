@@ -34,7 +34,7 @@ done
 calls() { cat "$TEST/calls" 2>/dev/null || :; }
 reset_calls() { rm -f "$TEST/calls"; }
 machine() {
-  rm -rf "${SYS:?}" "$TEST/calls" "$XDG_CONFIG_HOME/nirux" "$STATE/media" "${PENDING_SYSTEM:?}" "${WANTED_PACKAGES:?}"
+  rm -rf "${SYS:?}" "$TEST/calls" "$XDG_CONFIG_HOME/nirux" "${STATE:?}/media" "${PENDING_SYSTEM:?}" "${WANTED_PACKAGES:?}"
   mkdir -p "$SYS/usr/sbin" "$UNITS" "$XDG_CONFIG_HOME/nirux"
   printf '#!/bin/sh\n' > "$SYS/usr/sbin/mount.nfs4"
   chmod 755 "$SYS/usr/sbin/mount.nfs4"
