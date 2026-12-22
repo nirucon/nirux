@@ -38,6 +38,10 @@ spell_pinned sv | awk '$3 !~ /^[0-9a-f]{64}$/ {exit 1}' || fail "a pinned sum is
 for os in debian void; do
   distribution_packages_for "$os" | tr ' ' '\n' | grep -qx hunspell-sv || fail "$os desktop packages lack hunspell-sv"
 done
+for os in arch void; do
+  distribution_packages_for "$os" | tr ' ' '\n' | grep -qx lame || fail "$os desktop packages lack lame (MP3 export)"
+done
+distribution_packages_for debian | tr ' ' '\n' | grep -qx libmp3lame0 || fail "debian desktop packages lack libmp3lame0 (MP3 export)"
 distribution_packages_for arch | tr ' ' '\n' | grep -qx hunspell-en_us || fail "arch desktop packages lack hunspell-en_us"
 
 # Fake pins: local files with their own sums.

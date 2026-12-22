@@ -57,6 +57,12 @@ distribution_packages_for() {
     debian) say "hunspell hunspell-sv hunspell-en-us" ;;
     void) say "hunspell hunspell-sv hunspell-en" ;;
   esac
+  # MP3 export in NIRUDAW loads the system LAME library at run time
+  # (libmp3lame.so.0, LGPL); nothing links it.
+  case "$1" in
+    arch|void) say lame ;;
+    debian) say libmp3lame0 ;;
+  esac
   # Qt 5 and Qt 6 programs take the NIRU theme through qt5ct and qt6ct
   # (nirux-core theme-apps; manual chapter 8). The same names everywhere.
   case "$1" in arch|debian|void) say "qt5ct qt6ct" ;; esac
