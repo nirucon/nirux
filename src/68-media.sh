@@ -253,9 +253,10 @@ media_autofs_apply() {
   if [ ! -e "$ROOT/var/service/autofs" ] && [ ! -L "$ROOT/var/service/autofs" ]; then
     as_root mkdir -p "$ROOT/var/service"
     as_root ln -s /etc/sv/autofs "$ROOT/var/service/autofs" && media_state_set autofs nirux
-    ma_changed=0
+    # runit starts the new service with the new map: no reload.
+    [ "$ma_changed" = 0 ] || ma_changed=2
   fi
-  [ "$ma_changed" = 0 ] || media_autofs_reload
+  [ "$ma_changed" != 1 ] || media_autofs_reload
   [ "$ma_changed" = 0 ] || [ "$NIRUX_AUTO" = 1 ] || say "Media share: $(media_what "$1") at $2, mounted on first use (autofs)."
   return 0
 }
