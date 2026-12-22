@@ -2,6 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.62 (2026-12-22)
+
+- NIRUDAW 1.2.0 (nirux-audio 0.38.0), live and creativity: NIRUSAMPLE
+  sounds again from Edit's keys, HEAR, taps and pads (the keys played
+  the armed track, and a tap shorter than an audio block ended the voice
+  before it began); a setlist in Live with the next song made ready,
+  show mode with a big CPU warning, a big stage view, good-moment
+  markers, parts that glide into their own mix over 1 to 16 bars, MIDI
+  clock in (follow an MPC One), bars inserted, deleted and copied across
+  the song, comping with crossfades, clip effects (reverse, half speed,
+  stretch x4 to x50, transpose), retro capture of the last two minutes,
+  NIRUOMEN's Generate in Edit, preset variation, slow automation shapes,
+  a loudness-matched reference A/B in Mix, and zoom that glides
+- Manual chapter 12: NIRUDAW 1.2
+
 ## 0.15.61 (2026-12-22)
 
 - NIRUDAW 1.1.0 (nirux-audio 0.37.0): Mix in three looks, DEFAULT,
