@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.60 (2026-12-22)
+
+- NIRUDAW 1.0.3 (nirux-audio 0.36.0): every track shows its instrument,
+  preset and effects; a searchable preset list, preset keys
+  (Ctrl+Left/Right) and an FX panel; render and freeze to audio;
+  repeating MIDI clips; hear notes and step input in Edit; a TEST page
+  for outputs, inputs and MIDI devices, offered at the first start; W
+  goes to the start and F3 is Mix in Live too.
+
 ## 0.15.59 (2026-12-21)
 
 - nirux-audio 0.35.0: NIRUDAW 1.0.2: the take grows on its track while
