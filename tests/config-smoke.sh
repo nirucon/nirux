@@ -41,9 +41,10 @@ for f in plain multi; do
   grep -q '"display"' "$MODTEST/$f.toml" || fail "bar module display was not added to $f"
   grep -q '"dictation"' "$MODTEST/$f.toml" || fail "bar module dictation was not added to $f"
   grep -q '"scratchpad"' "$MODTEST/$f.toml" || fail "bar module scratchpad was not added to $f"
+  grep -q '"vault"' "$MODTEST/$f.toml" || fail "bar module vault was not added to $f"
 done
 # Status modules go before the clock.
-grep -q '"scratchpad", "dictation", "clock"' "$MODTEST/plain.toml" || fail 'scratchpad and dictation were not placed before the clock'
+grep -q '"scratchpad", "dictation", "vault", "clock"' "$MODTEST/plain.toml" || fail 'scratchpad, dictation and vault were not placed before the clock'
 # A 0.12.221 list that already has dictation gains scratchpad once.
 printf '[bar]\nmodules = ["workspaces", "layout", "display", "quicksettings", "niruxupdate", "dictation", "clock"]\n' > "$MODTEST/v221.toml"
 for _ in 1 2; do

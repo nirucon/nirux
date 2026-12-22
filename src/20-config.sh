@@ -364,7 +364,7 @@ upgrade_default_bar_modules() {
   mig_restart=
   # quicksettings left the default list in NIRUX 0.12.381, so a list without
   # it is no longer extended (nirulauncher --quick still opens the view).
-  for mig_module in layout display niruxupdate scratchpad dictation; do
+  for mig_module in layout display niruxupdate scratchpad dictation vault; do
     case "$mig_modules" in
       *"\"$mig_module\""*) continue ;;
     esac
