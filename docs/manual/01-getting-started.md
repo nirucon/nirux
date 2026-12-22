@@ -306,7 +306,8 @@ Debian, nfs-utils on Arch, nfs-utils and autofs on Void) and sets up the
 mount (it asks for your password once). The server's share appears at
 `/mnt/nifelheim`, read-only:
 
-- **NIRUFM** gets a **Photos** place in the side bar (`/mnt/nifelheim/photos`).
+- **NIRUFM** gets a **Photos on nifelheim** place under Network in the side
+  bar (`/mnt/nifelheim/photos`).
   Thumbnails come ready-made from the server (a freedesktop shared thumbnail
   repository, `.sh_thumbnails` in each photo folder), so a month of photos
   shows at once; the gallery has year and month headings, and the viewer
@@ -314,9 +315,11 @@ mount (it asks for your password once). The server's share appears at
   as coordinates. Folders on the server are read in the background: a slow or
   absent server never freezes the window.
 - **NPLAY** and **NIRUAMP** add the music folders (`/mnt/nifelheim/music`
-  by default) to the library. When the server is away the tracks stay in the
-  library, marked offline, and play again when it is back
-  ([Extras](12-extras.md)).
+  by default) to the library (`nirux_media = off` in NPLAY's `config.ini`
+  leaves them out). When the server is away the tracks stay in the library,
+  NIRUAMP's Settings say "music on nifelheim: offline, tracks kept", playing
+  one says so at once, and the next scan picks everything up again when the
+  server is back ([Extras](12-extras.md)).
 
 The share is mounted when a program first looks inside it and let go after ten
 idle minutes. Nothing waits for it at boot or login; when the server does not
