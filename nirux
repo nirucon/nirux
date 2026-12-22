@@ -8368,6 +8368,14 @@ app_post_niruvault() {
   fi
   [ -x "$BIN/niruvault" ] || return 0
   [ "${NIRUX_SYSTEM_ROOT:-}" = "" ] || return 0
+  # REAPER's side (reaper-suite 1.8+): the script that tells NIRUVAULT about
+  # opened, saved and closed projects. It respects `reaper-suite --vault off`
+  # and needs REAPER neither closed nor running.
+  apv_rs=$(studio_tune_bin)
+  if [ -n "$apv_rs" ] && "$apv_rs" --help 2>/dev/null | grep -q -- '--vault'; then
+    PATH=$BIN:$PATH "$apv_rs" --vault auto </dev/null >/dev/null 2>&1 ||
+      say 'NIRUVAULT: reaper-suite --vault auto did not finish; run it by hand for REAPER'
+  fi
   # Only into a running session (the agent needs its runtime folder);
   # otherwise the autostart entry starts it at the next login.
   [ "${NIRUX_VAULT_ANY_SESSION:-}" = 1 ] || pgrep -u "$(id -u)" -x niruwm >/dev/null 2>&1 || return 0
