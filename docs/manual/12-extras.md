@@ -1165,6 +1165,10 @@ From nirux-audio 0.33, NIRUDAW (`nirudaw`, NIRUDAW in the launcher) records, edi
 - **Help on screen** (from nirux-audio 0.34, NIRUDAW 1.0.1): `?` in any view shows every key of that view and the keys that work everywhere; any key or click closes it. Rest the mouse on a track header button and a tooltip says what it does and its key. `F2` with no clip chosen opens the selected clip, else the selected track's clip under the play position. Starting in the middle of a clip starts the notes held there (a long drone sounds at once after a jump, a loop or a Live part change).
 - **A backup laptop** (Settings, Mirror): LEAD on the main laptop, FIND LEADERS and FOLLOW on the second; it copies the project and follows every change, the play position and the parts, keeps playing if the leader goes (LEADER LOST) and TAKE OVER makes it independent. With ufw on, allow UDP 47690 on the follower and TCP 47691 on the leader; over a direct cable set both ends to Link-Local Only. There is no password: lead only on a network you trust.
 
+#### NIRUDAW and NIRUVAULT
+
+With NIRUVAULT installed, NIRUDAW keeps projects in step by itself. When you open a project it first asks NIRUVAULT for the newest version; the window stays usable and the project opens as soon as the answer is there (at most 35 seconds). The status line says what happened: *Fetched the newest version from NIRUVAULT*; *Open on niruxwork in REAPER since 19:10* (a warning: the project is open on another computer, it opens here anyway, save in one place only); *Changed here and elsewhere: both kept, choose in NIRUVAULT*. Every save tells NIRUVAULT, which sends the project after a short quiet time; switching project or quitting releases it. The project NIRUDAW starts with and setlist songs open at once and are checked right after; a newer version is loaded only if nothing was changed, played or recorded yet, otherwise NIRUDAW asks you to open the project again. `NIRUDAW_NIRUVAULT=none` turns this off.
+
 ### NIRU SYNC: the apps play together
 
 From nirux-audio 0.31, the standalone apps NIRUDRONE, NIRUPULSE, NIRU 4T DARKNESS and NIRUDAMB (and NIRUSVARTSYNTH from 0.32) share one tempo, one beat and one PLAY without a DAW. Start two of them and they are in time.
@@ -1308,6 +1312,10 @@ reaper-suite 1.6.0 adds the studio keys, which `nirux update` and `nirux extras 
 Pedal steps: connect the board's MIDI OUT to a USB MIDI interface, run `reaper-suite --pedal learn`, press bank 0 switches 1 to 10, then bank 1, then rock expression pedals A (master volume) and B (metronome volume); in REAPER turn on *Enable input for control messages* for the board's MIDI input. With stock firmware the factory presets already send Program Change 0 to 19 on channel 1; only EXP A and B need a CC number each. The full key table, both banks, pre-roll versus count-in and the stock firmware steps are in [REAPER studio keys and the FCB1010](10-sound-notifications-studio.md#reaper-studio-keys-and-the-fcb1010), with a printable [cheat sheet](fcb1010-cheatsheet.svg).
 
 Full documentation: [github.com/nirucon/reaper](https://github.com/nirucon/reaper).
+
+### REAPER and NIRUVAULT
+
+reaper-suite 1.8.0 adds a small NIRUVAULT script to REAPER (`reaper-suite --vault`). It is installed by itself when NIRUVAULT is on the computer. While REAPER runs, it tells NIRUVAULT in the background which projects are opened, saved and closed. A newer version from another computer is opened again at once if you have not changed the project yet and REAPER is not playing or recording. Warnings such as *Open on niruxwork in NIRUDAW since 19:10* and conflicts appear as desktop notifications, never dialogs. `reaper-suite --vault off` removes it and keeps it out; `reaper-suite --vault apply` brings it back. Changes count from REAPER's next start.
 
 ## nirux-reapertheme: REAPER theme
 
