@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.65 (2026-12-23)
+
+- NIRUDAW 1.2.3 (nirux-audio 0.40.1): a track menu in Record and Mix
+  (DUPLICATE TRACK, DUPLICATE WITHOUT CLIPS, RENAME, FREEZE, SAVE AS
+  TEMPLATE, DELETE, colour swatches); DUPLICATE TRACK copies the exact
+  sound (Ctrl+Alt+D, Alt+drag).
+- NIRUDAW fixes: meters stay inside the track list and never paint over
+  menus; input levels show only while armed or monitoring; FX panel
+  buttons answer one click and the panel docks beside the views; Edit
+  toolbar fits any width; unnamed tracks show the instrument; CONSOLE
+  blanking plates; Live without parts explains what to do.
+- NIRUDAW uses much less CPU while stopped: engine wakeups 520 to 182
+  per second, UI wakeups 34 to 7, stopped engine CPU about halved.
+
 ## 0.15.64 (2026-12-22)
 
 - NIRUVAULT 0.1.0 (new extra, nirux extras install niruvault): REAPER
