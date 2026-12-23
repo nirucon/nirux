@@ -96,6 +96,7 @@ greet_system_file() {
 greet_sync_system() {
   gs_quiet=${1:-0}
   gs_target=$ROOT$GREET_SYSTEM
+  GREET_WROTE=0
   if [ ! -f "$(greet_config)" ]; then
     # No settings of the user: a hand-edited system file stays as it is.
     [ ! -f "$gs_target" ] || return 0
@@ -111,6 +112,7 @@ greet_sync_system() {
     as_root install -d -m 755 "$(dirname "$gs_target")" && as_root install -m 644 "$gs_tmp" "$gs_target" || gs_rc=1
   fi
   rm -f "$gs_tmp"
+  [ "$gs_rc" != 0 ] || GREET_WROTE=1
   return "$gs_rc"
 }
 
@@ -301,7 +303,10 @@ greet_sync_command() {
   gc_quiet=0
   [ "${1:-}" = --no-password ] && gc_quiet=1
   if greet_sync_system "$gc_quiet"; then
-    say "Banner settings of this machine written to $GREET_SYSTEM"
+    # Said once, and only when the file changed: NIRUSETTINGS runs set and
+    # sync one after the other.
+    if [ "$GREET_WROTE" = 1 ]; then say "Banner settings of this machine written to $GREET_SYSTEM"
+    else say "Banner settings of this machine already in $GREET_SYSTEM"; fi
   else
     say "Banner settings saved in $(greet_config); the next nirux update writes them to $GREET_SYSTEM."
   fi

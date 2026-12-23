@@ -610,7 +610,7 @@ name and how it is doing. It comes in two sizes:
 
 ```
 ▐OTHALA▌ WORKSTATION · NIRUX 0.15.66 · READY.
-Arch Linux · up 3d 9h · load 1.20 · 52°C · mem 37% · / 28% · ● all well
+Debian 13 · up 3d 9h · load 1.20 · 52°C · mem 37% · / 28% · ● all well
 ```
 
 It is shown once and never where it would be in the way: not for commands
