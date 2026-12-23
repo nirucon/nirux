@@ -287,7 +287,7 @@ greet_set() {
   esac
   gs_file=$(greet_config)
   mkdir -p "$(dirname "$gs_file")"
-  if [ -f "$gs_file" ] && grep -q "^[[:space:]]*$gs_key[[:space:]]*=" "$gs_file"; then
+  if [ -f "$gs_file" ] && grep -q "^[[:space:]]*${gs_key}[[:space:]]*=" "$gs_file"; then
     awk -v k="$gs_key" -v v="$gs_val" '$0 ~ "^[[:space:]]*" k "[[:space:]]*=" { print k " = " v; next } { print }' "$gs_file" > "$gs_file.tmp.$$"
   else
     { if [ -f "$gs_file" ]; then cat "$gs_file"; else say '# NIRUGREET settings of this machine (nirux banner, NIRUSETTINGS). Not synced.'; fi
