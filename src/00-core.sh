@@ -20,7 +20,7 @@ NIRUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/nirux
 SOUNDS_STATE=$STATE/sounds
 SOUNDS_CONFIG=$NIRUX_CONFIG/sounds.toml
 ROOT=${NIRUX_SYSTEM_ROOT:-}
-PROGRAMS="niruwm niructl niruidle nirubar niruscreensaver nirulock nirulauncher nirunotify nirushot niruclip nirufetch niruwebapp niruwallpaper nirudisplay nirulayout niruthemeselector niruwm-session niruclipboard nirugestured niru-sessiond nirulogin nirushare niruio nirusplash nirusleep nirudemo nirufm nirueditview niruterm niruprompt nirulink nirux"
+PROGRAMS="niruwm niructl niruidle nirubar niruscreensaver nirulock nirulauncher nirunotify nirushot niruclip nirufetch niruwebapp niruwallpaper nirudisplay nirulayout niruthemeselector niruwm-session niruclipboard nirugestured niru-sessiond nirulogin nirushare niruio nirusplash nirusleep nirudemo nirufm nirueditview niruterm niruprompt nirugreet nirulink nirux"
 WORK=
 POLICY_TARGET=
 POLICY_BACKUP=
@@ -202,6 +202,7 @@ usage() {
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
   say "       nirux retromode [PROFILE|list|toggle]"
+  say "       nirux banner [--full|--compact] [--style retro|runes|text]|preview|status|set KEY VALUE|sync"
   say "       nirux update-shutdown [--yes] [--dry-run] [--no-power]"
   say "       nirux update-reboot [--yes] [--dry-run] [--no-power]"
   say "       nirux rollback | gc [--keep N] [--dry-run] | status | doctor [--fix [--yes]] | uninstall [--purge] | --version | --help"

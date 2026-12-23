@@ -174,7 +174,9 @@ fixture nirusleep "$sleep_version" nirusleep
 fixture nirudemo "$demo_version" nirudemo
 fixture nirufm "$fm_version" nirufm nirufm.desktop nirufm.svg
 fixture nirueditview "$viewer_version" nirueditview nirueditview.desktop nirueditview.svg
-fixture niruterm "$term_version" niruterm niruprompt niruterm.desktop niruterm.svg
+# NIRUTERM 0.7.0 and later add nirugreet (the login banner).
+# shellcheck disable=SC2046 # one argument per file
+fixture niruterm "$term_version" $(component_assets niruterm "$term_version")
 # NIRULINK 0.2.0 and later add the browser host and the packed extension.
 # shellcheck disable=SC2046 # one argument per program
 fixture nirulink "$link_version" $(component_files nirulink "$link_version")
@@ -682,6 +684,22 @@ for TEST_OS in arch debian void; do
   [ -L "$BIN/nirueditview" ] || fail "$TEST_OS: nirueditview is not linked"
   [ -L "$BIN/niruterm" ] || fail "$TEST_OS: niruterm is not linked"
   [ -L "$BIN/niruprompt" ] || fail "$TEST_OS: niruprompt is not linked"
+  # NIRUGREET: the program for every user's login shell, the hooks, the
+  # timer of this init system, the settings and the one settings grant.
+  [ -L "$BIN/nirugreet" ] || fail "$TEST_OS: nirugreet is not linked"
+  [ -x "$ROOT/usr/local/bin/nirugreet" ] || fail "$TEST_OS: nirugreet is not in /usr/local/bin"
+  grep -q '/usr/local/bin/nirugreet auto --login' "$ROOT/etc/profile.d/nirugreet.sh" || fail "$TEST_OS: no login banner hook"
+  if command -v fish >/dev/null 2>&1; then
+    grep -q 'status is-login' "$ROOT/etc/fish/conf.d/nirugreet.fish" || fail "$TEST_OS: no fish banner hook"
+  fi
+  grep -qx 'style = "retro"' "$ROOT/etc/nirux/greet.toml" || fail "$TEST_OS: no banner settings"
+  grep -qx "$(id -un) ALL=(root) NOPASSWD: /usr/bin/tee /etc/nirux/greet.toml" "$ROOT/etc/sudoers.d/zz-nirux-greet" ||
+    fail "$TEST_OS: the banner settings grant is not the one tee path"
+  case "$TEST_OS" in
+    void) grep -q 'nirugreet refresh --loop' "$ROOT/etc/sv/nirugreet-refresh/run" || fail 'void: no banner state service' ;;
+    *) grep -q 'ExecStart=/usr/local/bin/nirugreet refresh' "$ROOT/etc/systemd/system/nirugreet-refresh.service" &&
+         [ -f "$ROOT/etc/systemd/system/nirugreet-refresh.timer" ] || fail "$TEST_OS: no banner state timer" ;;
+  esac
   # K7/K8: the nightly update helper, its settings, the fixed sudoers rule,
   # its schedule on this init system, and the root sleep hook.
   [ -x "$ROOT/usr/libexec/nirux-autoupdate" ] || fail "$TEST_OS: nightly update helper was not installed"
@@ -819,6 +837,9 @@ for TEST_OS in arch debian void; do
   [ ! -e "$ROOT/usr/lib/systemd/system-sleep/nirux" ] && [ ! -e "$ROOT/usr/libexec/elogind/system-sleep/nirux" ] ||
     fail 'sleep hook remained after uninstall'
   [ ! -e "$ROOT/usr/share/applications/niruwallpaper.desktop" ] || fail 'wallpaper app entry remained after uninstall'
+  [ ! -e "$ROOT/usr/local/bin/nirugreet" ] && [ ! -e "$ROOT/etc/profile.d/nirugreet.sh" ] && [ ! -e "$ROOT/etc/sudoers.d/zz-nirux-greet" ] &&
+    [ ! -e "$ROOT/etc/systemd/system/nirugreet-refresh.timer" ] && [ ! -e "$ROOT/etc/sv/nirugreet-refresh/run" ] ||
+    fail 'the login banner remained after uninstall'
   [ ! -e "$ROOT/usr/share/icons/hicolor/256x256/apps/niruwallpaper.png" ] || fail 'wallpaper app icon remained after uninstall'
   find "$ROOT" -name '*.sha256' -path '*nirux-owned*' | grep -q niruwallpaper.png && fail 'icon ownership record remained after uninstall'
   [ ! -e "$ROOT/usr/share/applications/nirudisplay.desktop" ] || fail 'display app entry remained after uninstall'

@@ -1,3 +1,5 @@
+# NIRUTERM 0.7.0 and later also ship nirugreet (the login banner).
+NIRUGREET_SINCE=0.7.0
 # NIRUCLIP 0.16.0 and later also ship the video tools' desktop entry.
 NIRUCLIP_TOOLS_SINCE=0.16.0
 manifest_version() {
@@ -10,7 +12,9 @@ manifest_version() {
 component_files() {
   case "$1" in
     niruwm) say "niruwm niructl niruidle niruwm-session niruclipboard nirugestured" ;;
-    niruterm) say "niruterm niruprompt" ;;
+    niruterm)
+      if [ -z "${2:-}" ] || version_at_least "$2" "$NIRUGREET_SINCE"; then say "niruterm niruprompt nirugreet"
+      else say "niruterm niruprompt"; fi ;;
     # Fonts, not programs (src/24-fonts.sh): nothing goes to bin/.
     nirufont) : ;;
     nirulink)
@@ -27,7 +31,9 @@ component_assets() {
     nirudemo) say "nirudemo nirudemo-music.tar" ;;
     nirufm) say "nirufm nirufm.desktop nirufm.svg" ;;
     nirueditview) say "nirueditview nirueditview.desktop nirueditview.svg" ;;
-    niruterm) say "niruterm niruprompt niruterm.desktop niruterm.svg" ;;
+    niruterm)
+      if version_at_least "$2" "$NIRUGREET_SINCE"; then say "niruterm niruprompt nirugreet niruterm.desktop niruterm.svg"
+      else say "niruterm niruprompt niruterm.desktop niruterm.svg"; fi ;;
     niruclip)
       if version_at_least "$2" "$NIRUCLIP_TOOLS_SINCE"; then say "niruclip niruclip-edit.desktop niruclip-tools.desktop niruclip.svg"
       else say "niruclip niruclip-edit.desktop niruclip.svg"; fi ;;
@@ -305,6 +311,7 @@ apply_target_release() {
   viewer_default
   viewer_default_phone
   install_terminal_app
+  greet_apply
   install_video_editor_app
   install_display_app
   install_layout_app

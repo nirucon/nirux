@@ -122,6 +122,9 @@ Options of `install` and `update`:
 | `nirux wallpapers remove` | Remove the downloaded optional wallpapers |
 | `nirux login-wallpaper list\|set FILE\|reset\|sync` | The wallpaper of the login screen |
 | `nirux login [status\|style [NAME]\|wallpaper on\|off\|sync [--no-password]\|preview [NAME]\|styles]` | The look of NIRU Login: haxxrain-calm (default), ascii, classic, chrome, deck or studio |
+| `nirux banner [--full\|--compact] [--style retro\|runes\|text] [--colors theme\|classic]` | Show the login banner (NIRUGREET) now ([chapter 1](01-getting-started.md#the-login-banner-and-the-terminal-greeting)) |
+| `nirux banner preview`, `status` | Every style full and compact; the settings of this machine |
+| `nirux banner set KEY VALUE`, `sync [--no-password]` | Change `style`, `retro_colors`, `type`, `tagline`, `login_banner` or `warnings`, then write them to `/etc/nirux/greet.toml` |
 | `nirux layout list\|save NAME\|apply NAME` | Display profiles (the same as `niructl display list\|save\|apply`) |
 | `nirux layout rotate OUTPUT normal\|left\|right\|inverted\|auto` | Turn one screen |
 | `nirux reset-config` | Replace `~/.config/niruwm/config.toml` with the current example (backup and snapshot first) |
@@ -333,6 +336,7 @@ without arguments to print it.
 | `nirulauncher --find QUERY [--json] [--kinds K,...] [--limit N]` | The search of NIRUPANEL without a window: the best answers across apps, settings, actions, commands, key bindings, clipboard and manual (`--kinds` adds `window`, `computer`, `notification`, `file`) |
 | `nirunotify` | `--center` (the notification centre, a toggle), `--history`, `--open ID`, `--forget ID`, `--clear`, `--dnd on\|off\|toggle\|status\|meeting\|hold [--minutes N\|--until HH:MM]`, `--check-config`; see [The notification centre](10-sound-notifications-studio.md#the-notification-centre) |
 | `niru-sessiond` | `status [--json]`, `restart TASK`, `tasks`, `--version`; the session helpers in one process (started with the session), see [The session helpers in one process](13-troubleshooting.md#the-session-helpers-in-one-process-niru-sessiond) |
+| `nirugreet` | `show [--full\|--compact] [--style S] [--colors C] [--ascii] [--no-color] [--width N] [--time]`, `preview`, `info` (what it found: type, sensors, disks, warnings), `refresh` (the background checks), `--version`; see [The login banner and the terminal greeting](01-getting-started.md#the-login-banner-and-the-terminal-greeting) |
 | `nirulock` | `--config`; see [Lock screen and screensaver](06-lock-and-screensaver.md) |
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
