@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.68 (2026-12-23)
+
+- NIRUDAW 1.4.1 (nirux-audio 0.43.0): tape-style punch with take lanes
+  (a punch over a clip is a new take comped old/new/old, record handles
+  with 20 ms equal-power crossfades, smart boundaries, pre/post-roll
+  with tape monitoring, punch on the fly, TAKES or REPLACE per track),
+  crossfades per comp boundary you can drag, edit groups for multi-mic
+  tracks, low-latency recording, record safe, disk time and clean stop,
+  clip marks, a header tuner, take stars/colours, takes to tracks,
+  delete unused takes and files, editing across several clips, poly
+  aftertouch, range stretch/pitch/best take, part paste between
+  projects.
+
 ## 0.15.67 (2026-12-23)
 
 - NIRUDAW 1.4.0 (nirux-audio 0.42.0): song parts that build the song
