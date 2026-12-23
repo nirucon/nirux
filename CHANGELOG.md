@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.67 (2026-12-23)
+
+- NIRUDAW 1.4.0 (nirux-audio 0.42.0): song parts that build the song
+  (duplicate, copy and paste whole sections across every track, FORM row
+  to reorder the song), audio editing (right-click anywhere on a clip,
+  ranges, split at the mouse, slip, nudge, zero crossings, true audio
+  loops), audio tools (strip silence, transients, stretch to tempo,
+  pitch, breaths, even out vocals, make an instrument, best take, gain
+  envelope, auto crossfades), note editing (inspector, mute, chance and
+  ratchet, strum, arpeggio, groove, scale rows), MIDI files and
+  controller shapes; the version shows in the window.
+- nirux banner says the settings were written only when the file
+  changed; the greeting example in the manual shows Debian for othala.
+
 ## 0.15.66 (2026-12-23)
 
 - NIRUGREET (NIRUTERM 0.7.1): a login banner on the console and over SSH
