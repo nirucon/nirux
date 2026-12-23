@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.66 (2026-12-23)
+
+- NIRUGREET (NIRUTERM 0.7.1): a login banner on the console and over SSH
+  and a two-line greeting in new terminal windows, in RETRO, RUNES or
+  TEXT, with the machine's state and warnings; never for scp, rsync,
+  sftp, git or commands over SSH. nirux banner, NIRUSETTINGS 0.22.0
+  Terminal & login.
+- NIRUDAW 1.3.0 (nirux-audio 0.41.0): songs and sections, a console you
+  can hear, tempo, menus and track export, lyrics and voice cues, CPU
+  popover and worker threads.
+
 ## 0.15.65 (2026-12-23)
 
 - NIRUDAW 1.2.3 (nirux-audio 0.40.1): a track menu in Record and Mix
