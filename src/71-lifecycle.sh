@@ -74,6 +74,7 @@ uninstall() {
   remove_file_manager_app
   remove_viewer_app
   remove_terminal_app
+  greet_remove
   remove_video_editor_app
   remove_display_app
   remove_layout_app
@@ -398,6 +399,7 @@ install_or_update() {
   viewer_default
   viewer_default_phone
   install_terminal_app
+  greet_apply
   install_video_editor_app
   install_display_app
   install_layout_app

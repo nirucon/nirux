@@ -34,7 +34,8 @@ sync_items_list() {
   say 'theme     also the theme = "..." key of ~/.config/niruwm/config.toml (nothing else from that file)'
   say "Default: $(sync_default_items)"
   say 'Never synced: niruwm config.toml as a whole, display profiles (displays.toml, nirudisplay),'
-  say 'secrets (token/password-like files), nirushare, state and caches.'
+  say 'secrets (token/password-like files), nirushare, the banner settings of each machine'
+  say '(~/.config/nirux/greet.toml, /etc/nirux/greet.toml), state and caches.'
 }
 sync_default_items() {
   sync_cfg=$(toml_list "$SYNC_CONFIG" sync items | tr '\n' ' ')

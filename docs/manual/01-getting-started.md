@@ -593,6 +593,76 @@ niruprompt install bash           # the prompt, aliases and a large shared histo
 
 **Icons in the prompt.** NIRUTERM draws in Nirufont Mono (`ligatures = true` takes Nirufont Mono Lig; a `font` you set wins) and tells the programs in it whether its font has the Nirufont icons (`NIRUFONT_ICONS=1` or `0`). The nirux, powerline and minimal styles then show icons for the git state (branch, staged, changed, untracked, conflict, ahead and behind, stash), a read-only folder, the exit status, jobs, SSH, root and a Python venv. `icons = "auto"` (the default) in `~/.config/nirux/prompt.toml` shows them only where the terminal says it can; elsewhere (kitty, SSH, the console) the prompt keeps its plain look. `niruprompt icons nirufont` always shows them, `niruprompt icons classic` never; `NIRUPROMPT_ICONS` overrides it for one shell. `git_untracked = false` skips counting untracked files in very large work trees.
 
+## The login banner and the terminal greeting
+
+**NIRUGREET** (`nirugreet`, part of NIRUTERM) greets you with the machine's
+name and how it is doing. It comes in two sizes:
+
+- **The login banner** (full) at a login on the console or over SSH, both
+  OpenSSH and Tailscale SSH, in bash, zsh and fish: the name in large
+  letters, the type or a tagline of your own, then the system (OS and
+  kernel), uptime and load, temperature (and fan), memory, the disks (`/`
+  and real mounts such as `/home` or `/srv`), the LAN and Tailscale
+  addresses, the battery (charge and health), the NIRUX version, and *all
+  well* or the warnings.
+- **The terminal greeting** (compact, two lines) when a NIRUTERM window
+  opens, and in a new kitty window through the shell:
+
+```
+▐OTHALA▌ WORKSTATION · NIRUX 0.15.66 · READY.
+Arch Linux · up 3d 9h · load 1.20 · 52°C · mem 37% · / 28% · ● all well
+```
+
+It is shown once and never where it would be in the way: not for commands
+over SSH (`ssh host cmd`), scp, sftp, rsync, git or NIRUVAULT, not in a
+shell started inside another one, not in tmux or screen, not in the
+scratchpad or the dropdown terminal, and not in a window started to run a
+command. Under about 70 columns the full banner becomes the compact one; on
+the Linux console it uses plain ASCII, and `NO_COLOR` turns the colours off.
+It reads only local files and never the network; it draws in about a
+millisecond.
+
+There are three name styles:
+
+- **RETRO** (the default): the name in a chunky pixel font, a home computer
+  header such as `**** NIRUX OTHALA ****` with the real RAM and cores, thin
+  raster bars and `READY.`. Its colours follow the theme, or *classic*
+  (light blue on blue).
+- **RUNES**: the name in shadowed block letters and in Elder Futhark under it.
+- **TEXT**: the name in plain block letters.
+
+RETROMODE always uses its own retro greeting.
+
+**Warnings** show in amber or red: failed services (systemd, or runit on
+Void), a reboot that is due (a new kernel), a disk nearly full, a battery
+below 70 % of its design capacity, a newer NIRUX than the installed one,
+and whatever a server writes to `/run/nirux/health` (lines starting with
+`warn:` or `bad:`). The slow checks run every ten minutes in the background
+(`nirugreet-refresh`), so a login never waits for them.
+
+**Settings.** NIRUSETTINGS > *Terminal & login* has them all, with a preview
+of each style (`p`). The look is the machine's: the name style, the RETRO
+colours, the machine type (found by itself: a battery makes a laptop, no
+display manager a server, anything else a workstation; or set it), a tagline
+of your own (such as *realm of mist and ice*), the login banner on or off
+and Show warnings. They live in `/etc/nirux/greet.toml`, are never synced
+between machines, and are written through `nirux banner sync`. The greeting
+of a new terminal window is yours: `greeting = "compact"` (the default),
+`"full"` or `"off"` in `~/.config/niruterm/config.toml`.
+
+```sh
+nirux banner                  # the login banner now
+nirux banner --compact        # the terminal greeting
+nirux banner preview          # every style, full and compact
+nirux banner set style runes  # then: nirux banner sync
+nirux banner set tagline "realm of mist and ice"
+nirux banner status
+```
+
+A machine without NIRUX (a server) can have the banner alone:
+`sudo tools/greet-install.sh --type server --tagline "..."` from the
+NIRUTERM repository installs `nirugreet`, the login hooks and the timer.
+
 ## RETROMODE: the terminal as a home computer
 
 `Super+Ctrl+R` (or `nirux retromode`, or *RETROMODE* in the launcher) opens

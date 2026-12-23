@@ -70,6 +70,7 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 | `~/.config/nirux/media.toml` (`[media] server`, `mount`, `photos`, `music`) | [Photos and music from a home server](01-getting-started.md#photos-and-music-from-a-home-server) |
 | `~/.config/nirux/display.toml` (`[display] amd_psr`) | [Displays](09-displays.md#smooth-animations-on-amd-laptop-screens) |
 | `nirux widevine on\|off` (kept in `~/.local/share/nirux/widevine-policy`) | [Keeping NIRUX up to date](11-updates.md#netflix-and-other-protected-video-in-helium) |
+| `/etc/nirux/greet.toml` (`style`, `retro_colors`, `type`, `tagline`, `login_banner`, `warnings`; edited in `~/.config/nirux/greet.toml`, never synced) | [The login banner and the terminal greeting](01-getting-started.md#the-login-banner-and-the-terminal-greeting) |
 | `~/.config/nirux/tips.toml` (`[tips] enabled`, `frequency`) | [NIRUX tips](10-sound-notifications-studio.md#nirux-tips) |
 | `~/.config/nirux/report.toml` (`[report] enabled`, `notify`, `discord`) | [The weekly report](11-updates.md#the-weekly-report) |
 | `~/.config/nirux/sounds/EVENT.ogg` | [Sound, notifications and studio mode](10-sound-notifications-studio.md) |
