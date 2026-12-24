@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.70 (2026-12-24)
+
+- NIRUDAW 1.5.1 (nirux-audio 0.45.0): vocal tools (TAME ESSES, TAME
+  PLOSIVES, REMOVE CLICKS, CLEAN VOCAL), VOCAL ALIGN, TIGHTEN DOUBLES,
+  ALIGN PHASE, TUNING CHECK, SOUNDCHECK, KEEP DI with SWAP AMP, a TIME
+  row with a dual counter and GO TO, lengths in bars and time, recording
+  and tempo fixes (STRETCH TO TEMPO and PITCH no longer 21 ms late).
+  Manual ch12.
+
 ## 0.15.69 (2026-12-24)
 
 - NIRUDAW 1.5.0 (nirux-audio 0.44.0): record modes (FROM CURSOR with
