@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.71 (2026-12-24)
+
+- NIRUDAW 1.5.2 (nirux-audio 0.46.0): SYNC LYRICS with local speech
+  recognition (NIRUDICTATE, Swedish or English) and comp per lyric line,
+  DRUMS TO MIDI, CLEAN TOMS, an AVX2 build picked at start, track
+  workers that follow the processor's cores, a UI that draws 2 to 3
+  times faster with a waveform cache, a machine profile with RE-MEASURE
+  and nirudaw --bench. Manual ch12.
+
 ## 0.15.70 (2026-12-24)
 
 - NIRUDAW 1.5.1 (nirux-audio 0.45.0): vocal tools (TAME ESSES, TAME
