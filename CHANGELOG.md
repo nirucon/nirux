@@ -2,6 +2,17 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.72 (2026-12-24)
+
+- NIRUDAW 1.6.0 (nirux-audio 0.47.0): ASSIST, an optional AI module that
+  is off by default, with MANUAL, STEP and FULL levels, models from
+  Anthropic, OpenAI, Google, DeepSeek, Mistral or any OpenAI-compatible
+  server, and agent CLIs (Claude Code, OpenCode, Codex). Ready-made and
+  own recipes, action cards with level-matched A/B in AI mix versions
+  and USER MIX to go back, a privacy preview, a cost cap, audio excerpts
+  only when approved per request, chat help, a style profile and the MCP
+  server nirudaw mcp. Manual ch12.
+
 ## 0.15.71 (2026-12-24)
 
 - NIRUDAW 1.5.2 (nirux-audio 0.46.0): SYNC LYRICS with local speech
