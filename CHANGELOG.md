@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.69 (2026-12-24)
+
+- NIRUDAW 1.5.0 (nirux-audio 0.44.0): record modes (FROM CURSOR with
+  hidden pre-roll handles, PUNCH RANGE, PUNCH CLIP, rehearse, auto
+  review), tempo and signature changes anywhere with audio kept at its
+  time, a cable loopback self-test (`nirudaw loopback-test`), reamp,
+  linked parts, audio quantize, tempo from playing, DISK AND MEDIA with
+  collect and archive, DELETE UNUSED TAKES never touches saved versions.
+  Manual ch12.
+
 ## 0.15.68 (2026-12-23)
 
 - NIRUDAW 1.4.1 (nirux-audio 0.43.0): tape-style punch with take lanes
