@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.76 (2026-12-25)
+
+- nirux-audio 0.51.0: NIRUDAW 1.6.4 adds the CLICK menu (right click the
+  click button: level, accent, six sounds, eighth or sixteenth
+  subdivision, preview; also in Settings, TIME; never in renders) and a
+  separate INPUT device choice in Settings, DEVICE with a clear hint
+  when a device has no inputs.
+
 ## 0.15.75 (2026-12-25)
 
 - nirux-audio 0.50.0: NIRUDAW 1.6.3 POLISH (split-profile audio
