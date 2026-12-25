@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.73 (2026-12-25)
+
+- NIRUDAW 1.6.1 STUDIO (nirux-audio 0.48.0): up to four cue (headphone)
+  mixes set before the fader, with COPY MAIN MIX and MORE ME; a monitor
+  section with MONO, DIM, MUTE, PHONE check, speaker sets A/B/C with
+  trims and a correlation meter, never in exports; sidechain keys for
+  NIRUCOMP, NIRUGATE and NIRUSHAPE; VCA faders; modulators (LFO, DRIFT,
+  FOLLOWER, STEPS) on faders, pans, sends and plugin knobs with
+  repeatable renders. Manual ch12.
+
 ## 0.15.72 (2026-12-24)
 
 - NIRUDAW 1.6.0 (nirux-audio 0.47.0): ASSIST, an optional AI module that
