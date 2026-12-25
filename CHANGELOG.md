@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.75 (2026-12-25)
+
+- nirux-audio 0.50.0: NIRUDAW 1.6.3 POLISH (split-profile audio
+  interfaces such as a Scarlett 4i4 are one device with inputs,
+  Record/Edit/Mix polish, repeatable offline renders) and NIRURIG 1.0.1
+  (clicks land on the right control, ALBION amp renamed THAMES,
+  standalone apps choose audio input and output).
+
 ## 0.15.74 (2026-12-25)
 
 - NIRUDAW 1.6.2 ARRANGE (nirux-audio 0.49.0): snap modes GRID/BAR/FREE
