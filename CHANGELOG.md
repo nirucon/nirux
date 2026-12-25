@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.74 (2026-12-25)
+
+- NIRUDAW 1.6.2 ARRANGE (nirux-audio 0.49.0): snap modes GRID/BAR/FREE
+  with finer, triplet and dotted grids, ADAPTIVE and magnetic snap;
+  GLUE, GLUE TO RANGE and EXTEND CLIP TO RANGE; folder tracks with
+  templates; hide and show tracks with a TRACKS panel; track sizes
+  COMPACT to XL, zoom, FIT, FOCUS and saved views. Offline renders are
+  now repeatable (NIRUSPACE).
+- NIRURIG 1.0: a new guitar and bass rig plugin (CLAP, VST3, standalone
+  app) with seven modelled amps, generated cabs with placed mics, NAM
+  and IR slots, 14 pedals, 28 level-matched presets and preset packs.
+
 ## 0.15.73 (2026-12-25)
 
 - NIRUDAW 1.6.1 STUDIO (nirux-audio 0.48.0): up to four cue (headphone)
