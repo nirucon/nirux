@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.77 (2026-12-26)
+
+- NIRUDAW 1.6.5: I/O page (devices, numbered channels with names,
+  mono/stereo pairs, per device, mapping by name), IN/OUT line, Tab
+  rename, multi-select tracks with bulk folder/colour/size/delete, FX
+  inserts in Mix, CPU popover with threads and heaviest plugins, narrow
+  top bar and menus that fit. NIRURIG 1.0.2: about 4% less CPU,
+  bit-identical sound.
+
 ## 0.15.76 (2026-12-25)
 
 - nirux-audio 0.51.0: NIRUDAW 1.6.4 adds the CLICK menu (right click the
