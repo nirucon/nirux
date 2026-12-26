@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.78 (2026-12-26)
+
+- NIRUDAW 1.6.6: new tracks from the empty room below the tracks in
+  Record (double-click: a track like the selected one; right-click: new
+  audio, MIDI, NIRURIG track, bus, folder, from template, paste strip),
+  track menu INSERT TRACK BELOW, ADD EFFECT, SHOW IN MIXER, ARM; insert
+  chips with bypass and kind colour plus a right-click menu in every Mix
+  look; named sends and one-click reverb and delay returns; a take
+  recorded right after arming no longer lands one buffer early.
+- NIRURIG 1.1.0: preset browser with sources (favorites, recent,
+  factory, each pack), folding categories, search and descriptions;
+  grouped pedal picker; delay pedals Ferric, Quartz, Aurora, Orbit (up
+  to 10 s) and reverb pedals Coil, Obsidian, Nebula, Wraith; POST DELAY
+  Ambient and Modern types, CHARACTER, STEREO and LONG x5. Older presets
+  sound exactly the same.
+- nirux-audio 0.53.0 pinned; manual updated.
+
 ## 0.15.77 (2026-12-26)
 
 - NIRUDAW 1.6.5: I/O page (devices, numbered channels with names,
