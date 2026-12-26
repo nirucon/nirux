@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.79 (2026-12-27)
+
+- NIRURIG 1.2.0 (nirux-audio 0.54.0): presets can use real NAM captures
+  and IRs from their pack, the RELIC capture pedal, and new synth pedals
+  SPECTER (envelope filter), LATTICE (step filter), HALO (ring mod) and
+  PULSAR (square synth). Missing captures fall back safely.
+- Older presets sound exactly the same.
+
 ## 0.15.78 (2026-12-26)
 
 - NIRUDAW 1.6.6: new tracks from the empty room below the tracks in
