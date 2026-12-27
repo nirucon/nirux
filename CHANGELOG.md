@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.82 (2026-12-27)
+
+- nirux-audio 0.57.0: NIRUDAW 1.8.0 adds strip presets (STRIP..., 22
+  factory channel strips, SAVE STRIP AS..., NEW TRACK FROM STRIP...,
+  level matched A/B with Ctrl+B) and master presets (MASTER...: nine
+  targets on NIRUMASTER and nine stackable characters such as HEAT,
+  SMOOTH, GLUE, TAPE and CASSETTE with an AMOUNT); NIRURIG 1.4.0 LIVE
+  adds MIDI control and MIDI LEARN with foot controller profiles
+  (Behringer FCB1010, M-Vave, Morningstar, Line 6 FBV), banks and set
+  lists, gapless preset switching with spillover, the STAGE view (F11),
+  the HOWL wah and DUAL alignment so mono sums no longer cancel; manual
+  chapter 12
+
 ## 0.15.81 (2026-12-27)
 
 - NIRUDAW 1.7.0 (nirux-audio 0.56.0): Ctrl+drag selection in the piano
