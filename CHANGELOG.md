@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.81 (2026-12-27)
+
+- NIRUDAW 1.7.0 (nirux-audio 0.56.0): Ctrl+drag selection in the piano
+  roll also while drawing, move several velocities together (Alt
+  spreads, Shift fine), mouse selection and push/pull in the drum grid,
+  a VEL chip for new hits, ALL DRUMS velocity lane, taller lanes.
+- Drums on time: short samples in NIRUSAMPLE become drum one-shots at
+  their own pitch, TRIM, the click lines up with the mix, late plugin
+  latency (NAM captures) is compensated, TIME OFFSET per track.
+- MAKE KIT FROM TRACKS and NEW KIT FROM FOLDER make NIRUDRUMS kits; long
+  takes open in Edit without a pause.
+
 ## 0.15.80 (2026-12-27)
 
 - NIRURIG 1.3.0 (nirux-audio 0.55.0): GROTTO, a convolution reverb pedal
