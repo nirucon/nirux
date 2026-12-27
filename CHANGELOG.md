@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.80 (2026-12-27)
+
+- NIRURIG 1.3.0 (nirux-audio 0.55.0): GROTTO, a convolution reverb pedal
+  that plays real places and vintage reverb units from packs (IRs up to
+  30 s), an IR space for the post reverb, tempo sync for the delay, step
+  filter and modulation pedals, and NAM captures no longer pass DC.
+- Older presets without captures sound exactly the same.
+
 ## 0.15.79 (2026-12-27)
 
 - NIRURIG 1.2.0 (nirux-audio 0.54.0): presets can use real NAM captures
