@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.84 (2026-12-28)
+
+- nirux-audio 0.59.1: NIRUDAW 1.10 adds texture clip effects (reverse
+  reverb, tape stop/start, varispeed, freeze, lofi), DENOISE and REMOVE
+  HUM, QUANTIZE AUDIO with warp markers, and a CONSOLE mix view without
+  limits. 1.10.1 imports long files whole (up to 3 h at 96 kHz), reads
+  playback audio ahead, and zooms out to hours. NIRURACK 1.0.1 fixes the
+  pack sync.
+
 ## 0.15.83 (2026-12-28)
 
 - nirux-audio 0.58.0: new NIRURACK plugin and app (four slots of
