@@ -2,6 +2,15 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.85 (2026-12-28)
+
+- nirux-audio 0.60.0: NIRUMASTERLAB gets a five-step Start page, song
+  starts inside a file (gapless digital cuts, CD frames), HEAR JOIN,
+  problem spots with fix-only-there, checks that say where, album batch
+  from the CLI, versions, a client package with feedback import, IN
+  NIRUDAW round trip and an optional AI ASSIST page with an MCP server.
+  NIRUDAW 1.10.2 adds nirudaw new --audio and nirudaw open.
+
 ## 0.15.84 (2026-12-28)
 
 - nirux-audio 0.59.1: NIRUDAW 1.10 adds texture clip effects (reverse
