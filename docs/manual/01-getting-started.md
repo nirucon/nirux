@@ -248,7 +248,10 @@ hundredths of a second, uses about 10 MB of memory and follows the theme. Press
   right-click menu packs into zip, tar.gz, tar.xz, tar.zst (small and fast,
   the default) or 7z. Archives up to 4 GB unpacked can be looked inside;
   the look is kept in `~/.cache/nirufm/archives` and removed when NIRUFM
-  closes.
+  closes. Unpacking shows its progress in the status bar and `Esc` stops
+  it, leaving nothing behind; there must be room for the unpacked size. Zip
+  archives of any size, also over 4 GB, are unpacked by 7-Zip (from NIRUFM
+  0.14.2).
 - **Your own actions:** commands of your own in the right-click menu, from
   `~/.config/nirufm/actions.toml`:
 

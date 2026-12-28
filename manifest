@@ -1,5 +1,5 @@
 schema 1
-suite 0.15.85
+suite 0.15.86
 niruwm 0.55.2
 nirubar 0.48.0
 niruscreensaver 0.34.0
@@ -20,7 +20,7 @@ niruio 0.2.1
 nirusplash 0.3.0
 nirusleep 0.1.0
 nirudemo 0.5.0
-nirufm 0.14.1
+nirufm 0.14.4
 nirueditview 0.8.0
 niruterm 0.7.1
 nirulink 0.2.0
@@ -50,8 +50,8 @@ nirux-iii 0.1.2 app repo=nirux-iii sums=3686feae924729f8b431389ae3f1c9772d22bda9
 nirux-iv 0.1.2 app repo=nirux-iv sums=cd9cb5b7ba39dcefa9d7282197496c04550e0602a6e610137697e2ac2bc301c5 source=a5ff772bc4eee1c95b057d3d1a7de540c5f11f8586f33a3c46a5287797f6979c
 niruchess 1.0.1 app repo=niruchess sums=e862f8ed7e3ed6a49dff1245690200573b20e9b2628e24da28fa4e3940e185dc source=85e1fa7111b30a6824764539e021995f49cfb97bef9d5ac136d1f3fa1dae0390
 nirutank 1.0.0 app repo=nirutank sums=8eb44c3296260974f4ab540aeb78bff1973b5e5ab5de0271bd55e4e37b4e7357 source=78a487822646499c356e33ab16bea155ea3d45a127051e8474deff92cc8a88c3
-nirunanok2 0.2.0 app repo=nirunanok2 sums=1ced08bd627051f55ef1a61cef2bb0e2823a4ce2fdfac5b2cfce9d8783f9fc1d source=b0c52a96005b007e48bc0abbdabd5f0faa0df5c46b80cd84bbe7c588644b6300
+nirunanok2 0.2.1 app repo=nirunanok2 sums=57430cd9830958c43f131f0d656f15912228c7fb651f126e5b8b443e6fc6fa34 source=14730329520774481e5834961fe4d1f60e574dcb8e6cacaf786a8bb22a392cf8
 niruvault 0.1.0 app repo=niruvault sums=58e58385e5a98ea6b883730a2e3afbc33328eb6488ef38c96cab38cf69f2ae3f source=6990770b4f74ca9ff2d27b1fa0bdfed2a7c451e8bfb4ec03ae848893e0ebac0a
-nirux-audio 0.60.0 vendor repo=nirux-audio source=5dd71c969769d0180a7cbda2b82b13466027a9dbf6420a538c1ac43d87715988 bundle=8df82381babe73596af48701737f58c91d4250a773bd662e67ee355d27b6cd1e
+nirux-audio 0.61.0 vendor repo=nirux-audio source=bb53ee2e97773e27d4d2f5774c171ec0d110a5545273a494f06de75c645afdd1 bundle=73df1acca2f0fd955ae986734a56e6d5074f1d5b7a99234fc071dd20dcfb0a69
 reaper-suite 1.8.0 vendor repo=reaper source=21c3c6946024c1fe2a5eb797662163fef31b6c2b15554cabd9dd64a1246de88d
 nirux-reapertheme 0.5.0 app repo=nirux-reapertheme sums=5d6fc7426f4b682cf088fa649ebccb1f410b5a6f6d2af470c82fae4219399696 source=ce251bb5959b6807cfe76299b8c5426b46611f0af250c2b27e8df627fc2d45e7

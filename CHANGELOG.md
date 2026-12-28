@@ -2,6 +2,22 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.86 (2026-12-28)
+
+- - **NIRUDAW 1.11.0** (nirux-audio 0.61.0): TOOLS in the top bar and
+  COMMANDS (Ctrl+K) hold every action; zoom buttons, scroll bars and the
+  SONG row as a navigator; export RANGE (selection, loop, songs, parts),
+  TAIL, 16-bit, LEVEL SONGS, RELEASE CHECK and QUICK MASTER bundles;
+  project templates, named comps, buffer advice per device, several
+  dropped audio files as new tracks; QUANTIZE AUDIO with LOCAL GROOVE,
+  ONLY OFF BY, FLAM GUARD and presets, TIMING CHECK (Alt+Q), TEMPO MAP
+  FROM TRACK (Alt+Shift+Q), and nirudaw timing, quantize and tempo-from.
+  - **NIRUFM 0.14.4**: zip archives over 4 GB unpack whole (7-Zip first,
+  the next tool when one fails); unpacking shows its progress and Esc
+  stops it; the space is checked first. - **NIRUNANOK2 0.2.1**: a layer
+  change that follows the focus is silent; switching by hand still shows
+  a notice.
+
 ## 0.15.85 (2026-12-28)
 
 - nirux-audio 0.60.0: NIRUMASTERLAB gets a five-step Start page, song
