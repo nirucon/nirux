@@ -2,6 +2,16 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.83 (2026-12-28)
+
+- nirux-audio 0.58.0: new NIRURACK plugin and app (four slots of
+  outboard captures, calibrated levels, A/B, 25 factory chains, 40 units
+  pack from the depot), NIRUDAW hardware inserts (JACK, ping, print),
+  CAPTURE of your own outboard, outboard channel strips and master
+  characters, one velocity for many notes, per-lane heights, bus latency
+  compensation. NIRURIG 1.4.1 can use NIRURACK units in RELIC and the
+  NAM amp. Manual updated.
+
 ## 0.15.82 (2026-12-27)
 
 - nirux-audio 0.57.0: NIRUDAW 1.8.0 adds strip presets (STRIP..., 22
