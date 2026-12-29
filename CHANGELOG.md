@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.87 (2026-12-29)
+
+- NIRUBASS 0.1.0: a modelled electric bass, seven voices in E, B or F#
+  standard with four or five strings, a bassist that picks strings and
+  frets, keyswitches, 20 ready sounds with NIRURIG and REAPER FX chains
+- NIRUDAW 1.12.0: NIRUBASS tracks (BASS tab, articulations) and BASS
+  FOLLOW (Ctrl+Alt+B, nirudaw bass-follow) that writes a bass line from
+  the kick, a guitar or chords
+- NIRUDAW 1.12.0 automation: the lanes button glows with a count, a
+  preview line on closed tracks, Alt+A, show all and hide all, open
+  lanes saved with the project, safe remove, SHOW AUTOMATION LANE from
+  Mix
+- nirux-audio 0.62.0
+
 ## 0.15.86 (2026-12-28)
 
 - - **NIRUDAW 1.11.0** (nirux-audio 0.61.0): TOOLS in the top bar and
