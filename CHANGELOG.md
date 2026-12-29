@@ -2,6 +2,23 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.88 (2026-12-29)
+
+- NIRUTRIGGER 0.1.0: a drum and percussion trigger plugin. Layer,
+  replace or fill hits with synth layers (SUB, NOISE, TOM TONE, CLICK,
+  BOOM), your samples or NIRUDRUMS kit pieces; LEARN and AUTO split
+  several sounds on one mic; sidechain KEY against bleed.
+- NIRUDAW 1.13.0: TRIGGER... (track menu, TOOLS > AUDIO,
+  Ctrl+Alt+Shift+T) renders to a plugin, a new audio track, one track
+  per slot, NIRUDRUMS MIDI or a new take, as one undo step; nirudaw
+  trigger on the shell.
+- NIRUDAW 1.12.1: Super+Q, the close button and Ctrl+Q ask before
+  unsaved work is lost (CANCEL is the default while recording); logout
+  and shutdown save the project.
+- NIRUDAW 1.12.1: the 20 bass sounds (FUNERAL WALL and more) in the
+  NIRUBASS preset browser and BASS SOUND... in the track menu; TIMING
+  CHECK measures the quantized takes.
+
 ## 0.15.87 (2026-12-29)
 
 - NIRUBASS 0.1.0: a modelled electric bass, seven voices in E, B or F#
