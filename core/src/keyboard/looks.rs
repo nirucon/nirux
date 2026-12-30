@@ -27,13 +27,17 @@ pub const LOOKS: &[&str] = &[
     "critical",
     "vma",
 ];
-/// Highest first. A flash is a short overlay over all of them.
+/// Highest first. A flash is a short overlay over all of them. "idle" is
+/// the keyboard gone dark after `idle_off_minutes` without input or with the
+/// display off: below the lock (dark already) and the REAPER lamps, above
+/// everything else.
 #[cfg(test)]
 pub const PRIORITY: &[&str] = &[
     "flash",
     "lock",
     "recording",
     "armed",
+    "idle",
     "mic",
     "camera",
     "screensaver",
@@ -50,6 +54,8 @@ pub const SWITCHES: &[&str] = &[
     "camera_lamp",
 ];
 pub const FLASH_GAP: i64 = 10;
+/// Minutes without input before the keyboard goes dark (0: never).
+pub const IDLE_OFF_MINUTES: i64 = 5;
 pub const VMA_GAP: f64 = 20.0;
 pub const MIC_GAP: f64 = 2.0;
 /// A camera opened for less than this is a probe.
@@ -79,6 +85,7 @@ pub fn mode_reason(name: &str) -> Option<&'static str> {
         "game" => "a NIRUX game runs",
         "normal" => "the theme look",
         "off" => "nirux keyboard off",
+        "idle" => "no input",
         _ => return None,
     })
 }
@@ -260,6 +267,8 @@ pub struct Config {
     /// The SWITCHES, in order.
     pub switch: Vec<bool>,
     pub flash_gap: i64,
+    /// `idle_off_minutes`: dark after this long without input (0: never).
+    pub idle_off_minutes: i64,
     /// 'normal' and every other look, in LOOKS order.
     pub looks: Vec<(&'static str, Spec)>,
 }
@@ -305,8 +314,23 @@ impl Config {
                 FLASH_GAP
             }
         };
+        let idle_off_minutes = match get("idle_off_minutes") {
+            None => IDLE_OFF_MINUTES,
+            Some(Value::Int(m)) if (0..=1440).contains(m) => *m,
+            Some(_) => {
+                problems.push("idle_off_minutes must be 0 (never) to 1440 minutes".into());
+                IDLE_OFF_MINUTES
+            }
+        };
         for (k, _) in top {
-            if !["enabled", "follow_modes", "games", "flash_gap"].contains(&k.as_str())
+            if ![
+                "enabled",
+                "follow_modes",
+                "games",
+                "flash_gap",
+                "idle_off_minutes",
+            ]
+            .contains(&k.as_str())
                 && !SWITCHES.contains(&k.as_str())
             {
                 problems.push(format!("unknown key {k}"));
@@ -338,6 +362,7 @@ impl Config {
             games,
             switch,
             flash_gap,
+            idle_off_minutes,
             looks,
         }
     }
@@ -497,21 +522,37 @@ pub fn studio_from(line: &str) -> bool {
     line.contains("\"on\"")
 }
 
-/// The persistent light of a Keychron: the lock first, then the status
-/// lights that are on and switched on (recording, armed, mic, camera), then
-/// the mode (screensaver, studio, game, normal). STATUS maps a light to the
-/// reason it is on.
-pub fn light_from(mode: &str, status: &[(String, String)], cfg: &Config) -> String {
+/// The persistent light of a Keychron: the lock first, then the REAPER
+/// lamps (recording, armed), then dark when IDLE (no input for
+/// `idle_off_minutes`, or the display off), then the other status lights
+/// that are on and switched on (mic, camera), then the mode (screensaver,
+/// studio, game, normal). STATUS maps a light to the reason it is on.
+pub fn light_from(mode: &str, status: &[(String, String)], cfg: &Config, idle: bool) -> String {
     if mode == "lock" {
         return "lock".into();
     }
     for light in STATUS {
+        if idle && !["recording", "armed"].contains(light) {
+            return "idle".into();
+        }
         let on = status.iter().any(|(k, v)| k == light && !v.is_empty());
         if on && cfg.lamp(light) {
             return light.to_string();
         }
     }
+    if idle {
+        return "idle".into();
+    }
     mode.to_string()
+}
+
+/// The look of a keyboard that is not a Keychron (no status lights).
+pub fn plain_from(mode: &str, idle: bool) -> &str {
+    if idle && mode != "lock" {
+        "idle"
+    } else {
+        mode
+    }
 }
 
 /// While recording or locked only a VMA flash shows.
@@ -674,24 +715,53 @@ mod tests {
             ("mic", "m"),
             ("camera", "c"),
         ]);
-        assert_eq!(light_from("lock", &all, &c), "lock");
-        assert_eq!(light_from("screensaver", &all, &c), "recording");
-        assert_eq!(light_from("studio", &all[1..], &c), "armed");
-        assert_eq!(light_from("game", &all[2..], &c), "mic");
-        assert_eq!(light_from("screensaver", &all[3..], &c), "camera");
-        assert_eq!(light_from("studio", &[], &c), "studio");
-        assert_eq!(light_from("normal", &st(&[("camera", "")]), &c), "normal");
+        assert_eq!(light_from("lock", &all, &c, false), "lock");
+        assert_eq!(light_from("screensaver", &all, &c, false), "recording");
+        assert_eq!(light_from("studio", &all[1..], &c, false), "armed");
+        assert_eq!(light_from("game", &all[2..], &c, false), "mic");
+        assert_eq!(light_from("screensaver", &all[3..], &c, false), "camera");
+        assert_eq!(light_from("studio", &[], &c, false), "studio");
         assert_eq!(
-            &PRIORITY[..7],
+            light_from("normal", &st(&[("camera", "")]), &c, false),
+            "normal"
+        );
+        assert_eq!(
+            &PRIORITY[..8],
             &[
                 "flash",
                 "lock",
                 "recording",
                 "armed",
+                "idle",
                 "mic",
                 "camera",
                 "screensaver"
             ]
+        );
+        // Idle: dark over the mic, the camera and every mode, never over the
+        // lock or the REAPER lamps.
+        assert_eq!(light_from("lock", &all, &c, true), "lock");
+        assert_eq!(light_from("screensaver", &all, &c, true), "recording");
+        assert_eq!(light_from("studio", &all[1..], &c, true), "armed");
+        assert_eq!(light_from("game", &all[2..], &c, true), "idle");
+        assert_eq!(light_from("normal", &all[3..], &c, true), "idle");
+        assert_eq!(light_from("studio", &[], &c, true), "idle");
+        assert_eq!(plain_from("normal", true), "idle");
+        assert_eq!(plain_from("lock", true), "lock");
+        assert_eq!(plain_from("studio", false), "studio");
+        assert!(flash_allowed("critical", "idle") && flash_allowed("mic", "idle"));
+        assert_eq!(c.idle_off_minutes, 5);
+        assert_eq!(
+            cfg("[keyboard]\nidle_off_minutes = 0\n").idle_off_minutes,
+            0
+        );
+        let bad = cfg("[keyboard]\nidle_off_minutes = -1\n");
+        assert_eq!(
+            (bad.idle_off_minutes, bad.problems.as_slice()),
+            (
+                5,
+                &["idle_off_minutes must be 0 (never) to 1440 minutes".to_string()][..]
+            )
         );
         assert_eq!([MODES, STATUS, FLASHES].concat(), LOOKS);
         assert!(flash_allowed("vma", "recording") && flash_allowed("vma", "lock"));
@@ -736,7 +806,7 @@ mod tests {
         assert_eq!(c2.look("camera").color.as_deref(), Some("00ff00"));
         assert_eq!(c2.look("camera").brightness, Some(70));
         assert_eq!(
-            light_from("normal", &st(&[("mic", "m"), ("camera", "c")]), &c2),
+            light_from("normal", &st(&[("mic", "m"), ("camera", "c")]), &c2, false),
             "normal"
         );
     }

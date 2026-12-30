@@ -8,15 +8,21 @@
 //! and VMA flashes (`dbus-monitor --binary`, read only), the mic lamp
 //! (`pactl subscribe`) and the camera glow (inotify on /dev/video*). None of
 //! them runs without a Keychron.
+//!
+//! The idle clock (xidle.rs) turns every keyboard dark after
+//! `idle_off_minutes` without input, and at once when the display goes off;
+//! the first key press or mouse movement lights it again. It talks to the X
+//! server only while a keyboard is connected and the setting is on.
 
 use super::dbus;
 use super::device::{device_at, hidraw_names, DevErr, Device};
 use super::looks::{
-    flash_allowed, flash_frames, light_from, mode_from, mode_reason, resolve, studio_from,
-    theme_accent, watched_names, Config, Spec, CAMERA_SETTLE, MIC_GAP, VMA_GAP,
+    flash_allowed, flash_frames, light_from, mode_from, mode_reason, plain_from, resolve,
+    studio_from, theme_accent, watched_names, Config, Spec, CAMERA_SETTLE, MIC_GAP, VMA_GAP,
 };
 use super::sys::{self, Inotify};
 use super::value::{shlex_split, to_json, Value};
+use super::xidle::{Dark, IdleClock};
 use super::{
     apply_theme, camera_users, env, holds, log, mic_muted, reaper_state, reaper_state_path,
     running_names, status_reasons, tool, video_nodes, watcher_state_path, xprop_command, Reaper,
@@ -28,7 +34,7 @@ use std::os::unix::fs::MetadataExt;
 use std::process::{Child, ChildStdout, Command, Stdio};
 
 /// Python's '%g'.
-fn fmt_g(x: f64) -> String {
+pub fn fmt_g(x: f64) -> String {
     if x == 0.0 || !x.is_finite() {
         return super::value::float_repr(x)
             .trim_end_matches(".0")
@@ -728,6 +734,35 @@ pub struct Watcher {
     paused: bool,
     clock: f64,
     self_stamp: Option<(std::path::PathBuf, i128, u64)>,
+    /// The idle clock, while a keyboard is connected and idle_off_minutes
+    /// is not 0.
+    xidle: Option<IdleClock>,
+    /// When to try to connect it again after it failed.
+    xidle_retry: f64,
+    /// Dark because of no input or the display off.
+    idle: Option<Dark>,
+    /// The wall clock time of the last input, while idle.
+    idle_since: Option<i64>,
+}
+
+/// Wall clock seconds since the epoch.
+pub fn wall() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// Why the keyboard is dark, for `nirux keyboard status`: SINCE is the wall
+/// clock time of the last input.
+pub fn idle_reason(dark: Dark, since: Option<i64>, now: i64) -> String {
+    match dark {
+        Dark::Display => "the display is off".into(),
+        Dark::Input => format!(
+            "no input for {} min",
+            since.map(|t| (now - t) / 60).unwrap_or(0).max(1)
+        ),
+    }
 }
 
 /// What a keyboard should show now: (look name, values).
@@ -735,13 +770,17 @@ fn target(w: &Watcher, dev: &Device) -> (String, Vals) {
     if w.paused {
         return ("off".into(), OFF);
     }
-    let mut name = w.mode.clone();
+    let mut name = plain_from(&w.mode, w.idle.is_some()).to_string();
     if dev.keychron() {
         if let Some(f) = &w.flash {
             let (look, _) = resolve(dev, &f.frames[f.i].0, &w.accent);
             return (format!("flash-{}-{}", f.kind, f.i), look);
         }
         name.clone_from(&w.light);
+    }
+    if name == "idle" {
+        // Dark, in RAM only: never saved in the keyboard.
+        return (name, OFF);
     }
     let (look, _) = resolve(dev, w.cfg.look(&name), &w.accent);
     (name, look)
@@ -773,6 +812,10 @@ impl Watcher {
             paused: fs::metadata(&env().paused).is_ok(),
             clock: sys::clock_gap(),
             self_stamp: self_stamp(),
+            xidle: None,
+            xidle_retry: 0.0,
+            idle: None,
+            idle_since: None,
         }
     }
 
@@ -995,13 +1038,16 @@ impl Watcher {
         } else {
             Vec::new()
         };
-        let light = light_from(&self.mode, &status, &self.cfg);
-        self.reason = status
-            .iter()
-            .find(|(k, v)| *k == light && !v.is_empty())
-            .map(|(_, v)| v.clone())
-            .or_else(|| mode_reason(&light).map(String::from))
-            .unwrap_or_else(|| light.clone());
+        let light = light_from(&self.mode, &status, &self.cfg, self.idle.is_some());
+        self.reason = match self.idle {
+            Some(dark) if light == "idle" => idle_reason(dark, self.idle_since, wall()),
+            _ => status
+                .iter()
+                .find(|(k, v)| *k == light && !v.is_empty())
+                .map(|(_, v)| v.clone())
+                .or_else(|| mode_reason(&light).map(String::from))
+                .unwrap_or_else(|| light.clone()),
+        };
         self.light = light;
         self.publish();
     }
@@ -1023,10 +1069,20 @@ impl Watcher {
             .into_iter()
             .map(|(k, v)| (k, Value::Str(v)))
             .collect();
+        let idle = match self.idle {
+            Some(Dark::Input) => Value::Str("input".into()),
+            Some(Dark::Display) => Value::Str("display".into()),
+            None => Value::Null,
+        };
         let data = Value::Map(vec![
             ("light".into(), Value::Str(light)),
             ("reason".into(), Value::Str(reason)),
             ("mode".into(), Value::Str(self.mode.clone())),
+            ("idle".into(), idle),
+            (
+                "idle_since".into(),
+                self.idle_since.map(Value::Int).unwrap_or(Value::Null),
+            ),
             (
                 "keychron".into(),
                 Value::Bool(self.sensors.running.is_some()),
@@ -1146,6 +1202,71 @@ impl Watcher {
         self.paused = fs::metadata(&env().paused).is_ok();
     }
 
+    /// Seconds without input before dark (0: never).
+    fn idle_after(&self) -> f64 {
+        if !self.cfg.enabled || self.cfg.idle_off_minutes == 0 {
+            return 0.0;
+        }
+        env()
+            .idle_off
+            .unwrap_or(self.cfg.idle_off_minutes as f64 * 60.0)
+    }
+
+    /// Ask the idle clock (connecting it when needed); true when the
+    /// keyboard goes dark or lights again.
+    fn update_idle(&mut self, now: f64) -> bool {
+        let after = self.idle_after();
+        let want = after > 0.0 && self.slots.iter().any(|(_, s)| s.state == State::Ok);
+        if !want {
+            // Off, or no keyboard: no X connection at all.
+            self.xidle = None;
+            self.xidle_retry = 0.0;
+        } else if self.xidle.is_none() && now >= self.xidle_retry {
+            self.xidle_retry = now + 60.0;
+            match super::nonempty("DISPLAY").map(|d| IdleClock::connect(&d)) {
+                Some(Ok(c)) => {
+                    self.xidle_retry = 0.0;
+                    log(&format!(
+                        "idle clock: {}, dark after {} min without input",
+                        c.source(),
+                        fmt_g(after / 60.0)
+                    ));
+                    self.xidle = Some(c);
+                }
+                Some(Err(e)) => log(&format!("no idle clock ({e}); the keyboard stays lit")),
+                None => {}
+            }
+        }
+        let new = match self.xidle.as_mut() {
+            Some(c) => {
+                let dark = c.state(now, after);
+                if c.lost() {
+                    self.xidle = None;
+                }
+                dark
+            }
+            None => None,
+        };
+        if new == self.idle {
+            return false;
+        }
+        match (new, &self.xidle) {
+            (Some(Dark::Display), _) => log("dark: the display is off"),
+            (Some(Dark::Input), Some(c)) => log(&format!(
+                "dark: no input for {} min",
+                fmt_g((c.idle_for(now) / 60.0 * 10.0).floor() / 10.0)
+            )),
+            (None, _) if self.idle.is_some() => log("lit again: input"),
+            _ => {}
+        }
+        self.idle_since = match (new, &self.xidle) {
+            (Some(_), Some(c)) => Some(wall() - c.idle_for(now) as i64),
+            _ => None,
+        };
+        self.idle = new;
+        true
+    }
+
     fn check_self(&self) -> bool {
         let now = self_stamp();
         matches!((&self.self_stamp, &now), (Some(a), Some(b)) if a != b)
@@ -1199,6 +1320,9 @@ impl Watcher {
             fds.extend(monitor.as_ref().map(|r| r.fd));
             fds.extend(xprop.as_ref().map(|r| r.fd));
             fds.extend(&sensor_fds);
+            let dark = self.idle.is_some();
+            let idle_fd = self.xidle.as_ref().and_then(|c| c.poll_fd(dark));
+            fds.extend(idle_fd);
             let now = sys::monotonic();
             let retries: Vec<f64> = self
                 .slots
@@ -1212,6 +1336,7 @@ impl Watcher {
             if let Some(f) = &self.flash {
                 deadlines.push(f.next);
             }
+            deadlines.extend(self.xidle.as_ref().and_then(|c| c.deadline(dark)));
             let soonest = deadlines.iter().cloned().fold(f64::INFINITY, f64::min);
             let wait = (soonest - now).max(0.01);
             let ready = sys::poll_read(&fds, wait);
@@ -1275,6 +1400,15 @@ impl Watcher {
                 false
             };
             self.take_flash_requests();
+            // Input while dark: light again at once, not at the next tick.
+            let recheck = match self.xidle.as_mut() {
+                Some(c) => c.service(now, &ready, dark),
+                None => false,
+            };
+            if recheck && self.update_idle(now) {
+                self.update_light();
+                self.relight();
+            }
             if heavy || now >= self.next_tick || retries.iter().any(|r| *r <= now) {
                 self.tick();
                 // Without a keyboard to serve, udev events (a keyboard
@@ -1321,6 +1455,8 @@ impl Watcher {
         // Leave the keyboard in the theme look, never dark.
         self.mode = "normal".into();
         self.light = "normal".into();
+        self.idle = None;
+        self.xidle = None;
         for name in self.names() {
             let ok = self.slot(&name).is_some_and(|s| s.state == State::Ok);
             if ok && self.cfg.enabled {
@@ -1372,6 +1508,8 @@ impl Watcher {
         if !self.cfg.enabled {
             self.sensors.sync(false, &self.cfg, now);
             self.flash = None;
+            self.xidle = None;
+            self.idle = None;
             return;
         }
         if now < self.studio_wait {
@@ -1386,6 +1524,7 @@ impl Watcher {
         self.sensors.sync(want, &self.cfg, now);
         if usable.is_empty() {
             self.flash = None;
+            self.update_idle(now);
             return;
         }
         self.sensors.tick(now, &self.cfg);
@@ -1397,6 +1536,7 @@ impl Watcher {
             &self.cfg,
         )
         .into();
+        self.update_idle(now);
         self.update_light();
         for name in usable {
             if self.slot(&name).is_some_and(|s| s.state == State::Ok) {

@@ -277,6 +277,25 @@ The shell itself takes about 10 ms to read the script; the watcher wakes up
 as before (every two seconds while a keyboard is connected, otherwise on
 events).
 
+Idle off (`idle_off_minutes`, 5 by default) needs to know when the last
+input was and whether the display is off. `core/src/keyboard/xidle.rs` is
+a small X11 client of its own on the local socket of `$DISPLAY` (the setup
+with the MIT-MAGIC-COOKIE-1 from the Xauthority file, then three
+extensions), so the core still needs no X library: XInput 2 raw key,
+button, motion and touch events on the root window (niruidle's clock: a
+program cannot reset it, and grabs do not hide it), the MIT-SCREEN-SAVER
+idle time (input before the clock started, and the clock without XInput 2)
+and DPMS. While the keyboard is dark the socket is in the watcher's poll,
+so the first input lights it again in about 20 ms; while it is lit, input
+events are read at most once a second. Every request has a one second
+deadline; a lost connection leaves the keyboard lit. The connection exists
+only while a keyboard is connected and the setting is not 0. Under Xvfb a
+thousand mouse movements and ten seconds of idling each cost
+less than one 10 ms clock tick. `nirux-core keyboard greeter` (greeter.rs)
+runs the same clock at the login screen: NIRULOGIN starts it from the copy
+`/usr/local/libexec/nirux-core` that the shell installs with NIRULOGIN, and
+it only lowers the brightness in RAM and gives it back.
+
 ## 10. nirux extras
 
 `nirux-core extras [--state DIR] [--manifest FILE] [--selected FILE]

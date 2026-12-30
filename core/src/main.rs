@@ -45,7 +45,7 @@ const USAGE: &str = "usage: nirux-core --version | protocol
        nirux-core gc [--state DIR] [--keep N] [--dry-run]
        nirux-core status [--state DIR] [--json]
        nirux-core session [--state DIR] begin | ok [--generation NAME] [--notify] | status
-       nirux-core keyboard [status|theme|on|off|set ...|mode LOOK|effects|hook|watch] [--json] [--quiet]
+       nirux-core keyboard [status|theme|on|off|set ...|mode LOOK|effects|hook|watch|greeter [--minutes N]] [--json] [--quiet]
        nirux-core fleet [--state DIR] [--config DIR] [status|--json|update|setup|set|top|pending|rows|self] ...
        nirux-core sleep [--state DIR] [--config DIR] [HOST...] [--idle] [--dry-run] [--force] [--yes] [--verbose] | --here [--check] [--force]
        nirux-core peer-cache [--state DIR] serve [--port PORT] [--for SECONDS] [--until-stdin-closes] | fetch SUM OUT

@@ -12,14 +12,21 @@
 //! into), NIRUX_KB_VERSION and NIRUX_KB_RULE in the environment. The test
 //! hooks NIRUX_KB_SYSFS, NIRUX_KB_DEV, NIRUX_KB_PROC, NIRUX_KB_RUN_USER,
 //! NIRUX_KB_TIMEOUT, NIRUX_KB_TICK, NIRUX_KB_XPROP and NIRUX_KB_MONITOR
-//! replace the system paths, times and helper commands.
+//! replace the system paths, times and helper commands; NIRUX_KB_IDLE_OFF
+//! (seconds, in place of an idle_off_minutes that is not 0) and NIRUX_KB_DPMS
+//! (xidle.rs) the idle clock's.
+//!
+//! `nirux-core keyboard greeter` is the login screen's part (greeter.rs):
+//! NIRULOGIN starts it to darken the keyboard after a while without input.
 
 mod dbus;
 mod device;
+mod greeter;
 mod looks;
 mod sys;
 pub(crate) mod value;
 mod watch;
+mod xidle;
 
 use device::{find_devices, DevErr, Device};
 use looks::{
@@ -51,6 +58,8 @@ pub struct Env {
     pub rule: String,
     pub timeout: f64,
     pub tick: f64,
+    /// NIRUX_KB_IDLE_OFF: seconds without input before dark, for tests.
+    pub idle_off: Option<f64>,
     pub self_: String,
     pub version: String,
     pub uid: u32,
@@ -120,6 +129,7 @@ impl Env {
                 .unwrap_or_else(|| "/etc/udev/rules.d/70-nirux-keyboard.rules".into()),
             timeout: float_env("NIRUX_KB_TIMEOUT", 0.5),
             tick: float_env("NIRUX_KB_TICK", 2.0),
+            idle_off: var("NIRUX_KB_IDLE_OFF").and_then(|v| value::py_float(&v)),
             self_: var("NIRUX_KB_SELF").unwrap_or_default(),
             version: var("NIRUX_KB_VERSION").unwrap_or_default(),
             config_home,
@@ -845,19 +855,30 @@ fn cmd_status(args: &[String]) -> Result<u8, String> {
         .any(|(d, en)| d.keychron() && entry(en, "lighting").truthy());
     let mut light = Value::Null;
     let mut reason = Value::Null;
-    if keychron && cfg.enabled {
-        let seen = if pid.is_some() {
-            read_watcher_state()
-        } else {
-            None
+    let seen = if pid.is_some() {
+        read_watcher_state().filter(|seen| seen.get("pid") == Some(&Value::Int(pid.unwrap_or(0))))
+    } else {
+        None
+    };
+    // Dark after a while without input (or with the display off), as the
+    // watcher saw it: the minutes count on.
+    let idle = seen.as_ref().and_then(|seen| {
+        let dark = match seen.get("idle").map(Value::py_str).as_deref() {
+            Some("input") => xidle::Dark::Input,
+            Some("display") => xidle::Dark::Display,
+            _ => return None,
         };
+        let since = seen.get("idle_since").and_then(Value::as_int);
+        Some(watch::idle_reason(dark, since, watch::wall()))
+    });
+    if keychron && cfg.enabled {
         match seen {
-            Some(seen)
-                if seen.get("keychron").is_some_and(Value::truthy)
-                    && seen.get("pid") == Some(&Value::Int(pid.unwrap_or(0))) =>
-            {
+            Some(seen) if seen.get("keychron").is_some_and(Value::truthy) => {
                 light = seen.get("light").cloned().unwrap_or(Value::Null);
                 reason = seen.get("reason").cloned().unwrap_or(Value::Null);
+                if let (Some(why), true) = (&idle, light == s("idle")) {
+                    reason = s(why);
+                }
             }
             _ if paused => {
                 light = s("off");
@@ -865,7 +886,7 @@ fn cmd_status(args: &[String]) -> Result<u8, String> {
             }
             _ => {
                 let status = status_now(&cfg);
-                let l = light_from(mode, &status, &cfg);
+                let l = light_from(mode, &status, &cfg, false);
                 let r = status
                     .iter()
                     .find(|(k, v)| *k == l && !v.is_empty())
@@ -876,6 +897,9 @@ fn cmd_status(args: &[String]) -> Result<u8, String> {
                 reason = s(&r);
             }
         }
+    } else if let (Some(why), true, false) = (&idle, cfg.enabled, paused) {
+        light = s("idle");
+        reason = s(why);
     }
     if args.iter().any(|a| a == "--json") {
         let switches: Vec<(String, Value)> = looks::SWITCHES
@@ -886,6 +910,7 @@ fn cmd_status(args: &[String]) -> Result<u8, String> {
         let doc = Value::Map(vec![
             ("enabled".into(), Value::Bool(cfg.enabled)),
             ("follow_modes".into(), Value::Bool(cfg.follow_modes)),
+            ("idle_off_minutes".into(), Value::Int(cfg.idle_off_minutes)),
             ("off".into(), Value::Bool(paused)),
             ("mode".into(), s(mode)),
             ("light".into(), light),
@@ -947,6 +972,12 @@ fn cmd_status(args: &[String]) -> Result<u8, String> {
         format!("disabled in {}", e.config)
     };
     let mut lines = vec![format!("Keyboard lighting: {state}")];
+    if cfg.enabled {
+        lines.push(match cfg.idle_off_minutes {
+            0 => "Idle off: never (idle_off_minutes = 0)".to_string(),
+            m => format!("Idle off: dark after {m} min without input or with the display off"),
+        });
+    }
     lines.push(format!(
         "Mode: {mode}{}",
         if cfg.follow_modes {
@@ -1368,7 +1399,7 @@ fn cmd_watch() -> Result<u8, String> {
 }
 
 const USAGE: &str =
-    "usage: nirux keyboard [status|theme|on|off|set ...|mode MODE|effects] [--json]";
+    "usage: nirux keyboard [status|theme|on|off|set ...|mode MODE|effects|greeter] [--json]";
 
 /// `nirux-core keyboard ARGS`: the exit status.
 pub fn main(argv: Vec<String>) -> u8 {
@@ -1393,6 +1424,7 @@ pub fn main(argv: Vec<String>) -> u8 {
         "effects" => cmd_effects(&args),
         "hook" => cmd_hook(),
         "watch" => cmd_watch(),
+        "greeter" => Ok(greeter::run(&args)),
         _ => return die(USAGE, 2),
     };
     match r {
