@@ -2,33 +2,43 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased
+## 0.15.89 (2026-12-30)
 
-- Sleep on systemd no longer hangs: NIRUX writes
-  `/etc/systemd/system/systemd-{suspend,hibernate,suspend-then-hibernate,hybrid-sleep}.service.d/50-nirux-no-freeze.conf`
-  with `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false`, so systemd 256 and later
-  do not freeze the login screen's X server, which then could not
-  acknowledge the console switch. Not on Void (elogind); removed by
-  `nirux uninstall`; `nirux doctor` checks it.
-- `nirux audio studio-interfaces on|off|status`: known USB studio interfaces
-  (Focusrite Scarlett and Clarett, Behringer UMC, MOTU M2, M4 and UltraLite,
-  RME Babyface and Fireface UC/UCX, PreSonus Studio and AudioBox, Audient iD
-  and EVO, SSL 2 and 2+, Arturia AudioFuse and MiniFuse, Steinberg UR,
-  Universal Audio Volt, Native Instruments Komplete Audio, Zoom UAC and
-  L-series) use WirePlumber's pro-audio profile and their nodes never
-  suspend, from NIRUX's own rule
-  `~/.config/wireplumber/wireplumber.conf.d/40-nirux-studio-interfaces.conf`
-  (a Lua file for WirePlumber 0.4). On by default; a family named in a
-  WirePlumber rule of your own is left to it. WirePlumber is never
-  restarted by NIRUX; update, status and doctor say when it needs one.
-- `nirux doctor` and `nirux update` warn when the Helium in use is not the
-  one NIRUX manages (a distribution package such as `helium-bin` from
-  pkg.helium.computer), name the package and its source and explain how to
-  switch. NIRUX removes nothing. Once NIRUX manages its own Helium, one on
-  PATH no longer takes its place in the nightly update.
-- config.example.toml: the autostart waits of NIRUWM's next release,
-  `wait_terminal_ms` (1000), `wait_browser_ms` (2000), `wait_chat_ms` (3000)
-  and `wait_other_ms` (0) in `[autostart]`, and `wait_after_ms` per app.
+- Screens come back by themselves: NIRUWM 0.56.0 lights a monitor back
+  from a deep sleep, a KVM switch or on another connector, with
+  automatic switching on or off, and tries again after 2 to 32 s; a
+  screen without an EDID comes up upright. NIRULOGIN 0.8.1 lights every
+  connected screen at the login screen, so no black greeter. NIRUBAR
+  0.48.1 draws across the new width after a monitor swap.
+- NIRUWM 0.56.0: a locked screen always goes dark, also while a program
+  such as a Helium video tab holds a wake lock; the wake lock counts
+  only while the screen is unlocked.
+- NIRUWM 0.56.0: autostart and recipes wait after each app by its kind,
+  [autostart] wait_terminal_ms (1000), wait_browser_ms (2000),
+  wait_chat_ms (3000), wait_other_ms (0), and wait_after_ms per app;
+  NIRUSETTINGS 0.23.0 edits them (Window manager, Autostart).
+- NIRULINK 0.3.0: Helium's pinned tabs are the same on every paired
+  machine, every page once; unpins propagate and are remembered for 30
+  days; nirulink pins [status|list|sync|on|off] and pinned_tabs = on|off
+  in ~/.config/nirulink/config. Restart Helium once after the update.
+- NIRUTERM 0.8.0 and NIRUAUVI 0.4.0: the terminal visualiser fills the
+  window, as sharp as the window up to full HD, at 60 fps; NIRUTERM
+  stretches pictures to the asked columns and rows and no longer piles
+  up placements (a whole core before).
+- Sleep on systemd no longer hangs: 50-nirux-no-freeze.conf drop-ins for
+  systemd-suspend, -hibernate, -suspend-then-hibernate and -hybrid-sleep
+  set SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false, so a login screen's X
+  server is not frozen; nirux doctor checks them, not on Void.
+- nirux audio studio-interfaces on|off|status (on by default):
+  Focusrite, Behringer UMC, MOTU, RME and other USB studio interfaces
+  use WirePlumber's pro-audio profile and never suspend, from NIRUX's
+  own rule; your own rules win, WirePlumber is never restarted.
+- nirux doctor and nirux update warn when the Helium in use is not the
+  one NIRUX manages (such as Debian's helium-bin), name the package and
+  its source and say how to switch; once NIRUX manages Helium, one on
+  PATH no longer replaces it.
+- nirux-audio 0.63.1: NIRUDAW 1.13.1, two saves in one second keep two
+  versions.
 
 ## 0.15.88 (2026-12-29)
 

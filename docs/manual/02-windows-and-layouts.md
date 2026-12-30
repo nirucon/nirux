@@ -363,6 +363,27 @@ niructl clear-session        # forget the saved session
 
 The saved session is `~/.local/state/niruwm/session.tsv`. When a session is restored, `[autostart]` does not run, so programs are not opened twice. Programs in `~/.config/autostart` (tray programs such as Nextcloud or niruprodrive write their entry there) start at every login, restored session or not, unless they already run or `[autostart]` starts the same program; `niructl autostart list` shows them all. One that dies while the computer sleeps is started again after the wake-up. If the window manager crashes, `niruwm-session` starts it again and every open window keeps its workspace and scratchpad; this is separate from saving.
 
+### Programs at login: autostart and recipes
+
+`[autostart]` in `~/.config/niruwm/config.toml` opens programs once at login, grouped by workspace in workspace order; `[[recipes]]` open a set of programs from the launcher in the same way. Since NIRUWM 0.56.0 the next program waits after each one by its kind, so a terminal, a browser and Discord no longer start on top of each other:
+
+```toml
+[autostart]
+enabled = true
+wait_terminal_ms = 1000   # after niruterm, kitty and other terminals
+wait_browser_ms = 2000    # after Helium and other browsers, niruwebapp and webapp wrappers
+wait_chat_ms = 3000       # after Discord and its clients (vesktop, webcord, legcord)
+wait_other_ms = 0         # after anything else
+
+[[autostart.apps]]
+workspace = 3
+class = "helium"
+command = ["helium"]
+wait_after_ms = 4000      # this app's own wait (0 = none); wins over its kind
+```
+
+The waits are in milliseconds (0 to 30000) and count from the moment the program's window appeared, or from its start when the entry has no `class`. The kind comes from the command (through `env` and `flatpak run`) or the `class`. A program without a `class` keeps its 250 ms spacing unless its kind waits longer, and the wait after the last program of a workspace group overlaps `settle_seconds`: the longer one counts. Switching workspace yourself still stops the sequence at once, also during `settle_seconds`. NIRUSETTINGS (0.23.0 and later) has the four waits under Autostart and a **Wait after it** field per program.
+
 ## Rescue lost windows
 
 After a screen is unplugged or a display layout changes, a floating window can end up outside every connected screen.

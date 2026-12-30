@@ -134,6 +134,14 @@ Closing the lid while another screen is connected turns the built-in panel off; 
 
 Some graphics cards reset during a suspend (amdgpu does) and bring the screens back side by side and without rotation. For 45 seconds after a wake the watcher treats such a change on the same screens as the system's, not yours, and puts back the layout from before the sleep, rotation included. This happens with automatic switching off too; a change you make later is kept.
 
+### A screen that comes back by itself
+
+A monitor plugged in later, back from a deep sleep or switched back by a KVM often reappears as `connected` but without a picture, sometimes on another connector. Since NIRUWM 0.56.0 the display watcher lights it again by itself, with automatic switching on or off: it lights a screen that came (back) without a picture, and any connected screen when nothing that counts is lit (with the lid closed, a lit panel alone does not count while an external screen is connected, so you never stare at "no signal"). The layout is chosen as automatic switching does: a profile that fits by identity, else the last layout for these screens, else side by side at preferred modes, upright. A screen still dark is tried again after 2, 4, 8, 16 and 32 seconds. A screen you turned off yourself while another one shows the desktop stays off. The same rule runs when the watcher starts, and a monitor that left `DP-1` and returned on `DP-3` counts as a change.
+
+The login screen does the same (NIRULOGIN 0.8.1 and later): on start and on every screen change it lights each connected screen that has no picture at its preferred mode, upright, to the right of the lit screens, so a server that started headless or a monitor that woke late no longer gives a black login screen. Screens that are already lit are never moved, so a layout from `/etc/X11/xorg.conf.d` is kept.
+
+A screen without an EDID is remembered by connector only and may be another monitor, so it gets its remembered mode and position but is never rotated from memory: unknown screens come up upright.
+
 ### When a screen refuses its mode
 
 After every automatic change the screens are read back and compared. If a screen refuses its saved mode or rate, the layout is relaxed: first the driver chooses the rate, then the screen's preferred mode is used. The full saved settings are tried again after 10 s, 20 s, 40 s and so on, up to every 5 minutes. The saved profile is never changed.

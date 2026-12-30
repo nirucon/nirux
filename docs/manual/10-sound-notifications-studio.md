@@ -759,6 +759,20 @@ NIRUSETTINGS shows the same on its Studio page, with a button that runs `reaper-
 
 To turn it all off: `auto_enable = false` (or studio mode off) stops the session part; the persistent part stays until you remove reaper-suite's files (its README lists them).
 
+### USB studio interfaces: the pro-audio profile
+
+WirePlumber's usual profiles split a multichannel USB interface into separate "analog surround" playback and capture devices, and a DAW that runs them as two devices gets xruns at small buffers (a Focusrite Scarlett 4i4 at 128 and 256 frames). Since NIRUX 0.15.89 known studio interfaces use WirePlumber's **pro-audio** profile instead, with every channel on one device, and their nodes never suspend, so the first note is not lost while the interface wakes:
+
+```sh
+nirux audio studio-interfaces status   # on or off, the WirePlumber version, the rule file and the families
+nirux audio studio-interfaces off      # remove NIRUX's rule and remember the choice
+nirux audio studio-interfaces on       # write it again (the default)
+```
+
+It is on by default. The families are Focusrite Scarlett and Clarett USB, Behringer UMC, MOTU M2, M4 and UltraLite, RME Babyface and Fireface UC/UCX, PreSonus Studio and AudioBox, Audient iD and EVO, SSL 2 and 2+, Arturia AudioFuse and MiniFuse, Steinberg UR, Universal Audio Volt, Native Instruments Komplete Audio and Zoom UAC and L-series. Every other card (laptop speakers, HDMI, webcams, USB microphones) is left alone, and the latency settings stay with reaper-suite (PipeWire's quantum) and NIRUDAW.
+
+The rule is NIRUX's own file, `~/.config/wireplumber/wireplumber.conf.d/40-nirux-studio-interfaces.conf` (with WirePlumber 0.4 the Lua file `~/.config/wireplumber/main.lua.d/51-nirux-studio-interfaces.lua`); your own WirePlumber files are never touched, and a family that one of your own rules names is left out of NIRUX's rule, so a rule you made by hand always wins (`status` lists them as "left to your own rule"). `nirux update` keeps the file current. WirePlumber reads it only when it starts, and NIRUX never restarts it (that would stop the sound that plays): `nirux update`, `status` and `nirux doctor` say when it is needed. Log out and in, or run `systemctl --user restart wireplumber` while no sound plays. `nirux uninstall` removes the file.
+
 ### REAPER defaults and NIRUX Auto Color
 
 reaper-suite also sets REAPER defaults for recording, and NIRUX applies them on every computer with reaper-suite: `nirux update` and `nirux extras update` run `reaper-suite --defaults --yes` once per defaults version. It needs no password and only writes while REAPER is closed; if REAPER is open, the next update does it. `reaper.ini` is backed up first, only the named settings change, and a setting you change afterwards is never written again. `NIRUX_STUDIO_DEFAULTS=0 nirux update` skips it.

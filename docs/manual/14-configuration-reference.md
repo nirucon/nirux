@@ -84,21 +84,21 @@ These are not generated from an example file. The chapters describe them; NIRUSE
 
 <!-- generated: config (tools/manual-gen.sh; do not edit by hand) -->
 
-The example configuration files of NIRUX 0.15.88 and its components, with every
+The example configuration files of NIRUX 0.15.89 and its components, with every
 key they set or show. A value marked *commented example* is off by default:
 remove the `#` to use it. The full annotated file follows each table.
 
 | File | Read by | Example from |
 |---|---|---|
-| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.88 `config.example.toml` |
-| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.88 `appearance.example.toml` |
-| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.88 `sounds.example.toml` |
-| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.88 `keyboard.example.toml` |
-| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.88 `displays.example.toml` |
-| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.88 `login.example.toml` |
-| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.88 `theme-apps.example.toml` |
-| [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.88 `update.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.48.0 `weather.example.toml` |
+| [`~/.config/niruwm/config.toml`](#configniruwmconfigtoml) | niruwm, nirubar, niruidle, niructl | nirux 0.15.89 `config.example.toml` |
+| [`~/.config/niruwm/appearance.toml`](#configniruwmappearancetoml) | the whole suite | nirux 0.15.89 `appearance.example.toml` |
+| [`~/.config/nirux/sounds.toml`](#configniruxsoundstoml) | nirux, nirunotify | nirux 0.15.89 `sounds.example.toml` |
+| [`~/.config/nirux/keyboard.toml`](#configniruxkeyboardtoml) | nirux | nirux 0.15.89 `keyboard.example.toml` |
+| [`~/.config/niruwm/displays.toml`](#configniruwmdisplaystoml) | niruwm, niructl, nirudisplay | nirux 0.15.89 `displays.example.toml` |
+| [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.89 `login.example.toml` |
+| [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.89 `theme-apps.example.toml` |
+| [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.89 `update.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.48.1 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.36.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
@@ -139,6 +139,10 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[autostart]` | `settle_seconds` | `2` | Seconds to wait after each workspace group before moving to the next one. |
 | `[autostart]` | `window_timeout_ms` | `5000` | How long to wait for a matched window before moving on. |
 | `[autostart]` | `return_workspace` | `1` | Return here when the sequence finishes. |
+| `[autostart]` | `wait_terminal_ms` | `1000` | The wait after the last app of a workspace group overlaps settle_seconds: the longer one counts. |
+| `[autostart]` | `wait_browser_ms` | `2000` |  |
+| `[autostart]` | `wait_chat_ms` | `3000` |  |
+| `[autostart]` | `wait_other_ms` | `0` |  |
 | `[autostart.apps]` | `workspace` | `1` (commented example) |  |
 | `[autostart.apps]` | `class` | `"nirushare"` (commented example) |  |
 | `[autostart.apps]` | `command` | `["nirushare", "serve"]` (commented example) |  |
@@ -148,6 +152,10 @@ remove the `#` to use it. The full annotated file follows each table.
 | `[autostart.apps]` | `workspace` | `3` (commented example) |  |
 | `[autostart.apps]` | `class` | `"helium"` (commented example) |  |
 | `[autostart.apps]` | `command` | `["helium"]` (commented example) |  |
+| `[autostart.apps]` | `workspace` | `4` (commented example) |  |
+| `[autostart.apps]` | `class` | `"discord"` (commented example) |  |
+| `[autostart.apps]` | `command` | `["discord"]` (commented example) |  |
+| `[autostart.apps]` | `wait_after_ms` | `5000` (commented example) |  |
 | `[recipes]` | `name` | `"Development"` (commented example) |  |
 | `[recipes.apps]` | `workspace` | `1` (commented example) |  |
 | `[recipes.apps]` | `class` | `"niruterm"` (commented example) |  |
@@ -449,6 +457,26 @@ settle_seconds = 2
 window_timeout_ms = 5000
 # Return here when the sequence finishes. 0 leaves the last workspace active.
 return_workspace = 1
+# How long to wait after an app opened (its window appeared, or it started
+# when it has no `class`) before the next app starts, by kind, in
+# milliseconds (0 to 30000). Also used by [[recipes]]. The kind comes from
+# the command's program name (or the `class` for a wrapper script):
+#   terminals    niruterm, kitty, alacritty, foot, wezterm, ghostty, xterm,
+#                gnome-terminal, konsole, xfce4-terminal and other terminals
+#   browsers     helium, chromium, google-chrome, brave, vivaldi, firefox and
+#                other browsers, niruwebapp and wrappers with "webapp" in
+#                the name
+#   chat         discord and its clients (vesktop, webcord, legcord)
+# `env VAR=x prog` and `flatpak run ID` are looked through. An app without
+# a `class` keeps its 250 ms spacing, or its kind's wait when that is longer.
+# The wait after the last app of a workspace group overlaps settle_seconds:
+# the longer one counts. Switching workspace yourself still stops the
+# sequence at once. One app sets its own wait with `wait_after_ms` in its
+# [[autostart.apps]] or [[recipes.apps]] entry (0 = no wait).
+wait_terminal_ms = 1000
+wait_browser_ms = 2000
+wait_chat_ms = 3000
+wait_other_ms = 0
 # `class` is an optional case-insensitive substring of WM_CLASS. With it,
 # autostart waits for that app's window (even a slow starter) and moves it to
 # this workspace. Without it, the app opens normally after a short delay.
@@ -466,6 +494,12 @@ return_workspace = 1
 # workspace = 3
 # class = "helium"
 # command = ["helium"]
+#
+# [[autostart.apps]]
+# workspace = 4
+# class = "discord"
+# command = ["discord"]
+# wait_after_ms = 5000     # this app only: 5 s before the next one
 
 # Launcher-invoked workspace recipes. They reuse the same class/window
 # matching as autostart and return to the workspace you started from.

@@ -110,6 +110,7 @@ Options of `install` and `update`:
 | `nirux keyboard effects [--json]` | The effects of each keyboard, by name and number |
 | `nirux theme-apps [status] [--json]` | Which programs outside the suite follow the theme (GTK, Qt, Helium, btop), and any file that is yours and left alone (chapter 8) |
 | `nirux theme-apps apply [--theme NAME]` | Write their colours now; the theme hook does this on every theme change |
+| `nirux audio studio-interfaces on\|off\|status` | USB studio interfaces (Focusrite, Behringer UMC, MOTU, RME and more) in WirePlumber's pro-audio profile, never suspended; on by default. See [USB studio interfaces](10-sound-notifications-studio.md#usb-studio-interfaces-the-pro-audio-profile) |
 | `nirux sounds [status [--json]]` | Event sounds: on or off, per category and event |
 | `nirux sounds list` | Every event and its category |
 | `nirux sounds on`, `off` | All event sounds on or off |
@@ -230,7 +231,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.55.2). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.56.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -341,7 +342,7 @@ without arguments to print it.
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
 | `nirushot`, `niruclip` | See [Screenshots and recording](07-screenshots-and-recording.md) |
-| `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
+| `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `pins [status\|list\|sync\|on\|off]` (pinned tabs on every paired machine, see [NIRULINK](12-extras.md#nirulink-pinned-tabs-on-every-machine)), `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
 | `nirulayout` | Graphical layout picker (a second start closes it), `--list [--json]` (the layouts: name, label, key, description), `--version`; see [Pick a layout with NIRULAYOUT](02-windows-and-layouts.md#pick-a-layout-with-nirulayout) |
 | `nirudisplay`, `niruwallpaper`, `niruthemeselector` | Graphical; see [Displays](09-displays.md) and [Themes and wallpapers](08-themes-and-wallpapers.md) |
 | `nirusettings` | `[SECTION]`, `--show ID` (the window at one setting, selected), `--list [SECTION] [--json]`, `--get ID`, `--set ID VALUE` (a switch such as `nirux:autoupdate` takes `on` or `off`), `--reset ID`; see [NIRUSETTINGS](12-extras.md#nirusettings-settings) |

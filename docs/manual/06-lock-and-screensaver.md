@@ -57,6 +57,8 @@ For other suspends (lid close, a suspend from elsewhere) the session daemon lock
 
 On Void, `zzz` and `zzz -Z` write to the kernel directly and skip elogind, so the session daemon is not told. NIRUX installs a hook, `/etc/zzz.d/suspend/50-nirux-lock`, that locks every NIRUX session with reason `suspend` before `zzz` sleeps or hibernates. It waits at most about 5 seconds for the lock, so the sleep is never held up for long. `loginctl suspend` and `loginctl hibernate` go through elogind and lock as above.
 
+On systemd (Arch, Debian) NIRUX makes sleep not freeze the sessions. systemd 256 and later freeze every login session before a suspend or hibernate, and a login screen's X server on its own console (NIRU Login, SDDM, LightDM) then cannot answer the console switch, so the computer hung on the way down and never slept. Since NIRUX 0.15.89 `nirux update` writes `50-nirux-no-freeze.conf` with `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false` for `systemd-suspend`, `systemd-hibernate`, `systemd-suspend-then-hibernate` and `systemd-hybrid-sleep` (in `/etc/systemd/system/UNIT.service.d/`); older systemd ignores it. `nirux doctor` checks it, a drop-in of your own with the same setting counts, and `nirux uninstall` removes it. Void (elogind) does not freeze and gets nothing.
+
 With several monitors the screensaver draws its clock, panel and away time in the middle of each monitor, and it stays above the bars and every other window (NIRUSCREENSAVER 0.15.0 and later; before that it was centred across all monitors and the bars could show through).
 
 A lock started while the screensaver is up (`niructl lock`, `Super+Shift+Escape`, a lid close) closes the screensaver first. Before NIRUWM 0.23.1 the screensaver kept the pointer, so such a lock failed.
@@ -145,14 +147,24 @@ Programs can ask the screen to stay awake while they need it: Helium while a
 video plays or during a call (Teams, Meet), VLC while it plays. NIRUIDLE answers
 these requests (the standard `org.freedesktop.ScreenSaver` service on the
 session bus, NIRUWM 0.29.0 and later). While a program holds one, there is no
-screensaver, no idle lock and no display off; the timers start from zero when
-the last request ends. A program that quits or crashes loses its request at
-once. `niructl idle status` lists the requests, and the session log has lines
+screensaver and no idle lock; the timers start from zero when the last request
+ends. A program that quits or crashes loses its request at once. `niructl idle status` lists the requests, and the session log has lines
 like `niruidle: app inhibit on: helium (Video Wake Lock)`.
 
 Be aware: a video left playing in a browser tab keeps the screen from locking
 by itself (GNOME and KDE behave the same). Super+Escape, `niructl lock`,
-closing the lid and suspend still lock. Helium only asks for videos with a
+closing the lid and suspend still lock.
+
+**A locked screen always goes dark** (NIRUWM 0.56.0 and later). A program's
+request counts only while the screen is unlocked. Once the screen is locked
+(the idle lock, Super+Escape, `niructl lock` or another locker's window), the
+display goes off `dpms_off_after_lock` minutes after the lock as usual, also
+while a browser tab holds a video wake lock, and a program's
+`SimulateUserActivity` no longer counts as activity behind the lock. A request
+does not light a dark locked display either. Before 0.56.0 a wake lock held
+since login (a Helium tab with a video) kept a screen locked by hand lit for
+good. `niructl idle on`, studio mode, presenting and the modes that keep the
+screen awake still hold everything, locked too. Helium only asks for videos with a
 sound track. To ignore all such requests:
 
 ```toml

@@ -131,6 +131,19 @@ such a Helium, so NIRUX installs and manages its own in `~/.local` beside it.
 The NIRUX tests set it, so they give the same result on a computer with Helium
 installed.
 
+Such a Helium does not get NIRUX's flags (hardware video with VA-API, Vulkan on
+a verified graphics card), launcher or desktop entry, so it can behave
+differently than on your other NIRUX computers. Since NIRUX 0.15.89 `nirux
+update` and `nirux doctor` warn about it, name the package that owns it and its
+package source (Debian's `helium-bin` from pkg.helium.computer, an Arch
+`[helium]` repository, a Void repository file) and say how to switch. NIRUX
+removes nothing itself: remove the package (`sudo apt remove helium-bin`) and its
+package source, then run `nirux update --browser helium`; or keep it and run
+`NIRUX_SYSTEM_BROWSER=none nirux update --browser helium` to put the NIRUX
+Helium in front of it. Once NIRUX manages its own Helium, a Helium on `PATH` no
+longer takes its place, also in the nightly update, which runs without the
+session's `PATH`.
+
 **No logout after an update.** When `nirux update` runs inside a NIRU session, it
 restarts NIRUWM in place (`niructl restart-wm`): the window manager, the bars and the
 session helpers whose program changed (notifications, idle daemon, clipboard and
@@ -932,6 +945,10 @@ then it stays removed. Without Helium nothing is written; the first update after
 Helium is installed registers it. A program generation without the browser part
 (a rollback to an older NIRUX) and `nirux uninstall` remove the two files with
 `nirulink-browser install --remove`.
+
+The extension also keeps Helium's pinned tabs the same on every paired machine
+(NIRULINK 0.3.0 and later): see [NIRULINK: pinned tabs on every
+machine](12-extras.md#nirulink-pinned-tabs-on-every-machine).
 
 ### Pairing
 
