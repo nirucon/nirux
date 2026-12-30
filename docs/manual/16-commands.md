@@ -248,7 +248,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.56.0). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.57.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -284,6 +284,7 @@ without arguments to print it.
 - `niructl layouts [--json]`
 - `niructl window focus|close ID`
 - `niructl clear-session`
+- `niructl kvm [list [--json]]|switch N|HOST [--quiet]|setup [--monitor CONNECTOR] [--input N=VALUE[:HOST]] [--dry-run]`
 - `niructl brightness list [--json]|up|down [--display NAME]|set N [--display NAME|all]|status|info`
 - `niructl nightlight on|off|toggle|status|temperature K|apply|watch`
 - `niructl compositor on|off|toggle|status`
@@ -297,13 +298,13 @@ without arguments to print it.
 - `niructl recipe list|run NAME`
 - `niructl mode list [--json]|set NAME [--minutes N]|default|status [--json]|baseline show [--json]|save|reset`
 - `niructl mode focus|presentation|clear|stop [MINUTES]`
-- `niructl display list [--json]|save NAME|save-json NAME|preview NAME [SECONDS]|preview-json [SECONDS]|apply NAME|keep|revert|status [--json]|delete NAME|rename OLD NEW|startup show|set NAME|off|apply|rotate OUTPUT normal|left|right|inverted|auto|automatic on|off|status [--json]|run|doctor [--json]|watch [--once] [--quiet]`
+- `niructl display list [--json]|save NAME|save-json NAME|preview NAME [SECONDS]|preview-json [SECONDS]|apply NAME|keep|revert|status [--json]|delete NAME|rename OLD NEW|startup show|set NAME|off|apply|rotate OUTPUT normal|left|right|inverted|auto|automatic on|off|status [--json]|run|doctor [--fix] [--json]|watch [--once] [--quiet]`
 - `niructl action list [--json]|save NAME -- CMD [ARG...]|run NAME|delete NAME|rename OLD NEW|pin NAME|unpin NAME`
 - `niructl layout show|save`
 - `niructl scratchpad [N] [toggle|show|hide]|send N|unscratch|list [--json]`
 - `niructl urgent [list|--json|focus]`
 - `niructl swallow on|off|toggle|status`
-- `niructl studio on|off|toggle|status`
+- `niructl studio on|off|toggle|status|xruns [dismiss]`
 - `niructl present on [--pid PID]|off|status`
 - `niructl powerprofile status|list|set NAME|next|auto|watch`
 - `niructl do ACTION [ARG...]|do goto MONITOR TAG [WINDOW]|do --list [--json]`
@@ -333,7 +334,7 @@ without arguments to print it.
 - `niructl proximity status|devices|set MAC|off|test [MAC]`
 - `niructl place status [--json]|list|save NAME|set NAME KEY VALUE|delete NAME|rename OLD NEW|apply|watch [--quiet]`
 - `niructl explain [--launcher]`
-- `niructl idle on|off|toggle|status [MINUTES]`
+- `niructl idle on|off|toggle|status [MINUTES]|ignore COOKIE|APP`
 - `niructl storage review [--json]|clean cache --yes`
 - `niructl agent [--dry-run] TASK`
 - `niructl task list [--json]|clear`

@@ -98,7 +98,7 @@ remove the `#` to use it. The full annotated file follows each table.
 | [`~/.config/nirux/login.toml`](#configniruxlogintoml) | nirux, nirulogin | nirux 0.15.89 `login.example.toml` |
 | [`~/.config/nirux/theme-apps.toml`](#configniruxtheme-appstoml) | nirux | nirux 0.15.89 `theme-apps.example.toml` |
 | [`~/.config/nirux/update.toml`](#configniruxupdatetoml) | niruwm, niructl | nirux 0.15.89 `update.example.toml` |
-| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.48.1 `weather.example.toml` |
+| [`~/.config/nirubar/config.toml`](#confignirubarconfigtoml) | nirubar | nirubar 0.49.0 `weather.example.toml` |
 | [`~/.config/nirulauncher/config.toml`](#confignirulauncherconfigtoml) | nirulauncher | nirulauncher 0.36.0 `config.example.toml` |
 | [`~/.config/nirunotify/config.toml`](#confignirunotifyconfigtoml) | nirunotify | nirunotify 0.16.0 `config.example.toml` |
 | [`~/.config/nirufetch/config.toml`](#confignirufetchconfigtoml) | nirufetch | nirufetch 0.3.0 `config.example.toml` |
@@ -2414,7 +2414,7 @@ palette = true
 | `(top level)` | `show_afk` | `true` | The time away ("afk 12 min") under the password entry in the layouts with a prompt block (cava, minimal, terminal, runic, corner, ascii, ... |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the lock looks as it does on the charger. |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font for the runic layout's ornament row (by default Nirufont Elderfuthark Carved, else Noto Sans Runic). |
-| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over... |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
 | `[pause_music]` | `enabled` | `true` |  |
 | `[pause_music]` | `folder` | `"~/Music/SID"          (a whole HVSC is fine)` (commented example) | Searched recursively (directory entries only, at most 1.5 s, in the background). |
 | `[pause_music]` | `folder` | `"~/.local/share/nirux/music"` |  |
@@ -2727,7 +2727,7 @@ focus = "5a5a60"
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `show_media` | `true` | Show "Artist – Title" of the playing MPRIS player under the spectrum (needs playerctl; followed only while the spectrum is live). |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
-| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over... |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
 | `(top level)` | `idle_minutes` | `10` |  |
 | `(top level)` | `lock_after_minutes` | `5` |  |
 | `(top level)` | `dpms_off_minutes` | `0` |  |
