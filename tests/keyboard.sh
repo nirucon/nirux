@@ -594,7 +594,7 @@ exec 5>&- 6>&- 7>&-
 # 14. Idle off: dark after idle_off_minutes without input (NIRUX_KB_IDLE_OFF
 # gives seconds here) and at once with the display off (NIRUX_KB_DPMS stands
 # in for DPMS, which Xvfb has not got), lit again by the first input, never
-# saved; the REAPER lamps stay above it. A private Xvfb with a cookie, and
+# saved; the status lights stay above it. A private Xvfb with a cookie, and
 # xdotool for the input (XTEST: raw XInput 2 events, as from a keyboard).
 if command -v Xvfb >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1 && command -v xauth >/dev/null 2>&1; then
   XN=$(( $$ % 300 + 600 ))
@@ -662,7 +662,7 @@ if command -v Xvfb >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1 && comm
   rm -rf "$T/proc/4501"
   xinput_move 4 -3
   wait_for 'unlocked' hidraw40 "d['ram']['brightness']" 180
-  # A Keychron: REAPER recording stays lit while idle.
+  # A Keychron: REAPER recording stays lit while idle, the camera too.
   fake_device hidraw41 keychron 3434 1611 'Keychron Keychron K1 Ultra 8K'
   proc 4500 reaper
   reaper_state recording 4500
@@ -672,6 +672,18 @@ if command -v Xvfb >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1 && comm
   [ "$(state hidraw40 "d['ram']['brightness']")" = 0 ] || fail 'the other keyboard goes dark while REAPER records'
   rm -rf "$T/proc/4500"
   wait_for 'idle after REAPER' hidraw41 "d['ram']['brightness']" 0
+  # The camera glow tells others the camera is on: it stays while idle.
+  camera 4600 cheese video0
+  wait_for 'camera while idle' hidraw41 "d['ram']['hue'], d['ram']['brightness']" '(213, 70)'
+  sleep 2.5
+  [ "$(state hidraw41 "d['ram']['hue'], d['ram']['brightness']")" = '(213, 70)' ] || fail 'the camera glow stays lit while idle'
+  printf 'off\n' > "$T/dpms"
+  sleep 0.6
+  [ "$(state hidraw41 "d['ram']['brightness']")" = 70 ] || fail 'the camera glow stays with the display off'
+  printf 'on\n' > "$T/dpms"
+  rm -rf "$T/proc/4600"
+  : < "$T/dev/video0"
+  wait_for 'idle after the camera' hidraw41 "d['ram']['brightness']" 0
   xinput_move 4 -3
   wait_for 'Keychron lit again' hidraw41 "d['ram']['brightness']" 180
   # idle_off_minutes = 0: never dark.

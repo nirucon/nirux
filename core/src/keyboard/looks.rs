@@ -29,17 +29,17 @@ pub const LOOKS: &[&str] = &[
 ];
 /// Highest first. A flash is a short overlay over all of them. "idle" is
 /// the keyboard gone dark after `idle_off_minutes` without input or with the
-/// display off: below the lock (dark already) and the REAPER lamps, above
-/// everything else.
+/// display off: below the lock (dark already) and every status light (they
+/// tell others and the user something), above the modes.
 #[cfg(test)]
 pub const PRIORITY: &[&str] = &[
     "flash",
     "lock",
     "recording",
     "armed",
-    "idle",
     "mic",
     "camera",
+    "idle",
     "screensaver",
     "studio",
     "game",
@@ -522,19 +522,16 @@ pub fn studio_from(line: &str) -> bool {
     line.contains("\"on\"")
 }
 
-/// The persistent light of a Keychron: the lock first, then the REAPER
-/// lamps (recording, armed), then dark when IDLE (no input for
-/// `idle_off_minutes`, or the display off), then the other status lights
-/// that are on and switched on (mic, camera), then the mode (screensaver,
-/// studio, game, normal). STATUS maps a light to the reason it is on.
+/// The persistent light of a Keychron: the lock first, then the status
+/// lights that are on and switched on (recording, armed, mic, camera), then
+/// dark when IDLE (no input for `idle_off_minutes`, or the display off),
+/// then the mode (screensaver, studio, game, normal). STATUS maps a light to
+/// the reason it is on.
 pub fn light_from(mode: &str, status: &[(String, String)], cfg: &Config, idle: bool) -> String {
     if mode == "lock" {
         return "lock".into();
     }
     for light in STATUS {
-        if idle && !["recording", "armed"].contains(light) {
-            return "idle".into();
-        }
         let on = status.iter().any(|(k, v)| k == light && !v.is_empty());
         if on && cfg.lamp(light) {
             return light.to_string();
@@ -732,19 +729,22 @@ mod tests {
                 "lock",
                 "recording",
                 "armed",
-                "idle",
                 "mic",
                 "camera",
+                "idle",
                 "screensaver"
             ]
         );
-        // Idle: dark over the mic, the camera and every mode, never over the
-        // lock or the REAPER lamps.
+        // Idle: dark over every mode, never over the lock or a status light.
         assert_eq!(light_from("lock", &all, &c, true), "lock");
         assert_eq!(light_from("screensaver", &all, &c, true), "recording");
         assert_eq!(light_from("studio", &all[1..], &c, true), "armed");
-        assert_eq!(light_from("game", &all[2..], &c, true), "idle");
-        assert_eq!(light_from("normal", &all[3..], &c, true), "idle");
+        assert_eq!(light_from("game", &all[2..], &c, true), "mic");
+        assert_eq!(light_from("normal", &all[3..], &c, true), "camera");
+        assert_eq!(
+            light_from("screensaver", &st(&[("camera", "")]), &c, true),
+            "idle"
+        );
         assert_eq!(light_from("studio", &[], &c, true), "idle");
         assert_eq!(plain_from("normal", true), "idle");
         assert_eq!(plain_from("lock", true), "lock");

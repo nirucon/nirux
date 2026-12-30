@@ -10,8 +10,9 @@ Earlier releases are described in their release notes and commit messages.
   suspend or off). The first key press or mouse movement lights it again,
   within milliseconds. The watcher reads the input from the X server itself
   (XInput 2 raw events, the clock of niruidle; a video that keeps the
-  screen awake is not input). The REAPER recording and armed lamps and the
-  flashes stay above it; the mic and camera glows and every mode go dark.
+  screen awake is not input). The flashes, the lock and every status
+  light (REAPER recording and armed, mic muted, camera) stay above it, so
+  they still show; the screensaver, studio, game and theme looks go dark.
   Dark is RAM only, never saved in the keyboard. `nirux keyboard status`
   shows `Idle off: ...` and `Light: idle (no input for N min)` or
   `Light: idle (the display is off)`.
