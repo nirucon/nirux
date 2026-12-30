@@ -113,7 +113,7 @@ the numbered scratchpads (see [09-displays.md](09-displays.md#a-monitor-with-a-b
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->
 
-The key bindings of a fresh NIRUX installation: NIRUWM 0.57.0 defaults with
+The key bindings of a fresh NIRUX installation: NIRUWM 0.58.0 defaults with
 the `[[keys]]` of the NIRUX `config.example.toml`. Your own `[[keys]]` and the keys
 that extras register are added on top; `Super+F1` shows the keys in effect.
 

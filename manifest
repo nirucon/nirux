@@ -1,6 +1,6 @@
 schema 1
 suite 0.15.90
-niruwm 0.57.0
+niruwm 0.58.0
 nirubar 0.49.0
 niruscreensaver 0.34.0
 nirulock 0.51.0
@@ -24,7 +24,7 @@ nirufm 0.14.4
 nirueditview 0.8.0
 niruterm 0.8.0
 nirulink 0.4.0
-niru-sessiond 0.1.3
+niru-sessiond 0.1.4
 nirufont 0.1.1
 nirunote 1.4.0 app repo=nirunote sums=2d12deab4e535787dd2f14930a69a4b6ef91fce32685451c756232da52c8427f source=ff2152544dad60dadafe556890682ec49bd31cf4a3fbd3e32c439c44a81b6af1
 nirupres 3.1.1 app repo=nirupres sums=2acf5205adc280422be915b82b979e42e071f9c88103674d19989f42e3962b5d source=f1f57669e166f62d601ef941a4a99c279d322b45e943e30b53c60b4b910db05b
@@ -42,7 +42,7 @@ niruprodrive 0.5.0 vendor repo=niruprodrive source=d96267dad3d2297028d042b2853fd
 nirutoday 0.4.1 app repo=nirutoday sums=27ed4f897f5f08564b3feb1d3bf1c1b15f90fed3cd245cb9c3bb872dd0ee41d9 source=af44c390acb0006b9799eed6d58ec292e06127fb0d8d08e90c588f0e24f8da7a
 nirusid 0.3.0 vendor repo=nirusid source=0d260af02932753aee5153785affbc4c4e2d66837131d4fb38c56162fd844bd0
 nirusys 0.3.0 app repo=nirusys sums=d0f8a44ee62c6de51fe539bf03c33fff41c86a459d01e8ad5a2fe95758a49b67 source=3f87bfa8710f698d2b323777446cafe7828463007bc5b1a3efc54c0faf23931c
-nirusettings 0.24.0 app repo=nirusettings sums=a69d9e16065f60dbfa89ffceec3cdf55a0c4c8ce8eaf341ea122e23fd74acab6 source=20477174199695320215eb3755e02689917610fa8b5ab4507109fc7cb3396d9d
+nirusettings 0.25.0 app repo=nirusettings sums=bbc661249086d344494bc5898d7993fd74fb533b8b5df9ab3350a20e5086520a source=17004d1ccbd0e5d7af5e2bc130ea6e8acdc518861bdb6fc3c609e0f6be3db9cb
 nirustore 0.3.0 app repo=nirustore sums=339cc4669f7108c9af18ed6463e455ccbbf5a3c1c682f9bfb0744680b81f3a36 source=dc439fc9300763ae3a5d8bfafac35ce184ec2739190c0d0ba251538be6fdc77b
 nirux-thegame 0.3.2 app repo=nirux-thegame sums=ff9613816ed064db4be65063f14d04197b51a814d8231401b7253c0a63d67694 source=5877f7685a7de0f337577409064283222a3c95693efda515617d05bf1c1946b9
 nirux-ii 0.2.2 app repo=nirux-ii sums=bfeecc4c36ca6c77bc66652d743be9a7039c32e333105a585480b752de71b93b source=1ab12d2e82c60209645e2ac92e34773fefe5b068746fee3898ec10dd4f86b01b
