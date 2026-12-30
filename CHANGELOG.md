@@ -2,6 +2,33 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.92 (2026-12-30)
+
+- nirux-audio 0.65.1, NIRUDAW 1.15.1: the audio thread is seen as real
+  time. NIRUDAW read its class through glibc, which caches it, and
+  compared it without the SCHED_RESET_ON_FORK flag PipeWire sets, so the
+  CPU popover said the audio thread is not real time and the DSP workers
+  stayed at priority 9. It asks the kernel now, until the thread is real
+  time and every 2 s after, and the workers follow. Sleeping plugins are
+  checked apart and seldom while the song plays: nirudaw rtbench --rig
+  at 128 frames went from 92 dropouts in 20 s to 4.
+- USB audio interfaces: the playback side drives PipeWire's clock (the
+  endpoint with the finer packets drives, playback on a tie), for every
+  USB interface. A WirePlumber file of your own that sets
+  priority.driver wins. nirux audio check names the node that drives and
+  warns when it is the capture side.
+- NIRUWM 0.58.1: studio mode forces the buffer and rate again when
+  PipeWire restarts, and the xrun watch follows the new process.
+  NIRU-SESSIOND 0.1.5 is built from it.
+- nirux wake HOST wakes a sleeping NIRUX machine with Wake-on-LAN
+  through the home relay (nifelheim), waits for it and reports; --list
+  shows the machines that can be woken, --setup makes this machine
+  wakeable (wired card, Wake-on-LAN kept by a udev rule, the relay's
+  wake list, BIOS reminders). niruxwork is never woken.
+- Manual: choosing the buffer per computer (128 on a recording computer,
+  256 elsewhere), the clock driver line, nirux wake (chapters 10, 11 and
+  16).
+
 ## 0.15.91 (2026-12-30)
 
 - nirux-audio 0.65.0, NIRUDAW 1.15.0: recording at 128 frames through
