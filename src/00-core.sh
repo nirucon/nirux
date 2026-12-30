@@ -198,6 +198,7 @@ usage() {
   say "       nirux boot [status|on|off|apply|doctor]"
   say "       nirux spell [status] | spell install [sv|en] [--user]   (spell checking dictionaries for NIRUNOTE)"
   say "       nirux media [status] | media set SERVER [--mount PATH] | media off   (photos and music from a home server)"
+  say "       nirux kvm [list] | kvm switch N|HOST | kvm setup [--input N=VALUE:HOST]   (a monitor's KVM switch over DDC/CI)"
   say "       nirux samples [status] | samples sync [--now] [--dry-run] | samples add PATH | samples on|off   (sample packs through a server)"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux audio studio-interfaces on|off|status   (USB studio interfaces in the pro-audio profile)"

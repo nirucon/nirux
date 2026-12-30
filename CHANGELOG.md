@@ -4,6 +4,11 @@ Earlier releases are described in their release notes and commit messages.
 
 ## Unreleased
 
+- nirux kvm [list|switch N|HOST|setup]: the way in to NIRUWM's monitor
+  KVM keys (Super+Ctrl+Alt+N switch a shared monitor's input over DDC/CI,
+  only while that monitor is connected), checking the DDC/CI setup
+  (nirux extras install ddc) first.
+
 - Sample packs on every DAW machine: nirux samples shares the sample
   library through a server (nifelheim /srv/samples) with rsync over SSH,
   per collection: NIRU Drum Samples (~/Music/Drum-machines/NIRU Drum
