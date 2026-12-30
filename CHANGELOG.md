@@ -2,46 +2,37 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased
+## 0.15.90 (2026-12-30)
 
-- Keyboard lighting goes dark after 5 minutes without a key press or mouse
-  movement (`idle_off_minutes` in `~/.config/nirux/keyboard.toml`, 0 =
-  never, 0 to 1440), and at once while the display is off (DPMS standby,
-  suspend or off). The first key press or mouse movement lights it again,
-  within milliseconds. The watcher reads the input from the X server itself
-  (XInput 2 raw events, the clock of niruidle; a video that keeps the
-  screen awake is not input). The flashes, the lock and every status
-  light (REAPER recording and armed, mic muted, camera) stay above it, so
-  they still show; the screensaver, studio, game and theme looks go dark.
-  Dark is RAM only, never saved in the keyboard. `nirux keyboard status`
-  shows `Idle off: ...` and `Light: idle (no input for N min)` or
-  `Light: idle (the display is off)`.
-- The login screen: NIRULOGIN runs `nirux-core keyboard greeter`, which
-  darkens every VIA keyboard after the same minutes without input and
-  lights it again on input, with the brightness it had. NIRUX installs a
-  copy of nirux-core for it as `/usr/local/libexec/nirux-core` and writes
-  `keyboard_idle_off_minutes` to `/etc/nirulogin/theme.toml` (0 when the
-  keyboard lighting is disabled).
-- nirux kvm [list|switch N|HOST|setup]: the way in to NIRUWM's monitor
-  KVM keys (Super+Ctrl+Alt+N switch a shared monitor's input over DDC/CI,
-  only while that monitor is connected), checking the DDC/CI setup
-  (nirux extras install ddc) first.
-
-- Sample packs on every DAW machine: nirux samples shares the sample
-  library through a server (nifelheim /srv/samples) with rsync over SSH,
-  per collection: NIRU Drum Samples (~/Music/Drum-machines/NIRU Drum
-  Samples here) and NIRU Instruments (~/Music/Instruments/NIRU
-  Instruments), more in collections = [...] and [samples.local]. It
-  only adds, in both directions, and never deletes or replaces a file: a
-  pack only this machine has goes to the server once it has not changed
-  for 10 minutes, packs and files the server has come here, and a pack
-  with the same name but other content is kept twice ("NAME (HOST)" on
-  the server, "NAME (SERVER)" here) with a notification. On by default
-  on othala, studio, void3 and niruxwork; nirux samples
-  [status|sync|add PATH|on|off]; a sync a minute after login and every
-  20 minutes (XDG autostart, nirux samples watch); settings in
-  ~/.config/nirux/samples.toml (samples.example.toml); doctor line.
-  rsync joins the runtime packages.
+- See who keeps the screen awake: NIRUWM 0.57.0 publishes every wake
+  lock and inhibitor, NIRUBAR 0.49.0 shows them in the new awake module,
+  and niructl idle ignore COOKIE|APP drops one request.
+- Studio mode on the charger: NIRUWM 0.57.0 asks once for the charger on
+  battery (studio battery_notice) and uses the performance power profile
+  once plugged in; the xrun watch (xrun_watch, xrun_limit 3 in
+  xrun_window_seconds 30) warns in NIRUBAR 0.49.0 xruns module, niructl
+  studio xruns [dismiss].
+- Displays: niructl display doctor --fix moves profiles saved before
+  screen identities to the new form; monitor KVM keys
+  Super+Ctrl+Alt+1..9 switch a shared monitor input over DDC/CI, set up
+  with nirux kvm [list|switch N|HOST|setup].
+- Keyboard lighting goes dark after 5 minutes without input
+  (idle_off_minutes in ~/.config/nirux/keyboard.toml, 0 = never) and at
+  once while the display is off; status lights, flashes and the lock
+  stay above it. NIRULOGIN 0.9.0 does the same at the login screen
+  through nirux-core keyboard greeter.
+- NIRULINK 0.4.0: pair the whole fleet on Tailscale identity (nirulink
+  trust --fleet) and continue where you were on another machine.
+- Sample packs on every DAW machine: nirux samples [status|sync|add
+  PATH|on|off] shares NIRU Drum Samples and NIRU Instruments through
+  nifelheim /srv/samples with rsync over SSH, only adding, never
+  deleting or replacing; NIRUVAULT 0.2.0 leaves such folders alone (not
+  managed, exclude).
+- nirux-audio 0.64.0: NIRUSAMPLE MULTI plays multisampled instrument
+  packs (SFZ, NIRU pack names, note-named folders) with key zones,
+  velocity layers, round robins and articulations; NIRUDAW 1.14.0.
+- NIRUSETTINGS 0.24.0 edits the new studio, bar and keyboard keys;
+  NIRU-SESSIOND 0.1.3 is built from NIRUWM 0.57.0.
 
 ## 0.15.89 (2026-12-30)
 
