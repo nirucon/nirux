@@ -1,0 +1,44 @@
+# ~/.config/nirux/samples.toml: the sample library, shared through a server
+# (nirux samples). Every key is optional; these are the defaults.
+#
+# A sync only adds, in both directions: packs and files this machine has and
+# the server lacks go to the server, packs and files the server has come here.
+# Nothing is ever deleted or replaced, here or on the server. A pack with the
+# same name but other content is kept twice: this machine's goes to the server
+# as "NAME (HOST)", the server's comes here as "NAME (SERVER)", and a
+# notification says so.
+
+[samples]
+# On or off on this machine. Missing: on when this machine's name is in
+# `hosts`. `nirux samples on` and `nirux samples off` write this key.
+# enabled = true
+
+# The machines where the sync is on without an `enabled` key.
+hosts = ["othala", "studio", "void3", "niruxwork"]
+
+# The server, as an SSH destination (user@host works), and its folder. The
+# folder must exist there and belong to you.
+server = "nifelheim"
+remote = "/srv/samples"
+
+# The collections (categories): folders below `remote`, one folder per pack
+# inside. Loose files directly in a collection are not synced. Where each one
+# is on this machine is in [samples.local] below.
+collections = ["NIRU Drum Samples", "NIRU Instruments"]
+
+# A pack goes to the server only when nothing in it changed for this long
+# (0 to 1440).
+settle_minutes = 10
+
+# Minutes between syncs in the session (5 to 1440); there is also one a minute
+# after login, and one soon after a waiting pack has settled.
+interval_minutes = 20
+
+# Packs this machine never sends or fetches: "PACK" or "COLLECTION/PACK".
+exclude = []
+
+# Where each collection is on this machine. These two are the defaults; a
+# collection that is not here lives in ~/Music/NAME.
+[samples.local]
+"NIRU Drum Samples" = "~/Music/Drum-machines/NIRU Drum Samples"
+"NIRU Instruments" = "~/Music/Instruments/NIRU Instruments"

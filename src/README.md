@@ -50,4 +50,5 @@ was edited by hand or not rebuilt.
 | `86-bar-apps` | Bar module defaults and upstream app versions |
 | `87-sleep-autoupdate` | Installing the sleep hook, the no-freeze sleep drop-ins (systemd) and the nightly timer |
 | `88-backup` | `nirux backup` and `nirux migrate` |
+| `93-samples` | `nirux samples`: the sample library shared through a server, only adding |
 | `99-main` | Command dispatch |
