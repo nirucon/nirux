@@ -581,6 +581,12 @@ Further reading:
   that family out. WirePlumber reads it when it starts, so log out and in (or
   `systemctl --user restart wireplumber` while no sound plays);
   `nirux audio studio-interfaces status` lists what it covers.
+- **Helium behaves differently than on your other computers:** `nirux doctor`
+  warns when the Helium in use is not the one NIRUX manages (a distribution
+  package such as `helium-bin`). NIRUX does not update that one or give it its
+  flags (hardware video). Remove the package and its package source, then run
+  `nirux update --browser helium`; or keep it and run
+  `NIRUX_SYSTEM_BROWSER=none nirux update --browser helium`.
 - **The session or wallpaper is in a bad state:** `nirux repair-session` or
   `nirux repair-wallpaper`.
 - **A configuration change is ignored:** run `niruwm --check-config` or

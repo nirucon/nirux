@@ -5906,11 +5906,86 @@ EOF
 # NIRUX manages its own Helium beside it (the tests set it to stay hermetic on a
 # computer with Helium installed).
 browser_unmanaged() {
-  if [ -e "$BIN/helium" ] && ! browser_managed; then say "$BIN/helium"; return 0; fi
+  # Once NIRUX manages its own Helium, one on PATH no longer replaces it (the
+  # nightly update runs without the session's PATH).
+  browser_managed && return 1
+  if [ -e "$BIN/helium" ]; then say "$BIN/helium"; return 0; fi
   [ "${NIRUX_SYSTEM_BROWSER:-}" != none ] || return 1
   path=$(command -v helium 2>/dev/null || :)
   if [ -n "$path" ] && [ "$path" != "$BIN/helium" ] && [ -x "$path" ]; then say "$path"; return 0; fi
   return 1
+}
+# What owns a Helium NIRUX does not manage: "PACKAGE" from the package
+# manager, or empty (a file put there by hand).
+browser_unmanaged_package() {
+  bu_real=$(readlink -f "$1" 2>/dev/null || say "$1")
+  for bu_file in "$1" "$bu_real"; do
+    bu_pkg=
+    if command -v dpkg-query >/dev/null 2>&1; then
+      bu_pkg=$(dpkg-query -S "$bu_file" 2>/dev/null | sed -n '1s/:.*//p')
+    elif command -v pacman >/dev/null 2>&1; then
+      bu_pkg=$(pacman -Qqo "$bu_file" 2>/dev/null | head -n 1)
+    elif command -v xbps-query >/dev/null 2>&1; then
+      bu_pkg=$(xbps-query -o "$bu_file" 2>/dev/null | sed -n '1s/: .*//p' | sed 's/-[^-]*_[0-9]*$//')
+    fi
+    [ -z "$bu_pkg" ] || { say "$bu_pkg"; return 0; }
+  done
+  return 0
+}
+# Package sources that name Helium (Debian's pkg.helium.computer, an Arch
+# [helium] repository, a Void repository file).
+browser_unmanaged_sources() {
+  for bu_src in "$ROOT"/etc/apt/sources.list "$ROOT"/etc/apt/sources.list.d/*.list \
+      "$ROOT"/etc/apt/sources.list.d/*.sources "$ROOT"/etc/pacman.conf "$ROOT"/etc/pacman.d/*.conf \
+      "$ROOT"/etc/xbps.d/*.conf; do
+    [ -f "$bu_src" ] || continue
+    grep -qiE 'helium\.computer|^\[helium[^]]*\]|imputnet' "$bu_src" 2>/dev/null && say "$bu_src"
+  done
+  return 0
+}
+# The warning for a Helium NIRUX does not manage, in update and doctor.
+browser_unmanaged_note() { # PATH
+  bn_path=$1
+  if [ "$bn_path" = "$BIN/helium" ]; then
+    say "warning: $bn_path is not NIRUX's Helium launcher; NIRUX uses it as it is and does not update it."
+    say '  NIRUX does not add its Helium flags (hardware video with VA-API, Vulkan on a verified GPU), so Helium can behave differently than on your other NIRUX computers.'
+    say "  To switch: move $bn_path away, then run nirux update --browser helium"
+    return 0
+  fi
+  bn_real=$(readlink -f "$bn_path" 2>/dev/null || say "$bn_path")
+  bn_pkg=$(browser_unmanaged_package "$bn_path")
+  bn_where=$bn_path
+  [ "$bn_real" = "$bn_path" ] || bn_where="$bn_path ($bn_real)"
+  if [ -n "$bn_pkg" ]; then
+    say "warning: the Helium at $bn_where is not the one NIRUX manages (package $bn_pkg)."
+  else
+    say "warning: the Helium at $bn_where is not the one NIRUX manages."
+  fi
+  say '  NIRUX does not update it and does not give it its flags (hardware video with VA-API, Vulkan on a verified GPU), its launcher or desktop entry, so Helium can behave differently than on your other NIRUX computers.'
+  say '  To switch to the NIRUX Helium (NIRUX removes nothing by itself):'
+  if [ -n "$bn_pkg" ]; then
+    case "${OS:-$( (distro) 2>/dev/null || :)}" in
+      debian) say "    1. sudo apt remove $bn_pkg" ;;
+      arch) say "    1. sudo pacman -R $bn_pkg" ;;
+      void) say "    1. sudo xbps-remove $bn_pkg" ;;
+      *) say "    1. remove the package $bn_pkg" ;;
+    esac
+  else
+    say "    1. remove the Helium at $bn_real"
+  fi
+  bn_sources=$(browser_unmanaged_sources)
+  if [ -n "$bn_sources" ]; then
+    say "       and its package source: $(printf '%s\n' "$bn_sources" | sed "s#^$ROOT##" | tr '\n' ' ' | sed 's/ $//')"
+  fi
+  say '    2. nirux update --browser helium'
+  say '  Or keep it and run the NIRUX Helium in front of it: NIRUX_SYSTEM_BROWSER=none nirux update --browser helium'
+}
+browser_unmanaged_doctor() {
+  case "$(browser_policy)" in
+    none) return 0 ;;
+  esac
+  bd_path=$(browser_unmanaged) || return 0
+  browser_unmanaged_note "$bd_path"
 }
 browser_path() {
   if browser_managed; then say "$BIN/helium"; return 0; fi
@@ -6097,6 +6172,7 @@ browser_install() {
   [ "${BROWSER_EFFECTIVE:-keep}" = helium ] || return 0
   if external=$(browser_unmanaged); then
     say "Using the existing Helium at $external; NIRUX will not overwrite it."
+    browser_unmanaged_note "$external"
     return 0
   fi
   installed=
@@ -13325,6 +13401,8 @@ doctor() {
   sleep_no_freeze_doctor || result=1
   # USB studio interfaces in the pro-audio profile (nirux audio).
   studio_if_doctor
+  # A Helium NIRUX does not manage (a distribution package).
+  browser_unmanaged_doctor
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

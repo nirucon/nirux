@@ -21,6 +21,11 @@ Earlier releases are described in their release notes and commit messages.
   (a Lua file for WirePlumber 0.4). On by default; a family named in a
   WirePlumber rule of your own is left to it. WirePlumber is never
   restarted by NIRUX; update, status and doctor say when it needs one.
+- `nirux doctor` and `nirux update` warn when the Helium in use is not the
+  one NIRUX manages (a distribution package such as `helium-bin` from
+  pkg.helium.computer), name the package and its source and explain how to
+  switch. NIRUX removes nothing. Once NIRUX manages its own Helium, one on
+  PATH no longer takes its place in the nightly update.
 ## 0.15.88 (2026-12-29)
 
 - NIRUTRIGGER 0.1.0: a drum and percussion trigger plugin. Layer,
