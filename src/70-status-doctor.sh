@@ -469,6 +469,8 @@ doctor() {
   amd_psr_doctor || result=1
   # The home media share (nirux media), when a server is set.
   media_doctor || result=1
+  # The sample library through the server (nirux samples), where it is on.
+  samples_doctor
   # systemd: suspend and hibernate without freezing the sessions.
   sleep_no_freeze_doctor || result=1
   # USB studio interfaces in the pro-audio profile (nirux audio).

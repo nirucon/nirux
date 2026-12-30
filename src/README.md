@@ -27,6 +27,7 @@ was edited by hand or not rebuilt.
 | `31-browser-addon` | Bonjourr start page |
 | `32-extras` | `nirux extras`: thin glue around `nirux-core extras` (sudo shim, apps in generations, snapshot, REAPER steps) |
 | `33-update-power` | `nirux update-shutdown` and `update-reboot` |
+| `38-kvm` | `nirux kvm`: a monitor's built-in KVM switch, through `niructl kvm` (NIRUWM 0.57) |
 | `37-studio-interfaces` | `nirux audio studio-interfaces`: the WirePlumber rule that puts USB studio interfaces in the pro-audio profile |
 | `40-browser-apps` | Helium, hardware video, LocalSend, OpenCode, app choices; the warning for a Helium NIRUX does not manage |
 | `41-icons-policy` | Papirus icons and the wallpaper set choice |
@@ -50,4 +51,5 @@ was edited by hand or not rebuilt.
 | `86-bar-apps` | Bar module defaults and upstream app versions |
 | `87-sleep-autoupdate` | Installing the sleep hook, the no-freeze sleep drop-ins (systemd) and the nightly timer |
 | `88-backup` | `nirux backup` and `nirux migrate` |
+| `93-samples` | `nirux samples`: the sample library shared through a server, only adding |
 | `99-main` | Command dispatch |

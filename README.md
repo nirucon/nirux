@@ -337,6 +337,8 @@ your own overrides and the keys of other programs.
 | `nirux fleet [status\|update\|setup\|set\|pending]` | See, update and configure your other NIRUX machines over SSH, see below |
 | `nirux sleep [HOST...\|--idle] [--dry-run]` | Put other NIRUX machines to sleep, after a busy check on each |
 | `nirux sync [status\|push\|pull\|items]` | Compare and copy settings such as quotes, themes and lock settings between your machines |
+| `nirux kvm [list\|switch N\|setup]` | A monitor's built-in KVM switch over DDC/CI: `Super+Ctrl+Alt+N` while it is connected (needs `nirux extras install ddc`) |
+| `nirux samples [status\|sync\|add PATH\|on\|off]` | Sample packs (drums, instruments) shared through a server (nifelheim `/srv/samples`); only adds, never deletes or replaces |
 | `nirux sounds ...` | Event sounds: `status`, `list`, `on`, `off`, `toggle`, `test`, `play`, `app` |
 | `nirux audio studio-interfaces on\|off\|status` | USB studio interfaces (Focusrite Scarlett and Clarett, Behringer UMC, MOTU, RME, PreSonus, Audient, SSL, Arturia, Steinberg UR, UA Volt, Komplete Audio, Zoom) in WirePlumber's pro-audio profile, their nodes never suspended; on by default |
 | `nirux wallpapers ...` | Download, inspect or remove optional wallpapers |
@@ -525,6 +527,7 @@ with the first one.
 | `~/.config/nirux/fleet.toml` | Optional `[fleet]` `hosts` and `exclude` for `nirux fleet` |
 | `~/.config/nirux/snapshots.toml` | Optional `[snapshots]` `keep` and `strict` |
 | `~/.config/nirux/sync.toml` | Optional `[sync]` `items` and `exclude` for `nirux sync` |
+| `~/.config/nirux/samples.toml` | Optional `[samples]` settings for `nirux samples`; see [samples.example.toml](samples.example.toml) |
 | [displays.example.toml](displays.example.toml) | Example display profiles |
 
 Updates add new defaults to an existing configuration without rewriting your

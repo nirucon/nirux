@@ -22,6 +22,26 @@ Earlier releases are described in their release notes and commit messages.
   copy of nirux-core for it as `/usr/local/libexec/nirux-core` and writes
   `keyboard_idle_off_minutes` to `/etc/nirulogin/theme.toml` (0 when the
   keyboard lighting is disabled).
+- nirux kvm [list|switch N|HOST|setup]: the way in to NIRUWM's monitor
+  KVM keys (Super+Ctrl+Alt+N switch a shared monitor's input over DDC/CI,
+  only while that monitor is connected), checking the DDC/CI setup
+  (nirux extras install ddc) first.
+
+- Sample packs on every DAW machine: nirux samples shares the sample
+  library through a server (nifelheim /srv/samples) with rsync over SSH,
+  per collection: NIRU Drum Samples (~/Music/Drum-machines/NIRU Drum
+  Samples here) and NIRU Instruments (~/Music/Instruments/NIRU
+  Instruments), more in collections = [...] and [samples.local]. It
+  only adds, in both directions, and never deletes or replaces a file: a
+  pack only this machine has goes to the server once it has not changed
+  for 10 minutes, packs and files the server has come here, and a pack
+  with the same name but other content is kept twice ("NAME (HOST)" on
+  the server, "NAME (SERVER)" here) with a notification. On by default
+  on othala, studio, void3 and niruxwork; nirux samples
+  [status|sync|add PATH|on|off]; a sync a minute after login and every
+  20 minutes (XDG autostart, nirux samples watch); settings in
+  ~/.config/nirux/samples.toml (samples.example.toml); doctor line.
+  rsync joins the runtime packages.
 
 ## 0.15.89 (2026-12-30)
 

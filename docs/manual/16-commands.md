@@ -65,6 +65,13 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux sync push HOST...\|--all [ITEM...]` | Copy settings from this machine (`--yes`, `--dry-run`) |
 | `nirux sync pull HOST [ITEM...]` | Copy settings from another machine to this one |
 | `nirux sync items` | The items `sync` knows, with their paths |
+| `nirux kvm [list]` | The monitors with a built-in KVM switch in `~/.config/niruwm/kvm.toml`: connected or not, their inputs and keys (`Super+Ctrl+Alt+N`) |
+| `nirux kvm switch N\|HOST` | Switch the monitor to input N, or to the input of HOST, over DDC/CI |
+| `nirux kvm setup [--monitor CONNECTOR] [--input N=VALUE[:HOST[:LABEL]]] [--dry-run]` | Learn the input this computer is on from the monitor and write `kvm.toml`; run it on each computer on the monitor |
+| `nirux samples [status]` | The sample library shared through the server: the setting, the last sync and what a sync would do now (chapter 12) |
+| `nirux samples sync [--now] [--dry-run]` | Sync now; only adds, never deletes or replaces; `--now` sends changed packs without waiting 10 minutes |
+| `nirux samples add PATH [--collection NAME] [--name NAME]` | Put a pack folder or `.zip` into a collection and send it right away; never over an existing pack |
+| `nirux samples on` / `nirux samples off` | The sample sync on this machine (`enabled` in `~/.config/nirux/samples.toml`) |
 | `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines with their content and the clipboard (`--dry-run`, `--json`, `--workspace N`, `--only LIST`, `--except LIST`, `--keep`, `--detach-remote`, `--max-size MB`, `--timeout SECONDS`; chapter 11) |
 | `nirux handoff trust HOST\|--list\|--remove HOST` | Pair with HOST for handoff (once, on both machines), list or end pairings |
 | `nirux uninstall [--purge]` | Remove NIRUX; `--purge` also removes its configuration and state |

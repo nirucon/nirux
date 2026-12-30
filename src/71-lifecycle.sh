@@ -402,6 +402,7 @@ install_or_update() {
   viewer_default_phone
   install_terminal_app
   greet_apply
+  samples_apply || :
   install_video_editor_app
   install_display_app
   install_layout_app
