@@ -210,10 +210,17 @@ When a profile does not apply as you expect:
 ```sh
 niructl display doctor
 niructl display doctor --json
+niructl display doctor --fix           # upgrade profiles saved before NIRUWM 0.17 (backup first)
 niructl display status --json          # the same information for NIRU Display
 ```
 
 The doctor shows whether automatic switching is on and the lid state, every connected screen with its identity, which profile is current, and for each profile whether it fits now and why not (for example `needs HP E27q G5 (serial ...2MRJ)`, `also connected: HDMI-1`, or the built-in screen while the lid is closed). It also reports profiles without identities, screens that cannot be told apart, a startup profile that is missing or does not fit, leftover "ghost" desktop areas, and the last automatic action and any pending retry.
+
+### Profiles saved before screen identities
+
+A profile saved before NIRUWM 0.17 names connectors only (`DP-1`) and took whatever monitor was on them; on othala a login profile for two HP screens (the upper one upside down) was applied to a Dell P3425WE on the same DisplayPort. Since NIRUWM 0.57 automatic switching skips such a profile, and `niructl display startup apply` at login refuses it (with the reason in the session log), when the monitor on a connector plainly is not the one it was saved for: it does not have the saved mode as its own size, or does not offer the saved rate.
+
+`niructl display doctor` lists what `--fix` would do (`fix:` lines). `niructl display doctor --fix` first backs up `displays.toml` to `~/.local/state/niruwm/display-backups/`, then saves the identities (EDID) of the connected monitors into each old profile whose entries all fit, and flags a profile with an entry for another monitor with `stale = "why"`: it is kept, but never applied automatically or at login, and the doctor reports it until you delete it or save it again (`niructl display save NAME`). The doctor never changes the screens. `--json` has `fix`, `fixed`, `backup`, `stale` and `migration`.
 
 If windows are stranded outside every screen, run `niructl windows rescue` (see [02-windows-and-layouts.md](02-windows-and-layouts.md#rescue-lost-windows)).
 
@@ -284,6 +291,22 @@ niructl brightness up --display DP-1
 ```
 
 Without `--display`, the commands and the brightness keys act on the built-in panel as before. The bar's brightness panel has one slider per screen. The monitors are found once with `ddcutil detect` (DDC is slow) and remembered in `$XDG_RUNTIME_DIR/niruwm/ddc-displays` until other screens are connected; nothing probes them on a timer. A desktop without a backlight and without DDC simply has no brightness, and the desktop modes skip it.
+
+## A monitor with a built-in KVM switch
+
+A monitor that two computers share, such as the Dell P3425WE (one computer on USB-C, the other on DisplayPort and USB-B, the keyboard and mouse on the monitor's hub following the input), switches between them with a key (NIRUWM 0.57): `Super+Ctrl+Alt+1`, `Super+Ctrl+Alt+2`, up to `Super+Ctrl+Alt+9`, which set the monitor's input over DDC/CI (VCP feature 0x60). It needs `nirux extras install ddc` on each computer, as for the brightness above.
+
+Run the setup once on each computer while the monitor shows that computer:
+
+```sh
+nirux kvm setup                 # or niructl kvm setup: learn this computer's input
+nirux kvm                       # the monitors, connected or not, and their inputs
+nirux kvm switch 2              # the monitor to input 2 now (or a host name: switch othala)
+```
+
+The setup finds the external screen by its EDID, lists the input values the monitor announces, reads the input it is on now and records that value with this computer's name in `~/.config/niruwm/kvm.toml` (key 1 for the first computer, 2 for the next; `--input N=VALUE:HOST` sets one by hand, `--monitor CONNECTOR` picks among several screens, `--dry-run` only prints the file). Copy the file to the other computer, or run the setup there too: it keeps the inputs already in it. `nirux kvm` checks the DDC/CI setup first and says what is missing.
+
+The keys are bound only when `kvm.toml` names a monitor, and they do nothing while that monitor is not connected (one directory read, no ddcutil), so a laptop away from the desk is not affected; the cheat sheet (`Super+/`) shows them only while it is connected. `modifiers = "super+alt"` in the file gives `Super+Alt+N` instead, which then replace the numbered scratchpads. A `[[keys]]` entry of your own on the same keys wins. NIRULINK can then [continue where you were](12-extras.md#nirulink-continue-where-you-were) on the computer you switched to.
 
 ## Night light
 

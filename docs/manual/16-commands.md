@@ -74,6 +74,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux samples on` / `nirux samples off` | The sample sync on this machine (`enabled` in `~/.config/nirux/samples.toml`) |
 | `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines with their content and the clipboard (`--dry-run`, `--json`, `--workspace N`, `--only LIST`, `--except LIST`, `--keep`, `--detach-remote`, `--max-size MB`, `--timeout SECONDS`; chapter 11) |
 | `nirux handoff trust HOST\|--list\|--remove HOST` | Pair with HOST for handoff (once, on both machines), list or end pairings |
+| `nirulink trust --fleet [--list] [--yes]` | Pair this machine with all your own machines in the tailnet at once, both ways, on Tailscale identity (NIRULINK 0.4.0, chapter 11) |
 | `nirux uninstall [--purge]` | Remove NIRUX; `--purge` also removes its configuration and state |
 
 Options of `install` and `update`:
@@ -234,6 +235,15 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 | `niructl restart-wm` | Load the installed NIRUWM, bars and changed session helpers now; every window stays |
 | `niructl auto-reload status` | The automatic reload after an update: `auto_reload`, what waits and why ([chapter 11](11-updates.md#the-desktop-reloads-by-itself-after-an-update)) |
 
+*(NIRUWM 0.57)*
+
+| Command | What it does |
+|---|---|
+| `niructl idle ignore COOKIE\|APP` | Stop counting one program's request to keep the screen awake until that program ends it; its next request counts again ([chapter 6](06-lock-and-screensaver.md#see-who-keeps-the-screen-awake-and-ignore-one-request)) |
+| `niructl studio xruns [dismiss]` | The bar's xrun warning while studio mode is on, or dismiss it ([chapter 10](10-sound-notifications-studio.md#xruns-audio-dropouts-in-the-bar)) |
+| `niructl display doctor --fix` | Upgrade display profiles saved before NIRUWM 0.17 with the monitors' identities and flag ones for another monitor, after a backup ([chapter 9](09-displays.md#profiles-saved-before-screen-identities)) |
+| `niructl kvm list [--json]`, `niructl kvm switch N\|HOST [--quiet]`, `niructl kvm setup` | A monitor's built-in KVM switch over DDC/CI, also `Super+Ctrl+Alt+1` to `9` ([chapter 9](09-displays.md#a-monitor-with-a-built-in-kvm-switch)) |
+
 ### All niructl commands
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
@@ -349,7 +359,7 @@ without arguments to print it.
 | `niruscreensaver` | `--config`, `--preview [SCENE]`, `--list`, `--settings`, `--set KEY VALUE`, `--shuffle add\|remove\|toggle SCENE`; see [Choose a scene](06-lock-and-screensaver.md#choose-a-scene) |
 | `niruio` | `status [--json]`, `doctor [--brief\|--json] [--fix]`, `saved [--json]`, `reset KEY\|--silencing`, `heal [--login\|--force]`, `--window [TAB]`; see [NIRUIO](10-sound-notifications-studio.md#niruio-devices-programs-cameras-and-the-sound-doctor) |
 | `nirushot`, `niruclip` | See [Screenshots and recording](07-screenshots-and-recording.md) |
-| `nirulink` | `serve` (started with the session), `trust HOST\|--list\|--remove HOST`, `handoff [HOST]`, `pins [status\|list\|sync\|on\|off]` (pinned tabs on every paired machine, see [NIRULINK](12-extras.md#nirulink-pinned-tabs-on-every-machine)), `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
+| `nirulink` | `serve` (started with the session), `trust HOST\|--fleet\|--list\|--remove HOST`, `handoff [HOST]`, `pins [status\|list\|sync\|on\|off]` (pinned tabs on every paired machine, see [NIRULINK](12-extras.md#nirulink-pinned-tabs-on-every-machine)), `--version`; see [handoff](11-updates.md#take-over-another-machines-session-handoff) |
 | `nirulayout` | Graphical layout picker (a second start closes it), `--list [--json]` (the layouts: name, label, key, description), `--version`; see [Pick a layout with NIRULAYOUT](02-windows-and-layouts.md#pick-a-layout-with-nirulayout) |
 | `nirudisplay`, `niruwallpaper`, `niruthemeselector` | Graphical; see [Displays](09-displays.md) and [Themes and wallpapers](08-themes-and-wallpapers.md) |
 | `nirusettings` | `[SECTION]`, `--show ID` (the window at one setting, selected), `--list [SECTION] [--json]`, `--get ID`, `--set ID VALUE` (a switch such as `nirux:autoupdate` takes `on` or `off`), `--reset ID`; see [NIRUSETTINGS](12-extras.md#nirusettings-settings) |

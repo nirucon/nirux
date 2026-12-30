@@ -738,7 +738,7 @@ position = "top"
 # "timer" is a focus/egg timer: scroll sets minutes, right-click starts/pauses,
 # middle-click resets; [timer] in ~/.config/nirubar/config.toml.
 # Weather settings live in ~/.config/nirubar/config.toml; see weather.example.toml.
-modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "awake", "xruns", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
 # true (default): `nirux update` keeps `modules` on the default list above, so
 # new modules arrive by themselves (your old file is kept in the config history:
 # `niructl config undo`). false: your own `modules` list is never changed.
@@ -1628,6 +1628,7 @@ signal = "chat"
 | `[keyboard]` | `enabled` | `true` | false: NIRUX never touches the keyboard lighting. |
 | `[keyboard]` | `follow_modes` | `true` | false: only the theme look, no screensaver, lock, studio or game looks. |
 | `[keyboard]` | `games` | `["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]` | Programs that count as a game (process names). |
+| `[keyboard]` | `idle_off_minutes` | `5` | Minutes without a key press or mouse movement before the keyboard goes dark (0 to 1440; 0: never). |
 | `[keyboard]` | `recording_lamp` | `true` | A recording lamp while REAPER records or has a track armed (needs reaper-suite 1.4.0 or later; REAPER starts the lamp script itself). |
 | `[keyboard]` | `notification_flash` | `true` | A short pulse for critical notifications and three red and white flashes for a VMA alert from NIRUTODAY. |
 | `[keyboard]` | `flash_gap` | `10` | Seconds between two critical notification flashes (2 to 600), so a burst never strobes. |
@@ -1692,6 +1693,12 @@ enabled = true
 follow_modes = true
 # Programs that count as a game (process names).
 games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+# Minutes without a key press or mouse movement before the keyboard goes
+# dark (0 to 1440; 0: never). It is also dark at once while the display is
+# off, and the first key press or mouse movement lights it again. The status
+# lights (recording, armed, mic muted, camera) and the flashes still show;
+# the login screen uses the same value. Dark is never saved in the keyboard.
+idle_off_minutes = 5
 
 # Status lights, only while a Keychron keyboard is connected (USB vendor
 # 0x3434). With another keyboard, or none, they do not run at all.
@@ -1753,7 +1760,8 @@ brightness = 255
 speed = 150
 
 # The status lights, highest first: a flash, the lock, recording, armed,
-# mic muted, camera, then the screensaver, studio mode, a game and the theme.
+# mic muted, camera, dark after idle_off_minutes, then the screensaver,
+# studio mode, a game and the theme.
 
 [keyboard.recording]
 # While REAPER records: red.
@@ -2406,7 +2414,7 @@ palette = true
 | `(top level)` | `show_afk` | `true` | The time away ("afk 12 min") under the password entry in the layouts with a prompt block (cava, minimal, terminal, runic, corner, ascii, ... |
 | `(top level)` | `battery_saver` | `false` | On battery (NIRUWM's frugal mode) the lock looks as it does on the charger. |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font for the runic layout's ornament row (by default Nirufont Elderfuthark Carved, else Noto Sans Runic). |
-| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over... |
 | `[pause_music]` | `enabled` | `true` |  |
 | `[pause_music]` | `folder` | `"~/Music/SID"          (a whole HVSC is fine)` (commented example) | Searched recursively (directory entries only, at most 1.5 s, in the background). |
 | `[pause_music]` | `folder` | `"~/.local/share/nirux/music"` |  |
@@ -2719,7 +2727,7 @@ focus = "5a5a60"
 | `(top level)` | `quotes` | `["*"]` | Built-in: havamal-en, havamal-sv, stoic-en, stoic-sv. |
 | `(top level)` | `show_media` | `true` | Show "Artist – Title" of the playing MPRIS player under the spectrum (needs playerctl; followed only while the spectrum is live). |
 | `(top level)` | `rune_font_path` | `"/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"` (commented example) | Optional: use a specific runic font. |
-| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over i... |
+| `(top level)` | `quote_runes` | `true` | The runic layout carves a Hávamál stanza (the havamal-* collections and ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over... |
 | `(top level)` | `idle_minutes` | `10` |  |
 | `(top level)` | `lock_after_minutes` | `5` |  |
 | `(top level)` | `dpms_off_minutes` | `0` |  |

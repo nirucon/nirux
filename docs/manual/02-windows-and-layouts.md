@@ -412,6 +412,8 @@ action = "unbind"
 
 An entry with the same keys replaces the default, and `action = "unbind"` removes it. Modifiers are `super`, `shift`, `ctrl` and `alt`. Every action is listed in the comments of [config.example.toml](https://github.com/nirucon/niruwm/blob/main/config.example.toml), and every default key in [15-key-bindings.md](15-key-bindings.md). Press `Super+/` or `Super+F1` for the cheat sheet of every key in effect. On Swedish, German and similar layouts `/` is `Shift+7`, so `Super+/` is the workspace 7 key there: use `Super+F1`.
 
+Some keys exist only on some machines. `Super+Ctrl+Alt+1` to `Super+Ctrl+Alt+9` switch a shared monitor to another computer (NIRUWM 0.57); they are bound only when `~/.config/niruwm/kvm.toml` names a monitor, do nothing while it is not connected, and show in the cheat sheet only while it is (see [A monitor with a built-in KVM switch](09-displays.md#a-monitor-with-a-built-in-kvm-switch)). They come before your own `[[keys]]`, so an entry of yours on the same keys still wins.
+
 ## See also
 
 - [03-workspaces-monitors-scratchpads.md](03-workspaces-monitors-scratchpads.md)

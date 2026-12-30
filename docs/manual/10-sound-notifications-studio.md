@@ -684,7 +684,8 @@ Studio mode makes the desktop ready for recording with a DAW, and only while you
 - the screen saver, idle lock and display-off wait;
 - Do Not Disturb is on (no popups, no notification sounds);
 - the compositor (picom) of this display is stopped;
-- the power profile is `performance` on the charger (on battery it is left alone unless you choose otherwise);
+- the power profile is `performance` on the charger; on battery it is left alone unless you choose otherwise, and one notification asks you to plug in the charger. Plug it in while studio mode is on and `performance` comes at once (NIRUWM 0.57); the profile from before comes back when studio mode ends;
+- PipeWire is watched for xruns (audio dropouts): repeated xruns show a warning sign in the bar, with buffer advice (see [Xruns: audio dropouts in the bar](#xruns-audio-dropouts-in-the-bar));
 - PipeWire's buffer is forced to 256 frames (about 5 ms at 48 kHz), so live playing and monitoring feel immediate.
 
 Nothing of this runs when no DAW is open: the computer keeps its usual screen lock, notifications, compositor, power profile and PipeWire's larger, battery-friendly buffer.
@@ -727,11 +728,21 @@ auto_enable = true             # turn on when a DAW window appears
 daw_classes = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor",
                "Renoise", "LMMS", "Zrythm"]  # DAW windows (WM_CLASS, any case)
 daw_opaque = true              # DAW and plugin windows opaque, without shadow
+battery_notice = true          # on battery: one notice asking for the charger
+xrun_watch = true              # watch PipeWire for xruns while on (pw-top -b)
+xrun_limit = 3                 # warn after more than this many xruns (0 to 1000)
+xrun_window_seconds = 30       # ... within this many seconds (5 to 600)
 ```
 
 `pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. REAPER in JACK mode still asks for its own buffer size (Options > Preferences > Audio > Device); with ALSA, REAPER's own buffer setting is what counts. Without `pw-metadata`, `status` notes that the buffer was skipped.
 
 Studio mode needs NIRUWM 0.20 or newer in the running session (0.38 for the PipeWire buffer and the battery profile); after an update, log out and in once. The power profile step needs power-profiles-daemon; without it, `status` notes that the profile was skipped.
+
+### Xruns: audio dropouts in the bar
+
+While studio mode is on, NIRUWM's session daemon (NIRUWM 0.57) runs one `pw-top -b` and counts each audio driver's new xruns: the moments PipeWire could not fill the buffer in time, heard as a click or a gap. More than `xrun_limit` (3) within `xrun_window_seconds` (30) put one warning in the bar: the `xruns` module (NIRUBAR 0.49, in the default list after `awake`) shows a red warning sign. Its panel has the count (`Audio dropouts: 4 xruns in 30 s`), the driver and the buffer it runs (`256 frames at 48000 Hz (5.3 ms)`) and advice: twice the frames, through `pipewire_quantum` (Settings, Studio mode) or the DAW's own buffer setting, a busy CPU or a USB hub when the buffer is already 2048 frames or more, and the power profile when it is not `performance`. A larger buffer adds latency.
+
+It is not a notification, so studio mode's Do Not Disturb never hides it. Later bursts update the same warning. It stays until you dismiss it (**Dismiss** in the panel, or `niructl studio xruns dismiss`) or studio mode ends; after a dismiss only new xruns count. `niructl studio xruns` prints the warning. `xrun_watch = false` turns the watch off; without pw-top (PipeWire's tools) there is no watch. pw-top runs only while studio mode is on, so it costs nothing otherwise.
 
 ### Realtime audio (reaper-suite)
 
@@ -903,7 +914,8 @@ goes back to `balanced` at 35 % or when the charger comes back. Before 0.53 a la
 whenever the charger is plugged in or out, and when the charge crosses the limit. Choosing a
 profile yourself (`niructl powerprofile set`, the bar or the launcher) holds until the next
 plug or unplug, also when the battery turns low. Studio mode wins while it is on (on battery it leaves the profile alone
-unless `[studio] power_profile_battery` names one), and when it ends the profile for the
+unless `[studio] power_profile_battery` names one, asks once for the charger, and takes
+`performance` as soon as the charger comes, NIRUWM 0.57), and when it ends the profile for the
 current power source comes back. Desktops (no battery of their own) are left alone.
 Each change by itself is said in a notification (see
 [When NIRUX changes something by itself](#when-nirux-changes-something-by-itself)).
@@ -1001,8 +1013,15 @@ Since NIRUX 0.12.411 the lighting of a QMK keyboard with VIA, such as a Keychron
 | The screen is locked | Dark |
 | Studio mode is on (a DAW is open) | The accent, solid and dim (40) |
 | A NIRUX game runs | A rainbow wave across the keys |
+| No key press or mouse movement for 5 minutes, or the display is off | Dark |
 
-If several apply, the lock wins, then the screensaver, studio mode and a game.
+If several apply, the lock wins, then idle, the screensaver, studio mode and a game.
+
+### Dark when idle
+
+Since NIRUX 0.15.90 every QMK/VIA keyboard goes dark after 5 minutes without a key press or mouse movement, and at once while the display is off (standby, suspend or off). The first key press or mouse movement lights it again within milliseconds, with the look that applies. NIRUX reads the input from the X server itself (XInput 2 raw events, the same clock as NIRUIDLE), so a video that keeps the screen awake is not input and the keyboard still goes dark. The flashes, the lock and the status lights of a Keychron (recording, armed, mic muted, camera) stay above it, so they still show; the screensaver, studio, game and theme looks go dark. Dark is never saved in the keyboard.
+
+`idle_off_minutes` in `[keyboard]` sets the minutes (0 to 1440; 0 = never, default 5). The login screen does the same: NIRU Login 0.9.0 runs `nirux-core keyboard greeter`, which darkens every VIA keyboard after the same minutes without input and lights it again on input. NIRUX installs a copy of nirux-core for it as `/usr/local/libexec/nirux-core` and writes the value as `keyboard_idle_off_minutes` to `/etc/nirulogin/theme.toml` (0 when `enabled = false`) at `nirux update` and `nirux login sync`. `nirux keyboard status` shows `Idle off: ...` and, while it is dark, `Light: idle (no input for N min)` or `Light: idle (the display is off)`. NIRUSETTINGS has it under Appearance, Keyboard lighting, **Dark after no input**.
 
 ### Status lights (Keychron)
 
@@ -1025,10 +1044,11 @@ All lights, highest first:
 4. armed,
 5. mic muted,
 6. camera,
-7. the screensaver,
-8. studio mode,
-9. a game,
-10. the theme.
+7. idle (no input for `idle_off_minutes`, or the display is off),
+8. the screensaver,
+9. studio mode,
+10. a game,
+11. the theme.
 
 The lock stays above recording, so a locked computer stays dark. A flash is a short overlay: afterwards the light that applies comes back by itself. While REAPER records, and while the screen is locked, only a VMA flashes. Normal and low notifications never flash. Critical notifications pulse at most once every 10 seconds (`flash_gap`), so a burst never strobes; a VMA has its own limit of one every 20 seconds and always gets through, also while you record or the screen is locked. While NIRUNOTIFY's do not disturb is on, critical notifications do not pulse, unless `critical_ignore_dnd = true` in NIRUNOTIFY's configuration. A VMA flashes anyway. None of the status lights is ever saved in the keyboard.
 
@@ -1076,6 +1096,7 @@ nirux keyboard effects          # the effects of each keyboard, by name and numb
 enabled = true          # false: NIRUX never touches the keyboard lighting
 follow_modes = true     # false: only the theme look
 games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+idle_off_minutes = 5    # dark after this long without input (0 = never)
 
 [keyboard.theme]
 color = "theme"         # the accent, a hex colour, or "keep"

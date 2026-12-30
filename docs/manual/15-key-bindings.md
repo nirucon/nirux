@@ -100,6 +100,15 @@ Every new key of NIRUWM 0.43 uses `Super` with `Ctrl`, `Shift` or `Alt` and a le
 so all of them work on Swedish and other layouts where `[`, `]`, `/` and `=` need
 `AltGr`.
 
+## Monitor KVM keys
+
+`Super+Ctrl+Alt+1` to `Super+Ctrl+Alt+9` switch a shared monitor's input to the
+computer recorded for that number (NIRUWM 0.57). They are not in the list below:
+they are bound only when `~/.config/niruwm/kvm.toml` names a monitor (`nirux kvm
+setup`), do nothing while it is not connected and are in the cheat sheet only while
+it is. `modifiers = "super+alt"` in that file gives `Super+Alt+N` instead, in place of
+the numbered scratchpads (see [09-displays.md](09-displays.md#a-monitor-with-a-built-in-kvm-switch)).
+
 ## All key bindings
 
 <!-- generated: keys (tools/manual-gen.sh; do not edit by hand) -->

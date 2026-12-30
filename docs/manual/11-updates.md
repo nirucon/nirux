@@ -964,6 +964,30 @@ machines' keys. When the two codes match, type `yes`. `nirux handoff trust --lis
 shows the paired machines and `nirux handoff trust --remove void3` ends a pairing.
 The pairings are kept in `~/.config/nirulink/trusted`.
 
+**All your machines at once** (NIRULINK 0.4.0): `nirulink trust --fleet` pairs this
+machine with every other machine of yours in the tailnet that runs NIRULINK, both
+ways, with one `yes`, instead of a code per pair:
+
+```sh
+nirulink trust --fleet           # list the machines, ask once, pair both ways
+nirulink trust --fleet --list    # only show what it would pair
+nirulink trust --fleet --yes     # the same without the question (scripts)
+```
+
+A machine takes part when Tailscale says it is logged in as you: the same Tailscale
+user, no tags (servers and kiosks are tagged), not shared in from another tailnet,
+online and with `nirulink serve` answering. Each side checks the other with its own
+Tailscale `whois` before anything is read, and a machine is trusted only once the
+other side said it trusts it too. Tagged, shared and other users' nodes are never
+paired. Pairings made with a code are kept; fleet pairings carry `fleet` in
+`~/.config/nirulink/trusted` and in `nirux handoff trust --list`, and `--remove`
+ends one like any other. A machine that shows `no nirulink serve answers there` has
+nothing paired yet: run `nirulink trust --fleet` on it once. `refused` means its own
+check said no, it has `fleet = off` in `~/.config/nirulink/config`, or it runs a
+NIRULINK older than 0.4. The 6-digit code also guards against a coordination
+server that lies about keys; fleet pairing takes Tailscale's word that a machine is
+yours, which is meant for a tailnet with only your own devices on your login.
+
 ### Security
 
 The handoff service (`nirulink serve`, started with the session) listens on port

@@ -136,7 +136,8 @@ Older `idle_minutes`, `lock_after_minutes` and `dpms_off_minutes` in `~/.config/
 | `niructl idle on [MINUTES]` | Keep awake, until turned off or for MINUTES (1 to 1440) |
 | `niructl idle off` | Back to the normal ladder |
 | `niructl idle toggle [MINUTES]` | Switch |
-| `niructl idle status` | `idle on (no expiry)`, `idle on, N min remaining` or `idle off`; then a `session inhibit: HOLDER` line (studio mode) and an `app inhibit: APP (REASON)` line for each program that asks the screen to stay awake |
+| `niructl idle status` | `idle on (no expiry)`, `idle on, N min remaining` or `idle off`; then a `session inhibit: HOLDER` line (studio mode) and an `app inhibit: APP (REASON) [cookie N]` line for each program that asks the screen to stay awake (`app inhibit ignored:` for an ignored one) |
+| `niructl idle ignore COOKIE\|APP` | Stop counting one program's request until that program ends it (NIRUWM 0.57) |
 | Launcher | `keep awake` / `håll vaken`, or **Toggle idle inhibition** in Quick Settings |
 
 `niructl idle on` means idle *inhibition* is on: no screensaver, no idle lock, no display off. The state is kept in `~/.local/state/niruui/inhibit`. Studio mode (`niructl studio on`, `niructl mode set studio`, or a DAW window opening with `[studio] auto_enable`) also holds the screensaver, the idle lock and the display-off while it is on, on AC and on battery; so do presenting and the meeting, present and game modes. Manual locking always works.
@@ -174,6 +175,27 @@ honor_app_inhibit = false
 
 An update that restarts NIRUIDLE drops the requests held so far; programs ask
 again when they next start playing.
+
+### See who keeps the screen awake, and ignore one request
+
+Since NIRUWM 0.57 and NIRUBAR 0.49 the bar's `awake` module shows an eye
+while something holds the screensaver, the lock and the display-off: a
+program's request (a Helium video wake lock, a call), studio mode,
+presenting or `niructl idle on`. It is hidden otherwise. Its panel says who
+and why, one line each, and has a row per program request, **Ignore
+helium: Video Wake Lock**, plus **Turn keep awake off** and **Turn studio
+mode off** when those hold it.
+
+Ignoring a request (the row, or `niructl idle ignore COOKIE`; `niructl idle
+ignore APP` ignores each current request of that program) makes NIRUIDLE
+stop counting that one request until the program ends it, so the
+screensaver and the lock come as usual although the video tab stays open.
+Only that request: the program's next one (a new video, the next call)
+counts again. `niructl idle status` lists it as `app inhibit ignored: APP
+(REASON) [cookie N]`, and when nothing else counts it ends with an `ignore
+one: niructl idle ignore N` hint. NIRUIDLE publishes the holders on the root
+window as `_NIRUIDLE_HOLDERS`, which is what the bar reads; it costs nothing
+between changes.
 
 ## Lock when your phone leaves
 
@@ -735,7 +757,7 @@ With `follow_lock = true` in `screensaver.toml` (NIRUSCREENSAVER 0.32.0 and late
 ## Troubleshooting
 
 - **The right password is rejected.** Check the layout shown next to the prompt and the Caps Lock indicator. A PAM lockout message appears under the prompt.
-- **The screensaver never appears.** Run `niructl timing show` and `niructl idle status`; keep awake, studio mode or a program's request (an `app inhibit:` line, for example a playing video) stops it. The session log `~/.local/state/niruwm/session.log` has the `niruidle:` lines.
+- **The screensaver never appears.** Run `niructl timing show` and `niructl idle status`, or look at the bar's eye (`awake`); keep awake, studio mode or a program's request (an `app inhibit:` line, for example a playing video) stops it. `niructl idle ignore APP` lets the screen sleep in spite of that program's current request. The session log `~/.local/state/niruwm/session.log` has the `niruidle:` lines.
 - **No spectrum.** CAVA is not installed, `visual` is `quotes` or `none`, or (with `auto`) nothing plays loud enough.
 - **No pause music.** Check `enabled = true`, the reason in `on`, `sidplayfp` and the `.sid` files, then read `~/.local/state/nirulock/trace.log`.
 - **The screen does not lock by itself.** The lock comes `screensaver_timeout` + `lock_after_screensaver` minutes after the last input (20 with the defaults, 17 on battery). Shorten it with `niructl timing set lock_after_screensaver 5`, or lock as the screensaver starts with `0`. Video players and calls can keep the session awake.
