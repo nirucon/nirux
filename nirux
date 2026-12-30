@@ -6078,8 +6078,11 @@ audio_rt_doctor() {
   fi
   # shellcheck disable=SC2046 # two words: latency and name
   set -- $(audio_cstate_latency)
-  if [ "${1:-0}" -gt 200 ]; then
-    say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from, a part of a 2.7 ms block at 128 frames; if 128 frames drops out but 256 does not, limit the C-states in the firmware settings or with processor.max_cstate"
+  ard_qos=${NIRUX_AUDIO_DEV:-/dev}/cpu_dma_latency
+  if [ "${1:-0}" -gt 200 ] && [ -w "$ard_qos" ]; then
+    say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from; NIRUDAW keeps the CPUs within 50 us of waking while it plays, records or monitors"
+  elif [ "${1:-0}" -gt 200 ]; then
+    say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from, a part of a 2.7 ms block at 128 frames; NIRUDAW can keep the CPUs awake while it plays when the audio group may write $ard_qos (udev rule: KERNEL==\"cpu_dma_latency\", GROUP=\"audio\", MODE=\"0660\"); else limit the C-states in the firmware settings or with processor.max_cstate"
   elif [ "${1:-0}" -gt 0 ]; then
     say "$ard_p CPU idle states wake within $1 us"
   fi

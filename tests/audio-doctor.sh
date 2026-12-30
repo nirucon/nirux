@@ -15,6 +15,8 @@ export HOME=$TEST/home NIRUX_PREFIX=$TEST/prefix NIRUX_SYSTEM_ROOT=$TEST/system
 export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state XDG_CACHE_HOME=$HOME/.cache
 export NIRUX_LIBRARY=1 NIRUX_SYSTEM_BROWSER=none
 export NIRUX_AUDIO_PROC=$TEST/proc NIRUX_AUDIO_SYS=$TEST/sys NIRUX_AUDIO_KCONFIG=$TEST/config
+export NIRUX_AUDIO_DEV=$TEST/dev
+mkdir -p "$TEST/dev"
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/bin"
 . "$SOURCE/nirux"
 unset NIRUX_LIBRARY
@@ -143,11 +145,17 @@ for want in \
   'swappiness 60: ' \
   'power profile power-saver: the CPU slows down' \
   'on battery: plug in the charger' \
-  'the deepest CPU idle state (C10) takes 1048 us' \
+  'the deepest CPU idle state (C10) takes 1048 us to wake from, a part of' \
+  'GROUP="audio", MODE="0660"' \
   'USB audio UMC204HD 192k: may be suspended when idle'
 do
   printf '%s\n' "$out" | grep -qF "$want" || fail "untuned: no '$want' in: $out"
 done
+# When the audio group may write the PM QoS file, NIRUDAW holds the CPUs.
+: > "$TEST/dev/cpu_dma_latency"
+out=$(audio_rt_doctor) || :
+printf '%s\n' "$out" | grep -qF 'NIRUDAW keeps the CPUs within 50 us of waking' || fail "writable PM QoS: $out"
+rm -f "$TEST/dev/cpu_dma_latency"
 # No rtkit either: realtime is impossible, the check fails.
 export NIRUX_AUDIO_RTKIT=no
 thread 700 701 data-loop.0 0

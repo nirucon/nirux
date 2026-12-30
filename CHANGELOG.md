@@ -13,7 +13,10 @@ Earlier releases are described in their release notes and commit messages.
   energy preference and power profile, battery, the deepest CPU idle state,
   USB audio autosuspend and PipeWire's rate and quantum, with advice
   (reaper-suite --tune, studio mode). Read-only; it fails only when no
-  realtime priority is possible at all (no limit and no rtkit).
+  realtime priority is possible at all (no limit and no rtkit). When the
+  deepest idle state is slow it says whether NIRUDAW may hold the CPUs
+  awake (the audio group can write /dev/cpu_dma_latency) and gives the
+  udev rule otherwise.
 
 ## 0.15.90 (2026-12-30)
 
