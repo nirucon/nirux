@@ -70,6 +70,7 @@ main() {
     boot) shift; boot_command "$@" ;;
     spell) shift; spell_command "$@" ;;
     media) shift; media_command "$@" ;;
+    samples) shift; samples_command "$@" ;;
     hibernate) shift; sleep_command "$@" ;;
     audio) shift; audio_command "$@" ;;
     webapps) shift; webapps_command "$@" ;;
