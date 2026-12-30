@@ -163,6 +163,78 @@ audio_pw_clock() {
     END { if (r != "") print r, q, f + 0, lo, hi; else exit 1 }'
 }
 
+# The drivers of PipeWire's graph now, from the last refresh of `pw-top -b`:
+# "NAME QUANTUM ERRORS" lines (followers, "+ NAME", left out; a driver that
+# runs no quantum is idle). NIRUX_AUDIO_PWTOP (a file) replaces pw-top in
+# tests.
+audio_pw_drivers() {
+  if [ -n "${NIRUX_AUDIO_PWTOP:-}" ]; then
+    apd_out=$(cat "$NIRUX_AUDIO_PWTOP" 2>/dev/null) || return 1
+  else
+    command -v pw-top >/dev/null 2>&1 || return 1
+    apd_t=
+    if command -v timeout >/dev/null 2>&1; then apd_t='timeout 5'; fi
+    apd_out=$($apd_t pw-top -b -n 2 2>/dev/null) || [ -n "${apd_out:-}" ] || return 1
+  fi
+  printf '%s\n' "$apd_out" | awk '
+    $1 == "S" && $2 == "ID" { n = 0; next }
+    NF >= 4 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ {
+      if ($(NF - 1) == "+") next
+      if ($3 + 0 == 0) next
+      err = ($9 ~ /^[0-9]+$/) ? $9 : 0
+      row[++n] = $NF " " $3 " " err
+    }
+    END { for (i = 1; i <= n; i++) print row[i] }'
+}
+
+# Which node drives the graph, and a warning when it is the capture side of
+# a USB interface: the playback side clocks it more evenly at small buffers
+# (0.15.92, src/37-studio-interfaces.sh), and a capture endpoint with
+# coarse packets (1 ms) wakes the graph up to a packet late.
+audio_driver_doctor() {
+  ard_p='realtime audio:'
+  ad_drivers=$(audio_pw_drivers) || return 0
+  if [ -z "$ad_drivers" ]; then
+    say "$ard_p no audio device runs now; check the driver while the DAW plays (nirux audio check)"
+    return 0
+  fi
+  ad_streams=$(studio_if_usb_streams)
+  printf '%s\n' "$ad_drivers" | while read -r ad_name ad_q ad_err; do
+    ad_line="$ard_p $ad_name drives the audio clock ($ad_q frames)"
+    ad_kind=
+    case "$ad_name" in
+      alsa_input.usb-*) ad_kind=capture ;;
+      alsa_output.usb-*) ad_kind=playback ;;
+    esac
+    # The card's packet intervals, by the node's name.
+    ad_play=; ad_cap=
+    if [ -n "$ad_kind" ]; then
+      ad_rest=${ad_name#alsa_*put.}
+      ad_hit=$(printf '%s\n' "$ad_streams" | while IFS='|' read -r _ ai_id ai_play ai_cap; do
+        [ -n "$ai_id" ] || continue
+        case "$ad_rest" in "$ai_id".*|"$ai_id") say "$ai_play $ai_cap"; break ;; esac
+      done)
+      # shellcheck disable=SC2086 # two numbers
+      [ -z "$ad_hit" ] || set -- $ad_hit
+      [ -z "$ad_hit" ] || { ad_play=$1; ad_cap=$2; }
+    fi
+    case "$ad_kind" in
+      capture)
+        if [ -n "$ad_play" ] && [ "$ad_cap" -gt "$ad_play" ]; then
+          say "$ad_line: WARNING its capture endpoint sends a packet every $ad_cap us (playback $ad_play us), so the graph wakes up to $ad_cap us late at small buffers; let the playback side drive (nirux audio studio-interfaces on, then restart WirePlumber while no sound plays)"
+        elif [ -n "$ad_play" ] && [ "$ad_cap" -lt "$ad_play" ]; then
+          say "$ad_line: its capture endpoint has the finer packets ($ad_cap us, playback $ad_play us), so capture drives"
+        else
+          say "$ad_line: the capture side drives; the playback side is steadier at small buffers (nirux audio studio-interfaces on, then restart WirePlumber while no sound plays)"
+        fi ;;
+      playback)
+        say "$ad_line: the playback side${ad_play:+, packets every $ad_play us}" ;;
+      *) say "$ad_line" ;;
+    esac
+    case "$ad_err" in ''|0) ;; *) say "$ard_p $ad_name: $ad_err errors (xruns) since it started" ;; esac
+  done
+}
+
 # The report. Returns 1 when the computer cannot run audio in real time at
 # all (no realtime priority and no rtkit); everything else is advice.
 audio_rt_doctor() {
@@ -290,6 +362,7 @@ audio_rt_doctor() {
     [ "${3:-0}" = 0 ] || ard_forced=" (forced; studio mode sets [studio] pipewire_quantum)"
     say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms)$ard_forced, programs may ask for ${4:-?} to ${5:-?}"
   fi
+  audio_driver_doctor
   return "$ard_rc"
 }
 

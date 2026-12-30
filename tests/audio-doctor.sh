@@ -16,6 +16,8 @@ export XDG_CONFIG_HOME=$HOME/.config XDG_STATE_HOME=$HOME/.local/state XDG_CACHE
 export NIRUX_LIBRARY=1 NIRUX_SYSTEM_BROWSER=none
 export NIRUX_AUDIO_PROC=$TEST/proc NIRUX_AUDIO_SYS=$TEST/sys NIRUX_AUDIO_KCONFIG=$TEST/config
 export NIRUX_AUDIO_DEV=$TEST/dev
+# Never the live PipeWire graph: pw-top reads this file (missing: no graph).
+export NIRUX_AUDIO_PWTOP=$TEST/pw-top.txt
 mkdir -p "$TEST/dev"
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/bin"
 . "$SOURCE/nirux"
@@ -181,6 +183,65 @@ printf '%s\n' "$out" | grep -qF 'nirux update installs the udev rule' || fail "u
   remove_system "$rule"
   [ ! -e "$rule" ] || fail 'uninstall removes the rule'
 )
+# 0.15.92: which node drives the graph. othala on 0.15.91: the Scarlett's
+# capture side drove (pro-audio gives capture 2500 against playback 1500).
+pwtop_scarlett() { # DRIVER FOLLOWER
+  cat > "$NIRUX_AUDIO_PWTOP" <<PWTOP
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+S   30      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+S   57      0      0    ---     ---   ---   ---     0                  $1
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+I   30      0      0   0.0us   0.0us  ???   ???     0                  Dummy-Driver
+R   58    128  48000  12.1us  40.3us  0.01  0.02   95    S32LE 6 48000 $1
+R   57      0      0   1.3us   2.6us  0.00  0.00    0    S32LE 4 48000  + $2
+R   90      0      0  20.0us 900.0us  0.01  0.34   30    F32LE 2 48000  + nirudaw
+S   70      0      0    ---     ---   ---   ---     0                  alsa_output.usb-RODE_Microphones_RODE_NT-USB-00.analog-stereo
+PWTOP
+}
+card() { # N ID PLAYBACK_US CAPTURE_US
+  mkdir -p "$P/asound/card$1"
+  printf '1235:8212\n' > "$P/asound/card$1/usbid"
+  {
+    if [ -n "$3" ]; then printf 'Playback:\n  Status: Running\n  Interface 1\n    Endpoint: 0x01 (1 OUT) (ASYNC)\n    Data packet interval: %s us\n' "$3"; fi
+    if [ -n "$4" ]; then printf 'Capture:\n  Status: Running\n  Interface 2\n    Endpoint: 0x81 (1 IN) (ASYNC)\n    Data packet interval: %s us\n' "$4"; fi
+  } > "$P/asound/card$1/stream0"
+  printf '%s %s\n' "$1" "$2" >> "$TEST/card-ids"
+}
+studio_if_card_id() { awk -v n="$1" '$1 == n { print $2 }' "$TEST/card-ids" 2>/dev/null; }
+: > "$TEST/card-ids"
+sc=usb-Focusrite_Scarlett_4i4_USB_D88VHDR252929B-00
+card 4 "$sc" 125 125
+card 1 usb-BRIO_4K_Stream_Edition_00000000-04 '' 1000
+[ "$(studio_if_usb_streams)" = "4|$sc|125|125" ] || fail "USB streams: $(studio_if_usb_streams)"
+[ "$(audio_pw_drivers)" = '' ] || fail "no graph should give no driver: $(audio_pw_drivers)"
+pwtop_scarlett "alsa_input.$sc.pro-input-0" "alsa_output.$sc.pro-output-0"
+[ "$(audio_pw_drivers)" = "alsa_input.$sc.pro-input-0 128 95" ] || fail "drivers: $(audio_pw_drivers)"
+out=$(audio_driver_doctor)
+printf '%s\n' "$out" | grep -qF "alsa_input.$sc.pro-input-0 drives the audio clock (128 frames): the capture side drives; the playback side is steadier" || fail "capture driver: $out"
+printf '%s\n' "$out" | grep -qF '95 errors (xruns)' || fail "driver errors: $out"
+! printf '%s\n' "$out" | grep -q nirudaw || fail "a follower was taken for a driver: $out"
+# A capture endpoint with coarse packets: a warning with the numbers.
+: > "$TEST/card-ids"; rm -rf "$P/asound"
+card 4 "$sc" 125 1000
+out=$(audio_driver_doctor)
+printf '%s\n' "$out" | grep -qF 'WARNING its capture endpoint sends a packet every 1000 us (playback 125 us)' || fail "coarse capture: $out"
+# The playback side drives (NIRUX's rule): no warning.
+pwtop_scarlett "alsa_output.$sc.pro-output-0" "alsa_input.$sc.pro-input-0"
+out=$(audio_driver_doctor)
+printf '%s\n' "$out" | grep -qF "alsa_output.$sc.pro-output-0 drives the audio clock (128 frames): the playback side, packets every 125 us" || fail "playback driver: $out"
+! printf '%s\n' "$out" | grep -q WARNING || fail "playback driver warned: $out"
+# In the whole check too.
+audio_rt_doctor | grep -qF 'drives the audio clock' || fail 'audio check has no driver line'
+# Nothing plays: say when to look.
+cat > "$NIRUX_AUDIO_PWTOP" <<'PWTOP'
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+S   30      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+PWTOP
+audio_driver_doctor | grep -qF 'no audio device runs now' || fail "idle graph: $(audio_driver_doctor)"
+rm -f "$NIRUX_AUDIO_PWTOP"
+[ -z "$(audio_driver_doctor)" ] || fail 'no pw-top should say nothing'
+echo 'PASS: the clock driver is named, a capture driver is warned about'
+
 # No rtkit either: realtime is impossible, the check fails.
 export NIRUX_AUDIO_RTKIT=no
 thread 700 701 data-loop.0 0

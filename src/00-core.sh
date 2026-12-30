@@ -182,6 +182,7 @@ usage() {
   say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
+  say "       nirux wake HOST [--timeout SECONDS] | --list | --setup   (Wake-on-LAN through the home relay)"
   say "       nirux control install [--version X]|update [--auto]|status|remove   (a fleet control host without the desktop)"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"

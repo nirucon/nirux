@@ -45,6 +45,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux fleet set KEY VALUE [HOST...]` | Change one setting on every machine; offline ones get it later |
 | `nirux fleet top [--interval S] [--once]` | Every machine live: load graph, memory, disk, lock, restarts |
 | `nirux sleep [HOST...\|--idle] [--dry-run] [--force] [--yes] [--verbose]` | Put other NIRUX machines to sleep after a busy check on each; confirms once (chapter 11) |
+| `nirux wake HOST [--timeout SECONDS]\|--list\|--setup` | Wake a sleeping machine with Wake-on-LAN through the home relay (nifelheim); `--setup` makes this machine wakeable (chapter 11) |
 | `nirux control install [--version X\|--from DIR]\|update [--auto]\|status\|remove` | A control host: `nirux sleep` and `nirux fleet` on a machine without the NIRUX desktop (chapter 11) |
 | `nirux stale [--json] \| stale restart` | Programs still running an old version after an update, and restarting them |
 | `nirux meet-check [--notify]` | Ready for a call: camera, microphone, speakers, stale apps, network (`Super+Alt+M`) |

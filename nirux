@@ -182,6 +182,7 @@ usage() {
   say "       nirux theme-apps [status|apply] [--theme NAME] [--json]"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|setup [HOST...]|set KEY VALUE [HOST...]|pending [apply|clear]|top]"
   say "       nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
+  say "       nirux wake HOST [--timeout SECONDS] | --list | --setup   (Wake-on-LAN through the home relay)"
   say "       nirux control install [--version X]|update [--auto]|status|remove   (a fleet control host without the desktop)"
   say "       nirux peer-cache serve [--port PORT] [--for SECONDS]"
   say "       nirux sync status [HOST...] | push HOST...|--all [ITEM...] | pull HOST [ITEM...] | items"
@@ -5525,6 +5526,18 @@ ddc_doctor() {
 # note is not lost while the interface wakes). Any other card (laptop
 # speakers, HDMI, webcams, USB microphones) is left alone.
 #
+# The same file lets the playback side of every USB audio interface drive
+# the graph's clock (0.15.92). WirePlumber gives capture nodes the higher
+# priority.driver (2009 against 1009, 2500 against 1500 in pro-audio), so a
+# USB interface's input clocked PipeWire; at 128 frames that gave xruns a
+# playback-driven graph does not (othala, a Scarlett 4i4: 20 to 30 a minute
+# against about one). The rule raises USB playback nodes to 3000. Where the
+# card's capture endpoint sends finer packets than its playback one
+# (/proc/asound/cardN/stream0, "Data packet interval"), capture keeps
+# driving: the endpoint with the shortest interval drives, playback on a tie.
+# A WirePlumber file of the user's own that sets priority.driver wins: the
+# driver part is left out then.
+#
 # The file is NIRUX's own (40-nirux-studio-interfaces.conf, or the Lua file
 # 51-nirux-studio-interfaces.lua for WirePlumber 0.4); the user's files are
 # never touched. A family the user already has a rule of their own for (any
@@ -5539,6 +5552,10 @@ ddc_doctor() {
 STUDIO_IF_POLICY=$STATE/studio-interfaces
 STUDIO_IF_CONF=40-nirux-studio-interfaces.conf
 STUDIO_IF_LUA=51-nirux-studio-interfaces.lua
+# priority.driver for USB playback nodes (WirePlumber: capture 2009, pro-audio
+# capture 2500), and for a capture node whose packets are finer.
+STUDIO_IF_PLAYBACK_DRIVER=3000
+STUDIO_IF_CAPTURE_DRIVER=3100
 studio_if_wp_dir() { say "${XDG_CONFIG_HOME:-$HOME/.config}/wireplumber"; }
 studio_if_conf_path() { say "$(studio_if_wp_dir)/wireplumber.conf.d/$STUDIO_IF_CONF"; }
 studio_if_lua_path() { say "$(studio_if_wp_dir)/main.lua.d/$STUDIO_IF_LUA"; }
@@ -5613,60 +5630,156 @@ studio_if_labels() {
     printf '%s\n' "$sl_skip" | grep -qxF "$sl_label" || say "$sl_label"
   done
 }
+# The packet interval (us) of the PLAYBACK or CAPTURE endpoint in a USB
+# card's stream file ("Data packet interval: 125 us"); empty when none.
+studio_if_interval() { # FILE Playback|Capture
+  awk -v want="$2:" '
+    $1 == "Playback:" || $1 == "Capture:" { on = ($1 == want) }
+    on && /Data packet interval:/ { print $4; exit }' "$1" 2>/dev/null
+}
+# The udev ID_ID of ALSA card N ("usb-Focusrite_Scarlett_4i4_USB_D8...-00"):
+# WirePlumber names the card's nodes after it (alsa_input.ID.pro-input-0).
+studio_if_card_id() { # N
+  command -v udevadm >/dev/null 2>&1 || return 0
+  udevadm info -q property -p "/class/sound/card$1" 2>/dev/null | sed -n 's/^ID_ID=//p' | head -n 1
+}
+# USB cards with both directions: "N|ID|playback us|capture us".
+studio_if_usb_streams() {
+  for su_card in "$(audio_proc)"/asound/card[0-9]*; do
+    [ -f "$su_card/usbid" ] || continue
+    su_n=${su_card##*/card}
+    su_play=; su_cap=
+    for su_stream in "$su_card"/stream[0-9]*; do
+      [ -f "$su_stream" ] || continue
+      [ -n "$su_play" ] || su_play=$(studio_if_interval "$su_stream" Playback)
+      [ -n "$su_cap" ] || su_cap=$(studio_if_interval "$su_stream" Capture)
+    done
+    [ -n "$su_play" ] && [ -n "$su_cap" ] || continue
+    say "$su_n|$(studio_if_card_id "$su_n")|$su_play|$su_cap"
+  done
+}
+# The IDs of the USB cards whose capture endpoint has the shorter packet
+# interval: their capture side keeps driving.
+studio_if_capture_drives() {
+  studio_if_usb_streams | while IFS='|' read -r _ sd_id sd_play sd_cap; do
+    [ -n "$sd_id" ] || continue
+    case "$sd_play$sd_cap" in *[!0-9]*) continue ;; esac
+    [ "$sd_cap" -lt "$sd_play" ] && say "$sd_id"
+  done
+}
+# A card ID as a regular expression that matches it (anything but letters,
+# digits, "_" and "-" may be any character).
+studio_if_id_re() { printf '%s' "$1" | sed 's/[^A-Za-z0-9_-]/./g'; }
+# The first WirePlumber file of the user's own that sets priority.driver.
+studio_if_user_driver() {
+  studio_if_user_files | while IFS= read -r sd_file; do
+    if grep -q 'priority\.driver' "$sd_file" 2>/dev/null; then say "$sd_file"; break; fi
+  done
+}
+# Whether NIRUX's rule sets the driver (no rule of the user's own does).
+studio_if_driver_on() { [ -z "$(studio_if_user_driver)" ]; }
 # WirePlumber 0.5: SPA-JSON, "~" is a regular expression.
 studio_if_conf() {
   sc_prefixes=$(studio_if_prefixes)
-  [ -n "$sc_prefixes" ] || return 1
+  sc_driver=no
+  studio_if_driver_on && sc_driver=yes
+  [ -n "$sc_prefixes" ] || [ "$sc_driver" = yes ] || return 1
   say "# NIRUX owner: $PREFIX"
   say '# Written by nirux; replaced on update. nirux audio studio-interfaces off'
   say '# removes it. Known USB studio interfaces use the pro-audio profile (all'
   say '# channels on one device) and their nodes never suspend. A family named in'
   say '# a WirePlumber file of your own is left out here, so your rule wins.'
   studio_if_labels | sed 's/^/#   /'
+  if [ "$sc_driver" = yes ]; then
+    say '# The playback side of every USB audio interface drives the clock, unless'
+    say '# its capture endpoint has the finer packets (/proc/asound/card*/stream0).'
+    say '# A file of your own that sets priority.driver leaves this part out.'
+  fi
   say 'monitor.alsa.rules = ['
-  say '  {'
-  say '    matches = ['
-  for sc_p in $sc_prefixes; do say "      { device.name = \"~alsa_card.usb-$sc_p.*\" }"; done
-  say '    ]'
-  say '    actions = { update-props = { device.profile = "pro-audio" } }'
-  say '  }'
-  say '  {'
-  say '    matches = ['
-  for sc_p in $sc_prefixes; do
-    say "      { node.name = \"~alsa_input.usb-$sc_p.*\" }"
-    say "      { node.name = \"~alsa_output.usb-$sc_p.*\" }"
-  done
-  say '    ]'
-  say '    actions = { update-props = { session.suspend-timeout-seconds = 0 } }'
-  say '  }'
+  if [ -n "$sc_prefixes" ]; then
+    say '  {'
+    say '    matches = ['
+    for sc_p in $sc_prefixes; do say "      { device.name = \"~alsa_card.usb-$sc_p.*\" }"; done
+    say '    ]'
+    say '    actions = { update-props = { device.profile = "pro-audio" } }'
+    say '  }'
+    say '  {'
+    say '    matches = ['
+    for sc_p in $sc_prefixes; do
+      say "      { node.name = \"~alsa_input.usb-$sc_p.*\" }"
+      say "      { node.name = \"~alsa_output.usb-$sc_p.*\" }"
+    done
+    say '    ]'
+    say '    actions = { update-props = { session.suspend-timeout-seconds = 0 } }'
+    say '  }'
+  fi
+  if [ "$sc_driver" = yes ]; then
+    say '  {'
+    say '    matches = [ { node.name = "~alsa_output.usb-.*" } ]'
+    say "    actions = { update-props = { priority.driver = $STUDIO_IF_PLAYBACK_DRIVER } }"
+    say '  }'
+    sc_caps=$(studio_if_capture_drives)
+    if [ -n "$sc_caps" ]; then
+      say '  {'
+      say '    matches = ['
+      for sc_id in $sc_caps; do say "      { node.name = \"~alsa_input.$(studio_if_id_re "$sc_id").*\" }"; done
+      say '    ]'
+      say "    actions = { update-props = { priority.driver = $STUDIO_IF_CAPTURE_DRIVER } }"
+      say '  }'
+    fi
+  fi
   say ']'
 }
 # WirePlumber 0.4: Lua, "matches" is a glob. The file is named after
 # 50-alsa-config.lua, which sets alsa_monitor.rules first.
 studio_if_lua() {
   sc_prefixes=$(studio_if_prefixes)
-  [ -n "$sc_prefixes" ] || return 1
+  sc_driver=no
+  studio_if_driver_on && sc_driver=yes
+  [ -n "$sc_prefixes" ] || [ "$sc_driver" = yes ] || return 1
   say "-- NIRUX owner: $PREFIX"
   say '-- Written by nirux; replaced on update. nirux audio studio-interfaces off'
   say '-- removes it. Known USB studio interfaces use the pro-audio profile and'
   say '-- their nodes never suspend. A family named in a WirePlumber file of your'
   say '-- own is left out here, so your rule wins.'
   studio_if_labels | sed 's/^/--   /'
-  say 'table.insert(alsa_monitor.rules, {'
-  say '  matches = {'
-  for sc_p in $sc_prefixes; do say "    { { \"device.name\", \"matches\", \"alsa_card.usb-$sc_p*\" } },"; done
-  say '  },'
-  say '  apply_properties = { ["device.profile"] = "pro-audio" },'
-  say '})'
-  say 'table.insert(alsa_monitor.rules, {'
-  say '  matches = {'
-  for sc_p in $sc_prefixes; do
-    say "    { { \"node.name\", \"matches\", \"alsa_input.usb-$sc_p*\" } },"
-    say "    { { \"node.name\", \"matches\", \"alsa_output.usb-$sc_p*\" } },"
-  done
-  say '  },'
-  say '  apply_properties = { ["session.suspend-timeout-seconds"] = 0 },'
-  say '})'
+  if [ "$sc_driver" = yes ]; then
+    say '-- The playback side of every USB audio interface drives the clock, unless'
+    say '-- its capture endpoint has the finer packets (/proc/asound/card*/stream0).'
+    say '-- A file of your own that sets priority.driver leaves this part out.'
+  fi
+  if [ -n "$sc_prefixes" ]; then
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = {'
+    for sc_p in $sc_prefixes; do say "    { { \"device.name\", \"matches\", \"alsa_card.usb-$sc_p*\" } },"; done
+    say '  },'
+    say '  apply_properties = { ["device.profile"] = "pro-audio" },'
+    say '})'
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = {'
+    for sc_p in $sc_prefixes; do
+      say "    { { \"node.name\", \"matches\", \"alsa_input.usb-$sc_p*\" } },"
+      say "    { { \"node.name\", \"matches\", \"alsa_output.usb-$sc_p*\" } },"
+    done
+    say '  },'
+    say '  apply_properties = { ["session.suspend-timeout-seconds"] = 0 },'
+    say '})'
+  fi
+  if [ "$sc_driver" = yes ]; then
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = { { { "node.name", "matches", "alsa_output.usb-*" } } },'
+    say "  apply_properties = { [\"priority.driver\"] = $STUDIO_IF_PLAYBACK_DRIVER },"
+    say '})'
+    sc_caps=$(studio_if_capture_drives)
+    if [ -n "$sc_caps" ]; then
+      say 'table.insert(alsa_monitor.rules, {'
+      say '  matches = {'
+      for sc_id in $sc_caps; do say "    { { \"node.name\", \"matches\", \"alsa_input.$sc_id*\" } },"; done
+      say '  },'
+      say "  apply_properties = { [\"priority.driver\"] = $STUDIO_IF_CAPTURE_DRIVER },"
+      say '})'
+    fi
+  fi
 }
 studio_if_owned() {
   grep -qxF "# NIRUX owner: $PREFIX" "$1" 2>/dev/null || grep -qxF -- "-- NIRUX owner: $PREFIX" "$1" 2>/dev/null
@@ -5725,7 +5838,7 @@ studio_if_apply() {
   sa_changed=$(studio_if_sync 2>/dev/null) || :
   [ -n "$sa_changed" ] || return 0
   if [ "$(studio_if_policy)" = on ] && { [ -f "$(studio_if_conf_path)" ] || [ -f "$(studio_if_lua_path)" ]; }; then
-    say 'Studio interfaces: USB audio interfaces such as Focusrite, MOTU and Behringer UMC use the pro-audio profile (nirux audio studio-interfaces status).'
+    say 'Studio interfaces: USB audio interfaces such as Focusrite, MOTU and Behringer UMC use the pro-audio profile, and the playback side of a USB interface drives the audio clock (nirux audio studio-interfaces status).'
   else
     say 'Studio interfaces: the NIRUX WirePlumber rule was removed.'
   fi
@@ -5763,6 +5876,17 @@ studio_if_status() {
   studio_if_user_ruled | while IFS='|' read -r su_label su_file; do
     say "left to your own rule: $su_label ($su_file)"
   done
+  if [ "$(studio_if_policy)" = on ]; then
+    ss_own=$(studio_if_user_driver)
+    if [ -n "$ss_own" ]; then
+      say "clock driver: left to your own rule ($ss_own)"
+    else
+      say 'clock driver: the playback side of USB audio interfaces'
+      studio_if_capture_drives | while IFS= read -r ss_id; do
+        say "  except $ss_id: its capture endpoint has the finer packets and drives"
+      done
+    fi
+  fi
   if studio_if_restart_needed; then
     say 'WirePlumber started before the rule was written:'
     studio_if_restart_hint
@@ -6015,6 +6139,78 @@ audio_pw_clock() {
     END { if (r != "") print r, q, f + 0, lo, hi; else exit 1 }'
 }
 
+# The drivers of PipeWire's graph now, from the last refresh of `pw-top -b`:
+# "NAME QUANTUM ERRORS" lines (followers, "+ NAME", left out; a driver that
+# runs no quantum is idle). NIRUX_AUDIO_PWTOP (a file) replaces pw-top in
+# tests.
+audio_pw_drivers() {
+  if [ -n "${NIRUX_AUDIO_PWTOP:-}" ]; then
+    apd_out=$(cat "$NIRUX_AUDIO_PWTOP" 2>/dev/null) || return 1
+  else
+    command -v pw-top >/dev/null 2>&1 || return 1
+    apd_t=
+    if command -v timeout >/dev/null 2>&1; then apd_t='timeout 5'; fi
+    apd_out=$($apd_t pw-top -b -n 2 2>/dev/null) || [ -n "${apd_out:-}" ] || return 1
+  fi
+  printf '%s\n' "$apd_out" | awk '
+    $1 == "S" && $2 == "ID" { n = 0; next }
+    NF >= 4 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ {
+      if ($(NF - 1) == "+") next
+      if ($3 + 0 == 0) next
+      err = ($9 ~ /^[0-9]+$/) ? $9 : 0
+      row[++n] = $NF " " $3 " " err
+    }
+    END { for (i = 1; i <= n; i++) print row[i] }'
+}
+
+# Which node drives the graph, and a warning when it is the capture side of
+# a USB interface: the playback side clocks it more evenly at small buffers
+# (0.15.92, src/37-studio-interfaces.sh), and a capture endpoint with
+# coarse packets (1 ms) wakes the graph up to a packet late.
+audio_driver_doctor() {
+  ard_p='realtime audio:'
+  ad_drivers=$(audio_pw_drivers) || return 0
+  if [ -z "$ad_drivers" ]; then
+    say "$ard_p no audio device runs now; check the driver while the DAW plays (nirux audio check)"
+    return 0
+  fi
+  ad_streams=$(studio_if_usb_streams)
+  printf '%s\n' "$ad_drivers" | while read -r ad_name ad_q ad_err; do
+    ad_line="$ard_p $ad_name drives the audio clock ($ad_q frames)"
+    ad_kind=
+    case "$ad_name" in
+      alsa_input.usb-*) ad_kind=capture ;;
+      alsa_output.usb-*) ad_kind=playback ;;
+    esac
+    # The card's packet intervals, by the node's name.
+    ad_play=; ad_cap=
+    if [ -n "$ad_kind" ]; then
+      ad_rest=${ad_name#alsa_*put.}
+      ad_hit=$(printf '%s\n' "$ad_streams" | while IFS='|' read -r _ ai_id ai_play ai_cap; do
+        [ -n "$ai_id" ] || continue
+        case "$ad_rest" in "$ai_id".*|"$ai_id") say "$ai_play $ai_cap"; break ;; esac
+      done)
+      # shellcheck disable=SC2086 # two numbers
+      [ -z "$ad_hit" ] || set -- $ad_hit
+      [ -z "$ad_hit" ] || { ad_play=$1; ad_cap=$2; }
+    fi
+    case "$ad_kind" in
+      capture)
+        if [ -n "$ad_play" ] && [ "$ad_cap" -gt "$ad_play" ]; then
+          say "$ad_line: WARNING its capture endpoint sends a packet every $ad_cap us (playback $ad_play us), so the graph wakes up to $ad_cap us late at small buffers; let the playback side drive (nirux audio studio-interfaces on, then restart WirePlumber while no sound plays)"
+        elif [ -n "$ad_play" ] && [ "$ad_cap" -lt "$ad_play" ]; then
+          say "$ad_line: its capture endpoint has the finer packets ($ad_cap us, playback $ad_play us), so capture drives"
+        else
+          say "$ad_line: the capture side drives; the playback side is steadier at small buffers (nirux audio studio-interfaces on, then restart WirePlumber while no sound plays)"
+        fi ;;
+      playback)
+        say "$ad_line: the playback side${ad_play:+, packets every $ad_play us}" ;;
+      *) say "$ad_line" ;;
+    esac
+    case "$ad_err" in ''|0) ;; *) say "$ard_p $ad_name: $ad_err errors (xruns) since it started" ;; esac
+  done
+}
+
 # The report. Returns 1 when the computer cannot run audio in real time at
 # all (no realtime priority and no rtkit); everything else is advice.
 audio_rt_doctor() {
@@ -6142,6 +6338,7 @@ audio_rt_doctor() {
     [ "${3:-0}" = 0 ] || ard_forced=" (forced; studio mode sets [studio] pipewire_quantum)"
     say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms)$ard_forced, programs may ask for ${4:-?} to ${5:-?}"
   fi
+  audio_driver_doctor
   return "$ard_rc"
 }
 
@@ -10377,6 +10574,7 @@ remove_greeters() {
   remove_system "$ROOT$BATTERY_RULE"
   remove_keyboard_rule
   remove_system "$ROOT$AUDIO_QOS_RULE"
+  remove_system "$ROOT$WAKE_RULE"
   remove_system "$ROOT/etc/sddm.conf.d/50-nirux.conf"
   remove_system "$ROOT/etc/lightdm/lightdm.conf.d/50-nirux-session.conf"
   if [ -f "$ROOT/usr/share/sddm/themes/nirux/Main.qml" ] &&
@@ -14309,6 +14507,178 @@ sleep_fleet_command() {
   nirux_core_need 'nirux sleep'
   nirux_core_exec sleep --state "$STATE" --config "$NIRUX_CONFIG" "$@"
 }
+# ── nirux wake: Wake-on-LAN through the home relay ─────────────────────────
+# The counterpart of nirux sleep. A sleeping machine hears only a magic
+# packet on its own wired LAN, so the packet comes from a machine that is
+# always on there: the relay (nifelheim; NIRUX_WAKE_RELAY), whose `wake HOST`
+# sends it to the MAC that /etc/wake-hosts lists ("name MAC" per line, root's
+# file). This works from any NIRUX machine that reaches the relay over SSH.
+# `nirux wake --setup`, on the machine itself, turns Wake-on-LAN on for its
+# wired card, keeps it on across restarts (a udev rule, the same on systemd
+# and runit) and adds the machine to the relay's list.
+WAKE_RELAY=${NIRUX_WAKE_RELAY:-nifelheim}
+WAKE_LIST=/etc/wake-hosts
+WAKE_RULE=/etc/udev/rules.d/71-nirux-wake-on-lan.rules
+# Never woken by nirux wake (the rollout rule: it is the owner's work laptop).
+WAKE_NEVER='niruxwork'
+wake_ssh() { ssh -o ConnectTimeout=10 -o BatchMode=yes "$WAKE_RELAY" "$@"; }
+# The relay's list: "name MAC" lines, comments and blanks left out.
+wake_list() {
+  wake_ssh "cat $WAKE_LIST" 2>/dev/null | awk '!/^[[:space:]]*#/ && NF >= 2 { print $1, $2 }'
+}
+# Whether HOST answers (its SSH port, else a ping).
+wake_host_up() {
+  if command -v nc >/dev/null 2>&1; then
+    nc -z -w 2 "$1" 22 >/dev/null 2>&1 && return 0
+  fi
+  ping -c 1 -W 2 "$1" >/dev/null 2>&1
+}
+wake_usage() {
+  say 'usage: nirux wake HOST [--timeout SECONDS]   wake a sleeping machine (Wake-on-LAN through the relay)'
+  say '       nirux wake --list                     the machines that can be woken'
+  say '       nirux wake --setup                    on this machine: Wake-on-LAN on, and add it to the list'
+}
+wake_command() {
+  wc_host=; wc_timeout=${NIRUX_WAKE_TIMEOUT:-120}
+  case "${1:-}" in
+    ''|-h|--help|help) wake_usage; return 0 ;;
+    --list) [ "$#" = 1 ] || die 'usage: nirux wake --list'; wake_list_command; return ;;
+    --setup) [ "$#" = 1 ] || die 'usage: nirux wake --setup'; wake_setup; return ;;
+  esac
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --timeout)
+        [ "$#" -ge 2 ] || die 'usage: nirux wake HOST [--timeout SECONDS]'
+        case "$2" in ''|*[!0-9]*) die "--timeout takes seconds: $2" ;; esac
+        wc_timeout=$2; shift 2 ;;
+      -*) die "wake: unknown option $1 (see nirux wake --help)" ;;
+      *) [ -z "$wc_host" ] || die 'nirux wake wakes one machine at a time'; wc_host=$1; shift ;;
+    esac
+  done
+  wake_host "$wc_host" "$wc_timeout"
+}
+wake_list_command() {
+  wl_list=$(wake_list) || :
+  if [ -z "$wl_list" ]; then
+    die "the wake list on $WAKE_RELAY could not be read (is $WAKE_RELAY reachable over SSH?)"
+  fi
+  say "Machines $WAKE_RELAY can wake (Wake-on-LAN, $WAKE_LIST):"
+  printf '%s\n' "$wl_list" | while read -r wl_name wl_mac; do
+    printf '  %-12s %s\n' "$wl_name" "$wl_mac"
+  done
+}
+wake_host() { # HOST TIMEOUT
+  wh_host=$1; wh_timeout=$2
+  fleet_valid_host "$wh_host" || die "not a host name: $wh_host"
+  wh_short=$(printf '%s' "${wh_host%%.*}" | tr '[:upper:]' '[:lower:]')
+  case " $WAKE_NEVER " in
+    *" $wh_short "*) die "$wh_host is never woken by nirux wake (it is woken by hand); press its power button or open its lid" ;;
+  esac
+  if wake_host_up "$wh_host"; then
+    say "$wh_host is awake already"
+    return 0
+  fi
+  wh_list=$(wake_list) || :
+  [ -n "$wh_list" ] || die "cannot reach $WAKE_RELAY, which sends the Wake-on-LAN packet: wake $wh_host by hand"
+  if ! printf '%s\n' "$wh_list" | awk -v n="$wh_short" '$1 == n { f = 1 } END { exit !f }'; then
+    die "$wh_host is not in $WAKE_RELAY's wake list (a laptop on WiFi only, no Wake-on-LAN set up, or not on the home LAN); run nirux wake --setup on $wh_host while it is awake"
+  fi
+  wake_ssh "wake $wh_short" >/dev/null 2>&1 || die "$WAKE_RELAY could not send the Wake-on-LAN packet to $wh_host"
+  say "$wh_host: Wake-on-LAN sent through $WAKE_RELAY; waiting up to $wh_timeout s for it to answer"
+  wh_waited=0
+  while [ "$wh_waited" -lt "$wh_timeout" ]; do
+    sleep 3
+    wh_waited=$((wh_waited + 3))
+    if wake_host_up "$wh_host"; then
+      say "$wh_host is awake (after $wh_waited s)"
+      return 0
+    fi
+    [ $((wh_waited % 15)) != 0 ] || say "  still waiting for $wh_host ($wh_waited s)"
+  done
+  say "$wh_host did not answer within $wh_timeout s: check that Wake-on-LAN is on in its BIOS and ErP or deep sleep is off, or press its power button" >&2
+  return 1
+}
+# The wired network card: "NAME MAC" of the first Ethernet card with a
+# device behind it (no Wi-Fi, bridge, VPN or virtual card), one with a cable
+# first. NIRUX_WAKE_SYS replaces /sys in tests.
+wake_wired_nic() {
+  ww_sys=${NIRUX_WAKE_SYS:-/sys}/class/net
+  ww_best=; ww_any=
+  for ww_dir in "$ww_sys"/*; do
+    [ -d "$ww_dir" ] || continue
+    ww_if=${ww_dir##*/}
+    [ "$ww_if" != lo ] || continue
+    [ -e "$ww_dir/device" ] || continue
+    [ ! -e "$ww_dir/wireless" ] && [ ! -e "$ww_dir/phy80211" ] || continue
+    [ "$(cat "$ww_dir/type" 2>/dev/null)" = 1 ] || continue
+    ww_mac=$(cat "$ww_dir/address" 2>/dev/null) || continue
+    case "$ww_mac" in ??:??:??:??:??:??) ;; *) continue ;; esac
+    [ -n "$ww_any" ] || ww_any="$ww_if $ww_mac"
+    if [ "$(cat "$ww_dir/carrier" 2>/dev/null)" = 1 ]; then ww_best="$ww_if $ww_mac"; break; fi
+  done
+  say "${ww_best:-$ww_any}"
+}
+# This machine's name in the wake list: its short host name, lower case.
+wake_self_name() {
+  ws_name=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null || :)
+  printf '%s\n' "${ws_name%%.*}" | tr '[:upper:]' '[:lower:]'
+}
+# Add or update NAME MAC in the relay's list. It is root's file there: sudo
+# reads the password from the fleet sudo file through standard input when
+# there is one (NIRUX_FLEET_SUDO), else asks in this terminal.
+wake_register() { # NAME MAC
+  # No single quotes in it: it goes to the relay inside sh -c '...'. $1 and
+  # $2 are a checked host name and MAC.
+  wr_script='f=/etc/wake-hosts; t=$(mktemp) || exit 1; { if [ -f "$f" ]; then grep -v "^$1[[:space:]]" "$f" || :; else printf "%s\n" "# Wake-on-LAN targets on the home LAN (used by /usr/local/bin/wake)" "# name  MAC"; fi; printf "%s  %s\n" "$1" "$2"; } > "$t" && install -m 644 "$t" "$f"; s=$?; rm -f "$t"; exit $s'
+  case "$2" in ??:??:??:??:??:??) ;; *) return 1 ;; esac
+  fleet_valid_host "$1" || return 1
+  wr_pass=${NIRUX_FLEET_SUDO:-$HOME/.config/nirux-rollout/sudo}
+  if [ -r "$wr_pass" ]; then
+    ssh -o ConnectTimeout=10 -o BatchMode=yes "$WAKE_RELAY" "sudo -S -p '' sh -c '$wr_script' nirux-wake $1 $2" < "$wr_pass"
+  else
+    ssh -t -o ConnectTimeout=10 "$WAKE_RELAY" "sudo sh -c '$wr_script' nirux-wake $1 $2"
+  fi
+}
+wake_setup() {
+  [ -n "$WORK" ] || lock
+  ws_nic=$(wake_wired_nic)
+  [ -n "$ws_nic" ] || die 'no wired network card here: Wake-on-LAN needs a cable (a laptop on WiFi only cannot be woken by nirux wake)'
+  # shellcheck disable=SC2086 # two words: the card and its MAC
+  set -- $ws_nic
+  ws_if=$1; ws_mac=$2
+  ws_name=$(wake_self_name)
+  fleet_valid_host "$ws_name" || die "this machine's name is not a host name: $ws_name"
+  case " $WAKE_NEVER " in *" $ws_name "*) die "$ws_name is never woken by nirux wake; nothing to set up" ;; esac
+  command -v ethtool >/dev/null 2>&1 || die 'ethtool is missing: install it (apt install ethtool, pacman -S ethtool, xbps-install ethtool), then run nirux wake --setup again'
+  ws_ethtool=$(command -v ethtool)
+  ws_supports=$(as_root "$ws_ethtool" "$ws_if" 2>/dev/null | sed -n 's/^[[:space:]]*Supports Wake-on:[[:space:]]*//p' | head -n 1)
+  case "$ws_supports" in
+    *g*) ;;
+    '') say "nirux: ethtool does not say whether $ws_if supports Wake-on-LAN; trying" >&2 ;;
+    *) die "$ws_if does not support Wake-on-LAN magic packets (Supports Wake-on: $ws_supports)" ;;
+  esac
+  say "wired card: $ws_if ($ws_mac)"
+  as_root "$ws_ethtool" -s "$ws_if" wol g || die "could not turn Wake-on-LAN on for $ws_if"
+  say "Wake-on-LAN: on for $ws_if (magic packet)"
+  # Kept across restarts: the card gets it again each time it appears.
+  {
+    say "# NIRUX owner: $PREFIX"
+    say '# nirux wake --setup: Wake-on-LAN (magic packet) on the wired card at every start.'
+    say "ACTION==\"add\", SUBSYSTEM==\"net\", ATTR{address}==\"$ws_mac\", RUN+=\"$ws_ethtool -s \$name wol g\""
+  } > "${WORK:?}/wake-on-lan.rules"
+  as_root mkdir -p "$ROOT/etc/udev/rules.d"
+  write_system "$ROOT$WAKE_RULE" "$WORK/wake-on-lan.rules"
+  say "kept on after a restart: $WAKE_RULE"
+  if wake_register "$ws_name" "$ws_mac"; then
+    say "$WAKE_RELAY can wake $ws_name now: nirux wake $ws_name (from any NIRUX machine)"
+  else
+    say "nirux: could not add $ws_name to $WAKE_RELAY's wake list; add \"$ws_name $ws_mac\" to $WAKE_LIST there" >&2
+  fi
+  say 'In the BIOS or UEFI setup of this machine, once:'
+  say '  - Wake on LAN (or "Power on by PCI-E", "Resume by LAN"): on'
+  say '  - ErP, EuP or deep sleep (S5 deep sleep): off, or the card has no power while off'
+  say "The cable must go to the home LAN ($WAKE_RELAY sends the packet there)."
+}
 # nirux snapshot / restore: the user's suite configuration as a tarball in
 # ~/.local/state/nirux/snapshots, taken before every update and on request.
 # A snapshot holds MANIFEST (metadata, roots and one line per file with its
@@ -17666,6 +18036,7 @@ NIRUX_CONTROL_BASE=${NIRUX_CONTROL_BASE:-https://github.com/nirucon/nirux/releas
 control_usage() {
   say "NIRUX $VERSION (control host: fleet commands only)"
   say "Usage: nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
+  say "       nirux wake HOST [--timeout SECONDS] | --list"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|top|...]"
   say "       nirux control status|update [--auto]|install [--version X]|remove"
   say "The NIRUX desktop is not installed here; see nirux manual fleet (on a desktop) or docs/manual/11-updates.md."
@@ -17689,6 +18060,11 @@ control_main() {
       done
       sleep_fleet_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
+    wake)
+      shift
+      # --setup changes this machine; a control host is never woken.
+      [ "${1:-}" != --setup ] || die 'nirux wake --setup runs on a NIRUX desktop (a control host is never asleep)'
+      wake_command "$@" ;;
     control) shift; control_command "$@" ;;
     --version) say "NIRUX $VERSION (control host)" ;;
     --help|help|'') control_usage ;;
@@ -18682,6 +19058,7 @@ main() {
     extras) shift; extras_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
     sleep) shift; sleep_fleet_command "$@" ;;
+    wake) shift; wake_command "$@" ;;
     control) shift; control_command "$@" ;;
     peer-cache) shift; peer_cache_command "$@" ;;
     sync) shift; sync_command "$@" ;;

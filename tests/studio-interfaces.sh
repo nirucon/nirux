@@ -74,6 +74,10 @@ if command -v spa-json-dump >/dev/null 2>&1; then
   python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$TEST/conf.json" || fail 'the rule is not valid SPA-JSON'
   echo 'PASS: spa-json-dump reads the rule'
 fi
+# 0.15.92: the playback side of every USB interface drives the clock.
+grep -qF '{ node.name = "~alsa_output.usb-.*" }' "$conf" || fail 'USB playback nodes not matched for the driver'
+grep -qF 'priority.driver = 3000' "$conf" || fail 'no playback driver priority'
+! grep -qF 'priority.driver = 3100' "$conf" || fail 'a capture driver without a card that needs one'
 sum=$(sha256sum "$conf"); touch -d '2001-01-01' "$conf"
 out=$(studio_if_apply)
 [ -z "$out" ] || fail "a second update said: $out"
@@ -107,6 +111,48 @@ printf '%s\n' "$out" | grep -qF 'left to your own rule: Behringer UMC' || fail "
 echo "PASS: a rule of the user's own wins and is never touched"
 rm -f "$own" "$NIRUX_SYSTEM_ROOT/etc/wireplumber/main.lua.d/51-umc1820.lua"
 
+# A card whose capture endpoint has the finer packets keeps capture driving;
+# equal intervals (the Scarlett: 125 us both ways) give playback.
+export NIRUX_AUDIO_PROC=$TEST/proc
+card() { # N ID PLAYBACK_US CAPTURE_US
+  mkdir -p "$NIRUX_AUDIO_PROC/asound/card$1"
+  printf '1234:5678\n' > "$NIRUX_AUDIO_PROC/asound/card$1/usbid"
+  printf 'Playback:\n  Interface 1\n    Data packet interval: %s us\nCapture:\n  Interface 2\n    Data packet interval: %s us\n' "$3" "$4" \
+    > "$NIRUX_AUDIO_PROC/asound/card$1/stream0"
+  printf '%s %s\n' "$1" "$2" >> "$TEST/card-ids"
+}
+studio_if_card_id() { awk -v n="$1" '$1 == n { print $2 }' "$TEST/card-ids" 2>/dev/null; }
+: > "$TEST/card-ids"
+card 4 usb-Focusrite_Scarlett_4i4_USB_D88VHDR252929B-00 125 125
+card 5 'usb-Odd_Box_2+2-00' 1000 125
+[ "$(studio_if_capture_drives)" = 'usb-Odd_Box_2+2-00' ] || fail "capture drives: $(studio_if_capture_drives)"
+studio_if_apply > /dev/null
+grep -qF '{ node.name = "~alsa_input.usb-Odd_Box_2.2-00.*" }' "$conf" || fail "the odd card's capture does not drive: $(cat "$conf")"
+grep -qF 'priority.driver = 3100' "$conf" || fail 'no capture driver priority'
+! grep -q 'alsa_input.usb-Focusrite_Scarlett_4i4_USB' "$conf" || fail 'a tie went to capture'
+studio_if_status | grep -qF 'except usb-Odd_Box_2+2-00: its capture endpoint has the finer packets' || fail "status: $(studio_if_status)"
+rm -rf "$NIRUX_AUDIO_PROC"; : > "$TEST/card-ids"
+studio_if_apply > /dev/null
+! grep -qF 'priority.driver = 3100' "$conf" || fail 'the capture driver stayed after the card went'
+# A file of the user's own that sets priority.driver (othala's
+# 54-scarlett-playback-drives.conf) wins: the driver part is left out.
+drv=$XDG_CONFIG_HOME/wireplumber/wireplumber.conf.d/54-scarlett-playback-drives.conf
+cat > "$drv" <<'OWN'
+monitor.alsa.rules = [
+  { matches = [ { node.name = "~alsa_output.usb-Focusrite_Scarlett_4i4.*" } ]
+    actions = { update-props = { priority.driver = 3000 } } }
+]
+OWN
+studio_if_apply > /dev/null
+! grep -q 'priority.driver' "$conf" || fail 'the driver part stayed beside a rule of the user'\''s own'
+grep -q 'MOTU_M4' "$conf" || fail 'the profile part went with the driver part'
+studio_if_status | grep -qF "clock driver: left to your own rule ($drv)" || fail "status: $(studio_if_status)"
+rm -f "$drv"
+studio_if_apply > /dev/null
+grep -qF 'priority.driver = 3000' "$conf" || fail 'the driver part did not come back'
+studio_if_status | grep -qF 'clock driver: the playback side of USB audio interfaces' || fail "status: $(studio_if_status)"
+echo 'PASS: the playback side drives, a finer capture endpoint and a rule of your own win'
+
 # A file of the same name that NIRUX did not write is kept.
 studio_if_apply > /dev/null
 cp "$conf" "$TEST/ours"
@@ -124,7 +170,9 @@ grep -qF '{ { "device.name", "matches", "alsa_card.usb-Focusrite_Scarlett*" } },
 grep -qF '{ { "node.name", "matches", "alsa_output.usb-MOTU_M4*" } },' "$lua" || fail 'Lua: MOTU node'
 grep -qF 'apply_properties = { ["device.profile"] = "pro-audio" },' "$lua" || fail 'Lua: profile'
 grep -qF 'apply_properties = { ["session.suspend-timeout-seconds"] = 0 },' "$lua" || fail 'Lua: suspend'
-[ "$(grep -c '^table.insert(alsa_monitor.rules, {$' "$lua")" = 2 ] || fail 'Lua: not two rules'
+[ "$(grep -c '^table.insert(alsa_monitor.rules, {$' "$lua")" = 3 ] || fail 'Lua: not three rules'
+grep -qF '{ { { "node.name", "matches", "alsa_output.usb-*" } } },' "$lua" || fail 'Lua: playback driver'
+grep -qF 'apply_properties = { ["priority.driver"] = 3000 },' "$lua" || fail 'Lua: driver priority'
 [ "$(tr -cd '{' < "$lua" | wc -c)" = "$(tr -cd '}' < "$lua" | wc -c)" ] || fail 'Lua: unbalanced braces'
 if command -v luac >/dev/null 2>&1; then luac -p "$lua" || fail 'Lua: syntax'; fi
 NIRUX_WIREPLUMBER_VERSION=0.5.8 studio_if_apply > /dev/null

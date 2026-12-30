@@ -757,6 +757,47 @@ newer (the step that installs the rule) before it can be put to sleep.
 There is no wake-up over the network: start a sleeping machine with its power
 button, keyboard or lid. Nothing is put to sleep automatically.
 
+### Wake machines: nirux wake
+
+```sh
+nirux wake othala            # wake it, wait until it answers (up to 120 s)
+nirux wake urdr --timeout 60 # wait at most 60 s
+nirux wake --list            # the machines that can be woken
+nirux wake --setup           # on this machine: Wake-on-LAN on, and add it to the list
+```
+
+`nirux wake` is the counterpart of `nirux sleep` (NIRUX 0.15.92). A machine
+that sleeps or is off hears only a Wake-on-LAN magic packet on its own wired
+LAN, so the packet comes from a machine that is always on there: the relay,
+`nifelheim` (`NIRUX_WAKE_RELAY` names another). `nirux wake HOST` asks the relay
+over SSH to send it (`ssh nifelheim wake HOST`, which looks the MAC address up
+in the relay's `/etc/wake-hosts`), then waits for HOST to answer on SSH, with a
+progress line every 15 seconds, and says how long it took. A machine that
+answers already is left alone ("othala is awake already"). It works from any
+NIRUX machine that reaches the relay, at home or away over Tailscale, and from a
+control host.
+
+A machine that is not in the relay's list is not woken, and one line says why:
+a laptop on WiFi only, a machine without Wake-on-LAN set up, or one that is not
+on the home LAN. `niruxwork` is never woken (it is woken by hand). When the
+machine does not answer in time, check its BIOS settings below or press its
+power button.
+
+To make a machine wakeable, run `nirux wake --setup` on it once, while it is
+awake (it asks for the password). It finds the wired network card (not WiFi,
+bridges or VPNs; a card with a cable first), turns on Wake-on-LAN for magic
+packets (`ethtool -s CARD wol g`), keeps it on after every restart with a udev
+rule (`/etc/udev/rules.d/71-nirux-wake-on-lan.rules`, the same on systemd and
+runit), and adds the machine's name and MAC address to the relay's
+`/etc/wake-hosts` (root's file there: `sudo` on the relay asks for its password,
+or reads the fleet's sudo file through standard input when this machine has
+one). It needs `ethtool`. Then set this once in the BIOS or UEFI setup:
+
+- Wake on LAN (also called "Power on by PCI-E" or "Resume by LAN"): on;
+- ErP, EuP or deep sleep (S5 deep sleep): off, or the card has no power while the machine is off.
+
+`nirux uninstall` removes the udev rule; the line in the relay's list stays.
+
 ### Steer the fleet from a machine without NIRUX: control host
 
 `nirux sleep` and `nirux fleet` also run on a machine that is not a NIRUX desktop,

@@ -19,6 +19,7 @@ NIRUX_CONTROL_BASE=${NIRUX_CONTROL_BASE:-https://github.com/nirucon/nirux/releas
 control_usage() {
   say "NIRUX $VERSION (control host: fleet commands only)"
   say "Usage: nirux sleep [HOST...|--idle] [--dry-run] [--force] [--yes] [--verbose]"
+  say "       nirux wake HOST [--timeout SECONDS] | --list"
   say "       nirux fleet [status [--json]|update HOST...|--all|--behind|top|...]"
   say "       nirux control status|update [--auto]|install [--version X]|remove"
   say "The NIRUX desktop is not installed here; see nirux manual fleet (on a desktop) or docs/manual/11-updates.md."
@@ -42,6 +43,11 @@ control_main() {
       done
       sleep_fleet_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
+    wake)
+      shift
+      # --setup changes this machine; a control host is never woken.
+      [ "${1:-}" != --setup ] || die 'nirux wake --setup runs on a NIRUX desktop (a control host is never asleep)'
+      wake_command "$@" ;;
     control) shift; control_command "$@" ;;
     --version) say "NIRUX $VERSION (control host)" ;;
     --help|help|'') control_usage ;;

@@ -9,6 +9,18 @@
 # note is not lost while the interface wakes). Any other card (laptop
 # speakers, HDMI, webcams, USB microphones) is left alone.
 #
+# The same file lets the playback side of every USB audio interface drive
+# the graph's clock (0.15.92). WirePlumber gives capture nodes the higher
+# priority.driver (2009 against 1009, 2500 against 1500 in pro-audio), so a
+# USB interface's input clocked PipeWire; at 128 frames that gave xruns a
+# playback-driven graph does not (othala, a Scarlett 4i4: 20 to 30 a minute
+# against about one). The rule raises USB playback nodes to 3000. Where the
+# card's capture endpoint sends finer packets than its playback one
+# (/proc/asound/cardN/stream0, "Data packet interval"), capture keeps
+# driving: the endpoint with the shortest interval drives, playback on a tie.
+# A WirePlumber file of the user's own that sets priority.driver wins: the
+# driver part is left out then.
+#
 # The file is NIRUX's own (40-nirux-studio-interfaces.conf, or the Lua file
 # 51-nirux-studio-interfaces.lua for WirePlumber 0.4); the user's files are
 # never touched. A family the user already has a rule of their own for (any
@@ -23,6 +35,10 @@
 STUDIO_IF_POLICY=$STATE/studio-interfaces
 STUDIO_IF_CONF=40-nirux-studio-interfaces.conf
 STUDIO_IF_LUA=51-nirux-studio-interfaces.lua
+# priority.driver for USB playback nodes (WirePlumber: capture 2009, pro-audio
+# capture 2500), and for a capture node whose packets are finer.
+STUDIO_IF_PLAYBACK_DRIVER=3000
+STUDIO_IF_CAPTURE_DRIVER=3100
 studio_if_wp_dir() { say "${XDG_CONFIG_HOME:-$HOME/.config}/wireplumber"; }
 studio_if_conf_path() { say "$(studio_if_wp_dir)/wireplumber.conf.d/$STUDIO_IF_CONF"; }
 studio_if_lua_path() { say "$(studio_if_wp_dir)/main.lua.d/$STUDIO_IF_LUA"; }
@@ -97,60 +113,156 @@ studio_if_labels() {
     printf '%s\n' "$sl_skip" | grep -qxF "$sl_label" || say "$sl_label"
   done
 }
+# The packet interval (us) of the PLAYBACK or CAPTURE endpoint in a USB
+# card's stream file ("Data packet interval: 125 us"); empty when none.
+studio_if_interval() { # FILE Playback|Capture
+  awk -v want="$2:" '
+    $1 == "Playback:" || $1 == "Capture:" { on = ($1 == want) }
+    on && /Data packet interval:/ { print $4; exit }' "$1" 2>/dev/null
+}
+# The udev ID_ID of ALSA card N ("usb-Focusrite_Scarlett_4i4_USB_D8...-00"):
+# WirePlumber names the card's nodes after it (alsa_input.ID.pro-input-0).
+studio_if_card_id() { # N
+  command -v udevadm >/dev/null 2>&1 || return 0
+  udevadm info -q property -p "/class/sound/card$1" 2>/dev/null | sed -n 's/^ID_ID=//p' | head -n 1
+}
+# USB cards with both directions: "N|ID|playback us|capture us".
+studio_if_usb_streams() {
+  for su_card in "$(audio_proc)"/asound/card[0-9]*; do
+    [ -f "$su_card/usbid" ] || continue
+    su_n=${su_card##*/card}
+    su_play=; su_cap=
+    for su_stream in "$su_card"/stream[0-9]*; do
+      [ -f "$su_stream" ] || continue
+      [ -n "$su_play" ] || su_play=$(studio_if_interval "$su_stream" Playback)
+      [ -n "$su_cap" ] || su_cap=$(studio_if_interval "$su_stream" Capture)
+    done
+    [ -n "$su_play" ] && [ -n "$su_cap" ] || continue
+    say "$su_n|$(studio_if_card_id "$su_n")|$su_play|$su_cap"
+  done
+}
+# The IDs of the USB cards whose capture endpoint has the shorter packet
+# interval: their capture side keeps driving.
+studio_if_capture_drives() {
+  studio_if_usb_streams | while IFS='|' read -r _ sd_id sd_play sd_cap; do
+    [ -n "$sd_id" ] || continue
+    case "$sd_play$sd_cap" in *[!0-9]*) continue ;; esac
+    [ "$sd_cap" -lt "$sd_play" ] && say "$sd_id"
+  done
+}
+# A card ID as a regular expression that matches it (anything but letters,
+# digits, "_" and "-" may be any character).
+studio_if_id_re() { printf '%s' "$1" | sed 's/[^A-Za-z0-9_-]/./g'; }
+# The first WirePlumber file of the user's own that sets priority.driver.
+studio_if_user_driver() {
+  studio_if_user_files | while IFS= read -r sd_file; do
+    if grep -q 'priority\.driver' "$sd_file" 2>/dev/null; then say "$sd_file"; break; fi
+  done
+}
+# Whether NIRUX's rule sets the driver (no rule of the user's own does).
+studio_if_driver_on() { [ -z "$(studio_if_user_driver)" ]; }
 # WirePlumber 0.5: SPA-JSON, "~" is a regular expression.
 studio_if_conf() {
   sc_prefixes=$(studio_if_prefixes)
-  [ -n "$sc_prefixes" ] || return 1
+  sc_driver=no
+  studio_if_driver_on && sc_driver=yes
+  [ -n "$sc_prefixes" ] || [ "$sc_driver" = yes ] || return 1
   say "# NIRUX owner: $PREFIX"
   say '# Written by nirux; replaced on update. nirux audio studio-interfaces off'
   say '# removes it. Known USB studio interfaces use the pro-audio profile (all'
   say '# channels on one device) and their nodes never suspend. A family named in'
   say '# a WirePlumber file of your own is left out here, so your rule wins.'
   studio_if_labels | sed 's/^/#   /'
+  if [ "$sc_driver" = yes ]; then
+    say '# The playback side of every USB audio interface drives the clock, unless'
+    say '# its capture endpoint has the finer packets (/proc/asound/card*/stream0).'
+    say '# A file of your own that sets priority.driver leaves this part out.'
+  fi
   say 'monitor.alsa.rules = ['
-  say '  {'
-  say '    matches = ['
-  for sc_p in $sc_prefixes; do say "      { device.name = \"~alsa_card.usb-$sc_p.*\" }"; done
-  say '    ]'
-  say '    actions = { update-props = { device.profile = "pro-audio" } }'
-  say '  }'
-  say '  {'
-  say '    matches = ['
-  for sc_p in $sc_prefixes; do
-    say "      { node.name = \"~alsa_input.usb-$sc_p.*\" }"
-    say "      { node.name = \"~alsa_output.usb-$sc_p.*\" }"
-  done
-  say '    ]'
-  say '    actions = { update-props = { session.suspend-timeout-seconds = 0 } }'
-  say '  }'
+  if [ -n "$sc_prefixes" ]; then
+    say '  {'
+    say '    matches = ['
+    for sc_p in $sc_prefixes; do say "      { device.name = \"~alsa_card.usb-$sc_p.*\" }"; done
+    say '    ]'
+    say '    actions = { update-props = { device.profile = "pro-audio" } }'
+    say '  }'
+    say '  {'
+    say '    matches = ['
+    for sc_p in $sc_prefixes; do
+      say "      { node.name = \"~alsa_input.usb-$sc_p.*\" }"
+      say "      { node.name = \"~alsa_output.usb-$sc_p.*\" }"
+    done
+    say '    ]'
+    say '    actions = { update-props = { session.suspend-timeout-seconds = 0 } }'
+    say '  }'
+  fi
+  if [ "$sc_driver" = yes ]; then
+    say '  {'
+    say '    matches = [ { node.name = "~alsa_output.usb-.*" } ]'
+    say "    actions = { update-props = { priority.driver = $STUDIO_IF_PLAYBACK_DRIVER } }"
+    say '  }'
+    sc_caps=$(studio_if_capture_drives)
+    if [ -n "$sc_caps" ]; then
+      say '  {'
+      say '    matches = ['
+      for sc_id in $sc_caps; do say "      { node.name = \"~alsa_input.$(studio_if_id_re "$sc_id").*\" }"; done
+      say '    ]'
+      say "    actions = { update-props = { priority.driver = $STUDIO_IF_CAPTURE_DRIVER } }"
+      say '  }'
+    fi
+  fi
   say ']'
 }
 # WirePlumber 0.4: Lua, "matches" is a glob. The file is named after
 # 50-alsa-config.lua, which sets alsa_monitor.rules first.
 studio_if_lua() {
   sc_prefixes=$(studio_if_prefixes)
-  [ -n "$sc_prefixes" ] || return 1
+  sc_driver=no
+  studio_if_driver_on && sc_driver=yes
+  [ -n "$sc_prefixes" ] || [ "$sc_driver" = yes ] || return 1
   say "-- NIRUX owner: $PREFIX"
   say '-- Written by nirux; replaced on update. nirux audio studio-interfaces off'
   say '-- removes it. Known USB studio interfaces use the pro-audio profile and'
   say '-- their nodes never suspend. A family named in a WirePlumber file of your'
   say '-- own is left out here, so your rule wins.'
   studio_if_labels | sed 's/^/--   /'
-  say 'table.insert(alsa_monitor.rules, {'
-  say '  matches = {'
-  for sc_p in $sc_prefixes; do say "    { { \"device.name\", \"matches\", \"alsa_card.usb-$sc_p*\" } },"; done
-  say '  },'
-  say '  apply_properties = { ["device.profile"] = "pro-audio" },'
-  say '})'
-  say 'table.insert(alsa_monitor.rules, {'
-  say '  matches = {'
-  for sc_p in $sc_prefixes; do
-    say "    { { \"node.name\", \"matches\", \"alsa_input.usb-$sc_p*\" } },"
-    say "    { { \"node.name\", \"matches\", \"alsa_output.usb-$sc_p*\" } },"
-  done
-  say '  },'
-  say '  apply_properties = { ["session.suspend-timeout-seconds"] = 0 },'
-  say '})'
+  if [ "$sc_driver" = yes ]; then
+    say '-- The playback side of every USB audio interface drives the clock, unless'
+    say '-- its capture endpoint has the finer packets (/proc/asound/card*/stream0).'
+    say '-- A file of your own that sets priority.driver leaves this part out.'
+  fi
+  if [ -n "$sc_prefixes" ]; then
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = {'
+    for sc_p in $sc_prefixes; do say "    { { \"device.name\", \"matches\", \"alsa_card.usb-$sc_p*\" } },"; done
+    say '  },'
+    say '  apply_properties = { ["device.profile"] = "pro-audio" },'
+    say '})'
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = {'
+    for sc_p in $sc_prefixes; do
+      say "    { { \"node.name\", \"matches\", \"alsa_input.usb-$sc_p*\" } },"
+      say "    { { \"node.name\", \"matches\", \"alsa_output.usb-$sc_p*\" } },"
+    done
+    say '  },'
+    say '  apply_properties = { ["session.suspend-timeout-seconds"] = 0 },'
+    say '})'
+  fi
+  if [ "$sc_driver" = yes ]; then
+    say 'table.insert(alsa_monitor.rules, {'
+    say '  matches = { { { "node.name", "matches", "alsa_output.usb-*" } } },'
+    say "  apply_properties = { [\"priority.driver\"] = $STUDIO_IF_PLAYBACK_DRIVER },"
+    say '})'
+    sc_caps=$(studio_if_capture_drives)
+    if [ -n "$sc_caps" ]; then
+      say 'table.insert(alsa_monitor.rules, {'
+      say '  matches = {'
+      for sc_id in $sc_caps; do say "    { { \"node.name\", \"matches\", \"alsa_input.$sc_id*\" } },"; done
+      say '  },'
+      say "  apply_properties = { [\"priority.driver\"] = $STUDIO_IF_CAPTURE_DRIVER },"
+      say '})'
+    fi
+  fi
 }
 studio_if_owned() {
   grep -qxF "# NIRUX owner: $PREFIX" "$1" 2>/dev/null || grep -qxF -- "-- NIRUX owner: $PREFIX" "$1" 2>/dev/null
@@ -209,7 +321,7 @@ studio_if_apply() {
   sa_changed=$(studio_if_sync 2>/dev/null) || :
   [ -n "$sa_changed" ] || return 0
   if [ "$(studio_if_policy)" = on ] && { [ -f "$(studio_if_conf_path)" ] || [ -f "$(studio_if_lua_path)" ]; }; then
-    say 'Studio interfaces: USB audio interfaces such as Focusrite, MOTU and Behringer UMC use the pro-audio profile (nirux audio studio-interfaces status).'
+    say 'Studio interfaces: USB audio interfaces such as Focusrite, MOTU and Behringer UMC use the pro-audio profile, and the playback side of a USB interface drives the audio clock (nirux audio studio-interfaces status).'
   else
     say 'Studio interfaces: the NIRUX WirePlumber rule was removed.'
   fi
@@ -247,6 +359,17 @@ studio_if_status() {
   studio_if_user_ruled | while IFS='|' read -r su_label su_file; do
     say "left to your own rule: $su_label ($su_file)"
   done
+  if [ "$(studio_if_policy)" = on ]; then
+    ss_own=$(studio_if_user_driver)
+    if [ -n "$ss_own" ]; then
+      say "clock driver: left to your own rule ($ss_own)"
+    else
+      say 'clock driver: the playback side of USB audio interfaces'
+      studio_if_capture_drives | while IFS= read -r ss_id; do
+        say "  except $ss_id: its capture endpoint has the finer packets and drives"
+      done
+    fi
+  fi
   if studio_if_restart_needed; then
     say 'WirePlumber started before the rule was written:'
     studio_if_restart_hint

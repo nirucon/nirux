@@ -735,7 +735,7 @@ xrun_window_seconds = 30       # ... within this many seconds (5 to 600)
 xrun_grace_seconds = 10        # not counted right after a quantum switch (0 to 120)
 ```
 
-`pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. REAPER in JACK mode still asks for its own buffer size (Options > Preferences > Audio > Device); with ALSA, REAPER's own buffer setting is what counts. Without `pw-metadata`, `status` notes that the buffer was skipped.
+`pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. PipeWire forgets a forced buffer when it starts again (a restart of its user service, a crash); from NIRUWM 0.58.1 the session daemon sees PipeWire's process change while studio mode is on, forces the buffer and rate again within a few seconds and starts the xrun watch again (`niructl session log` says "PipeWire started again"). A buffer someone else set meanwhile is left alone. REAPER in JACK mode still asks for its own buffer size (Options > Preferences > Audio > Device); with ALSA, REAPER's own buffer setting is what counts. Without `pw-metadata`, `status` notes that the buffer was skipped.
 
 Studio mode needs NIRUWM 0.20 or newer in the running session (0.38 for the PipeWire buffer and the battery profile); after an update, log out and in once. The power profile step needs power-profiles-daemon; without it, `status` notes that the profile was skipped.
 
@@ -789,6 +789,18 @@ NIRUDAW 1.15 does three things itself while sound runs (playing, recording, an a
 
 To record guitar at 128 frames: run `nirux audio check` and follow its advice, set `pipewire_quantum = 128` in `[studio]` (or on NIRUSETTINGS' Studio page), plug in the charger, and open NIRUDAW.
 
+**Choose the buffer per computer.** The default stays 256 frames (5.3 ms), which is right for mixing, electronic music and playing software instruments, and leaves more room for heavy plugins. Set 128 only on a computer you record on, where you hear yourself through the DAW (guitar through NIRURIG, vocals with effects). The setting is in each computer's own `~/.config/niruwm/config.toml`, so a recording computer can use 128 while a mixing laptop keeps 256:
+
+```toml
+# On the recording computer only
+[studio]
+pipewire_quantum = 128
+```
+
+Then open NIRUDAW (studio mode forces the buffer), play the heaviest project for a few minutes and look at the CPU popover: the slowest 1 % of blocks should stay under about 80 %, and the bar's xrun sign should stay away. If it does not, go back to 256 (or remove the line).
+
+`nirux audio check` also names the node that drives PipeWire's clock while sound runs, for example `alsa_output.usb-Focusrite_Scarlett_4i4_USB_...pro-output-0 drives the audio clock (128 frames): the playback side, packets every 125 us`. It warns when the capture side of a USB interface drives, and gives the packet intervals when its capture endpoint sends coarse packets (1 ms): the graph then wakes up to a packet late. See the next section for the rule that makes the playback side drive. Run it while the DAW plays; with no sound running it says so.
+
 ### USB studio interfaces: the pro-audio profile
 
 WirePlumber's usual profiles split a multichannel USB interface into separate "analog surround" playback and capture devices, and a DAW that runs them as two devices gets xruns at small buffers (a Focusrite Scarlett 4i4 at 128 and 256 frames). Since NIRUX 0.15.89 known studio interfaces use WirePlumber's **pro-audio** profile instead, with every channel on one device, and their nodes never suspend, so the first note is not lost while the interface wakes:
@@ -800,6 +812,8 @@ nirux audio studio-interfaces on       # write it again (the default)
 ```
 
 It is on by default. The families are Focusrite Scarlett and Clarett USB, Behringer UMC, MOTU M2, M4 and UltraLite, RME Babyface and Fireface UC/UCX, PreSonus Studio and AudioBox, Audient iD and EVO, SSL 2 and 2+, Arturia AudioFuse and MiniFuse, Steinberg UR, Universal Audio Volt, Native Instruments Komplete Audio and Zoom UAC and L-series. Every other card (laptop speakers, HDMI, webcams, USB microphones) is left alone, and the latency settings stay with reaper-suite (PipeWire's quantum) and NIRUDAW.
+
+**The playback side drives the clock** (NIRUX 0.15.92). WirePlumber lets the capture side of an interface drive PipeWire's graph (it gives capture nodes the higher `priority.driver`: 2500 against 1500 in pro-audio). On othala's Scarlett 4i4 at 128 frames that gave 20 to 30 xruns a minute; with the playback side driving, about three in two and a half minutes. The same rule therefore raises the playback nodes of every USB audio interface (`alsa_output.usb-*`, not only the families above) to `priority.driver = 3000`. Where a card's capture endpoint sends finer packets than its playback endpoint (`Data packet interval` in `/proc/asound/cardN/stream0`), its capture side keeps driving (3100): the endpoint with the shortest interval drives, playback on a tie. A WirePlumber file of your own that sets `priority.driver` wins: NIRUX then leaves this part out, and `status` says "clock driver: left to your own rule". `nirux audio studio-interfaces status` lists the cards whose capture side drives.
 
 The rule is NIRUX's own file, `~/.config/wireplumber/wireplumber.conf.d/40-nirux-studio-interfaces.conf` (with WirePlumber 0.4 the Lua file `~/.config/wireplumber/main.lua.d/51-nirux-studio-interfaces.lua`); your own WirePlumber files are never touched, and a family that one of your own rules names is left out of NIRUX's rule, so a rule you made by hand always wins (`status` lists them as "left to your own rule"). `nirux update` keeps the file current. WirePlumber reads it only when it starts, and NIRUX never restarts it (that would stop the sound that plays): `nirux update`, `status` and `nirux doctor` say when it is needed. Log out and in, or run `systemctl --user restart wireplumber` while no sound plays. `nirux uninstall` removes the file.
 

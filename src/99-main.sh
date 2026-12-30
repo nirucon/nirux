@@ -58,6 +58,7 @@ main() {
     extras) shift; extras_command "$@" ;;
     fleet) shift; fleet_command "$@" ;;
     sleep) shift; sleep_fleet_command "$@" ;;
+    wake) shift; wake_command "$@" ;;
     control) shift; control_command "$@" ;;
     peer-cache) shift; peer_cache_command "$@" ;;
     sync) shift; sync_command "$@" ;;
