@@ -156,6 +156,31 @@ done
 out=$(audio_rt_doctor) || :
 printf '%s\n' "$out" | grep -qF 'NIRUDAW keeps the CPUs within 50 us of waking' || fail "writable PM QoS: $out"
 rm -f "$TEST/dev/cpu_dma_latency"
+# No rule yet: nirux update installs it.
+out=$(audio_rt_doctor) || :
+printf '%s\n' "$out" | grep -qF 'nirux update installs the udev rule' || fail "untuned: no rule hint: $out"
+# The udev rule nirux install and update put on every host.
+(
+  export NIRUX_TEST_AS_ROOT=1 NIRUX_TEST_AUDIO_GROUP=1
+  WORK=$TEST/work; mkdir -p "$WORK"
+  install_audio_qos_rule
+  rule=$NIRUX_SYSTEM_ROOT$AUDIO_QOS_RULE
+  [ "$AUDIO_QOS_RULE" = /etc/udev/rules.d/70-nirux-audio-latency.rules ] || fail 'rule path'
+  grep -qx 'KERNEL=="cpu_dma_latency", GROUP="audio", MODE="0660"' "$rule" || fail "rule content: $(cat "$rule")"
+  grep -qx "# NIRUX owner: $NIRUX_PREFIX" "$rule" || fail 'rule is owned'
+  # Installed, but this user is not in the audio group.
+  out=$(audio_rt_doctor) || :
+  printf '%s\n' "$out" | grep -qF 'you are not in the audio group (sudo usermod -aG audio' || fail "rule, no group: $out"
+  # In the group, the device not yet writable: the rule waits for udev.
+  id() { if [ "${1:-}" = -nG ]; then echo 'niru audio users'; else command id "$@"; fi; }
+  out=$(audio_rt_doctor) || :
+  printf '%s\n' "$out" | grep -qF 'is there but not applied yet' || fail "rule, group, not applied: $out"
+  # Installing again changes nothing; uninstall removes it.
+  install_audio_qos_rule
+  [ -f "$rule" ] || fail 'rule stays'
+  remove_system "$rule"
+  [ ! -e "$rule" ] || fail 'uninstall removes the rule'
+)
 # No rtkit either: realtime is impossible, the check fails.
 export NIRUX_AUDIO_RTKIT=no
 thread 700 701 data-loop.0 0

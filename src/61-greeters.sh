@@ -292,6 +292,7 @@ remove_greeters() {
   remove_system "$ROOT$TOUCHPAD_RULE"
   remove_system "$ROOT$BATTERY_RULE"
   remove_keyboard_rule
+  remove_system "$ROOT$AUDIO_QOS_RULE"
   remove_system "$ROOT/etc/sddm.conf.d/50-nirux.conf"
   remove_system "$ROOT/etc/lightdm/lightdm.conf.d/50-nirux-session.conf"
   if [ -f "$ROOT/usr/share/sddm/themes/nirux/Main.qml" ] &&

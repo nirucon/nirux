@@ -7,6 +7,36 @@
 # NIRUX_AUDIO_PROC, NIRUX_AUDIO_SYS and NIRUX_AUDIO_KCONFIG replace /proc,
 # /sys and the kernel configuration in tests.
 audio_proc() { say "${NIRUX_AUDIO_PROC:-/proc}"; }
+
+# NIRUDAW keeps the CPUs within 50 us of waking while sound runs (PM QoS,
+# NIRUDAW 1.15.0) by writing /dev/cpu_dma_latency, which is root's alone by
+# default. This rule, installed on every host by install and update, lets the
+# audio group write it. Without the group the rule is left out.
+AUDIO_QOS_RULE=/etc/udev/rules.d/70-nirux-audio-latency.rules
+install_audio_qos_rule() {
+  if [ -z "${NIRUX_TEST_AUDIO_GROUP:-}" ] && ! getent group audio >/dev/null 2>&1; then
+    remove_system "$ROOT$AUDIO_QOS_RULE"
+    return 0
+  fi
+  {
+    say "# NIRUX owner: $PREFIX"
+    say '# NIRUDAW keeps the CPUs awake while it plays, records or monitors (PM QoS):'
+    say '# the audio group may write the CPU wake latency request.'
+    say 'KERNEL=="cpu_dma_latency", GROUP="audio", MODE="0660"'
+  } > "$WORK/audio-latency.rules"
+  as_root mkdir -p "$ROOT/etc/udev/rules.d"
+  write_system "$ROOT$AUDIO_QOS_RULE" "$WORK/audio-latency.rules"
+  as_root chmod 0644 "$ROOT$AUDIO_QOS_RULE" || :
+  [ -z "$ROOT" ] || return 0
+  as_root udevadm control --reload-rules >/dev/null 2>&1 || :
+  as_root udevadm trigger --action=change --sysname-match=cpu_dma_latency >/dev/null 2>&1 || :
+}
+# Whether this user is in group $1.
+audio_in_group() {
+  aig=$(id -nG 2>/dev/null || :)
+  case " $aig " in *" $1 "*) return 0 ;; esac
+  return 1
+}
 audio_sys() { say "${NIRUX_AUDIO_SYS:-/sys}"; }
 
 # The kernel's preemption model: rt, full, voluntary, none or unknown. The
@@ -230,7 +260,14 @@ audio_rt_doctor() {
   if [ "${1:-0}" -gt 200 ] && [ -w "$ard_qos" ]; then
     say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from; NIRUDAW keeps the CPUs within 50 us of waking while it plays, records or monitors"
   elif [ "${1:-0}" -gt 200 ]; then
-    say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from, a part of a 2.7 ms block at 128 frames; NIRUDAW can keep the CPUs awake while it plays when the audio group may write $ard_qos (udev rule: KERNEL==\"cpu_dma_latency\", GROUP=\"audio\", MODE=\"0660\"); else limit the C-states in the firmware settings or with processor.max_cstate"
+    ard_cw="the deepest CPU idle state ($2) takes $1 us to wake from, a part of a 2.7 ms block at 128 frames; NIRUDAW keeps the CPUs awake while it plays when the audio group may write $ard_qos"
+    if [ ! -f "$ROOT$AUDIO_QOS_RULE" ]; then
+      say "$ard_p $ard_cw: nirux update installs the udev rule for it ($AUDIO_QOS_RULE: KERNEL==\"cpu_dma_latency\", GROUP=\"audio\", MODE=\"0660\")"
+    elif ! audio_in_group audio; then
+      say "$ard_p $ard_cw: you are not in the audio group (sudo usermod -aG audio $(id -un 2>/dev/null || say "\$USER"), then log out and in)"
+    else
+      say "$ard_p $ard_cw: the udev rule ($AUDIO_QOS_RULE) is there but not applied yet (sudo udevadm trigger --action=change --sysname-match=cpu_dma_latency, or restart)"
+    fi
   elif [ "${1:-0}" -gt 0 ]; then
     say "$ard_p CPU idle states wake within $1 us"
   fi

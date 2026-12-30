@@ -325,6 +325,7 @@ apply_target_release() {
   install_touchpad_rule
   install_battery_rule
   install_keyboard_rule
+  install_audio_qos_rule
   install_void_udev_replay
   install_void_zzz_lock
   say 'Activating the new program generation...'
