@@ -26,6 +26,10 @@ Earlier releases are described in their release notes and commit messages.
   pkg.helium.computer), name the package and its source and explain how to
   switch. NIRUX removes nothing. Once NIRUX manages its own Helium, one on
   PATH no longer takes its place in the nightly update.
+- config.example.toml: the autostart waits of NIRUWM's next release,
+  `wait_terminal_ms` (1000), `wait_browser_ms` (2000), `wait_chat_ms` (3000)
+  and `wait_other_ms` (0) in `[autostart]`, and `wait_after_ms` per app.
+
 ## 0.15.88 (2026-12-29)
 
 - NIRUTRIGGER 0.1.0: a drum and percussion trigger plugin. Layer,
