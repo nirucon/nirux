@@ -469,6 +469,8 @@ doctor() {
   amd_psr_doctor || result=1
   # The home media share (nirux media), when a server is set.
   media_doctor || result=1
+  # systemd: suspend and hibernate without freezing the sessions.
+  sleep_no_freeze_doctor || result=1
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

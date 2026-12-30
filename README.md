@@ -567,6 +567,11 @@ Further reading:
 - **A new release does not seem active:** log out and back in; the running
   window manager is only replaced at a new login.
 - **Something broke after an update:** `nirux rollback`, then log in again.
+- **Suspend hangs on a systemd computer:** systemd 256 and later freeze the
+  sessions before sleep, and a frozen login screen on its own console can hang
+  the switch to the console. NIRUX writes
+  `/etc/systemd/system/systemd-{suspend,hibernate,suspend-then-hibernate,hybrid-sleep}.service.d/50-nirux-no-freeze.conf`
+  (`SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false`); `nirux doctor` checks them.
 - **The session or wallpaper is in a bad state:** `nirux repair-session` or
   `nirux repair-wallpaper`.
 - **A configuration change is ignored:** run `niruwm --check-config` or

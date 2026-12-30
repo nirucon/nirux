@@ -2,6 +2,14 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- Sleep on systemd no longer hangs: NIRUX writes
+  `/etc/systemd/system/systemd-{suspend,hibernate,suspend-then-hibernate,hybrid-sleep}.service.d/50-nirux-no-freeze.conf`
+  with `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false`, so systemd 256 and later
+  do not freeze the login screen's X server, which then could not
+  acknowledge the console switch. Not on Void (elogind); removed by
+  `nirux uninstall`; `nirux doctor` checks it.
 ## 0.15.88 (2026-12-29)
 
 - NIRUTRIGGER 0.1.0: a drum and percussion trigger plugin. Layer,

@@ -269,6 +269,7 @@ remove_greeters() {
   remove_checkup
   remove_autoupdate
   remove_sleep_hook
+  remove_sleep_no_freeze
   remove_void_elogind_activation
   remove_void_udev_replay
   remove_void_zzz_lock
