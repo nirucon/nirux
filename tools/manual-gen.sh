@@ -159,7 +159,20 @@ gen_config_table() { # FILE
   # One row per key: the section, the key, the value the example sets (or
   # shows commented out), and the first sentence of the description above it:
   # the comment lines from the last one that starts a sentence.
-  awk '
+  # Lengths count UTF-8 characters by hand in the C locale, so mawk and gawk
+  # cut a long cell in the same place.
+  LC_ALL=C awk '
+    function ulen(s,   i, n) {
+      n = 0
+      for (i = 1; i <= length(s); i++) if (substr(s, i, 1) !~ /[\200-\277]/) n++
+      return n
+    }
+    function ucut(s, k,   i, n) {
+      n = 0
+      for (i = 1; i <= length(s); i++)
+        if (substr(s, i, 1) !~ /[\200-\277]/ && ++n > k) return substr(s, 1, i - 1)
+      return s
+    }
     function flush_note() { nc = 0 }
     function note(   i, s, j) {
       if (nc == 0) return ""
@@ -171,7 +184,7 @@ gen_config_table() { # FILE
       gsub(/^ +| +$/, "", s)
       j = index(s, ". ")
       if (j > 0) s = substr(s, 1, j)
-      if (length(s) > 140) s = substr(s, 1, 137) "..."
+      if (ulen(s) > 140) s = ucut(s, 137) "..."
       return s
     }
     function cell(s) { gsub(/\|/, "\\|", s); gsub(/`/, "", s); return s }
@@ -179,7 +192,7 @@ gen_config_table() { # FILE
       if (section == "keys") { flush_note(); return }
       sub(/[ \t]+#.*$/, "", value)
       gsub(/^ +| +$/, "", value)
-      if (length(value) > 60) value = substr(value, 1, 57) "..."
+      if (ulen(value) > 60) value = ucut(value, 57) "..."
       v = value == "" ? "" : "`" cell(value) "`"
       if (optional) v = v " (commented example)"
       printf "| `%s` | `%s` | %s | %s |\n", (section == "" ? "(top level)" : "[" section "]"), key, v, cell(note())

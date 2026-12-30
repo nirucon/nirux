@@ -679,14 +679,14 @@ How it behaves:
 
 ## Studio mode
 
-Studio mode makes the desktop ready for recording with a DAW, and only while you need it: it turns on when REAPER (or another DAW) opens and off when the last DAW window closes, and everything it changed is put back afterwards. While it is on:
+Studio mode makes the desktop ready for recording with a DAW, and only while you need it: it turns on when REAPER, NIRUDAW (from NIRUWM 0.58) or another DAW opens and off when the last DAW window closes, and everything it changed is put back afterwards. While it is on:
 
 - the screen saver, idle lock and display-off wait;
 - Do Not Disturb is on (no popups, no notification sounds);
 - the compositor (picom) of this display is stopped;
 - the power profile is `performance` on the charger; on battery it is left alone unless you choose otherwise, and one notification asks you to plug in the charger. Plug it in while studio mode is on and `performance` comes at once (NIRUWM 0.57); the profile from before comes back when studio mode ends;
 - PipeWire is watched for xruns (audio dropouts): repeated xruns show a warning sign in the bar, with buffer advice (see [Xruns: audio dropouts in the bar](#xruns-audio-dropouts-in-the-bar));
-- PipeWire's buffer is forced to 256 frames (about 5 ms at 48 kHz), so live playing and monitoring feel immediate.
+- PipeWire's buffer is forced to 256 frames (about 5 ms at 48 kHz), so live playing and monitoring feel immediate. To record at 128 frames (2.7 ms), set `pipewire_quantum = 128` (see [Settings](#settings)).
 
 Nothing of this runs when no DAW is open: the computer keeps its usual screen lock, notifications, compositor, power profile and PipeWire's larger, battery-friendly buffer.
 
@@ -704,7 +704,7 @@ Studio mode is one of the [desktop modes](#desktop-modes): `niructl mode set stu
 
 ### Automatic studio mode
 
-With `auto_enable = true` (the default from NIRUWM 0.38), studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off a few seconds after the last one closes, also when the DAW crashes. If you turned it on by hand, closing the DAW leaves it on. Automatic studio mode comes before every other desktop mode, and the mode you had chosen is back when it ends. To keep studio mode manual only, set this in `~/.config/niruwm/config.toml` and run `niructl reload` (or use NIRUSETTINGS):
+With `auto_enable = true` (the default from NIRUWM 0.38), studio mode turns on when a window whose class is in `daw_classes` appears (this is `niructl studio on --auto`) and turns off a few seconds after the last one closes, also when the DAW crashes. From NIRUWM 0.58 `nirudaw` (NIRUDAW's window class) is in the default list, so opening NIRUDAW turns studio mode on as REAPER does: the performance power profile on the charger (on a balanced profile a busy NIRUDAW project ran at 0.9 GHz instead of 3.8 GHz), opaque windows, the xrun watch and the forced PipeWire buffer, `pipewire_quantum` (256 unless set: set it to 128 to record at 128 frames, or 0 to leave NIRUDAW's own buffer alone). A `daw_classes` list of your own is kept as it is: add "nirudaw" to it. If you turned it on by hand, closing the DAW leaves it on. Automatic studio mode comes before every other desktop mode, and the mode you had chosen is back when it ends. To keep studio mode manual only, set this in `~/.config/niruwm/config.toml` and run `niructl reload` (or use NIRUSETTINGS):
 
 ```toml
 [studio]
@@ -726,12 +726,13 @@ pipewire_quantum = 256         # PipeWire buffer in frames while on; 0 keeps it
 pipewire_rate = 0              # force a sample rate (48000, 44100...); 0 keeps it
 auto_enable = true             # turn on when a DAW window appears
 daw_classes = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor",
-               "Renoise", "LMMS", "Zrythm"]  # DAW windows (WM_CLASS, any case)
+               "Renoise", "LMMS", "Zrythm", "nirudaw"]  # DAW windows (WM_CLASS, any case)
 daw_opaque = true              # DAW and plugin windows opaque, without shadow
 battery_notice = true          # on battery: one notice asking for the charger
 xrun_watch = true              # watch PipeWire for xruns while on (pw-top -b)
 xrun_limit = 3                 # warn after more than this many xruns (0 to 1000)
 xrun_window_seconds = 30       # ... within this many seconds (5 to 600)
+xrun_grace_seconds = 10        # not counted right after a quantum switch (0 to 120)
 ```
 
 `pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. REAPER in JACK mode still asks for its own buffer size (Options > Preferences > Audio > Device); with ALSA, REAPER's own buffer setting is what counts. Without `pw-metadata`, `status` notes that the buffer was skipped.
@@ -742,7 +743,7 @@ Studio mode needs NIRUWM 0.20 or newer in the running session (0.38 for the Pipe
 
 While studio mode is on, NIRUWM's session daemon (NIRUWM 0.57) runs one `pw-top -b` and counts each audio driver's new xruns: the moments PipeWire could not fill the buffer in time, heard as a click or a gap. More than `xrun_limit` (3) within `xrun_window_seconds` (30) put one warning in the bar: the `xruns` module (NIRUBAR 0.49, in the default list after `awake`) shows a red warning sign. Its panel has the count (`Audio dropouts: 4 xruns in 30 s`), the driver and the buffer it runs (`256 frames at 48000 Hz (5.3 ms)`) and advice: twice the frames, through `pipewire_quantum` (Settings, Studio mode) or the DAW's own buffer setting, a busy CPU or a USB hub when the buffer is already 2048 frames or more, and the power profile when it is not `performance`. A larger buffer adds latency.
 
-It is not a notification, so studio mode's Do Not Disturb never hides it. Later bursts update the same warning. It stays until you dismiss it (**Dismiss** in the panel, or `niructl studio xruns dismiss`) or studio mode ends; after a dismiss only new xruns count. `niructl studio xruns` prints the warning. `xrun_watch = false` turns the watch off; without pw-top (PipeWire's tools) there is no watch. pw-top runs only while studio mode is on, so it costs nothing otherwise.
+It is not a notification, so studio mode's Do Not Disturb never hides it. Later bursts update the same warning. It stays until you dismiss it (**Dismiss** in the panel, or `niructl studio xruns dismiss`) or studio mode ends; after a dismiss only new xruns count. `niructl studio xruns` prints the warning. Turning studio mode on forces PipeWire's buffer, and a DAW that opens its device with another buffer changes it again; both drop a few blocks by themselves (12 xruns when NIRUDAW started, then none). From NIRUWM 0.58 xruns within `xrun_grace_seconds` (10, 0 to 120) of the watch starting, or of a driver appearing or changing its buffer or rate, are not counted; `niructl session status` says how many were left out. `xrun_watch = false` turns the watch off; without pw-top (PipeWire's tools) there is no watch. pw-top runs only while studio mode is on, so it costs nothing otherwise.
 
 ### Realtime audio (reaper-suite)
 
@@ -769,6 +770,24 @@ NIRUSETTINGS shows the same on its Studio page, with a button that runs `reaper-
 | CPU while recording | power-profiles-daemon `performance` (studio mode) | the same | the same; without power-profiles-daemon a runit service sets `performance` while REAPER runs |
 
 To turn it all off: `auto_enable = false` (or studio mode off) stops the session part; the persistent part stays until you remove reaper-suite's files (its README lists them).
+
+### Recording at small buffers: nirux audio check
+
+`nirux audio check` says whether this computer records at a small buffer (128 frames, 2.7 ms at 48 kHz) without dropouts. It only reads: the kernel's preemption model and `threadirqs`, the realtime priority and locked memory the session's PipeWire got, the audio groups, rtkit, PipeWire's audio thread and the USB and sound card interrupt threads under it, swappiness, the governor, energy preference and power profile, the battery, the deepest CPU idle state, USB audio autosuspend and PipeWire's rate and buffer. Every line that is not right says what to do (`reaper-suite --tune`, studio mode, the charger). `nirux doctor` shows the same lines on a computer with a DAW (REAPER or NIRUX AUDIO) and fails only when no realtime priority is possible at all.
+
+```sh
+nirux audio check
+```
+
+NIRUDAW 1.15 does three things itself while sound runs (playing, recording, an armed track or a track that monitors its input):
+
+- **Its worker threads run real time**, one step under the audio thread, as REAPER's do (they were at 9, under the interrupt threads at 50). The CPU popover (rest the mouse on the CPU lamp) says what they got: "Real time: audio thread 83, workers 82.", or that they are not real time and what to run. `NIRUDAW_DSP_PRIO` sets the priority for one run.
+- **The CPUs are kept awake.** The deepest idle state of a processor can take a millisecond to leave, a third of a 128 frame block. NIRUDAW asks the system to keep the CPUs within 50 us of waking (`/dev/cpu_dma_latency`) and lets them sleep deeply again when you stop. Since NIRUX 0.15.91 `nirux install` and `nirux update` put a udev rule on every computer that lets the `audio` group do this (`/etc/udev/rules.d/70-nirux-audio-latency.rules`: `KERNEL=="cpu_dma_latency", GROUP="audio", MODE="0660"`); you must be in the `audio` group (reaper-suite's tuning adds you). `"cpu_wake_us"` in NIRUDAW's `settings.json` sets the limit (50; 0 turns it off), `NIRUDAW_CPU_WAKE_US` sets it for one run. It costs about what a playing video costs, and only while sound runs. The popover says "CPUs kept within 50 us of waking while sound runs." when it holds.
+- **The slowest blocks.** The popover shows the slowest 1 % of blocks ("Slowest 1% of blocks: 61% of the block time."): under about 80 % is safe at that buffer.
+
+`nirudaw rtbench` measures this computer without an audio device and without touching your projects: a generated project (40 playing tracks, 8 inputs that record and monitor through NIRURIG or NIRUSTRIP, reverb, delay and a bus compressor) runs through the engine for 20 seconds at 128 frames. It prints how much of each block the DSP needed (average, slowest 1 % and 0.1 %, worst), the blocks that would have dropped out, how late the audio thread woke, the CPU of each part, each plugin's cost and memory. `--frames 64`, `--tracks 80`, `--armed 0`, `--load 8` and `--json` change the run; run it in your session to see what NIRUDAW gets.
+
+To record guitar at 128 frames: run `nirux audio check` and follow its advice, set `pipewire_quantum = 128` in `[studio]` (or on NIRUSETTINGS' Studio page), plug in the charger, and open NIRUDAW.
 
 ### USB studio interfaces: the pro-audio profile
 

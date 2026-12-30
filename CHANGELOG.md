@@ -17,6 +17,17 @@ Earlier releases are described in their release notes and commit messages.
   deepest idle state is slow it says whether NIRUDAW may hold the CPUs
   awake (the audio group can write /dev/cpu_dma_latency) and gives the
   udev rule otherwise.
+- NIRUDAW may keep the CPUs awake while it plays: `nirux install` and
+  `nirux update` put `/etc/udev/rules.d/70-nirux-audio-latency.rules` on
+  every computer with an `audio` group (`KERNEL=="cpu_dma_latency",
+  GROUP="audio", MODE="0660"`) and apply it at once. `nirux audio check`
+  says whether the rule is there, whether you are in the audio group, and
+  whether udev has applied it yet.
+- Manual: recording at small buffers (`nirux audio check`, NIRUDAW's real
+  time workers and CPU wake limit, `nirudaw rtbench`), studio mode for
+  NIRUDAW and `xrun_grace_seconds`. tools/manual-gen.sh counts characters
+  the same way with mawk and gawk, so tests/manual.sh passes on Debian
+  without gawk.
 
 ## 0.15.90 (2026-12-30)
 
