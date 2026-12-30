@@ -22,9 +22,6 @@ Earlier releases are described in their release notes and commit messages.
   (xrun_grace_seconds, 10). NIRU-SESSIOND 0.1.4 is built from it;
   NIRUSETTINGS 0.25.0 edits xrun_grace_seconds.
 - Manual: recording at small buffers (chapters 10, 12, 13 and 16).
-
-## Unreleased
-
 - `nirux audio check`, and the same lines in `nirux doctor` on a computer
   with a DAW (REAPER or NIRUX AUDIO): whether it records at a small buffer
   (128 frames) without dropouts. It reads the kernel's preemption model and
