@@ -471,6 +471,8 @@ doctor() {
   media_doctor || result=1
   # systemd: suspend and hibernate without freezing the sessions.
   sleep_no_freeze_doctor || result=1
+  # USB studio interfaces in the pro-audio profile (nirux audio).
+  studio_if_doctor
   if [ "$DOCTOR_FIX" = 1 ]; then
     doctor_apply_fixes || result=1
   elif [ -n "$DOCTOR_FIXES" ]; then

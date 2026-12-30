@@ -10,6 +10,17 @@ Earlier releases are described in their release notes and commit messages.
   do not freeze the login screen's X server, which then could not
   acknowledge the console switch. Not on Void (elogind); removed by
   `nirux uninstall`; `nirux doctor` checks it.
+- `nirux audio studio-interfaces on|off|status`: known USB studio interfaces
+  (Focusrite Scarlett and Clarett, Behringer UMC, MOTU M2, M4 and UltraLite,
+  RME Babyface and Fireface UC/UCX, PreSonus Studio and AudioBox, Audient iD
+  and EVO, SSL 2 and 2+, Arturia AudioFuse and MiniFuse, Steinberg UR,
+  Universal Audio Volt, Native Instruments Komplete Audio, Zoom UAC and
+  L-series) use WirePlumber's pro-audio profile and their nodes never
+  suspend, from NIRUX's own rule
+  `~/.config/wireplumber/wireplumber.conf.d/40-nirux-studio-interfaces.conf`
+  (a Lua file for WirePlumber 0.4). On by default; a family named in a
+  WirePlumber rule of your own is left to it. WirePlumber is never
+  restarted by NIRUX; update, status and doctor say when it needs one.
 ## 0.15.88 (2026-12-29)
 
 - NIRUTRIGGER 0.1.0: a drum and percussion trigger plugin. Layer,

@@ -27,6 +27,7 @@ was edited by hand or not rebuilt.
 | `31-browser-addon` | Bonjourr start page |
 | `32-extras` | `nirux extras`: thin glue around `nirux-core extras` (sudo shim, apps in generations, snapshot, REAPER steps) |
 | `33-update-power` | `nirux update-shutdown` and `update-reboot` |
+| `37-studio-interfaces` | `nirux audio studio-interfaces`: the WirePlumber rule that puts USB studio interfaces in the pro-audio profile |
 | `40-browser-apps` | Helium, hardware video, LocalSend, OpenCode, app choices |
 | `41-icons-policy` | Papirus icons and the wallpaper set choice |
 | `50-release` | Staging, activating and cleaning release generations |

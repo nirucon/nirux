@@ -71,6 +71,7 @@ main() {
     spell) shift; spell_command "$@" ;;
     media) shift; media_command "$@" ;;
     hibernate) shift; sleep_command "$@" ;;
+    audio) shift; audio_command "$@" ;;
     webapps) shift; webapps_command "$@" ;;
     demo) shift; demo_command "$@" ;;
     retromode) shift; retromode_command "$@" ;;

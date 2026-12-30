@@ -88,6 +88,7 @@ uninstall() {
   sleep_remove
   amd_psr_remove
   media_remove
+  studio_if_remove
   spell_remove
   nirulink_browser_remove "$STATE/current/bin/nirulink-browser"
   # Every front link into the generations goes, core programs and apps.
@@ -426,6 +427,7 @@ install_or_update() {
   refresh_running_theme
   tailscale_setup
   studio_tune
+  studio_if_apply
   studio_defaults
   studio_keys
 }

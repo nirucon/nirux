@@ -199,6 +199,7 @@ usage() {
   say "       nirux spell [status] | spell install [sv|en] [--user]   (spell checking dictionaries for NIRUNOTE)"
   say "       nirux media [status] | media set SERVER [--mount PATH] | media off   (photos and music from a home server)"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
+  say "       nirux audio studio-interfaces on|off|status   (USB studio interfaces in the pro-audio profile)"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
   say "       nirux retromode [PROFILE|list|toggle]"

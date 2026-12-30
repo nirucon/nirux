@@ -349,6 +349,7 @@ apply_target_release() {
   tailscale_setup
   vendor_extras_after_update
   studio_tune
+  studio_if_apply
   studio_defaults
   studio_keys
 }

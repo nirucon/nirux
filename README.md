@@ -338,6 +338,7 @@ your own overrides and the keys of other programs.
 | `nirux sleep [HOST...\|--idle] [--dry-run]` | Put other NIRUX machines to sleep, after a busy check on each |
 | `nirux sync [status\|push\|pull\|items]` | Compare and copy settings such as quotes, themes and lock settings between your machines |
 | `nirux sounds ...` | Event sounds: `status`, `list`, `on`, `off`, `toggle`, `test`, `play`, `app` |
+| `nirux audio studio-interfaces on\|off\|status` | USB studio interfaces (Focusrite Scarlett and Clarett, Behringer UMC, MOTU, RME, PreSonus, Audient, SSL, Arturia, Steinberg UR, UA Volt, Komplete Audio, Zoom) in WirePlumber's pro-audio profile, their nodes never suspended; on by default |
 | `nirux wallpapers ...` | Download, inspect or remove optional wallpapers |
 | `nirux login-wallpaper list\|set FILE\|reset\|sync` | Wallpaper of the login screen |
 | `nirux layout list\|save NAME\|apply NAME\|rotate OUTPUT DIR` | Display layouts from the command line |
@@ -572,6 +573,14 @@ Further reading:
   the switch to the console. NIRUX writes
   `/etc/systemd/system/systemd-{suspend,hibernate,suspend-then-hibernate,hybrid-sleep}.service.d/50-nirux-no-freeze.conf`
   (`SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false`); `nirux doctor` checks them.
+- **A USB audio interface shows up as two "analog surround" devices or gets
+  xruns:** NIRUX's WirePlumber rule
+  (`~/.config/wireplumber/wireplumber.conf.d/40-nirux-studio-interfaces.conf`)
+  puts known studio interfaces in the pro-audio profile. A rule of your own
+  in another WirePlumber file that names the same family wins: NIRUX leaves
+  that family out. WirePlumber reads it when it starts, so log out and in (or
+  `systemctl --user restart wireplumber` while no sound plays);
+  `nirux audio studio-interfaces status` lists what it covers.
 - **The session or wallpaper is in a bad state:** `nirux repair-session` or
   `nirux repair-wallpaper`.
 - **A configuration change is ignored:** run `niruwm --check-config` or
