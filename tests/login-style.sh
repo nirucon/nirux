@@ -61,7 +61,20 @@ owned "$THEME" || fail 'theme.toml has no owner line'
 [ "$(key error)" = b03a2e ] || fail 'a light theme gets the dark error colour'
 [ "$(key surface)" = "$(login_mix f3ece0 3b3228 0.06)" ] || fail 'surface'
 grep -q '^wallpaper' "$THEME" && fail 'wallpaper written while off'
+grep -qx 'keyboard_idle_off_minutes = 5' "$THEME" || fail 'the keyboard goes dark after 5 min by default'
 echo 'OK   theme.toml carries the active theme and the style'
+
+# 3b. The keyboard at the login screen follows idle_off_minutes in
+#     keyboard.toml; disabled keyboard lighting is 0 (never dark).
+mkdir -p "$NIRUX_CONFIG"
+for case in 'idle_off_minutes = 12 # comment:12' 'idle_off_minutes = 0:0' 'idle_off_minutes = 9999:5' \
+            'idle_off_minutes = "x":5' 'enabled = false:0' 'idle_off_minutes = 007:7'; do
+  printf '[keyboard]\n%s\n[keyboard.theme]\nidle_off_minutes = 3\n' "${case%:*}" > "$NIRUX_CONFIG/keyboard.toml"
+  [ "$(login_keyboard_idle)" = "${case##*:}" ] || fail "keyboard.toml '${case%:*}' gives $(login_keyboard_idle), not ${case##*:}"
+done
+rm "$NIRUX_CONFIG/keyboard.toml"
+[ "$(login_keyboard_idle)" = 5 ] || fail 'no keyboard.toml: 5 minutes'
+echo 'OK   the login screen keyboard follows idle_off_minutes'
 
 # 4. A user theme file and appearance.toml [colors] win, as in NIRUWM.
 mkdir -p "$CONFDIR/themes"

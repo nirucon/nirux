@@ -9,7 +9,9 @@
 # The Keychron status lights (0.12.412): a fake REAPER state file and process,
 # a fake `pactl subscribe`, notifications from a fake `dbus-monitor --binary`,
 # a fake camera open, their priorities and rate limits, and a VIA keyboard
-# that is not a Keychron, which must ignore all four. The unit checks (the
+# that is not a Keychron, which must ignore all four. Idle off (dark after a
+# while without input or with the display off) and the login screen's part,
+# on a private Xvfb when there is one. The unit checks (the
 # descriptor test, HSV, the configuration, D-Bus, do not disturb, the REAPER
 # state, the runtime directory) are Rust tests in core/src/keyboard/.
 #   sh tests/keyboard.sh [NIRUX-CORE]   (default: NIRUX_CORE, then core/target)
@@ -19,15 +21,17 @@ set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)
 WATCH_PID=
+XVFB_PID=
 cleanup() {
   [ -z "$WATCH_PID" ] || kill "$WATCH_PID" 2>/dev/null || :
+  [ -z "$XVFB_PID" ] || kill "$XVFB_PID" 2>/dev/null || :
   for f in "$T"/responder-*.pid; do [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null || :; done
   rm -rf "$T"
 }
 trap cleanup EXIT HUP INT TERM
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
-  for f in watch watch2; do [ ! -f "$T/$f.log" ] || sed "s/^/  $f: /" "$T/$f.log" >&2; done
+  for f in watch watch2 watch3 greeter; do [ ! -f "$T/$f.log" ] || sed "s/^/  $f: /" "$T/$f.log" >&2; done
   exit 1
 }
 command -v python3 >/dev/null 2>&1 || { echo 'SKIP: python3 is missing (the fake keyboards)'; exit 0; }
@@ -420,6 +424,16 @@ exec 8>&-
   ! "$probe" "$T/sys/class/hidraw/missing" || fail 'probe refuses a missing device'
   remove_keyboard_rule
   [ ! -e "$rule" ] && [ ! -e "$probe" ] || fail 'uninstall removes the rule and the helper'
+  # The login screen's copy of nirux-core, from the generation.
+  mkdir -p "$WORK/generation/bin"
+  install_login_keyboard_helper
+  [ ! -e "$T/root$NIRULOGIN_KEYBOARD_HELPER" ] || fail 'no core in the generation: no helper'
+  cp "$CORE" "$WORK/generation/bin/nirux-core"
+  install_login_keyboard_helper
+  helper=$T/root$NIRULOGIN_KEYBOARD_HELPER
+  [ "$NIRULOGIN_KEYBOARD_HELPER" = /usr/local/libexec/nirux-core ] || fail 'the helper path NIRULOGIN looks for'
+  [ -x "$helper" ] && cmp -s "$CORE" "$helper" || fail 'the login screen gets a copy of nirux-core'
+  "$helper" keyboard greeter --minutes 0 || fail 'the copy runs the greeter part'
 )
 
 # 12. A keyboard nobody can open: a hint, not a crash.
@@ -576,5 +590,146 @@ WATCH_PID=
 [ ! -e "$RUNDIR/nirux-keyboard-$UIDN.json" ] || fail 'the watcher removes its state file'
 rm -rf "$T/proc/4410"
 exec 5>&- 6>&- 7>&-
+
+# 14. Idle off: dark after idle_off_minutes without input (NIRUX_KB_IDLE_OFF
+# gives seconds here) and at once with the display off (NIRUX_KB_DPMS stands
+# in for DPMS, which Xvfb has not got), lit again by the first input, never
+# saved; the REAPER lamps stay above it. A private Xvfb with a cookie, and
+# xdotool for the input (XTEST: raw XInput 2 events, as from a keyboard).
+if command -v Xvfb >/dev/null 2>&1 && command -v xdotool >/dev/null 2>&1 && command -v xauth >/dev/null 2>&1; then
+  XN=$(( $$ % 300 + 600 ))
+  while [ -e "/tmp/.X11-unix/X$XN" ] || [ -e "/tmp/.X$XN-lock" ]; do XN=$((XN + 1)); done
+  XAUTH=$T/xauthority
+  : > "$XAUTH"
+  xauth -f "$XAUTH" add ":$XN" . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" >/dev/null 2>&1
+  Xvfb ":$XN" -nolisten tcp -auth "$XAUTH" >/dev/null 2>&1 &
+  XVFB_PID=$!
+  i=0
+  while ! DISPLAY=":$XN" XAUTHORITY="$XAUTH" xdotool getmouselocation >/dev/null 2>&1; do
+    i=$((i + 1)); [ "$i" -lt 100 ] || fail 'Xvfb starts'; sleep 0.05
+  done
+  # Relative moves and key presses go through XTEST (a warp of the pointer
+  # is no input, as for any program that moves it).
+  xinput_move() { DISPLAY=":$XN" XAUTHORITY="$XAUTH" xdotool mousemove_relative -- "$1" "$2"; }
+  xinput_key() { DISPLAY=":$XN" XAUTHORITY="$XAUTH" xdotool key shift; }
+  ms() { date +%s%3N; }
+  printf 'on\n' > "$T/dpms"
+  mkfifo "$T/udev3.fifo" "$T/xprop3.fifo"
+  exec 5<>"$T/udev3.fifo" 9<>"$T/xprop3.fifo"
+  unplug hidraw31
+  fake_device hidraw40 keychron feed 0003 'Example VIA Board'
+  env -u DBUS_SESSION_BUS_ADDRESS DISPLAY=":$XN" XAUTHORITY="$XAUTH" NIRUX_KB_IDLE_OFF=1.5 NIRUX_KB_DPMS="$T/dpms" \
+    NIRUX_KB_MONITOR="cat $T/udev3.fifo" NIRUX_KB_XPROP="cat $T/xprop3.fifo" \
+    sh "$SOURCE/nirux" keyboard watch 2>"$T/watch3.log" &
+  WATCH_PID=$!
+  i=0
+  while ! grep -q 'idle clock: XInput 2 raw events, dark after 0.025 min' "$T/watch3.log" 2>/dev/null; do
+    i=$((i + 1)); [ "$i" -lt 60 ] || fail 'the idle clock uses XInput 2'; sleep 0.1
+  done
+  # Xvfb has had no input since it started: dark at once, lit by the mouse.
+  wait_for 'dark from the start' hidraw40 "d['ram']['brightness']" 0
+  xinput_move -4 3
+  wait_for 'idle: the theme on input' hidraw40 "d['ram']['brightness']" 180
+  saves=$(state hidraw40 "d['saves']")
+  wait_for 'dark without input' hidraw40 "d['ram']['brightness']" 0
+  grep -q 'dark: no input for' "$T/watch3.log" || fail 'the log says why it is dark'
+  kb status | grep -q 'Light: idle (no input for 1 min)' || fail "status shows idle: $(kb status | grep Light)"
+  kb status | grep -q 'Idle off: dark after 5 min without input or with the display off' || fail 'status shows the setting'
+  kb status --json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["idle_off_minutes"] == 5 and d["light"] == "idle", d' ||
+    fail 'status --json shows idle'
+  t0=$(ms)
+  xinput_move 4 -3
+  wait_for 'the first input lights it' hidraw40 "d['ram']['brightness']" 180
+  t1=$(ms)
+  echo "keyboard: lit again $((t1 - t0)) ms after the input"
+  [ $((t1 - t0)) -lt 1000 ] || fail "lit again within a second, not $((t1 - t0)) ms"
+  # Kept lit while the user is active.
+  for p in 1 2 3 4 5 6 7 8; do xinput_move 3 -2; sleep 0.3; done
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 180 ] || fail 'input keeps it lit'
+  # The display goes off: dark at once; input wakes it even before DPMS says on.
+  xinput_move 4 -3
+  printf 'off\n' > "$T/dpms"
+  wait_for 'dark with the display off' hidraw40 "d['ram']['brightness']" 0
+  grep -q 'dark: the display is off' "$T/watch3.log" || fail 'the log says the display is off'
+  kb status | grep -q 'Light: idle (the display is off)' || fail 'status: the display is off'
+  xinput_key
+  wait_for 'input with the display off' hidraw40 "d['ram']['brightness']" 180
+  printf 'on\n' > "$T/dpms"
+  [ "$(state hidraw40 "d['saves']")" = "$saves" ] || fail 'dark is never saved in the keyboard'
+  # The lock is dark anyway; idle changes nothing there.
+  proc 4501 nirulock
+  wait_for 'lock' hidraw40 "d['ram']['brightness']" 0
+  rm -rf "$T/proc/4501"
+  xinput_move 4 -3
+  wait_for 'unlocked' hidraw40 "d['ram']['brightness']" 180
+  # A Keychron: REAPER recording stays lit while idle.
+  fake_device hidraw41 keychron 3434 1611 'Keychron Keychron K1 Ultra 8K'
+  proc 4500 reaper
+  reaper_state recording 4500
+  wait_for 'recording while active' hidraw41 "d['ram']['hue'], d['ram']['brightness']" '(0, 255)'
+  sleep 2.5
+  [ "$(state hidraw41 "d['ram']['hue'], d['ram']['brightness']")" = '(0, 255)' ] || fail 'recording stays lit while idle'
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 0 ] || fail 'the other keyboard goes dark while REAPER records'
+  rm -rf "$T/proc/4500"
+  wait_for 'idle after REAPER' hidraw41 "d['ram']['brightness']" 0
+  xinput_move 4 -3
+  wait_for 'Keychron lit again' hidraw41 "d['ram']['brightness']" 180
+  # idle_off_minutes = 0: never dark.
+  printf '[keyboard]\nidle_off_minutes = 0\n' > "$HOME/.config/nirux/keyboard.toml"
+  sleep 3
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 180 ] || fail 'idle_off_minutes = 0 keeps it lit'
+  kb status | grep -q 'Idle off: never' || fail 'status: never'
+  rm -f "$HOME/.config/nirux/keyboard.toml"
+  wait_for 'idle on again' hidraw40 "d['ram']['brightness']" 0
+  # The session ends while dark: the theme look is left.
+  kill "$WATCH_PID"
+  i=0
+  while kill -0 "$WATCH_PID" 2>/dev/null; do
+    i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the watcher stops'; sleep 0.1
+  done
+  WATCH_PID=
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 180 ] || fail 'a stopped watcher leaves it lit'
+  exec 5>&- 9>&-
+  unplug hidraw41
+
+  # The login screen: nirux-core keyboard greeter, as NIRULOGIN starts it.
+  "$CORE" keyboard set --brightness 120 >/dev/null
+  saves=$(state hidraw40 "d['saves']")
+  DISPLAY=":$XN" XAUTHORITY="$XAUTH" NIRUX_KB_IDLE_OFF=1 "$CORE" keyboard greeter 2>"$T/greeter.log" &
+  WATCH_PID=$!
+  wait_for 'greeter: dark' hidraw40 "d['ram']['brightness']" 0
+  t0=$(ms)
+  xinput_move 4 -3
+  wait_for 'greeter: the brightness it had' hidraw40 "d['ram']['brightness']" 120
+  t1=$(ms)
+  echo "keyboard: login screen lit again $((t1 - t0)) ms after the input"
+  wait_for 'greeter: dark again' hidraw40 "d['ram']['brightness']" 0
+  kill "$WATCH_PID"
+  i=0
+  while kill -0 "$WATCH_PID" 2>/dev/null; do
+    i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the greeter part stops'; sleep 0.1
+  done
+  WATCH_PID=
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 120 ] || fail 'the greeter part leaves it lit'
+  [ "$(state hidraw40 "d['saves']")" = "$saves" ] || fail 'the greeter part never saves'
+  grep -q 'login screen: dark after' "$T/greeter.log" || fail 'the greeter part logs'
+  # --minutes 0 does nothing; the X display gone ends it lit.
+  "$CORE" keyboard greeter --minutes 0 || fail 'greeter --minutes 0'
+  DISPLAY=":$XN" XAUTHORITY="$XAUTH" NIRUX_KB_IDLE_OFF=1 "$CORE" keyboard greeter 2>>"$T/greeter.log" &
+  WATCH_PID=$!
+  wait_for 'greeter: dark before the X display goes' hidraw40 "d['ram']['brightness']" 0
+  kill "$XVFB_PID"
+  i=0
+  while kill -0 "$WATCH_PID" 2>/dev/null; do
+    i=$((i + 1)); [ "$i" -lt 50 ] || fail 'the greeter part ends with the X display'; sleep 0.1
+  done
+  WATCH_PID=
+  [ "$(state hidraw40 "d['ram']['brightness']")" = 120 ] || fail 'the X display gone leaves it lit'
+  wait "$XVFB_PID" 2>/dev/null || :
+  XVFB_PID=
+  unplug hidraw40
+else
+  echo 'keyboard: idle off on X skipped (needs Xvfb, xdotool and xauth)'
+fi
 
 echo 'keyboard: ok'

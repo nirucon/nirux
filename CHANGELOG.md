@@ -2,6 +2,26 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- Keyboard lighting goes dark after 5 minutes without a key press or mouse
+  movement (`idle_off_minutes` in `~/.config/nirux/keyboard.toml`, 0 =
+  never, 0 to 1440), and at once while the display is off (DPMS standby,
+  suspend or off). The first key press or mouse movement lights it again,
+  within milliseconds. The watcher reads the input from the X server itself
+  (XInput 2 raw events, the clock of niruidle; a video that keeps the
+  screen awake is not input). The REAPER recording and armed lamps and the
+  flashes stay above it; the mic and camera glows and every mode go dark.
+  Dark is RAM only, never saved in the keyboard. `nirux keyboard status`
+  shows `Idle off: ...` and `Light: idle (no input for N min)` or
+  `Light: idle (the display is off)`.
+- The login screen: NIRULOGIN runs `nirux-core keyboard greeter`, which
+  darkens every VIA keyboard after the same minutes without input and
+  lights it again on input, with the brightness it had. NIRUX installs a
+  copy of nirux-core for it as `/usr/local/libexec/nirux-core` and writes
+  `keyboard_idle_off_minutes` to `/etc/nirulogin/theme.toml` (0 when the
+  keyboard lighting is disabled).
+
 ## 0.15.89 (2026-12-30)
 
 - Screens come back by themselves: NIRUWM 0.56.0 lights a monitor back

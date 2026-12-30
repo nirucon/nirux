@@ -1,3 +1,16 @@
+# The keyboard lighting at the login screen: NIRULOGIN runs
+# `nirux-core keyboard greeter`, which darkens a VIA keyboard after
+# idle_off_minutes without input (66-keyboard.sh). The greeter user cannot
+# read the generations in this home, so it gets a copy of its own, kept in
+# step with every install and update.
+NIRULOGIN_KEYBOARD_HELPER=/usr/local/libexec/nirux-core
+install_login_keyboard_helper() {
+  lkh_core=$WORK/generation/bin/nirux-core
+  [ -f "$lkh_core" ] && [ -x "$lkh_core" ] || return 0
+  cmp -s "$lkh_core" "$ROOT$NIRULOGIN_KEYBOARD_HELPER" 2>/dev/null && return 0
+  as_root install -D -m 755 "$lkh_core" "$ROOT$NIRULOGIN_KEYBOARD_HELPER"
+}
+
 install_nirulogin() {
   [ -x "$WORK/generation/bin/nirulogin" ] || die 'staged nirulogin is missing'
   greeter_user=
@@ -6,6 +19,7 @@ install_nirulogin() {
   done
   [ -n "$greeter_user" ] || die 'greetd greeter user is missing'
   as_root install -m 755 "$WORK/generation/bin/nirulogin" "$ROOT/usr/local/bin/nirulogin"
+  install_login_keyboard_helper
   { say '#!/bin/sh'; say 'set -eu'; say 'layout=${NIRULOGIN_LAYOUT:-se}'; say 'setxkbmap -layout "$layout" 2>/dev/null || :'; say 'session=${NIRULOGIN_SESSION:-}'; say 'case "$session" in ""|/usr/local/bin/nirulogin-session) session=$HOME/.local/bin/niruwm-session ;; esac'; say 'exec "$session"'; } > "$WORK/nirulogin-session"
   as_root install -m 755 "$WORK/nirulogin-session" "$ROOT/usr/local/bin/nirulogin-session"
   as_root install -d -m 755 "$ROOT/etc/nirulogin"
@@ -246,6 +260,7 @@ remove_greeters() {
   if [ "$nirulogin_installed" = 1 ]; then remove_greetd_keyring_pam; fi
   if [ -f "$ROOT/usr/local/bin/nirulogin" ]; then as_root rm -f "$ROOT/usr/local/bin/nirulogin"; fi
   if [ -f "$ROOT/usr/local/bin/nirulogin-session" ]; then as_root rm -f "$ROOT/usr/local/bin/nirulogin-session"; fi
+  if [ -f "$ROOT$NIRULOGIN_KEYBOARD_HELPER" ]; then as_root rm -f "$ROOT$NIRULOGIN_KEYBOARD_HELPER"; fi
   as_root rm -rf "$ROOT/var/lib/nirulogin"
   if [ -f "$ROOT/etc/nirulogin/theme.toml" ] && owned "$ROOT/etc/nirulogin/theme.toml"; then
     as_root rm -f "$ROOT/etc/nirulogin/theme.toml"
@@ -815,7 +830,24 @@ login_theme_file() {
     say "error = \"$lt_error\""
     [ -z "$lt_picture" ] || say "wallpaper = \"$lt_picture\""
     say "style = \"$(login_style)\""
+    say "keyboard_idle_off_minutes = $(login_keyboard_idle)"
   } > "$lt_out"
+}
+
+# Minutes without input before the keyboard lighting goes dark at the login
+# screen: idle_off_minutes in keyboard.toml (5 by default), 0 when NIRUX
+# keyboard lighting is disabled there.
+login_keyboard_idle() {
+  lki_file=$NIRUX_CONFIG/keyboard.toml
+  if [ "$(toml_value "$lki_file" keyboard enabled)" = false ]; then
+    say 0
+    return 0
+  fi
+  lki_minutes=$(toml_value "$lki_file" keyboard idle_off_minutes)
+  case "$lki_minutes" in
+    ''|*[!0-9]*|?????*) say 5 ;;
+    *) awk -v m="$lki_minutes" 'BEGIN { m += 0; print (m > 1440 ? 5 : m) }' ;;
+  esac
 }
 
 # True when NIRU Login is this machine's greeter (its greetd file is ours).

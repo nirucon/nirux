@@ -21,6 +21,12 @@
 # critical notifications and VMA alerts (`dbus-monitor` on the session bus,
 # read only), a mic lamp (`pactl subscribe`) and a camera "on air" glow
 # (inotify on /dev/video*). None of them runs without a Keychron.
+# Every VIA keyboard goes dark after idle_off_minutes (5) without input, and
+# at once when the display goes off; the first key press or mouse movement
+# lights it again (NIRUX 0.15.90). The watcher reads the input from the X
+# server itself (XInput 2 raw events, the clock of niruidle). At the login
+# screen NIRULOGIN runs `nirux-core keyboard greeter` for the same, from the
+# copy that install_login_keyboard_helper (61-greeters.sh) puts beside it.
 # The program is `nirux-core keyboard` (core/src/keyboard/, Rust); this file
 # keeps the udev rule, the update hook and the wrapper that starts it.
 KEYBOARD_RULE=/etc/udev/rules.d/70-nirux-keyboard.rules
