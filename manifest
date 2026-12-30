@@ -1,6 +1,6 @@
 schema 1
 suite 0.15.91
-niruwm 0.58.0
+niruwm 0.58.1
 nirubar 0.49.0
 niruscreensaver 0.34.0
 nirulock 0.51.0
@@ -24,7 +24,7 @@ nirufm 0.14.4
 nirueditview 0.8.0
 niruterm 0.8.0
 nirulink 0.4.0
-niru-sessiond 0.1.4
+niru-sessiond 0.1.5
 nirufont 0.1.1
 nirunote 1.4.0 app repo=nirunote sums=2d12deab4e535787dd2f14930a69a4b6ef91fce32685451c756232da52c8427f source=ff2152544dad60dadafe556890682ec49bd31cf4a3fbd3e32c439c44a81b6af1
 nirupres 3.1.1 app repo=nirupres sums=2acf5205adc280422be915b82b979e42e071f9c88103674d19989f42e3962b5d source=f1f57669e166f62d601ef941a4a99c279d322b45e943e30b53c60b4b910db05b
