@@ -1,0 +1,260 @@
+# `nirux audio check` and the realtime audio part of `nirux doctor`: whether
+# this computer can record at a small buffer (128 frames, 2.7 ms at 48 kHz)
+# without dropouts. Read-only: it reads /proc, /sys and the kernel command
+# line, and asks PipeWire and the power profile daemon; it changes nothing.
+# The persistent tuning comes from reaper-suite (src/34-studio-tune.sh), the
+# session from NIRUWM's studio mode; the advice names them.
+# NIRUX_AUDIO_PROC, NIRUX_AUDIO_SYS and NIRUX_AUDIO_KCONFIG replace /proc,
+# /sys and the kernel configuration in tests.
+audio_proc() { say "${NIRUX_AUDIO_PROC:-/proc}"; }
+audio_sys() { say "${NIRUX_AUDIO_SYS:-/sys}"; }
+
+# The kernel's preemption model: rt, full, voluntary, none or unknown. The
+# command line (preempt=) wins over the built-in default; debugfs shows the
+# running one in parentheses when it can be read (root).
+audio_preempt_model() {
+  apm_cmd=$(cat "$(audio_proc)/cmdline" 2>/dev/null || :)
+  apm_cfg=${NIRUX_AUDIO_KCONFIG:-/boot/config-$(uname -r 2>/dev/null)}
+  if [ -r "$apm_cfg" ] && grep -q '^CONFIG_PREEMPT_RT=y' "$apm_cfg"; then say rt; return 0; fi
+  case " $apm_cmd " in
+    *' preempt=full '*) say full; return 0 ;;
+    *' preempt=voluntary '*) say voluntary; return 0 ;;
+    *' preempt=none '*) say none; return 0 ;;
+  esac
+  apm_dbg=$(cat "$(audio_sys)/kernel/debug/sched/preempt" 2>/dev/null || :)
+  case "$apm_dbg" in
+    *'(full)'*) say full; return 0 ;;
+    *'(voluntary)'*) say voluntary; return 0 ;;
+    *'(none)'*) say none; return 0 ;;
+  esac
+  if [ -r "$apm_cfg" ]; then
+    if grep -q '^CONFIG_PREEMPT=y' "$apm_cfg"; then say full
+    elif grep -q '^CONFIG_PREEMPT_VOLUNTARY=y' "$apm_cfg"; then say voluntary
+    elif grep -q '^CONFIG_PREEMPT_NONE=y' "$apm_cfg"; then say none
+    else say unknown
+    fi
+    return 0
+  fi
+  say unknown
+}
+
+# A value from a /proc/PID/limits file: "soft hard" for NAME ("Max realtime
+# priority", "Max locked memory").
+audio_limit() {
+  awk -v name="$2" 'index($0, name) == 1 { sub(name, ""); print $1, $2; exit }' "$1" 2>/dev/null
+}
+
+# This user's PipeWire (its limits and threads are what the DAW gets).
+audio_pipewire_pid() {
+  for ap_dir in "$(audio_proc)"/[0-9]*; do
+    [ "$(cat "$ap_dir/comm" 2>/dev/null)" = pipewire ] || continue
+    [ "$(stat -c %u "$ap_dir" 2>/dev/null)" = "$(id -u)" ] || [ -n "${NIRUX_AUDIO_PROC:-}" ] || continue
+    say "${ap_dir##*/}"
+    return 0
+  done
+  return 1
+}
+
+# The SCHED_FIFO/RR priority in a /proc stat file (0: the normal class).
+audio_rt_prio() {
+  sed 's/.*) //' "$1" 2>/dev/null | awk '{ if ($39 == 1 || $39 == 2) print $38; else print 0 }'
+}
+
+# The highest priority of the threads of PID named like PATTERN (a shell
+# glob), empty when none runs.
+audio_thread_prio() {
+  atp_best=
+  for atp_task in "$(audio_proc)/$1"/task/*; do
+    # shellcheck disable=SC2254 # $2 is a glob on purpose
+    case "$(cat "$atp_task/comm" 2>/dev/null)" in
+      $2) atp_p=$(audio_rt_prio "$atp_task/stat")
+          if [ -z "$atp_best" ] || [ "${atp_p:-0}" -gt "$atp_best" ]; then atp_best=${atp_p:-0}; fi ;;
+    esac
+  done
+  say "$atp_best"
+}
+
+# Interrupt threads (threadirqs) of the USB controllers and sound cards:
+# "PRIO NAME" lines.
+audio_irq_threads() {
+  for ait_dir in "$(audio_proc)"/[0-9]*; do
+    ait_name=$(cat "$ait_dir/comm" 2>/dev/null) || continue
+    case "$ait_name" in
+      irq/*xhci*|irq/*ehci*|irq/*snd*|irq/*hda*) say "$(audio_rt_prio "$ait_dir/stat") $ait_name" ;;
+    esac
+  done
+}
+
+# USB devices with an audio interface: "control product" lines, where
+# control is power/control ("on": never suspended, "auto": may suspend).
+audio_usb_devices() {
+  for aud_if in "$(audio_sys)"/bus/usb/devices/*:*; do
+    [ "$(cat "$aud_if/bInterfaceClass" 2>/dev/null)" = 01 ] || continue
+    aud_dev=${aud_if%:*}
+    say "$(cat "$aud_dev/power/control" 2>/dev/null || say '?') $(cat "$aud_dev/product" 2>/dev/null || say "${aud_dev##*/}")"
+  done | sort -u
+}
+
+# The longest exit latency (us) of the CPU idle states that are enabled.
+audio_cstate_latency() {
+  acl_max=0
+  acl_name=
+  for acl_s in "$(audio_sys)"/devices/system/cpu/cpu0/cpuidle/state*; do
+    [ -r "$acl_s/latency" ] || continue
+    [ "$(cat "$acl_s/disable" 2>/dev/null || echo 0)" = 0 ] || continue
+    acl_l=$(cat "$acl_s/latency")
+    if [ "$acl_l" -gt "$acl_max" ]; then acl_max=$acl_l; acl_name=$(cat "$acl_s/name" 2>/dev/null); fi
+  done
+  say "$acl_max $acl_name"
+}
+
+# On battery: a mains supply that is not online, with a battery.
+audio_on_battery() {
+  aob_mains=
+  for aob_p in "$(audio_sys)"/class/power_supply/*; do
+    [ "$(cat "$aob_p/type" 2>/dev/null)" = Mains ] || continue
+    aob_mains=$(cat "$aob_p/online" 2>/dev/null)
+    [ "$aob_mains" = 1 ] && return 1
+  done
+  [ -n "$aob_mains" ]
+}
+
+# PipeWire's clock settings: "rate quantum force-quantum min max".
+audio_pw_clock() {
+  command -v pw-metadata >/dev/null 2>&1 || return 1
+  # pw-metadata waits when the settings object is missing: at most 3 s.
+  apc_t=
+  if command -v timeout >/dev/null 2>&1; then apc_t='timeout 3'; fi
+  $apc_t pw-metadata -n settings 0 2>/dev/null | awk '
+    { for (i = 1; i <= NF; i++) if ($i ~ /^key:/) { k = $i; v = $(i + 1) } }
+    { gsub(/key:|\047/, "", k); gsub(/value:|\047/, "", v) }
+    k == "clock.rate" { r = v } k == "clock.quantum" { q = v } k == "clock.force-quantum" { f = v }
+    k == "clock.min-quantum" { lo = v } k == "clock.max-quantum" { hi = v }
+    END { if (r != "") print r, q, f + 0, lo, hi; else exit 1 }'
+}
+
+# The report. Returns 1 when the computer cannot run audio in real time at
+# all (no realtime priority and no rtkit); everything else is advice.
+audio_rt_doctor() {
+  ard_rc=0
+  ard_p='realtime audio:'
+  # Kernel.
+  ard_model=$(audio_preempt_model)
+  ard_cmd=$(cat "$(audio_proc)/cmdline" 2>/dev/null || :)
+  ard_threaded=no
+  case " $ard_cmd " in *' threadirqs '*) ard_threaded=yes ;; esac
+  [ "$ard_model" != rt ] || ard_threaded=yes
+  case "$ard_model" in
+    rt|full) say "$ard_p kernel preemption $ard_model" ;;
+    *) say "$ard_p kernel preemption $ard_model: a busy kernel can hold the audio thread up at small buffers; add preempt=full (reaper-suite --tune --yes --kernel, then restart)" ;;
+  esac
+  if [ "$ard_threaded" = yes ]; then say "$ard_p interrupt threads on (threadirqs)"
+  else say "$ard_p interrupt threads off: add threadirqs (reaper-suite --tune --yes --kernel, then restart)"
+  fi
+  # Limits, as the session's PipeWire got them (else this shell's).
+  ard_pw=$(audio_pipewire_pid || :)
+  ard_lim=$(audio_proc)/self/limits
+  [ -z "$ard_pw" ] || ard_lim=$(audio_proc)/$ard_pw/limits
+  ard_rtprio=$(audio_limit "$ard_lim" 'Max realtime priority' | awk '{print $1}')
+  ard_mem=$(audio_limit "$ard_lim" 'Max locked memory' | awk '{print $1}')
+  ard_rtkit=no
+  if pgrep -x rtkit-daemon >/dev/null 2>&1; then ard_rtkit=yes; fi
+  [ -z "${NIRUX_AUDIO_RTKIT:-}" ] || ard_rtkit=$NIRUX_AUDIO_RTKIT
+  ard_group=$(id -nG 2>/dev/null | tr ' ' '\n' | grep -xE 'audio|realtime|pipewire' | tr '\n' ' ' | sed 's/ $//')
+  [ -n "$ard_group" ] || ard_group=none
+  case "${ard_rtprio:-0}" in
+    unlimited) ard_rtnum=99 ;;
+    *[!0-9]*|'') ard_rtnum=0 ;;
+    *) ard_rtnum=$ard_rtprio ;;
+  esac
+  if [ "$ard_rtnum" -ge 70 ]; then
+    say "$ard_p realtime priority up to $ard_rtprio (groups: $ard_group)"
+  elif [ "$ard_rtnum" -gt 0 ]; then
+    say "$ard_p realtime priority only up to $ard_rtprio: the audio threads get less than PipeWire asks for (reaper-suite --tune: rtprio 95 for the audio group, then log out and in)"
+  elif [ "$ard_rtkit" = yes ]; then
+    say "$ard_p no realtime limit for your session (groups: $ard_group), rtkit grants it per thread: NIRUDAW's worker threads stay off; reaper-suite --tune adds rtprio 95 for the audio group (log out and in after)"
+  else
+    say "$ard_p NO realtime priority: no limit and no rtkit, so any program can delay the sound; run reaper-suite --tune"
+    ard_rc=1
+  fi
+  case "${ard_mem:-}" in
+    unlimited) say "$ard_p locked memory unlimited" ;;
+    ''|*[!0-9]*) ;;
+    *) if [ "$ard_mem" -lt 268435456 ]; then
+         say "$ard_p locked memory only $((ard_mem / 1048576)) MB: plugins cannot keep their memory resident (reaper-suite --tune: unlimited for the audio group)"
+       else
+         say "$ard_p locked memory $((ard_mem / 1048576)) MB"
+       fi ;;
+  esac
+  if [ "$ard_rtkit" = yes ]; then say "$ard_p rtkit running"; else say "$ard_p rtkit not running"; fi
+  # PipeWire's own threads and the interrupt threads under them.
+  ard_dl=
+  [ -z "$ard_pw" ] || ard_dl=$(audio_thread_prio "$ard_pw" 'data-loop*')
+  if [ -n "$ard_dl" ]; then
+    if [ "$ard_dl" -gt 0 ]; then say "$ard_p PipeWire's audio thread runs real time at $ard_dl"
+    else say "$ard_p PipeWire's audio thread is NOT real time: check the limits above, then log out and in"
+    fi
+  fi
+  if [ "$ard_threaded" = yes ]; then
+    audio_irq_threads | sort -u | while read -r ard_ip ard_in; do
+      if [ -n "$ard_dl" ] && [ "$ard_dl" -gt 0 ] && [ "$ard_ip" -lt "$ard_dl" ]; then
+        say "$ard_p $ard_in runs at $ard_ip, under the audio threads ($ard_dl): fine for most interfaces; if a USB interface still drops out at small buffers, raise its controller's thread (an rtirq rule, e.g. 90)"
+      else
+        say "$ard_p $ard_in runs at $ard_ip"
+      fi
+    done
+  fi
+  # Memory and power.
+  ard_swap=$(cat "$(audio_proc)/sys/vm/swappiness" 2>/dev/null || :)
+  if [ -n "$ard_swap" ]; then
+    if [ "$ard_swap" -le 10 ]; then say "$ard_p swappiness $ard_swap"
+    else say "$ard_p swappiness $ard_swap: memory of a paused plugin can go to swap and come back late; 10 is better (reaper-suite --tune)"
+    fi
+  fi
+  ard_cpu=$(audio_sys)/devices/system/cpu/cpu0/cpufreq
+  ard_gov=$(cat "$ard_cpu/scaling_governor" 2>/dev/null || :)
+  ard_epp=$(cat "$ard_cpu/energy_performance_preference" 2>/dev/null || :)
+  ard_prof=
+  if command -v powerprofilesctl >/dev/null 2>&1; then ard_prof=$(powerprofilesctl get 2>/dev/null || :); fi
+  ard_power="governor ${ard_gov:-?}${ard_epp:+, energy preference $ard_epp}${ard_prof:+, power profile $ard_prof}"
+  case "$ard_prof:$ard_epp:$ard_gov" in
+    performance:*|*:performance:*|::performance) say "$ard_p $ard_power" ;;
+    *) say "$ard_p $ard_power: the CPU slows down between blocks; studio mode selects performance while a DAW is open (on the charger)" ;;
+  esac
+  if audio_on_battery; then
+    say "$ard_p on battery: plug in the charger to record (studio mode keeps the battery profile otherwise)"
+  fi
+  # shellcheck disable=SC2046 # two words: latency and name
+  set -- $(audio_cstate_latency)
+  if [ "${1:-0}" -gt 200 ]; then
+    say "$ard_p the deepest CPU idle state ($2) takes $1 us to wake from, a part of a 2.7 ms block at 128 frames; if 128 frames drops out but 256 does not, limit the C-states in the firmware settings or with processor.max_cstate"
+  elif [ "${1:-0}" -gt 0 ]; then
+    say "$ard_p CPU idle states wake within $1 us"
+  fi
+  # USB audio interfaces.
+  audio_usb_devices | while read -r ard_ctl ard_prod; do
+    case "$ard_ctl" in
+      on) say "$ard_p USB audio $ard_prod: never suspended" ;;
+      auto) say "$ard_p USB audio $ard_prod: may be suspended when idle (USB autosuspend); reaper-suite --tune keeps USB audio awake" ;;
+      *) say "$ard_p USB audio $ard_prod: power control $ard_ctl" ;;
+    esac
+  done
+  # PipeWire's clock.
+  if ard_clock=$(audio_pw_clock); then
+    # shellcheck disable=SC2086 # five numbers
+    set -- $ard_clock
+    ard_q=$2
+    [ "${3:-0}" = 0 ] || ard_q=$3
+    ard_ms=$(awk -v q="$ard_q" -v r="$1" 'BEGIN { if (r > 0) printf "%.1f", q * 1000 / r }')
+    ard_forced=
+    [ "${3:-0}" = 0 ] || ard_forced=" (forced; studio mode sets [studio] pipewire_quantum)"
+    say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms)$ard_forced, programs may ask for ${4:-?} to ${5:-?}"
+  fi
+  return "$ard_rc"
+}
+
+# Run in doctor where audio matters: a DAW (REAPER or NIRUX AUDIO) is here.
+audio_rt_doctor_if_daw() {
+  studio_tune_daw_present || command -v nirudaw >/dev/null 2>&1 || [ -x "$BIN/nirudaw" ] || return 0
+  audio_rt_doctor
+}

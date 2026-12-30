@@ -202,6 +202,7 @@ usage() {
   say "       nirux samples [status] | samples sync [--now] [--dry-run] | samples add PATH | samples on|off   (sample packs through a server)"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux audio studio-interfaces on|off|status   (USB studio interfaces in the pro-audio profile)"
+  say "       nirux audio check   (realtime audio: kernel, limits, rtkit, power, USB audio, PipeWire; read-only)"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
   say "       nirux retromode [PROFILE|list|toggle]"

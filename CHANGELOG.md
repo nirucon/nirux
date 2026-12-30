@@ -2,6 +2,19 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- `nirux audio check`, and the same lines in `nirux doctor` on a computer
+  with a DAW (REAPER or NIRUX AUDIO): whether it records at a small buffer
+  (128 frames) without dropouts. It reads the kernel's preemption model and
+  threadirqs, the realtime priority and locked memory the session's
+  PipeWire got, the audio groups, rtkit, PipeWire's audio thread and the
+  USB and sound card interrupt threads under it, swappiness, the governor,
+  energy preference and power profile, battery, the deepest CPU idle state,
+  USB audio autosuspend and PipeWire's rate and quantum, with advice
+  (reaper-suite --tune, studio mode). Read-only; it fails only when no
+  realtime priority is possible at all (no limit and no rtkit).
+
 ## 0.15.90 (2026-12-30)
 
 - See who keeps the screen awake: NIRUWM 0.57.0 publishes every wake

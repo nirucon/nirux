@@ -277,9 +277,10 @@ studio_if_remove() {
   studio_if_drop "$(studio_if_lua_path)" >/dev/null
   rm -f "$STUDIO_IF_POLICY"
 }
-# `nirux audio studio-interfaces on|off|status`
+# `nirux audio studio-interfaces on|off|status`, `nirux audio check`
 audio_command() {
   case "${1:-}" in
+    check) doctor_session_env; audio_rt_doctor ;;
     studio-interfaces)
       shift
       case "${1:-status}" in
@@ -301,7 +302,10 @@ audio_command() {
     ''|-h|--help|help)
       say 'usage: nirux audio studio-interfaces on|off|status'
       say '  USB studio interfaces (Focusrite, MOTU, RME, Behringer UMC and more) in'
-      say "  WirePlumber's pro-audio profile, their nodes never suspended (on by default)" ;;
-    *) die "audio: unknown command $1 (studio-interfaces)" ;;
+      say "  WirePlumber's pro-audio profile, their nodes never suspended (on by default)"
+      say 'usage: nirux audio check'
+      say '  whether this computer records at a small buffer without dropouts: kernel,'
+      say '  realtime limits, rtkit, power, CPU idle states, USB audio, PipeWire (read-only)' ;;
+    *) die "audio: unknown command $1 (studio-interfaces, check)" ;;
   esac
 }

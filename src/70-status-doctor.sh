@@ -475,6 +475,8 @@ doctor() {
   sleep_no_freeze_doctor || result=1
   # USB studio interfaces in the pro-audio profile (nirux audio).
   studio_if_doctor
+  # Realtime audio where a DAW is installed (nirux audio check).
+  audio_rt_doctor_if_daw || result=1
   # A Helium NIRUX does not manage (a distribution package).
   browser_unmanaged_doctor
   if [ "$DOCTOR_FIX" = 1 ]; then
