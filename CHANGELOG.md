@@ -2,6 +2,27 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.91 (2026-12-30)
+
+- nirux-audio 0.65.0, NIRUDAW 1.15.0: recording at 128 frames through
+  plugins. The DSP worker threads run real time one step under the audio
+  thread (they were at 9, under the interrupt threads), NIRUDAW keeps
+  the CPUs within 50 us of waking while sound runs (cpu_wake_us in
+  settings.json, 0 = off), delay lines are resident from the start, the
+  CPU popover shows the slowest 1 % of blocks and the real-time state,
+  and nirudaw rtbench measures the engine headless.
+- nirux audio check (and nirux doctor on a computer with a DAW) says
+  whether this computer records at a small buffer without dropouts, with
+  advice. nirux install and update add
+  /etc/udev/rules.d/70-nirux-audio-latency.rules so the audio group may
+  keep the CPUs awake.
+- NIRUWM 0.58.0: NIRUDAW turns studio mode on (nirudaw in the default
+  daw_classes; set [studio] pipewire_quantum = 128 to record at 128
+  frames), and the xrun warning leaves out the quantum switch
+  (xrun_grace_seconds, 10). NIRU-SESSIOND 0.1.4 is built from it;
+  NIRUSETTINGS 0.25.0 edits xrun_grace_seconds.
+- Manual: recording at small buffers (chapters 10, 12, 13 and 16).
+
 ## Unreleased
 
 - `nirux audio check`, and the same lines in `nirux doctor` on a computer
