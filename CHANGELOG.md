@@ -2,6 +2,32 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.93 (2026-12-31)
+
+- nirux-audio 0.66.0, NIRUDAW 1.16.0 and NIRUDRUMS 2.0.0: drums 2.
+  Every NIRU-DS drum pack (format v1.1) plays in NIRUSAMPLE, NIRUDRUMS and
+  NIRUDAW without a sidecar file, with mic layers, characters, General
+  MIDI keys plus extra articulations from key 60, and an AUTO KIT;
+  nirudaw pack-check DIR says what a pack holds. NIRUDRUMS 2.0 mixes
+  drums from several packs in one kit, with MATCH LEVEL, SAVE KIT, a
+  message that names a missing pack, and 19 stereo outputs.
+- NIRUDAW 1.16.0: FEEL, a band's performance feel for drums, bass and
+  keys (BAKE, RESTORE PRE-FEEL); drum pieces and KIT TO TRACKS (ONE MIDI
+  TRACK with live pads, or SPLIT CLIPS); KIT OUTPUTS, a track per drum
+  output; BAKE TO AUDIO and UNBAKE; DRUMMER in the drum editor (B:
+  grooves, fills, VARY, phrases, .mid by role, CLEAN UP PADS). A kit
+  change moves a DRUMMER part to the new kit by itself in one undo step,
+  and LIMB CHECK (Shift+B) is kept per track in the project.
+- NIRUDAW 1.16.0: sleeping plugins wake ahead of their clips, so several
+  NIRURIG tracks whose clips start together no longer crackle at 128
+  frames. File browsers go back up to the folder you came from, with
+  crumbs and a `..` row in the sample panel.
+- Manual: NIRUDAW 1.16 and NIRUDRUMS 2.0 (chapter 12: FEEL, drum packs,
+  drum pieces, KIT TO TRACKS, NIRUDRUMS 2.0, KIT OUTPUTS, BAKE and
+  UNBAKE, DRUMMER, LIMB CHECK, file browsers, pre-wake; nirudaw
+  pack-check in the sample packs section), and waking plugins ahead in
+  chapter 10.
+
 ## 0.15.92 (2026-12-30)
 
 - nirux-audio 0.65.1, NIRUDAW 1.15.1: the audio thread is seen as real
