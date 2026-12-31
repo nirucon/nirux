@@ -47,7 +47,7 @@ MIGRATE_SKIP='.config/niruwm/displays.toml .config/nirux/backup.toml .local/stat
 backup_usage() {
   say 'Usage: nirux backup [status]       this computer: on or off, last and next copy'
   say '       nirux backup setup          create or connect the key, then switch this computer on'
-  say '       nirux backup now            make a copy now'
+  say '       nirux backup now [--anyway] make a copy now (--anyway: no pause while studio mode is on)'
   say '       nirux backup run --auto     the nightly run: a copy only when one is due'
   say '       nirux backup list [HOST]    copies of every computer, or of HOST'
   say '       nirux backup restore [HOST|FILE] [--to DIR]   unpack a copy into DIR'
@@ -267,6 +267,9 @@ backup_now() {
   bn_nice=''
   command -v nice >/dev/null 2>&1 && bn_nice='nice -n 19'
   command -v ionice >/dev/null 2>&1 && bn_nice="$bn_nice ionice -c 3"
+  # The whole pipeline (age too) at low priority, paused while studio mode
+  # is on (gentle_begin).
+  gentle_begin 'The backup'
   bn_start=$(date +%s)
   # tar walks the home directory itself; unreadable files and files that
   # change while it reads are reported, not fatal. Its exit code is kept,
@@ -278,6 +281,7 @@ backup_now() {
       --verbatim-files-from -T "$WORK/members" -cf - 2>"$WORK/tar.err"; echo "$?" > "$WORK/tar.rc"; } |
     $bn_nice zstd -q -T2 -6 | age -r "$bn_rcpt" > "$bn_part"
   bn_rc=$?
+  gentle_end
   bn_tar=$(cat "$WORK/tar.rc" 2>/dev/null || say 9)
   if [ "$bn_rc" = 0 ] && [ "$bn_tar" -le 1 ] && [ -s "$bn_part" ]; then
     chmod 600 "$bn_part"; mv -f "$bn_part" "$bn_dir/$bn_name"
@@ -383,7 +387,7 @@ backup_command() {
   case "${1:-status}" in
     status) backup_status ;;
     setup|on) backup_setup ;;
-    now) backup_now ;;
+    now) [ "${2:-}" != --anyway ] || NIRUX_GENTLE=0; backup_now ;;
     run) [ "${2:-}" = --auto ] || die 'usage: nirux backup run --auto'
          if backup_due; then backup_now; else :; fi ;;
     list) backup_list "${2:-}" ;;

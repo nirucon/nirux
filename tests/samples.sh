@@ -7,6 +7,9 @@
 # shellcheck source=tests/hermetic.sh
 . "$(dirname "$0")/hermetic.sh"
 set -eu
+# No pause for studio mode here (tests/gentle.sh tests it): a DAW running on
+# the test machine must not hold the test up.
+NIRUX_GENTLE=0; export NIRUX_GENTLE
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 TEST=$(mktemp -d)
 trap 'rm -rf "$TEST"' EXIT HUP INT TERM

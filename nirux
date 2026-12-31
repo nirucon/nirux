@@ -200,7 +200,7 @@ usage() {
   say "       nirux spell [status] | spell install [sv|en] [--user]   (spell checking dictionaries for NIRUNOTE)"
   say "       nirux media [status] | media set SERVER [--mount PATH] | media off   (photos and music from a home server)"
   say "       nirux kvm [list] | kvm switch N|HOST | kvm setup [--input N=VALUE:HOST]   (a monitor's KVM switch over DDC/CI)"
-  say "       nirux samples [status] | samples sync [--now] [--dry-run] | samples add PATH | samples on|off   (sample packs through a server)"
+  say "       nirux samples [status] | samples sync [--now] [--dry-run] [--anyway] | samples add PATH | samples on|off   (sample packs through a server)"
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux audio studio-interfaces on|off|status   (USB studio interfaces in the pro-audio profile)"
   say "       nirux audio check   (realtime audio: kernel, limits, rtkit, power, USB audio, PipeWire; read-only)"
@@ -462,6 +462,111 @@ as_root() {
   fi
   sudo -n "$@" || return $?
   [ "$1" != install ] || system_sum_note "$@"
+}
+# ── Gentle big copies: low priority, paused while studio mode is on ──────
+# NIRUX's own big copies (nirux samples sync, nirux backup) must never cost
+# a recording: a sample sync of a few GB made the USB interface on othala
+# miss its deadline at 128 frames. Between gentle_begin and gentle_end the
+# command and everything it starts run at nice 19 and in the idle I/O class,
+# and a watcher stops them (SIGSTOP) while studio mode is on (NIRUDAW and
+# other DAWs turn it on) and lets them go on (SIGCONT) once it is off.
+#   NIRUX_GENTLE=0         no lower priority and no pause (also --anyway)
+#   NIRUX_GENTLE_POLL=2    seconds between two looks at studio mode
+#   NIRUX_GENTLE_NICE=0    keep the priority (the pause still applies)
+GENTLE_WATCH=
+GENTLE_ON=0
+# niructl of this NIRUX, else the one on PATH.
+gentle_niructl() {
+  if [ -x "$BIN/niructl" ]; then say "$BIN/niructl"
+  else command -v niructl 2>/dev/null
+  fi
+}
+# The X display of this user's NIRU session: DISPLAY, else the one a running
+# niruwm has (a timer or an SSH shell has none).
+gentle_display() {
+  [ -z "${DISPLAY:-}" ] || { say "$DISPLAY"; return 0; }
+  for gd_pid in $(pgrep -u "$(id -u)" -x niruwm 2>/dev/null); do
+    gd_d=$(tr '\0' '\n' < "/proc/$gd_pid/environ" 2>/dev/null | sed -n 's/^DISPLAY=//p' | head -n 1)
+    [ -z "$gd_d" ] || { say "$gd_d"; return 0; }
+  done
+  return 1
+}
+# 0 when a recording session runs: studio mode is on in the NIRU session,
+# or, when studio mode cannot be asked (no session, an older NIRUWM), a DAW
+# process (NIRUDAW, REAPER, Ardour, Bitwig) of this user runs.
+gentle_studio_busy() {
+  gsb_ctl=$(gentle_niructl) || gsb_ctl=
+  if [ -n "$gsb_ctl" ] && gsb_d=$(gentle_display); then
+    gsb_first=$(DISPLAY=$gsb_d timeout 5 "$gsb_ctl" studio status 2>/dev/null | head -n 1) || :
+    case "$gsb_first" in
+      'studio on') return 0 ;;
+      'studio off') return 1 ;;
+    esac
+  fi
+  pgrep -u "$(id -u)" -x 'nirudaw|reaper|ardour[0-9]*|bitwig-studio' >/dev/null 2>&1
+}
+# Every process below PID, one per line (deepest last).
+gentle_tree() {
+  for gt_c in $(pgrep -P "$1" 2>/dev/null); do
+    say "$gt_c"
+    gentle_tree "$gt_c"
+  done
+}
+# The watcher: runs in the background next to the copy (OWNER is the main
+# nirux process). Its own processes are never stopped.
+gentle_watch() {
+  gw_owner=$1; gw_self=$(sh -c 'echo "$PPID"'); gw_stopped=; gw_said=0
+  gw_poll=${NIRUX_GENTLE_POLL:-2}
+  while kill -0 "$gw_owner" 2>/dev/null; do
+    if gentle_studio_busy; then
+      # Each look stops what the copy started since the last one too.
+      gw_mine=$(gentle_tree "$gw_self" | tr '\n' ' ')
+      gw_new=
+      for gw_p in $(gentle_tree "$gw_owner"); do
+        case " $gw_self $gw_mine $gw_stopped " in *" $gw_p "*) continue ;; esac
+        kill -STOP "$gw_p" 2>/dev/null && gw_new="$gw_new $gw_p"
+      done
+      if [ -n "$gw_new" ]; then
+        gw_stopped="$gw_stopped$gw_new"
+        if [ "$gw_said" = 0 ]; then
+          say "${GENTLE_WHAT:-The copy} is paused while studio mode is on; it goes on by itself when studio mode is off (--anyway runs it now)." >&2
+          gw_said=1
+        fi
+        [ -z "${NIRUX_GENTLE_LOG:-}" ] || say "paused$gw_new" >> "$NIRUX_GENTLE_LOG"
+      fi
+    elif [ -n "$gw_stopped" ]; then
+      # shellcheck disable=SC2086 # a list of pids
+      kill -CONT $gw_stopped 2>/dev/null || :
+      [ -z "${NIRUX_GENTLE_LOG:-}" ] || say "resumed$gw_stopped" >> "$NIRUX_GENTLE_LOG"
+      gw_stopped=
+    fi
+    sleep "$gw_poll"
+  done
+  # shellcheck disable=SC2086
+  [ -z "$gw_stopped" ] || kill -CONT $gw_stopped 2>/dev/null || :
+}
+# Lower this process's priority (children inherit it) and start the watcher.
+# WHAT names the copy in the pause message.
+gentle_begin() {
+  GENTLE_WHAT=${1:-The copy}
+  [ "${NIRUX_GENTLE:-1}" != 0 ] || return 0
+  [ "$GENTLE_ON" = 0 ] || return 0
+  GENTLE_ON=1
+  if [ "${NIRUX_GENTLE_NICE:-1}" != 0 ]; then
+    command -v renice >/dev/null 2>&1 && renice -n 19 -p "$$" >/dev/null 2>&1 || :
+    command -v ionice >/dev/null 2>&1 && ionice -c 3 -p "$$" >/dev/null 2>&1 || :
+  fi
+  command -v pgrep >/dev/null 2>&1 || return 0
+  gentle_watch "$$" </dev/null >/dev/null &
+  GENTLE_WATCH=$!
+}
+# Stop the watcher; anything it stopped goes on.
+gentle_end() {
+  [ -n "$GENTLE_WATCH" ] || { GENTLE_ON=0; return 0; }
+  gentle_tree "$GENTLE_WATCH" | while IFS= read -r ge_p; do kill "$ge_p" 2>/dev/null || :; done
+  kill "$GENTLE_WATCH" 2>/dev/null || :
+  for ge_p in $(gentle_tree "$$"); do kill -CONT "$ge_p" 2>/dev/null || :; done
+  GENTLE_WATCH=; GENTLE_ON=0
 }
 # Bookworm ships libcups2/libgtk-3-0/libasound2; trixie renamed them to *t64.
 # Pick whichever name this apt knows about so one source supports both.
@@ -16916,7 +17021,7 @@ MIGRATE_SKIP='.config/niruwm/displays.toml .config/nirux/backup.toml .local/stat
 backup_usage() {
   say 'Usage: nirux backup [status]       this computer: on or off, last and next copy'
   say '       nirux backup setup          create or connect the key, then switch this computer on'
-  say '       nirux backup now            make a copy now'
+  say '       nirux backup now [--anyway] make a copy now (--anyway: no pause while studio mode is on)'
   say '       nirux backup run --auto     the nightly run: a copy only when one is due'
   say '       nirux backup list [HOST]    copies of every computer, or of HOST'
   say '       nirux backup restore [HOST|FILE] [--to DIR]   unpack a copy into DIR'
@@ -17136,6 +17241,9 @@ backup_now() {
   bn_nice=''
   command -v nice >/dev/null 2>&1 && bn_nice='nice -n 19'
   command -v ionice >/dev/null 2>&1 && bn_nice="$bn_nice ionice -c 3"
+  # The whole pipeline (age too) at low priority, paused while studio mode
+  # is on (gentle_begin).
+  gentle_begin 'The backup'
   bn_start=$(date +%s)
   # tar walks the home directory itself; unreadable files and files that
   # change while it reads are reported, not fatal. Its exit code is kept,
@@ -17147,6 +17255,7 @@ backup_now() {
       --verbatim-files-from -T "$WORK/members" -cf - 2>"$WORK/tar.err"; echo "$?" > "$WORK/tar.rc"; } |
     $bn_nice zstd -q -T2 -6 | age -r "$bn_rcpt" > "$bn_part"
   bn_rc=$?
+  gentle_end
   bn_tar=$(cat "$WORK/tar.rc" 2>/dev/null || say 9)
   if [ "$bn_rc" = 0 ] && [ "$bn_tar" -le 1 ] && [ -s "$bn_part" ]; then
     chmod 600 "$bn_part"; mv -f "$bn_part" "$bn_dir/$bn_name"
@@ -17252,7 +17361,7 @@ backup_command() {
   case "${1:-status}" in
     status) backup_status ;;
     setup|on) backup_setup ;;
-    now) backup_now ;;
+    now) [ "${2:-}" != --anyway ] || NIRUX_GENTLE=0; backup_now ;;
     run) [ "${2:-}" = --auto ] || die 'usage: nirux backup run --auto'
          if backup_due; then backup_now; else :; fi ;;
     list) backup_list "${2:-}" ;;
@@ -18318,7 +18427,7 @@ control_remove() {
 #   "NIRU Instruments" = "~/Music/Instruments/NIRU Instruments"
 #
 #   nirux samples [status]      the setting, the last sync, what a sync would do
-#   nirux samples sync [--now] [--dry-run]
+#   nirux samples sync [--now] [--dry-run] [--anyway]
 #   nirux samples add PATH [--collection NAME] [--name NAME]
 #   nirux samples on|off        enabled = true/false for this machine
 #
@@ -18790,7 +18899,8 @@ samples_sync() {
       --now) NIRUX_SAMPLES_SETTLE=0 ;;
       --dry-run) sy_mode=dry ;;
       --auto) sy_auto=1; sy_mode=quiet ;;
-      *) die "nirux samples sync: unknown option $sy_a (--now, --dry-run)" ;;
+      --anyway) NIRUX_GENTLE=0 ;;
+      *) die "nirux samples sync: unknown option $sy_a (--now, --dry-run, --anyway)" ;;
     esac
   done
   if ! samples_enabled; then
@@ -18805,9 +18915,18 @@ samples_sync() {
       return 0
     fi
   fi
+  # A sync of the watcher waits while studio mode is on (a recording
+  # session); one started by hand starts and pauses there (gentle_begin).
+  if [ "$sy_auto" = 1 ] && [ "${NIRUX_GENTLE:-1}" != 0 ] && gentle_studio_busy; then
+    SAMPLES_RESULT=waiting; SAMPLES_SUMMARY='studio mode is on'; SAMPLES_NEXT=${NIRUX_SAMPLES_BUSY_RETRY:-300}
+    samples_state_write
+    return 0
+  fi
   [ "$sy_mode" = quiet ] || say "Samples: this machine <-> $(samples_server):$(samples_remote)"
   sy_rc=0
+  [ "$sy_mode" = dry ] || gentle_begin 'The sample sync'
   samples_sync_once "$sy_mode" || sy_rc=$?
+  gentle_end
   [ "$sy_mode" = dry ] || samples_state_write
   [ "$sy_mode" = quiet ] || say "${SAMPLES_SUMMARY:-$SAMPLES_RESULT}"
   return "$sy_rc"
@@ -18983,7 +19102,8 @@ samples_add() {
 }
 samples_usage() {
   say 'Usage: nirux samples [status]'
-  say '       nirux samples sync [--now] [--dry-run]   --now: do not wait for changed packs to settle'
+  say '       nirux samples sync [--now] [--dry-run] [--anyway]   --now: do not wait for changed packs to settle'
+  say '                                                --anyway: do not pause while studio mode is on'
   say '       nirux samples add PATH [--collection NAME] [--name NAME]   a pack folder or .zip'
   say '       nirux samples on|off                     the sync on this machine'
   say "Settings: $(samples_config) ([samples]); log and state: $(samples_dir)"

@@ -8,6 +8,9 @@
 # shellcheck source=tests/hermetic.sh
 . "$(dirname "$0")/hermetic.sh"
 set -eu
+# No pause for studio mode here (tests/gentle.sh tests it): a DAW running on
+# the test machine must not hold the test up.
+NIRUX_GENTLE=0; export NIRUX_GENTLE
 SOURCE=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
 for tool in age age-keygen zstd tar; do
   command -v "$tool" >/dev/null 2>&1 || { echo "SKIP backup: $tool is missing"; exit 0; }
