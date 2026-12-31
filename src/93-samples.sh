@@ -41,7 +41,7 @@
 #   "NIRU Instruments" = "~/Music/Instruments/NIRU Instruments"
 #
 #   nirux samples [status]      the setting, the last sync, what a sync would do
-#   nirux samples sync [--now] [--dry-run]
+#   nirux samples sync [--now] [--dry-run] [--anyway]
 #   nirux samples add PATH [--collection NAME] [--name NAME]
 #   nirux samples on|off        enabled = true/false for this machine
 #
@@ -513,7 +513,8 @@ samples_sync() {
       --now) NIRUX_SAMPLES_SETTLE=0 ;;
       --dry-run) sy_mode=dry ;;
       --auto) sy_auto=1; sy_mode=quiet ;;
-      *) die "nirux samples sync: unknown option $sy_a (--now, --dry-run)" ;;
+      --anyway) NIRUX_GENTLE=0 ;;
+      *) die "nirux samples sync: unknown option $sy_a (--now, --dry-run, --anyway)" ;;
     esac
   done
   if ! samples_enabled; then
@@ -528,9 +529,18 @@ samples_sync() {
       return 0
     fi
   fi
+  # A sync of the watcher waits while studio mode is on (a recording
+  # session); one started by hand starts and pauses there (gentle_begin).
+  if [ "$sy_auto" = 1 ] && [ "${NIRUX_GENTLE:-1}" != 0 ] && gentle_studio_busy; then
+    SAMPLES_RESULT=waiting; SAMPLES_SUMMARY='studio mode is on'; SAMPLES_NEXT=${NIRUX_SAMPLES_BUSY_RETRY:-300}
+    samples_state_write
+    return 0
+  fi
   [ "$sy_mode" = quiet ] || say "Samples: this machine <-> $(samples_server):$(samples_remote)"
   sy_rc=0
+  [ "$sy_mode" = dry ] || gentle_begin 'The sample sync'
   samples_sync_once "$sy_mode" || sy_rc=$?
+  gentle_end
   [ "$sy_mode" = dry ] || samples_state_write
   [ "$sy_mode" = quiet ] || say "${SAMPLES_SUMMARY:-$SAMPLES_RESULT}"
   return "$sy_rc"
@@ -706,7 +716,8 @@ samples_add() {
 }
 samples_usage() {
   say 'Usage: nirux samples [status]'
-  say '       nirux samples sync [--now] [--dry-run]   --now: do not wait for changed packs to settle'
+  say '       nirux samples sync [--now] [--dry-run] [--anyway]   --now: do not wait for changed packs to settle'
+  say '                                                --anyway: do not pause while studio mode is on'
   say '       nirux samples add PATH [--collection NAME] [--name NAME]   a pack folder or .zip'
   say '       nirux samples on|off                     the sync on this machine'
   say "Settings: $(samples_config) ([samples]); log and state: $(samples_dir)"
