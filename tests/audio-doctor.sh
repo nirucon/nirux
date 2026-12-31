@@ -18,6 +18,8 @@ export NIRUX_AUDIO_PROC=$TEST/proc NIRUX_AUDIO_SYS=$TEST/sys NIRUX_AUDIO_KCONFIG
 export NIRUX_AUDIO_DEV=$TEST/dev
 # Never the live PipeWire graph: pw-top reads this file (missing: no graph).
 export NIRUX_AUDIO_PWTOP=$TEST/pw-top.txt
+export NIRUX_AUDIO_STUDIO_BUFFER=$TEST/studio-buffer
+printf 'off\n' > "$TEST/studio-buffer"
 mkdir -p "$TEST/dev"
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/bin"
 . "$SOURCE/nirux"
@@ -113,10 +115,17 @@ for want in \
   'energy preference performance, power profile performance' \
   'CPU idle states wake within 133 us' \
   'USB audio Scarlett 4i4 4th Gen: never suspended' \
-  'PipeWire runs 48000 Hz, 128 frames (2.7 ms) (forced; studio mode sets [studio] pipewire_quantum), programs may ask for 16 to 2048'
+  'PipeWire runs 48000 Hz, 128 frames (2.7 ms), programs may ask for 16 to 2048' \
+  'buffer: forced to 128 frames by something other than studio mode'
 do
   printf '%s\n' "$out" | grep -qF "$want" || fail "tuned: no '$want' in: $out"
 done
+# 0.15.94: studio mode holds the buffer; NIRUDAW chose the record size.
+printf 'buffer 128\nforced: 128 frames (2.7 ms at 48 kHz)\nbuffer: record size, chosen by NIRUDAW (held for recording)\nrecord 128 / play 256 frames ([studio] pipewire_quantum, pipewire_quantum_play)\n' > "$TEST/studio-buffer"
+out=$(NIRUX_AUDIO_STUDIO_BUFFER=$TEST/studio-buffer audio_rt_doctor) || fail "studio buffer: $out"
+printf '%s\n' "$out" | grep -qF 'buffer: studio mode forces it (record size, chosen by NIRUDAW (held for recording)); record 128 / play 256 frames' \
+  || fail "studio buffer: no model line in: $out"
+printf 'off\n' > "$TEST/studio-buffer"
 printf '%s\n' "$out" | grep -q 'acpi' && fail "tuned: an unrelated interrupt thread listed: $out"
 printf '%s\n' "$out" | grep -qE 'add preempt|add threadirqs|on battery|reaper-suite --tune' && fail "tuned: advice for a tuned computer: $out"
 

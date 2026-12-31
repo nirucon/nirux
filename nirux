@@ -6334,12 +6334,39 @@ audio_rt_doctor() {
     ard_q=$2
     [ "${3:-0}" = 0 ] || ard_q=$3
     ard_ms=$(awk -v q="$ard_q" -v r="$1" 'BEGIN { if (r > 0) printf "%.1f", q * 1000 / r }')
-    ard_forced=
-    [ "${3:-0}" = 0 ] || ard_forced=" (forced; studio mode sets [studio] pipewire_quantum)"
-    say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms)$ard_forced, programs may ask for ${4:-?} to ${5:-?}"
+    say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms), programs may ask for ${4:-?} to ${5:-?}"
+    audio_buffer_model "$ard_p" "${3:-0}"
   fi
   audio_driver_doctor
   return "$ard_rc"
+}
+
+# 0.15.94: who decides the buffer. $1 the line prefix, $2 PipeWire's
+# clock.force-quantum (0: not forced). Studio mode forces its record size
+# ([studio] pipewire_quantum) and lets NIRUDAW ask for its PLAY and RECORD
+# buffer (niructl studio buffer); a force nobody owns is named.
+# NIRUX_AUDIO_STUDIO_BUFFER (a file with `niructl studio buffer` output, or
+# "off") replaces niructl in tests.
+audio_buffer_model() {
+  abm_p=$1
+  abm_f=${2:-0}
+  if [ -n "${NIRUX_AUDIO_STUDIO_BUFFER:-}" ]; then
+    abm_out=$(cat "$NIRUX_AUDIO_STUDIO_BUFFER" 2>/dev/null)
+    [ "$abm_out" = off ] && abm_out=
+  elif command -v niructl >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    abm_out=$(niructl studio buffer 2>/dev/null) || abm_out=
+  else
+    abm_out=
+  fi
+  if [ -n "$abm_out" ]; then
+    abm_who=$(printf '%s\n' "$abm_out" | sed -n 's/^buffer: //p' | head -n 1)
+    abm_sizes=$(printf '%s\n' "$abm_out" | sed -n 's/^\(record [0-9]* \/ play [0-9]* frames\).*/\1/p' | head -n 1)
+    say "$abm_p buffer: studio mode forces it${abm_who:+ ($abm_who)}; ${abm_sizes:-record / play sizes from [studio]}. NIRUDAW asks for its PLAY and RECORD buffer itself; with REAPER: niructl studio buffer play or record (key action studio_buffer)"
+  elif [ "$abm_f" != 0 ]; then
+    say "$abm_p buffer: forced to $abm_f frames by something other than studio mode; NIRUDAW's and REAPER's own choice cannot apply (pw-metadata -n settings 0 clock.force-quantum 0 clears it)"
+  else
+    say "$abm_p buffer: not forced; each program asks for its own (NIRUDAW: PLAY and RECORD buffer in Settings > Audio) and PipeWire runs the smallest"
+  fi
 }
 
 # Run in doctor where audio matters: a DAW (REAPER or NIRUX AUDIO) is here.
