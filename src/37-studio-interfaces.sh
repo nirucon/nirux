@@ -410,6 +410,7 @@ audio_command() {
         --fix-undo) audio_nic_fix_undo ;;
         *) die 'usage: nirux audio check [--fix|--fix-undo]' ;;
       esac ;;
+    fix) shift; audio_fix "$@" ;;
     studio-interfaces)
       shift
       case "${1:-status}" in
@@ -437,7 +438,10 @@ audio_command() {
       say '  realtime limits, rtkit, power, CPU idle states, USB audio, PipeWire, the'
       say '  network beside the audio interface (read-only); --fix makes the built-in'
       say '  network port the default route when a USB adapter shares the audio'
-      say "  interface's USB controller (NetworkManager), --fix-undo puts it back" ;;
-    *) die "audio: unknown command $1 (studio-interfaces, check)" ;;
+      say "  interface's USB controller (NetworkManager), --fix-undo puts it back"
+      say 'usage: nirux audio fix   (also: fixaudio)'
+      say '  no sound anywhere: restarts PipeWire, pipewire-pulse and WirePlumber, puts'
+      say "  studio mode's buffer back and checks that the default output runs again" ;;
+    *) die "audio: unknown command $1 (studio-interfaces, check, fix)" ;;
   esac
 }

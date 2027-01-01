@@ -92,6 +92,17 @@ verify_staged_version() {
   staged_reported=$("$WORK/generation/bin/$staged_program" --version | awk '{print $2}')
   [ "$staged_reported" = "$staged_version" ] || die "$staged_program does not report expected version $staged_version"
 }
+# `fixaudio`, short for `nirux audio fix`: a command of its own beside nirux
+# in every generation, so it is on PATH wherever nirux is.
+stage_fixaudio() {
+  {
+    say '#!/bin/sh'
+    say '# NIRUX: fixaudio is short for `nirux audio fix` (no sound anywhere).'
+    say 'here=$(dirname "$0")'
+    say 'if [ -x "$here/nirux" ]; then exec "$here/nirux" audio fix "$@"; fi'
+    say 'exec nirux audio fix "$@"'
+  } > "$1" && chmod 755 "$1" || die 'could not stage fixaudio'
+}
 stage_components() {
   stage_suite=$(manifest_version suite)
   # These components are part of the desktop contract even if a future manifest
@@ -101,6 +112,7 @@ stage_components() {
   done
   mkdir -p "$WORK/generation/bin"
   install -m 755 "$WORK/download/nirux/nirux" "$WORK/generation/bin/nirux"
+  stage_fixaudio "$WORK/generation/bin/fixaudio"
   stage_core "$stage_suite"
   stage_prefetch
   # The manifest, not a hardcoded list in the running installer, decides which

@@ -4,6 +4,25 @@ Earlier releases are described in their release notes and commit messages.
 
 ## Unreleased (0.15.96)
 
+- `fixaudio` (also `nirux audio fix`): when no program has sound because
+  PipeWire's graph is stuck (othala: the Scarlett's driver ran no cycles
+  while streams waited), it restarts PipeWire, pipewire-pulse and
+  WirePlumber (systemd user services; on Void this session's own, as the
+  session starts them), puts studio mode's buffer and rate back
+  (`niructl studio reapply`, NIRUWM 0.60), plays a second of silence to the
+  default output and waits until its driver runs again, then prints OK or
+  what is wrong. `nirux audio check` and `nirux doctor` name a stuck graph
+  and suggest it; `nirux doctor --fix` runs it. `tests/audio-fix.sh`.
+- LocalSend: `nirux install` and interactive updates open TCP and UDP 53317
+  from the local network (comment LocalSend) also when the stock LocalSend
+  app is installed, not only when LocalSend is on in NIRU Share (othala's
+  phone could not see it). `nirux doctor` says when LocalSend runs but the
+  firewall blocks the port.
+- ML Studio counts as a DAW: `nirux doctor` checks realtime audio on a
+  computer with it, gentle copies pause while it runs, and the manual names
+  the DAW order (NIRUDAW, REAPER, ML Studio) and its ALSA device
+  (`default`, never `hw:`).
+- CI runs `tests/audio-nic.sh` and `tests/audio-fix.sh`.
 - nirux-audio 0.67, NIRUDAW 1.17: folder channels with their own look
   and whole names in every Mix look, a peak and average meter with a
   clip mark by every fader, a MIX LEVEL hint with GAIN STAGE, named mix

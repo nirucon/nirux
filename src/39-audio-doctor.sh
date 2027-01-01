@@ -396,6 +396,7 @@ audio_rt_doctor() {
   fi
   audio_shield_doctor "$ard_p"
   audio_driver_doctor
+  audio_graph_doctor "$ard_p" || ard_rc=1
   audio_nic_doctor
   return "$ard_rc"
 }
@@ -472,8 +473,9 @@ audio_buffer_model() {
   fi
 }
 
-# Run in doctor where audio matters: a DAW (REAPER or NIRUX AUDIO) is here.
+# Run in doctor where audio matters: a DAW (NIRUDAW, REAPER or ML Studio) is here.
 audio_rt_doctor_if_daw() {
-  studio_tune_daw_present || command -v nirudaw >/dev/null 2>&1 || [ -x "$BIN/nirudaw" ] || return 0
+  studio_tune_daw_present || command -v nirudaw >/dev/null 2>&1 || [ -x "$BIN/nirudaw" ] ||
+    command -v ml-studio >/dev/null 2>&1 || return 0
   audio_rt_doctor
 }

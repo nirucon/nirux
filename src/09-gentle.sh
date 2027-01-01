@@ -28,7 +28,7 @@ gentle_display() {
 }
 # 0 when a recording session runs: studio mode is on in the NIRU session,
 # or, when studio mode cannot be asked (no session, an older NIRUWM), a DAW
-# process (NIRUDAW, REAPER, Ardour, Bitwig) of this user runs.
+# process (NIRUDAW, REAPER, ML Studio, Ardour, Bitwig) of this user runs.
 gentle_studio_busy() {
   gsb_ctl=$(gentle_niructl) || gsb_ctl=
   if [ -n "$gsb_ctl" ] && gsb_d=$(gentle_display); then
@@ -38,7 +38,7 @@ gentle_studio_busy() {
       'studio off') return 1 ;;
     esac
   fi
-  pgrep -u "$(id -u)" -x 'nirudaw|reaper|ardour[0-9]*|bitwig-studio' >/dev/null 2>&1
+  pgrep -u "$(id -u)" -x 'nirudaw|reaper|ml-studio|ardour[0-9]*|bitwig-studio' >/dev/null 2>&1
 }
 # Every process below PID, one per line (deepest last).
 gentle_tree() {

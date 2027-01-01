@@ -270,6 +270,7 @@ usage() {
   say "       nirux hibernate [status|on|off|apply|delay MINUTES|doctor]"
   say "       nirux audio studio-interfaces on|off|status   (USB studio interfaces in the pro-audio profile)"
   say "       nirux audio check [--fix|--fix-undo]   (realtime audio: kernel, limits, rtkit, power, USB audio, PipeWire, network; read-only without --fix)"
+  say "       nirux audio fix   (also fixaudio: no sound anywhere; restarts PipeWire and WirePlumber, checks the output runs)"
   say "       nirux webapps [list [SET...]|add SET|KEY... [--url URL] [--dry-run]|check]"
   say "       nirux demo [N|KEY|list|songs]"
   say "       nirux retromode [PROFILE|list|toggle]"

@@ -83,6 +83,7 @@ audio_nic_verdict() {
   [ -n "$anv_routes" ] || return 0
   anv_cards=$(audio_nic_audio_cards)
   # shellcheck disable=SC2086 # two words
+  # shellcheck disable=SC2046 # the first route's words
   set -- $(printf '%s\n' "$anv_routes" | head -n 1)
   anv_if=$1
   anv_metric=$2

@@ -128,6 +128,18 @@ niruio status [--json]   # default devices, programs, cameras and the number of 
 
 `nirux doctor` runs `niruio doctor --brief` and offers `niruio doctor --fix` in `nirux doctor --fix`.
 
+### No sound anywhere: fixaudio
+
+Sometimes PipeWire's graph gets stuck: the sound card says it is running, but its driver runs no cycles, so no program has sound (a YouTube video in Helium plays silently, new sounds pile up and wait). Remembered volumes and mutes are fine; PipeWire itself must start again. `fixaudio` (the same as `nirux audio fix`) does it in one go:
+
+```sh
+fixaudio
+```
+
+It restarts PipeWire, pipewire-pulse and WirePlumber (the systemd user services; on Void, where the session starts PipeWire itself, only this session's own PipeWire, WirePlumber and pipewire-pulse, the way the session starts them), puts studio mode's forced buffer and rate back when studio mode is on (`niructl studio reapply`), plays a second of silence to the default output and waits until its driver runs again. It ends with `fixaudio: OK: ... runs again (256 frames)`, or says what is still wrong (a driver that still runs no cycles: unplug and plug in the interface; no output at all: `wpctl status` and `nirux doctor`). Programs that play keep running and find the new PipeWire by themselves; a DAW may need to be opened again.
+
+`nirux audio check` and `nirux doctor` recognise a stuck graph (a running driver with no cycles while streams are linked to it) and suggest `fixaudio`; `nirux doctor --fix` runs it.
+
 ### A microphone or output that is missing after a restart
 
 Some laptops load firmware for their speaker amplifiers while the sound service starts. If WirePlumber meets the card at that moment, the card offers its output and its input only as separate profiles, and the microphone (or the speakers) is missing until the sound service is restarted. NIRUX handles this by itself: once after each login, `niruio heal --login` checks every card and, when one came up like that, restarts only WirePlumber so it probes the card again. Programs keep running and find their devices again within a second. When every card looks right it does nothing.
@@ -847,7 +859,7 @@ To turn it all off: `auto_enable = false` (or studio mode off) stops the session
 
 ### Recording at small buffers: nirux audio check
 
-`nirux audio check` says whether this computer records at a small buffer (128 frames, 2.7 ms at 48 kHz) without dropouts. It only reads: the kernel's preemption model and `threadirqs`, the realtime priority and locked memory the session's PipeWire got, the audio groups, rtkit, PipeWire's audio thread and the USB and sound card interrupt threads under it, swappiness, the governor, energy preference and power profile, the battery, the deepest CPU idle state, USB audio autosuspend and PipeWire's rate and buffer. Every line that is not right says what to do (`reaper-suite --tune`, studio mode, the charger). `nirux doctor` shows the same lines on a computer with a DAW (REAPER or NIRUX AUDIO) and fails only when no realtime priority is possible at all.
+`nirux audio check` says whether this computer records at a small buffer (128 frames, 2.7 ms at 48 kHz) without dropouts. It only reads: the kernel's preemption model and `threadirqs`, the realtime priority and locked memory the session's PipeWire got, the audio groups, rtkit, PipeWire's audio thread and the USB and sound card interrupt threads under it, swappiness, the governor, energy preference and power profile, the battery, the deepest CPU idle state, USB audio autosuspend and PipeWire's rate and buffer. Every line that is not right says what to do (`reaper-suite --tune`, studio mode, the charger). `nirux doctor` shows the same lines on a computer with a DAW (NIRUDAW, REAPER or ML Studio) and fails only when no realtime priority is possible at all. It also warns when PipeWire's graph is stuck (see [No sound anywhere: fixaudio](#no-sound-anywhere-fixaudio)).
 
 ```sh
 nirux audio check
@@ -1001,7 +1013,9 @@ NIRUWM treats a DAW's windows with care, whether studio mode is on or off. REAPE
 - A plugin's own text field (such as the LCD entry of the NIRUX audio plugins) keeps the keyboard while the pointer moves within the plugin window.
 - They are drawn fully opaque and without shadow or fading by the compositor. Unfocused windows are otherwise drawn at 94 % with a shadow, and several translucent plugin windows that redraw 30 to 60 times a second over a busy DAW flickered.
 
-The classes in `daw_classes` decide which programs count (REAPER, Bitwig Studio, Ardour, Carla, Qtractor, Renoise, LMMS and Zrythm unless you set the list); every window that belongs to one of them counts too. `daw_opaque = false` leaves their look to picom's settings, and a `[[rules]]` entry with an `opacity` for the class wins. For no compositor at all while recording, use studio mode (`compositor = true` stops picom while it is on).
+The classes in `daw_classes` decide which programs count (REAPER, Bitwig Studio, Ardour, Carla, Qtractor, Renoise, LMMS, Zrythm, NIRUDAW and ML Studio unless you set the list); every window that belongs to one of them counts too. `daw_opaque = false` leaves their look to picom's settings, and a `[[rules]]` entry with an `opacity` for the class wins. For no compositor at all while recording, use studio mode (`compositor = true` stops picom while it is on).
+
+**Which DAW for what.** NIRUDAW is the suite's own DAW and the first choice, REAPER the second, and ML Studio (an FL Studio style pattern DAW with LMMS import, window class `ml-studio`, NIRUWM 0.60 or newer) the third for the things it is good at. ML Studio counts as a DAW like the others: its window turns studio mode on and the real-time shield leaves it alone. It talks to ALSA only, so in its audio settings choose the `default` (or `pipewire`) device, which goes through PipeWire beside everything else; never a `hw:` device, which takes the sound card away from PipeWire and every other program while ML Studio runs.
 
 NIRUWM marks these windows `_NIRUWM_DAW`, and NIRUX's `~/.config/picom.conf` leaves out their shadow and fading with `shadow-exclude = [ "_NIRUWM_DAW = 1" ];` and `fade-exclude = [ "_NIRUWM_DAW = 1" ];`. A picom.conf that NIRUX wrote and you never changed gets these lines once with an update (from NIRUX 0.12.398; the old file is kept as `picom.conf.bak-0.12.398`). A file you changed yourself is left alone, and the update tells you what to add for the shadows: `"_NIRUWM_DAW = 1",` in the `shadow-exclude` list you already have (picom refuses a file that sets `shadow-exclude` twice), or the line above when there is none. The windows are opaque either way. picom reads its file at login, so log out and in once after the update. Needs NIRUWM 0.38.0 or newer.
 

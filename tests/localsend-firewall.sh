@@ -19,7 +19,7 @@ printf '#!/bin/sh\necho "$*" >> %s\n' "$LOG" > "$TEST/bin/ufw"
 chmod 755 "$TEST/bin/ufw"
 PATH=$TEST/bin:$PATH
 as_root() { "$@"; }
-export NIRUX_AUTO=0
+export NIRUX_AUTO=0 NIRUX_LOCALSEND_STOCK=no
 CONF=$HOME/.config/nirushare/localsend.toml
 echo 'ENABLED=yes' > "$NIRUX_SYSTEM_ROOT/etc/ufw/ufw.conf"
 echo 'IPV6=no' > "$NIRUX_SYSTEM_ROOT/etc/default/ufw"
@@ -68,6 +68,40 @@ case "$out" in *'could not add'*'phones with LocalSend need TCP 53317'*) ;; *) f
 printf '#!/bin/sh\necho "$*" >> %s\n' "$LOG" > "$TEST/bin/ufw"
 out=$(app_post_nirutank)
 case "$out" in *'NIRUTANK: network games allowed'*) ;; *) fail "the games' message changed: $out" ;; esac
+
+# 0.15.96: the stock LocalSend app (NIRU Share's LocalSend off) gets the
+# same rules, from NIRUX's own install too.
+printf 'enabled = false\n' > "$CONF"
+rm -f "$LOG"
+out=$(NIRUX_LOCALSEND_STOCK=yes share_localsend_ports)
+case "$out" in *'phones with LocalSend allowed through the firewall'*) ;; *) fail "stock app: $out" ;; esac
+[ "$(wc -l < "$LOG")" = 12 ] || fail "stock app: expected 12 rules, got $(wc -l < "$LOG")"
+grep -qx 'allow in proto udp from 192.168.0.0/16 to any port 53317 comment LocalSend' "$LOG" || fail 'stock app: no UDP rule'
+rm -f "$LOG"
+mkdir -p "$STATE/localsend/current"
+printf '#!/bin/sh\n' > "$STATE/localsend/current/localsend_app"; chmod 755 "$STATE/localsend/current/localsend_app"
+NIRUX_LOCALSEND_STOCK='' share_localsend_ports >/dev/null
+[ -s "$LOG" ] || fail "NIRUX's own LocalSend install opened nothing"
+rm -rf "$STATE/localsend" "$LOG"
+echo 'PASS: the stock LocalSend app opens the port too'
+
+# nirux doctor: LocalSend runs, ufw is on, no rule for 53317.
+export NIRUX_LOCALSEND_LISTEN=yes NIRUX_LOCALSEND_RULES=$TEST/rules
+printf '### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\n-A ufw-user-input -p tcp --dport 22 -j ACCEPT\n' > "$TEST/rules"
+if out=$(localsend_port_doctor); then fail "a closed port passed: $out"; fi
+case "$out" in *'firewall blocks port 53317'*'run nirux update once'*) ;; *) fail "closed port words: $out" ;; esac
+printf -- '-A ufw-user-input -p udp --dport 53317 -s 192.168.0.0/16 -j ACCEPT\n' >> "$TEST/rules"
+out=$(localsend_port_doctor) || fail "an open port failed: $out"
+case "$out" in *'53317 allowed'*) ;; *) fail "open port words: $out" ;; esac
+printf '53317/tcp                  ALLOW       192.168.0.0/16             # LocalSend\n' > "$TEST/rules"
+localsend_port_doctor >/dev/null || fail 'ufw status output was not read'
+NIRUX_LOCALSEND_LISTEN=no localsend_port_doctor > "$TEST/o" || fail 'LocalSend not running failed'
+[ ! -s "$TEST/o" ] || fail "LocalSend not running said: $(cat "$TEST/o")"
+echo 'ENABLED=no' > "$NIRUX_SYSTEM_ROOT/etc/ufw/ufw.conf"
+printf 'x\n' > "$TEST/rules"
+localsend_port_doctor >/dev/null || fail 'the doctor failed with the firewall off'
+grep -q '  localsend_port_doctor || result=1' "$SOURCE/nirux" || fail 'nirux doctor does not check the port'
+echo 'PASS: nirux doctor finds a closed LocalSend port'
 
 # Install and update run it.
 grep -q '^  share_localsend_ports || :$' "$SOURCE/nirux" || fail 'apply does not run share_localsend_ports'

@@ -24,7 +24,8 @@ skips the question (for scripts). What it repairs:
 | No notification daemon | starts NIRUNOTIFY for this session |
 | `niruidle` not running | starts it for this session (screen saver, idle lock) |
 | Night light schedule set but not running | starts the schedule's watcher for this session |
-| No default audio sink, with PipeWire as systemd user services | restarts PipeWire and WirePlumber |
+| No default audio sink, with PipeWire as systemd user services | restarts PipeWire, pipewire-pulse and WirePlumber and checks the output runs (`fixaudio`) |
+| A stuck PipeWire graph (the driver runs no cycles while streams wait) | `fixaudio`: the same restart, on Void too |
 | External monitor brightness (DDC/CI) chosen with `nirux extras install ddc` but half done | finishes it: ddcutil, the `i2c-dev` module, the group and the udev rule (sudo); never installed without that choice |
 
 Session repairs are offered only inside a running NIRUWM session. Anything else
@@ -131,6 +132,8 @@ current settings and shows the same notification. Fix the line, then
 | Windows are on a screen that is gone | `niructl windows rescue` (try `--dry-run` first) moves them to a connected screen. |
 | A display profile does not apply | `niructl display doctor` shows what matches and what is missing. See [Displays and profiles](09-displays.md). |
 | A key does nothing | `Super+F1`, then `Ctrl+R` and press the key: the cheat sheet tells what it is bound to and flags clashes. On Swedish layouts use `Super+F1` instead of `Super+/`. |
+| No sound anywhere, although volumes and outputs look right (PipeWire's graph is stuck) | Run `fixaudio` (`nirux audio fix`): it restarts PipeWire, pipewire-pulse and WirePlumber, puts studio mode's buffer back and checks that the default output runs again. `nirux audio check` and `nirux doctor` name a stuck graph. See [No sound anywhere: fixaudio](10-sound-notifications-studio.md#no-sound-anywhere-fixaudio). |
+| The phone does not see this computer in LocalSend | With the firewall on, port 53317 must be open from the local network: `nirux update` opens TCP and UDP 53317 (comment `LocalSend`) when the LocalSend app is installed or LocalSend is on in NIRU Share, and `nirux doctor` says when LocalSend runs but the port is blocked. Phone and computer must be on the same local network. See [Send to phones: LocalSend](01-getting-started.md#send-to-phones-localsend). |
 | No sound, or videos play silently | `niruio doctor` (or `Super+Shift+A`, Doctor tab) follows the sound from the program to the device and offers a fix; `niruio doctor --fix` applies them. A whole kind of program that stays silent (every video in mpv, every game) is usually a role WirePlumber remembers as muted: `niruio saved`, then `niruio reset --silencing`. `niructl audio status`, `niructl audio outputs`; `nirux doctor` checks for a default PipeWire sink. Only "Dummy Output" on Void: the sound card appeared while udev was starting; NIRUX's `nirux-udev-replay` service fixes it at the next start (`sudo sv status nirux-udev-replay`). See [Sound, notifications and studio mode](10-sound-notifications-studio.md). |
 | Bluetooth audio does not work | `nirux doctor` reports a missing BlueZ SPA plugin: install your distribution's PipeWire BlueZ package. A headset that sounds like a telephone is in headset mode: NIRUIO's Cards tab switches it to hi-fi playback. |
 | A microphone records nothing, or the camera is missing | `niruio doctor` checks the input (muted, turned down, ALSA capture switch, unplugged port) and the cameras (present, `video` group, held by another program). |

@@ -172,13 +172,63 @@ app_post_nirutank() { app_lan_ports NIRUTANK nirutank 7466 7467; }
 # to it over TCP 53317. When LocalSend is turned on in NIRU Share
 # (~/.config/nirushare/localsend.toml: enabled = true) and the firewall is
 # on, both are allowed from the local network only, with the comment
-# LocalSend. Off: nothing is opened (rules added before stay; the stock
-# LocalSend app uses the same port). Install and every interactive update
+# LocalSend. The stock LocalSend app (NIRUX installs it by default, or one
+# of your own on PATH or as a Flatpak) uses the same port and gets the same
+# rules (0.15.96: othala's phone could not see it). Neither: nothing is
+# opened (rules added before stay). Install and every interactive update
 # run this; the nightly update only says what to run.
-share_localsend_ports() {
+# NIRUX_LOCALSEND_STOCK (yes/no) replaces the look for the app in tests.
+localsend_stock_installed() {
+  case "${NIRUX_LOCALSEND_STOCK:-}" in yes) return 0 ;; no) return 1 ;; esac
+  [ -x "$STATE/localsend/current/localsend_app" ] && return 0
+  command -v localsend_app >/dev/null 2>&1 && return 0
+  command -v localsend >/dev/null 2>&1 && return 0
+  command -v flatpak >/dev/null 2>&1 && flatpak info org.localsend.localsend_app >/dev/null 2>&1
+}
+localsend_share_enabled() {
   grep -qsE '^[[:space:]]*enabled[[:space:]]*=[[:space:]]*true([[:space:]]|#|$)' \
-    "${XDG_CONFIG_HOME:-$HOME/.config}/nirushare/localsend.toml" || return 0
+    "${XDG_CONFIG_HOME:-$HOME/.config}/nirushare/localsend.toml"
+}
+share_localsend_ports() {
+  localsend_share_enabled || localsend_stock_installed || return 0
   app_lan_ports LocalSend nirushare 53317 53317 'nirux update' 'phones with LocalSend'
+}
+# `nirux doctor`: LocalSend runs (the app or NIRU Share listens on 53317)
+# while ufw is on but has no rule for the port, so phones cannot find this
+# computer. ufw's rules are root's: read them when readable, else ask sudo
+# without a password prompt, else only a hint. NIRUX_LOCALSEND_LISTEN
+# (yes/no) and NIRUX_LOCALSEND_RULES (a file) replace ss and ufw in tests.
+localsend_port_doctor() {
+  lpd_root=${NIRUX_SYSTEM_ROOT:-}
+  grep -qs '^ENABLED=yes' "$lpd_root/etc/ufw/ufw.conf" || return 0
+  lpd_listen=${NIRUX_LOCALSEND_LISTEN:-}
+  if [ -z "$lpd_listen" ]; then
+    lpd_listen=no
+    if command -v ss >/dev/null 2>&1 && ss -Hlntu 2>/dev/null | awk '{ print $5 }' | grep -q ':53317$'; then
+      lpd_listen=yes
+    elif pgrep -u "$(id -u)" -x localsend_app >/dev/null 2>&1; then
+      lpd_listen=yes
+    fi
+  fi
+  [ "$lpd_listen" = yes ] || return 0
+  lpd_rules=
+  if [ -n "${NIRUX_LOCALSEND_RULES:-}" ]; then
+    lpd_rules=$(cat "$NIRUX_LOCALSEND_RULES" 2>/dev/null) || lpd_rules=
+  elif [ -r "$lpd_root/etc/ufw/user.rules" ]; then
+    lpd_rules=$(cat "$lpd_root/etc/ufw/user.rules" 2>/dev/null)
+  elif command -v sudo >/dev/null 2>&1; then
+    lpd_rules=$(sudo -n ufw status 2>/dev/null) || lpd_rules=
+  fi
+  if [ -z "$lpd_rules" ]; then
+    say 'LocalSend runs and the firewall is on; if phones cannot see this computer, run nirux update once (it allows TCP and UDP 53317 from the local network)'
+    return 0
+  fi
+  if printf '%s\n' "$lpd_rules" | grep -Eq '(dport 53317|53317/(tcp|udp)|^53317 |allow (tcp|udp|any) 53317)'; then
+    say 'LocalSend: TCP and UDP 53317 allowed through the firewall'
+    return 0
+  fi
+  say 'LocalSend runs but the firewall blocks port 53317, so phones cannot see this computer: run nirux update once in a terminal (it allows TCP and UDP 53317 from the local network only)'
+  return 1
 }
 
 # NIRUNANOK2's service starts with every session through an XDG autostart

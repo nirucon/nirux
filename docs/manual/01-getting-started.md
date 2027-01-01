@@ -404,8 +404,9 @@ asks for a PIN.
 
 **Firewall.** LocalSend uses TCP and UDP port 53317. With the firewall on
 (NIRUSEC), `nirux update` allows both from the local network only (the rule
-comment is `LocalSend`) when LocalSend is on in NIRU Share; the nightly update
-only reminds you. Over Tailscale it works already, but phones find the
+comment is `LocalSend`) when LocalSend is on in NIRU Share or the LocalSend
+app is installed (NIRUX 0.15.96); the nightly update only reminds you, and
+`nirux doctor` says when LocalSend runs but the firewall blocks the port. Over Tailscale it works already, but phones find the
 computer only on the same local network.
 
 **The LocalSend app as well.** While the stock LocalSend app runs on this

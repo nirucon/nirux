@@ -161,7 +161,7 @@ doctor_fix_text() {
     notify) say 'start NIRUNOTIFY for this session' ;;
     idle) say 'start niruidle (screen saver, idle lock) for this session' ;;
     nightlight) say 'start the night-light schedule for this session' ;;
-    audio) say 'restart PipeWire and WirePlumber (user services)' ;;
+    audio) say 'restart PipeWire, pipewire-pulse and WirePlumber and check the output runs again (fixaudio)' ;;
     niruio) say 'apply the NIRUIO sound fixes: unmute, reset remembered mutes, ports and profiles (niruio doctor --fix)' ;;
     hwvideo) say 'install the hardware video packages and turn on hardware video decoding in Helium (sudo)' ;;
     widevine) say 'download the Widevine module from Google so Netflix and other protected video play in Helium' ;;
@@ -181,7 +181,7 @@ doctor_fix_one() {
     notify) doctor_spawn "$BIN/nirunotify" ;;
     idle) doctor_spawn "$BIN/niruidle" ;;
     nightlight) doctor_spawn "$BIN/niructl" nightlight watch ;;
-    audio) systemctl --user restart pipewire pipewire-pulse wireplumber ;;
+    audio) audio_fix ;;
     niruio) "$BIN/niruio" doctor --fix ;;
     hwvideo) OS=$(distro) && packages=1 && hwvideo_apply && [ -s "$STATE/helium-flags" ] ;;
     widevine) widevine_command on ;;
@@ -362,6 +362,11 @@ doctor() {
       fi
     fi
   fi
+  # 0.15.96: a stuck graph (the driver runs no cycles while streams wait).
+  if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/pipewire-0" ]; then
+    if ! audio_graph_doctor 'sound:'; then result=1; doctor_offer audio; fi
+  fi
+  localsend_port_doctor || result=1
   # NIRUIO follows the sound from the program to the device. Its most common
   # find is a media role WirePlumber remembers as muted (mpv tags the sound of
   # every video as "Movie"), which silences a whole kind of program. Only
