@@ -2,7 +2,7 @@
 # NIRUX: install a complete X11 desktop, or maintain an existing installation.
 set -eu
 
-VERSION=0.15.94
+VERSION=0.15.95
 PREFIX=${NIRUX_PREFIX:-$HOME/.local}
 BIN=$PREFIX/bin
 STATE=$PREFIX/share/nirux
@@ -53,7 +53,7 @@ private_dir() {
     [ -n "$pd" ] || continue
     case $pd in *[[:space:]]*) continue ;; esac
     if [ "$pd" = "${XDG_RUNTIME_DIR:-}" ]; then
-      [ -d "$pd" ] && [ -O "$pd" ] || continue
+      [ -d "$pd" ] && [ "$(stat -c %u "$pd" 2>/dev/null)" = "$(id -u)" ] || continue
       [ "$(stat -c %a "$pd" 2>/dev/null)" = 700 ] || continue
     elif [ "$pd" = "$STATE/.private" ]; then
       ( umask 077; mkdir -p "$pd" ) 2>/dev/null || continue
