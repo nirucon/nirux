@@ -473,7 +473,7 @@ on; nothing is copied before that.
 ```sh
 nirux backup setup                 # once per computer: key, then on
 nirux backup                       # on or off, the last copy, the copies kept
-nirux backup now                   # a copy now
+nirux backup now                   # a copy now (paused while studio mode is on; --anyway runs it)
 nirux backup list                  # the copies of every computer
 nirux backup restore niruxwork --to ~/old-files   # unpack the newest copy
 nirux backup off                   # this computer takes no more copies

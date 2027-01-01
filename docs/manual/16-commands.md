@@ -24,7 +24,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux restore [ID\|latest] [--dry-run]` | Restore a configuration snapshot, after a preview and a y/N question |
 | `nirux backup [status]` | This computer's backup: on or off, the last copy, the copies kept |
 | `nirux backup setup` | Create or connect the backup key, then switch this computer on |
-| `nirux backup now` | Make a backup copy now |
+| `nirux backup now [--anyway]` | Make a backup copy now (paused while studio mode is on; `--anyway` runs it at once) |
 | `nirux backup list [HOST]` | The backup copies of every computer, or of HOST |
 | `nirux backup restore [HOST\|FILE] [--to DIR]` | Unpack a backup copy into a new directory |
 | `nirux backup off` | This computer takes no more backup copies |
@@ -70,7 +70,7 @@ normal user, never in a root shell; it asks for sudo itself when it needs it.
 | `nirux kvm switch N\|HOST` | Switch the monitor to input N, or to the input of HOST, over DDC/CI |
 | `nirux kvm setup [--monitor CONNECTOR] [--input N=VALUE[:HOST[:LABEL]]] [--dry-run]` | Learn the input this computer is on from the monitor and write `kvm.toml`; run it on each computer on the monitor |
 | `nirux samples [status]` | The sample library shared through the server: the setting, the last sync and what a sync would do now (chapter 12) |
-| `nirux samples sync [--now] [--dry-run]` | Sync now; only adds, never deletes or replaces; `--now` sends changed packs without waiting 10 minutes |
+| `nirux samples sync [--now] [--dry-run] [--anyway]` | Sync now; only adds, never deletes or replaces; `--now` sends changed packs without waiting 10 minutes; paused while studio mode is on unless `--anyway` |
 | `nirux samples add PATH [--collection NAME] [--name NAME]` | Put a pack folder or `.zip` into a collection and send it right away; never over an existing pack |
 | `nirux samples on` / `nirux samples off` | The sample sync on this machine (`enabled` in `~/.config/nirux/samples.toml`) |
 | `nirux handoff [HOST]` | Open HOST's windows and workspaces on this machine; without HOST the paired machines with their content and the clipboard (`--dry-run`, `--json`, `--workspace N`, `--only LIST`, `--except LIST`, `--keep`, `--detach-remote`, `--max-size MB`, `--timeout SECONDS`; chapter 11) |
@@ -250,7 +250,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.58.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.59.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`

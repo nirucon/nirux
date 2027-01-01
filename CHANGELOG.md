@@ -2,6 +2,50 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.94 (2027-01-01)
+
+- nirux-audio 0.66.1, NIRUDAW 1.16.1: crackles at 128 frames. Under
+  PipeWire a USB interface writes a block when the whole graph is done and
+  then holds little more than one block, so the tracks must be done in
+  about 75 % of a 128 frame block. NIRUDAW kept a busy project on one core
+  until it needed 65 % on average; its slowest blocks went over. The
+  worker threads now come in at 28 % of the block at 128 frames (22 % at
+  64, 45 % at 256), and one slow block keeps them in for 10 seconds. On
+  othala's Scarlett 4i4 at 128 frames (`nirudaw rtbench --jack`, 16
+  tracks, 2 armed with NIRURIG): 40 % to 14 % of the block on average,
+  the slowest 1 % from 55 % to 21 %, dropouts in 100 seconds from 10 to 0.
+- NIRUDAW 1.16.1: a PLAY BUFFER and a RECORD buffer (AUTO, 64 to 512) per
+  device that really run. RECORD runs while a track is armed or a take
+  records, PLAY otherwise, switched only while the transport stands
+  still; the change is live under PipeWire. RAISE BUFFER raises PLAY. The
+  CPU popover shows the running buffer and who holds it.
+- NIRUWM 0.59.0: `niructl studio buffer record|play|toggle|N|release`
+  and the key action `studio_buffer`. `[studio] pipewire_quantum` is the
+  record buffer, the new `pipewire_quantum_play` the play buffer and
+  `daw_buffer` lets NIRUDAW choose. Studio mode's forced quantum no
+  longer beats the DAW's choice; whoever records holds the buffer and
+  others are told who ("held: ... NIRUDAW records"), by hand always wins.
+  A forced quantum left from a session that never turned off now ends
+  with studio mode. REAPER in JACK mode switches with the command or the
+  key.
+- NIRUSETTINGS 0.26.0: Studio page: Record buffer, Play buffer, NIRUDAW
+  chooses the buffer.
+- `nirux audio check` says who decides the buffer: studio mode (holder,
+  record and play size, how to switch for REAPER), a force nobody owns
+  (and how to clear it), or each program.
+- `nirux samples sync`, the samples watcher and `nirux backup` run at
+  nice 19 and idle I/O and pause while studio mode is on (`--anyway`
+  runs them at once, `NIRUX_GENTLE=0` turns it off).
+- NIRUDAW 1.16.1: the drum editor's rows scroll (wheel, touchpad,
+  PgUp/PgDn, Up/Down, a scroll bar), also in the Record + Edit split
+  pane. NIRUDRUMS 2.0.1: MATCH LEVEL is saved with the project, a
+  character change keeps your swaps and trims, the missing space in a
+  kit message.
+- Manual: the buffer model (chapter 10, The buffer: record and play
+  size; worker threads at small buffers), NIRUDAW 1.16.1 (chapter 12),
+  gentle sample sync and backup (chapters 11, 12, 16), troubleshooting
+  rows for a buffer that "does not take" and crackles during a sync.
+
 ## 0.15.93 (2026-12-31)
 
 - nirux-audio 0.66.0, NIRUDAW 1.16.0 and NIRUDRUMS 2.0.0: drums 2.
