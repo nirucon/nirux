@@ -2,6 +2,18 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (0.15.96, NIRUDAW 1.17 mix, session and drums)
+
+- nirux-audio 0.67, NIRUDAW 1.17: folder channels with their own look
+  and whole names in every Mix look, a peak and average meter with a
+  clip mark by every fader, a MIX LEVEL hint with GAIN STAGE, named mix
+  versions A, B and C (EXPORT of every version, `--versions`), the
+  SESSION line, BAKE ALL DRUMS and UNBAKE ALL, a question before a baked
+  track's hidden source is lost, KIT OUTPUTS only for the drums a 1.x
+  kit plays (SHOW ALL OUTPUTS for the rest), a shorter track menu, and
+  FIT TO KIT asked instead of run after a kit change. Manual: NIRUDAW in
+  docs/manual/12-extras.md.
+
 ## 0.15.95 (2027-01-01)
 
 - nirux-audio 0.66.2, NIRUDAW 1.16.2: quitting NIRUDAW always ends the
