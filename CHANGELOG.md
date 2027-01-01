@@ -2,7 +2,7 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased (0.15.96)
+## 0.15.96 (2027-01-01)
 
 - `fixaudio` (also `nirux audio fix`): when no program has sound because
   PipeWire's graph is stuck (othala: the Scarlett's driver ran no cycles
