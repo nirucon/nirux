@@ -892,7 +892,20 @@ NIRUDAW 1.16 also wakes sleeping plugins ahead of their clips: it looks 150 ms a
 
 `nirudaw perf-gate` (NIRUDAW 1.17) is the same test as a pass or fail, the one NIRUX releases are checked with: it runs `rtbench` and a plain one-thread JACK client (how REAPER looks to the system) at 128 and 256 frames while a busy desktop runs beside them (a program that bursts memory traffic on every CPU, worse than a browser and a mail program together), and fails on any dropout, any block longer than the block, or a tail over the limits in `gate/perf-gate.txt`. The limits are per host class, because the same project has a wider tail where two threads share a core: the plain client under 50 % of the block for the slowest 1 % and 60 % for the slowest 0.1 % everywhere (a healthy host keeps it at its 35 %; more is the system, not NIRUDAW), NIRUDAW's heavy project under 40 % and 50 % at 128 frames on a computer with one thread per core (`nosmt`, studio) and under 50 % and 65 % with two (`smt`, othala), a little less at 256. PipeWire gives a client about 75 % of the block, so the rest is the margin a real project's heavier moments use. The report names the class. `--jack` plays through PipeWire at exactly that size, `--baseline` adds runs without the busy desktop, `--shield` lets the [real-time shield](#the-real-time-shield) lower the busy program, `--json FILE` keeps the numbers. It also prints the CPU's power setting: without `performance` the CPU clocks down between blocks, and a quiet run then looks worse than a busy one.
 
-**Rendering ahead** (NIRUDAW 1.18, off by default). Like REAPER, NIRUDAW can render the tracks nothing live reaches (not armed, not monitored, no live MIDI, not a bus) about 200 ms ahead of the playhead on their own threads, so the audio thread only mixes them and a heavy project leaves more of each block free. Armed and monitored tracks keep their latency; the fader, mute, solo, sends and meters act at once, and a plugin knob on a track rendered ahead follows within about 30 ms while you turn it. Bounce and export are unchanged. It stays off until its hardware runs pass: to try it, put `"anticipative": true` in NIRUDAW's `settings.json` (`"render_ahead_ms"`, 200, sets the depth and `"ahead_threads"`, 2, the threads) or start it with `NIRUDAW_ANTICIPATIVE=1`. `nirudaw rtbench --anticipative` and `nirudaw perf-gate --anticipative` measure it and count `ahead_underruns` (tracks ahead that went silent, never expected; the gate fails on any) and `inline_fallbacks` (the audio thread rendered a chunk itself because the ring ran empty).
+**Rendering ahead** (NIRUDAW 1.18, off by default). Like REAPER, NIRUDAW can render the tracks nothing live reaches (not armed, not monitored, no live MIDI, not a bus) about 200 ms ahead of the playhead on their own threads, so the audio thread only mixes them and a heavy project leaves more of each block free. Armed and monitored tracks keep their latency; the fader, mute, solo, sends and meters act at once, and a plugin knob on a track rendered ahead follows within about 30 ms while you turn it. Bounce and export are unchanged. It is off by default: to turn it on, put `"anticipative": true` in NIRUDAW's `settings.json` (`"render_ahead_ms"`, 200, sets the depth and `"ahead_threads"`, 2, the threads) or start it with `NIRUDAW_ANTICIPATIVE=1`. `nirudaw rtbench --anticipative` and `nirudaw perf-gate --anticipative` measure it and count `ahead_underruns` (tracks ahead that went silent, never expected; the gate fails on any) and `inline_fallbacks` (the audio thread rendered a chunk itself because the ring ran empty). NIRUDAW reads the setting when its engine starts: quit NIRUDAW and open it again after changing it.
+
+Measured with NIRUDAW 1.18 (`rtbench --jack`, `perf-gate --jack` and `tools/reaper-compare.sh`; 40 tracks and 8 armed inputs recording, 20 seconds at 128 frames; dropouts, slowest 0.1 % of blocks, worst block):
+
+| Computer, case | Without rendering ahead | Rendering ahead | REAPER 7.82 |
+|---|---|---|---|
+| othala, `balance_performance`, quiet (3 runs) | 196 to 238, 88 to 92 %, 92 to 106 % | none, 22 to 74 %, 25 to 75 % | |
+| othala, `balance_performance`, busy (3 runs) | none, 59 to 61 %, 66 to 84 % | none, 43 to 48 %, 49 to 53 % | |
+| othala, perf gate, busy, shield | 4, 81 %, 88 % | none, 40 %, 53 % | |
+| studio, perf gate, busy | none, 36 %, 38 % | none, 27 %, 37 % | |
+| studio, reaper-compare, busy | | none, 28 %, 32 % | 4 |
+| studio, reaper-compare, busy, shield | | none, 32 %, 37 % | 4 |
+
+No run had a track ahead go silent (`ahead_underruns`) or an inline fallback. At 256 frames both ways had no dropouts; rendering ahead had a slightly higher slowest 0.1 % there (othala 46 % against 37 %, studio 38 % against 30 %).
 
 ```sh
 nirudaw perf-gate --jack --baseline            # with and without a busy desktop
@@ -926,7 +939,7 @@ On othala the busy desktop without the shield makes even the plain client drop o
 
 Nothing is heard while it runs: NIRUDAW and the plain client play zeros and REAPER's master is muted before anything is armed. Run it only while nobody works at the computer: the busy desktop and the forced buffer are felt.
 
-REAPER renders ahead of time (anticipative FX) and its audio callback only copies the result, which hides a slow CPU; NIRUDAW renders every block in time, as a live input has to be, so it needs a CPU that does not clock down: studio mode's `cpu_performance` gives it that.
+REAPER renders ahead of time (anticipative FX) and its audio callback only copies the result, which hides a slow CPU. Without rendering ahead NIRUDAW renders every block in time, as a live input has to be, so it needs a CPU that does not clock down: studio mode's `cpu_performance` gives it that. With rendering ahead on (NIRUDAW 1.18, above) it works as REAPER does for every track that is not live.
 
 To record guitar at 128 frames: run `nirux audio check` and follow its advice, set `pipewire_quantum = 128` in `[studio]` (or on NIRUSETTINGS' Studio page), plug in the charger, and open NIRUDAW. Leave NIRUDAW's RECORD on AUTO and set its PLAY BUFFER to 256 if a mix needs it.
 
