@@ -60,6 +60,16 @@ Earlier releases are described in their release notes and commit messages.
   studio mode (chapter 10), REAPER switching to JACK when its ALSA device
   is gone (chapter 12, reaper-suite), troubleshooting rows (chapter 13),
   `nirux audio check --fix` (chapter 16), the configuration reference.
+- Studio mode can set the CPU to full speed itself (NIRUWM 0.60,
+  `[studio] cpu_performance`): `nirux install` and `nirux update` put
+  `/etc/udev/rules.d/70-nirux-cpu-performance.rules` on every computer,
+  which gives the `audio` group write access to each CPU's energy
+  preference and governor (`nirux uninstall` removes it). `nirux audio
+  check` says whether studio mode can set them here: writable, the rule
+  missing, not applied yet, or you not in the `audio` group.
+- Manual: The CPU at full speed, NIRUDAW 1.17's numbers on studio,
+  othala and urdr, the perf gate's limits per host class and NIRUDAW
+  against REAPER (Studio mode); three new rows in Troubleshooting.
 
 ## 0.15.95 (2027-01-01)
 
