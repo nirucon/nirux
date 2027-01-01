@@ -18,8 +18,13 @@ export NIRUX_AUDIO_PROC=$TEST/proc NIRUX_AUDIO_SYS=$TEST/sys NIRUX_AUDIO_KCONFIG
 export NIRUX_AUDIO_DEV=$TEST/dev
 # Never the live PipeWire graph: pw-top reads this file (missing: no graph).
 export NIRUX_AUDIO_PWTOP=$TEST/pw-top.txt
+export NIRUX_AUDIO_NIRUDAW_STATUS=$TEST/nirudaw-status
+printf 'off\n' > "$TEST/nirudaw-status"
 export NIRUX_AUDIO_STUDIO_BUFFER=$TEST/studio-buffer
 printf 'off\n' > "$TEST/studio-buffer"
+# 0.15.96: never the live shield either.
+export NIRUX_AUDIO_SHIELD=$TEST/shield NIRUX_AUDIO_SYSTEMD=yes
+printf 'shield: off\n' > "$TEST/shield"
 mkdir -p "$TEST/dev"
 mkdir -p "$HOME" "$NIRUX_SYSTEM_ROOT" "$TEST/bin"
 . "$SOURCE/nirux"
@@ -224,7 +229,7 @@ card 1 usb-BRIO_4K_Stream_Edition_00000000-04 '' 1000
 [ "$(studio_if_usb_streams)" = "4|$sc|125|125" ] || fail "USB streams: $(studio_if_usb_streams)"
 [ "$(audio_pw_drivers)" = '' ] || fail "no graph should give no driver: $(audio_pw_drivers)"
 pwtop_scarlett "alsa_input.$sc.pro-input-0" "alsa_output.$sc.pro-output-0"
-[ "$(audio_pw_drivers)" = "alsa_input.$sc.pro-input-0 128 95" ] || fail "drivers: $(audio_pw_drivers)"
+[ "$(audio_pw_drivers)" = "alsa_input.$sc.pro-input-0 128 95 48000" ] || fail "drivers: $(audio_pw_drivers)"
 out=$(audio_driver_doctor)
 printf '%s\n' "$out" | grep -qF "alsa_input.$sc.pro-input-0 drives the audio clock (128 frames): the capture side drives; the playback side is steadier" || fail "capture driver: $out"
 printf '%s\n' "$out" | grep -qF '95 errors (xruns)' || fail "driver errors: $out"
@@ -265,4 +270,44 @@ printf 'CONFIG_PREEMPT_RT=y\n' > "$TEST/config"
 printf 'BOOT_IMAGE=/vmlinuz preempt=voluntary\n' > "$P/cmdline"
 printf 'CONFIG_PREEMPT=y\n' > "$TEST/config"
 [ "$(audio_preempt_model)" = voluntary ] || fail 'preempt= on the command line wins'
+
+# 0.15.96: the real-time shield. Studio mode on: what it holds.
+printf 'shield: on; 12 desktop programs at nice 10, kept off CPU 0,6 (audio core)\nshield: app.slice CPU weight 20 (was 100)\n' > "$TEST/shield"
+out=$(audio_shield_doctor 'realtime audio:')
+printf '%s\n' "$out" | grep -qF 'realtime audio: shield: on; 12 desktop programs at nice 10, kept off CPU 0,6' || fail "shield on: $out"
+printf '%s\n' "$out" | grep -qF 'app.slice CPU weight 20' || fail "shield on, slices: $out"
+# Off: what it will do, with systemd and without (Void), and a session
+# that could not give a raised nice back.
+printf 'shield: off\n' > "$TEST/shield"
+limits "$P/self/limits" 95 unlimited
+printf 'Max nice priority         0                    0\n' >> "$P/self/limits"
+out=$(audio_shield_doctor 'realtime audio:')
+printf '%s\n' "$out" | grep -qF "systemd's app and background slices CPU weight 20" || fail "shield with systemd: $out"
+printf '%s\n' "$out" | grep -qF 'cannot undo a raised nice value (nice limit 0)' || fail "shield nice limit: $out"
+out=$(NIRUX_AUDIO_SYSTEMD=no audio_shield_doctor 'realtime audio:')
+printf '%s\n' "$out" | grep -qF 'without systemd there are no cgroup slices' || fail "shield on Void: $out"
+mkdir -p "$HOME/.config/niruwm"
+printf '[studio]\nshield = false\n' > "$HOME/.config/niruwm/config.toml"
+out=$(XDG_CONFIG_HOME=$HOME/.config audio_shield_doctor 'realtime audio:')
+printf '%s\n' "$out" | grep -qF 'shield: off ([studio] shield = false)' || fail "shield off by the setting: $out"
+rm -f "$HOME/.config/niruwm/config.toml" "$P/self/limits"
+
+# 0.15.96: a player left the graph at 44.1 kHz (clock.allowed-rates).
+cat > "$NIRUX_AUDIO_PWTOP" <<'PWTOP'
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R   58    128  44100  12.1us  40.3us  0.01  0.02    0    S32LE 6 44100 alsa_output.usb-Focusrite.pro-output-0
+PWTOP
+out=$(ard_rate=48000 audio_driver_doctor)
+printf '%s\n' "$out" | grep -qF 'WARNING runs at 44100 Hz, not PipeWire'"'"'s 48000 Hz: a player with a 44100 Hz file switched it' || fail "rate mismatch: $out"
+# The running NIRUDAW says its project is at another rate.
+printf '{"t":"status","status":{"beat":0.0,"rate":44100,"rate_off":44100}}\n' > "$TEST/nirudaw-status"
+out=$(NIRUX_AUDIO_NIRUDAW_STATUS=$TEST/nirudaw-status audio_nirudaw_rate)
+printf '%s\n' "$out" | grep -qF 'NIRUDAW: WARNING the sound card runs at 44100 Hz, not the open project'"'"'s rate' || fail "nirudaw rate: $out"
+printf '{"t":"status","status":{"beat":0.0,"rate":48000}}\n' > "$TEST/nirudaw-status"
+out=$(NIRUX_AUDIO_NIRUDAW_STATUS=$TEST/nirudaw-status audio_nirudaw_rate)
+printf '%s\n' "$out" | grep -qF "NIRUDAW: the sound card runs at the open project's rate" || fail "nirudaw same rate: $out"
+# At the graph's own rate: no warning.
+sed -i 's/44100/48000/g' "$NIRUX_AUDIO_PWTOP"
+out=$(ard_rate=48000 audio_driver_doctor)
+printf '%s\n' "$out" | grep -q 'WARNING runs at' && fail "a warning at the right rate: $out"
 echo 'audio-doctor: ok'

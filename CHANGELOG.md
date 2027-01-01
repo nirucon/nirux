@@ -2,6 +2,20 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- `nirux audio check` reports studio mode's real-time shield (NIRUWM
+  0.60): what it holds while studio mode is on, what it will do here
+  (with systemd: nice, the audio core and the app and background slices;
+  without systemd, on Void: nice and the audio core only), `[studio]
+  shield = false`, and a session that cannot give a raised nice back.
+- `nirux audio check` warns when the audio driver runs at another rate
+  than PipeWire's own (a player switched it to its file's rate), and
+  when the running NIRUDAW's project is at another rate than the sound
+  card (NIRUDAW 1.17 then refuses to play its audio: FIX RATE).
+- Manual: the real-time shield, the sample rate and the perf gate in
+  Studio mode; three new rows in Troubleshooting.
+
 ## 0.15.95 (2027-01-01)
 
 - nirux-audio 0.66.2, NIRUDAW 1.16.2: quitting NIRUDAW always ends the
