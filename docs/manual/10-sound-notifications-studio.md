@@ -904,9 +904,9 @@ Measured at 128 and 256 frames through PipeWire's JACK with the busy desktop: on
 | Computer | 128 frames before (1.16.2) | 128 frames, 1.17 | 256 frames, 1.17 | The plain client, 128 |
 |---|---|---|---|---|
 | studio (UMC1820, 6 cores) | 23 dropouts, 113 %, 127 % | none, 35 %, 36 % (shield: none, 36 %, 42 %) | none, 29 %, 32 % | none, 36 % |
-| othala (Scarlett 4i4, 6 cores, 12 threads) | 1 dropout, 50 %, 109 % | none, 51 %, 54 % | not measured | none |
+| othala (Scarlett 4i4, 6 cores, 12 threads) | 1 dropout, 50 %, 109 % | none, 51 %, 54 % (shield: none, 45 %, 60 %) | none, 35 %, 35 % | 8 dropouts, 107 %, 193 % (shield: none, 40 %) |
 
-On othala the CPU's energy preference matters more than anything else: with `balance_performance` the quiet runs dropped out hundreds of times (the CPU clocks down between blocks), with `performance`, which studio mode now sets, none did. urdr (the build server, 8 cores with 16 threads, no real-time rights and other builds running) is only a check that nothing got worse: 1.17 missed 10 and 60 blocks in 15 seconds of `rtbench` at 128 frames where 1.16.2 missed 514 and 264.
+On othala the busy desktop without the shield makes even the plain client drop out at 128 frames, which is why studio mode has the shield; with it everything passed. The CPU's energy preference matters even more: with `balance_performance` the quiet runs dropped out hundreds of times (the CPU clocks down between blocks), with `performance`, which studio mode now sets, none did. urdr (the build server, 8 cores with 16 threads, no real-time rights and other builds running) is only a check that nothing got worse: 1.17 missed 10 and 60 blocks in 15 seconds of `rtbench` at 128 frames where 1.16.2 missed 514 and 264.
 
 **NIRUDAW against REAPER.** `tools/reaper-compare.sh` in nirux-audio runs the same workload in the real REAPER: 40 looped tracks and 8 armed inputs that record and monitor through the same NIRUX CLAP plugins (NIRUSTRIP, NIRURIG, NIRUCOMP, NIRUEQ, NIRUTAPE, NIRUVERB, NIRUDELAY), built by a ReaScript in a private copy of the REAPER folder and a private X server, played and recorded through PipeWire's JACK. It counts PipeWire's errors for each program and for the sound card, REAPER's own xruns and NIRUDAW's, and checks after every run that PipeWire's graph still cycles. Dropouts in 20 seconds (PipeWire's count for the program; REAPER's or NIRUDAW's own count where it differs):
 
@@ -918,7 +918,8 @@ On othala the CPU's energy preference matters more than anything else: with `bal
 | studio, 256 | quiet, busy, shield | none | none | none |
 | othala, 128, `performance` | quiet | none | none | none |
 | othala, 128, `performance` | busy | none | none | 2 |
-| othala, 128, `performance` | busy, shield | 4 (its own count 7) | none | none |
+| othala, 128, `performance` | busy, shield | none in 3 of 4 runs, 4 in one (its own count 0 to 9) | none | none |
+| othala, 256, `performance` | quiet, busy, shield | none | none | none |
 | othala, 128, `balance_performance` | quiet | 425 | none (its own count 38, the sound card 21) | none |
 
 Nothing is heard while it runs: NIRUDAW and the plain client play zeros and REAPER's master is muted before anything is armed. Run it only while nobody works at the computer: the busy desktop and the forced buffer are felt.
