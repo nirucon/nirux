@@ -685,6 +685,7 @@ Studio mode makes the desktop ready for recording with a DAW, and only while you
 - Do Not Disturb is on (no popups, no notification sounds);
 - the compositor (picom) of this display is stopped;
 - the power profile is `performance` on the charger; on battery it is left alone unless you choose otherwise, and one notification asks you to plug in the charger. Plug it in while studio mode is on and `performance` comes at once (NIRUWM 0.57); the profile from before comes back when studio mode ends;
+- the CPU itself runs at full speed on the charger (NIRUWM 0.60, `cpu_performance`): every CPU's energy preference is set to `performance`, or its governor where the CPU has no energy preference, so it does not clock down between audio blocks. The values from before come back exactly when studio mode ends, at logout, and after a crash when the next session starts; a value you changed meanwhile is left as it is. See [The CPU at full speed](#the-cpu-at-full-speed);
 - PipeWire is watched for xruns (audio dropouts): repeated xruns show a warning sign in the bar, with buffer advice (see [Xruns: audio dropouts in the bar](#xruns-audio-dropouts-in-the-bar));
 - desktop programs step aside for the audio programs (the [real-time shield](#the-real-time-shield), NIRUWM 0.60): they run at a lower priority and off the audio core, while PipeWire, NIRUDAW and REAPER keep theirs;
 - PipeWire's buffer is forced to the record buffer, 256 frames unless you set it (about 5 ms at 48 kHz), so live playing and monitoring feel immediate. To record at 128 frames (2.7 ms), set `pipewire_quantum = 128` (see [Settings](#settings)). From NIRUWM 0.59 NIRUDAW chooses its own play and record buffer on top of that, and `niructl studio buffer` switches by hand (see [The buffer: record and play size](#the-buffer-record-and-play-size)).
@@ -739,9 +740,23 @@ xrun_grace_seconds = 10        # not counted right after a quantum switch (0 to 
 shield = true                  # desktop programs step aside while on (NIRUWM 0.60)
 shield_cpus = "auto"           # the CPUs kept free: "auto", "off" or a list ("0,6")
 shield_exempt = []             # more program names the shield leaves alone
+cpu_performance = true         # the CPU at full speed while on, on the charger (NIRUWM 0.60)
 ```
 
 `pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. PipeWire forgets a forced buffer when it starts again (a restart of its user service, a crash); from NIRUWM 0.58.1 the session daemon sees PipeWire's process change while studio mode is on, forces the buffer and rate again within a few seconds and starts the xrun watch again (`niructl session log` says "PipeWire started again"). A buffer someone else set meanwhile is left alone. From NIRUWM 0.59 studio mode also notes its own value in PipeWire's settings (`nirux.studio.quantum`): a forced buffer that equals the note when studio mode turns on is a leftover of a session that never turned off, and it ends with studio mode instead of staying forever. Without `pw-metadata`, `status` notes that the buffer was skipped.
+
+### The CPU at full speed
+
+Between two audio blocks the CPU has nothing to do for a moment, and with the energy preference `balance_performance` (power-profiles-daemon's *balanced*, the usual setting) it clocks down in that moment and is slow when the next block comes. On othala at 128 frames with the preference at `balance_performance` the plain test client dropped out 420 times in 20 seconds and NIRUDAW 38 times; at `performance` neither did once. power-profiles-daemon's `performance` profile sets the preference where that daemon runs, but not every computer has it (Void has none, and a profile can be left at *balanced* by hand).
+
+From NIRUWM 0.60 studio mode therefore also sets the CPU's energy preference (`/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference`) to `performance` on every CPU while it is on and the computer runs on the charger, or the governor where there is no energy preference (older or AMD CPUs with `acpi-cpufreq`). It writes down what it changed in `$XDG_RUNTIME_DIR` first, and puts exactly that back when studio mode turns off, at logout, and, after a crash, when the next session starts. A CPU whose value someone else changed in the meantime is left as it is. A CPU already at `performance` (studio with the governor at `performance`) is left alone.
+
+The files belong to root. `nirux install` and `nirux update` put a udev rule on every computer that lets the `audio` group write them (`/etc/udev/rules.d/70-nirux-cpu-performance.rules`), so studio mode needs no password; you must be in the `audio` group (reaper-suite's tuning adds you). `nirux audio check` says whether studio mode can set the CPU, and `niructl studio status` shows what it did ("CPU: energy preference performance on 12 CPUs (was balance_performance)"). To leave the CPU alone:
+
+```toml
+[studio]
+cpu_performance = false
+```
 
 ### The buffer: record and play size
 
@@ -861,14 +876,40 @@ NIRUDAW 1.16 also wakes sleeping plugins ahead of their clips: it looks 150 ms a
 
 `nirudaw rtbench` measures this computer without an audio device and without touching your projects: a generated project (40 playing tracks, 8 inputs that record and monitor through NIRURIG or NIRUSTRIP, reverb, delay and a bus compressor) runs through the engine for 20 seconds at 128 frames. It prints how much of each block the DSP needed (average, slowest 1 % and 0.1 %, worst), the blocks that would have dropped out, how late the audio thread woke, the CPU of each part, each plugin's cost and memory. `--frames 64`, `--tracks 80`, `--armed 0`, `--load 8` and `--json` change the run; run it in your session to see what NIRUDAW gets.
 
-`nirudaw perf-gate` (NIRUDAW 1.17) is the same test as a pass or fail, the one NIRUX releases are checked with: it runs `rtbench` and a plain one-thread JACK client (how REAPER looks to the system) at 128 and 256 frames while a busy desktop runs beside them (a program that bursts memory traffic on every CPU, worse than a browser and a mail program together), and fails on any dropout or when NIRUDAW's slowest 0.1 % of blocks pass 85 % of the block (`gate/perf-gate.txt`). `--jack` plays through PipeWire at exactly that size, `--baseline` adds runs without the busy desktop, `--shield` lets the [real-time shield](#the-real-time-shield) lower the busy program, `--json FILE` keeps the numbers. It also prints the CPU's power setting: without `performance` the CPU clocks down between blocks, and a quiet run then looks worse than a busy one.
+`nirudaw perf-gate` (NIRUDAW 1.17) is the same test as a pass or fail, the one NIRUX releases are checked with: it runs `rtbench` and a plain one-thread JACK client (how REAPER looks to the system) at 128 and 256 frames while a busy desktop runs beside them (a program that bursts memory traffic on every CPU, worse than a browser and a mail program together), and fails on any dropout, any block longer than the block, or a tail over the limits in `gate/perf-gate.txt`. The limits are per host class, because the same project has a wider tail where two threads share a core: the plain client under 50 % of the block for the slowest 1 % and 60 % for the slowest 0.1 % everywhere (a healthy host keeps it at its 35 %; more is the system, not NIRUDAW), NIRUDAW's heavy project under 40 % and 50 % at 128 frames on a computer with one thread per core (`nosmt`, studio) and under 50 % and 65 % with two (`smt`, othala), a little less at 256. PipeWire gives a client about 75 % of the block, so the rest is the margin a real project's heavier moments use. The report names the class. `--jack` plays through PipeWire at exactly that size, `--baseline` adds runs without the busy desktop, `--shield` lets the [real-time shield](#the-real-time-shield) lower the busy program, `--json FILE` keeps the numbers. It also prints the CPU's power setting: without `performance` the CPU clocks down between blocks, and a quiet run then looks worse than a busy one.
 
 ```sh
 nirudaw perf-gate --jack --baseline            # with and without a busy desktop
 nirudaw perf-gate --jack --shield              # with the shield, as studio mode runs it
 ```
 
-Measured at 128 and 256 frames through PipeWire's JACK with the busy desktop: on othala (Scarlett 4i4, 6 cores with two threads each) the shield took the plain client from 18 dropouts in two rounds of 20 seconds to none, and NIRUDAW from 17 to 9; on studio (UMC1820, 6 cores) it changed nothing, because there NIRUDAW's heavy test project drops out at 128 frames without any load too (about one dropout every 2 seconds; the plain client none).
+Measured at 128 and 256 frames through PipeWire's JACK with the busy desktop: on othala (Scarlett 4i4, 6 cores with two threads each) the shield took the plain client from 18 dropouts in two rounds of 20 seconds to none, and NIRUDAW from 17 to 9.
+
+**NIRUDAW 1.17 on studio** (UMC1820, i5-8500, 6 cores with one thread each). NIRUDAW 1.16.1 and 1.16.2 dropped out at 128 frames with the heavy test project even on a quiet desktop: 12 to 15 times in 20 seconds, the slowest 0.1 % of blocks at 76 % of the block. Once a second the worker switch ran one block on a single thread to see whether the workers were still worth it, and on studio one thread needs 76 % of the block for that project, more than PipeWire gives. It also turned the workers off for 10 seconds when a heavy block came while the hold ran out, or when a worker looked held up. 1.17 only tries one thread when one thread can carry it, keeps the workers on after a heavy block, and lets a worker that looks held up keep running when the audio thread is kept off the workers' cores (where the 1.16.1 quit hang cannot happen). The perf gate's numbers (`rtbench --jack`, 40 tracks, 8 armed inputs, 20 seconds, with the busy desktop; dropouts, slowest 0.1 %, worst block):
+
+| Computer | 128 frames before (1.16.2) | 128 frames, 1.17 | 256 frames, 1.17 | The plain client, 128 |
+|---|---|---|---|---|
+| studio (UMC1820, 6 cores) | 23 dropouts, 113 %, 127 % | none, 35 %, 36 % (shield: none, 36 %, 42 %) | none, 29 %, 32 % | none, 36 % |
+| othala (Scarlett 4i4, 6 cores, 12 threads) | 1 dropout, 50 %, 109 % | none, 51 %, 54 % | not measured | none |
+
+On othala the CPU's energy preference matters more than anything else: with `balance_performance` the quiet runs dropped out hundreds of times (the CPU clocks down between blocks), with `performance`, which studio mode now sets, none did. urdr (the build server, 8 cores with 16 threads, no real-time rights and other builds running) is only a check that nothing got worse: 1.17 missed 10 and 60 blocks in 15 seconds of `rtbench` at 128 frames where 1.16.2 missed 514 and 264.
+
+**NIRUDAW against REAPER.** `tools/reaper-compare.sh` in nirux-audio runs the same workload in the real REAPER: 40 looped tracks and 8 armed inputs that record and monitor through the same NIRUX CLAP plugins (NIRUSTRIP, NIRURIG, NIRUCOMP, NIRUEQ, NIRUTAPE, NIRUVERB, NIRUDELAY), built by a ReaScript in a private copy of the REAPER folder and a private X server, played and recorded through PipeWire's JACK. It counts PipeWire's errors for each program and for the sound card, REAPER's own xruns and NIRUDAW's, and checks after every run that PipeWire's graph still cycles. Dropouts in 20 seconds (PipeWire's count for the program; REAPER's or NIRUDAW's own count where it differs):
+
+| Computer, buffer | Desktop | The plain client | NIRUDAW 1.17 | REAPER 7.82 |
+|---|---|---|---|---|
+| studio, 128 | quiet | none | none | none |
+| studio, 128 | busy | none | none (3 runs) | none in 2 of 3 runs, 4 in one |
+| studio, 128 | busy, shield | none | none (3 runs) | none (3 runs) |
+| studio, 256 | quiet, busy, shield | none | none | none |
+| othala, 128, `performance` | quiet | none | none | none |
+| othala, 128, `performance` | busy | none | none | 2 |
+| othala, 128, `performance` | busy, shield | 4 (its own count 7) | none | none |
+| othala, 128, `balance_performance` | quiet | 425 | none (its own count 38, the sound card 21) | none |
+
+Nothing is heard while it runs: NIRUDAW and the plain client play zeros and REAPER's master is muted before anything is armed. Run it only while nobody works at the computer: the busy desktop and the forced buffer are felt.
+
+REAPER renders ahead of time (anticipative FX) and its audio callback only copies the result, which hides a slow CPU; NIRUDAW renders every block in time, as a live input has to be, so it needs a CPU that does not clock down: studio mode's `cpu_performance` gives it that.
 
 To record guitar at 128 frames: run `nirux audio check` and follow its advice, set `pipewire_quantum = 128` in `[studio]` (or on NIRUSETTINGS' Studio page), plug in the charger, and open NIRUDAW. Leave NIRUDAW's RECORD on AUTO and set its PLAY BUFFER to 256 if a mix needs it.
 

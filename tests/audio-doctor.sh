@@ -184,6 +184,12 @@ printf '%s\n' "$out" | grep -qF 'nirux update installs the udev rule' || fail "u
   [ "$AUDIO_QOS_RULE" = /etc/udev/rules.d/70-nirux-audio-latency.rules ] || fail 'rule path'
   grep -qx 'KERNEL=="cpu_dma_latency", GROUP="audio", MODE="0660"' "$rule" || fail "rule content: $(cat "$rule")"
   grep -qx "# NIRUX owner: $NIRUX_PREFIX" "$rule" || fail 'rule is owned'
+  # 0.15.96: the CPU rule for studio mode's cpu_performance.
+  cpurule=$NIRUX_SYSTEM_ROOT$AUDIO_CPU_RULE
+  [ "$AUDIO_CPU_RULE" = /etc/udev/rules.d/70-nirux-cpu-performance.rules ] || fail 'cpu rule path'
+  grep -qF 'SUBSYSTEM=="cpu", ACTION=="add|change|online", RUN+="/bin/sh -c '"'"'for f in /sys%p/cpufreq/energy_performance_preference /sys%p/cpufreq/scaling_governor; do [ -e $$f ] && chgrp audio $$f && chmod 0664 $$f; done; :'"'"'"' "$cpurule" \
+    || fail "cpu rule content: $(cat "$cpurule")"
+  grep -qx "# NIRUX owner: $NIRUX_PREFIX" "$cpurule" || fail 'cpu rule is owned'
   # Installed, but this user is not in the audio group.
   out=$(audio_rt_doctor) || :
   printf '%s\n' "$out" | grep -qF 'you are not in the audio group (sudo usermod -aG audio' || fail "rule, no group: $out"
@@ -196,6 +202,8 @@ printf '%s\n' "$out" | grep -qF 'nirux update installs the udev rule' || fail "u
   [ -f "$rule" ] || fail 'rule stays'
   remove_system "$rule"
   [ ! -e "$rule" ] || fail 'uninstall removes the rule'
+  remove_system "$cpurule"
+  [ ! -e "$cpurule" ] || fail 'uninstall removes the cpu rule'
 )
 # 0.15.92: which node drives the graph. othala on 0.15.91: the Scarlett's
 # capture side drove (pro-audio gives capture 2500 against playback 1500).

@@ -13,11 +13,28 @@ audio_proc() { say "${NIRUX_AUDIO_PROC:-/proc}"; }
 # default. This rule, installed on every host by install and update, lets the
 # audio group write it. Without the group the rule is left out.
 AUDIO_QOS_RULE=/etc/udev/rules.d/70-nirux-audio-latency.rules
+# 0.15.96: studio mode (NIRUWM 0.60, [studio] cpu_performance) sets every
+# CPU's energy preference (or governor) to performance while it is on and
+# puts it back afterwards. The files are root's; this rule lets the audio
+# group write them, so studio mode needs no sudo at run time.
+AUDIO_CPU_RULE=/etc/udev/rules.d/70-nirux-cpu-performance.rules
+AUDIO_CPU_RULE_LINE='SUBSYSTEM=="cpu", ACTION=="add|change|online", RUN+="/bin/sh -c '"'"'for f in /sys%p/cpufreq/energy_performance_preference /sys%p/cpufreq/scaling_governor; do [ -e $$f ] && chgrp audio $$f && chmod 0664 $$f; done; :'"'"'"'
 install_audio_qos_rule() {
   if [ -z "${NIRUX_TEST_AUDIO_GROUP:-}" ] && ! getent group audio >/dev/null 2>&1; then
     remove_system "$ROOT$AUDIO_QOS_RULE"
+    remove_system "$ROOT$AUDIO_CPU_RULE"
     return 0
   fi
+  {
+    say "# NIRUX owner: $PREFIX"
+    say '# Studio mode runs the CPU at full speed while a DAW records ([studio]'
+    say '# cpu_performance): the audio group may write the energy preference and'
+    say '# the governor.'
+    say "$AUDIO_CPU_RULE_LINE"
+  } > "$WORK/cpu-performance.rules"
+  as_root mkdir -p "$ROOT/etc/udev/rules.d"
+  write_system "$ROOT$AUDIO_CPU_RULE" "$WORK/cpu-performance.rules"
+  as_root chmod 0644 "$ROOT$AUDIO_CPU_RULE" || :
   {
     say "# NIRUX owner: $PREFIX"
     say '# NIRUDAW keeps the CPUs awake while it plays, records or monitors (PM QoS):'
@@ -30,6 +47,7 @@ install_audio_qos_rule() {
   [ -z "$ROOT" ] || return 0
   as_root udevadm control --reload-rules >/dev/null 2>&1 || :
   as_root udevadm trigger --action=change --sysname-match=cpu_dma_latency >/dev/null 2>&1 || :
+  as_root udevadm trigger --action=change --subsystem-match=cpu >/dev/null 2>&1 || :
 }
 # Whether this user is in group $1.
 audio_in_group() {
@@ -355,6 +373,20 @@ audio_rt_doctor() {
     performance:*|*:performance:*|::performance) say "$ard_p $ard_power" ;;
     *) say "$ard_p $ard_power: the CPU slows down between blocks; studio mode selects performance while a DAW is open (on the charger)" ;;
   esac
+  # 0.15.96: whether studio mode can set it itself ([studio] cpu_performance).
+  ard_cpf=$ard_cpu/energy_performance_preference
+  [ -e "$ard_cpf" ] || ard_cpf=$ard_cpu/scaling_governor
+  if [ -e "$ard_cpf" ] && [ "$ard_gov" != performance ]; then
+    if [ -w "$ard_cpf" ]; then
+      say "$ard_p studio mode may set the CPU to performance itself ([studio] cpu_performance)"
+    elif [ ! -f "$ROOT$AUDIO_CPU_RULE" ]; then
+      say "$ard_p studio mode cannot set the CPU to performance itself: nirux update installs the udev rule for it ($AUDIO_CPU_RULE)"
+    elif ! audio_in_group audio; then
+      say "$ard_p studio mode cannot set the CPU to performance itself: you are not in the audio group (sudo usermod -aG audio $(id -un 2>/dev/null || say "\$USER"), then log out and in)"
+    else
+      say "$ard_p studio mode cannot set the CPU to performance itself yet: the udev rule ($AUDIO_CPU_RULE) is there but not applied (sudo udevadm trigger --action=change --subsystem-match=cpu, or restart)"
+    fi
+  fi
   if audio_on_battery; then
     say "$ard_p on battery: plug in the charger to record (studio mode keeps the battery profile otherwise)"
   fi

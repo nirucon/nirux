@@ -15,6 +15,16 @@ Earlier releases are described in their release notes and commit messages.
   card (NIRUDAW 1.17 then refuses to play its audio: FIX RATE).
 - Manual: the real-time shield, the sample rate and the perf gate in
   Studio mode; three new rows in Troubleshooting.
+- Studio mode can set the CPU to full speed itself (NIRUWM 0.60,
+  `[studio] cpu_performance`): `nirux install` and `nirux update` put
+  `/etc/udev/rules.d/70-nirux-cpu-performance.rules` on every computer,
+  which gives the `audio` group write access to each CPU's energy
+  preference and governor (`nirux uninstall` removes it). `nirux audio
+  check` says whether studio mode can set them here: writable, the rule
+  missing, not applied yet, or you not in the `audio` group.
+- Manual: The CPU at full speed, NIRUDAW 1.17's numbers on studio,
+  othala and urdr, the perf gate's limits per host class and NIRUDAW
+  against REAPER (Studio mode); three new rows in Troubleshooting.
 
 ## 0.15.95 (2027-01-01)
 
