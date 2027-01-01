@@ -251,7 +251,7 @@ See [Desktop modes](10-sound-notifications-studio.md#desktop-modes), [Do Not Dis
 
 <!-- generated: niructl (tools/manual-gen.sh; do not edit by hand) -->
 
-Every form `niructl` accepts, from its usage text (NIRUWM 0.59.1). Run `niructl`
+Every form `niructl` accepts, from its usage text (NIRUWM 0.60.0). Run `niructl`
 without arguments to print it.
 
 - `niructl status`
@@ -307,7 +307,7 @@ without arguments to print it.
 - `niructl scratchpad [N] [toggle|show|hide]|send N|unscratch|list [--json]`
 - `niructl urgent [list|--json|focus]`
 - `niructl swallow on|off|toggle|status`
-- `niructl studio on|off|toggle|status|xruns [dismiss]`
+- `niructl studio on|off|toggle|status|reapply|xruns [dismiss]`
 - `niructl present on [--pid PID]|off|status`
 - `niructl powerprofile status|list|set NAME|next|auto|watch`
 - `niructl do ACTION [ARG...]|do goto MONITOR TAG [WINDOW]|do --list [--json]`

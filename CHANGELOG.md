@@ -2,15 +2,21 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased (NIRUDAW 1.18)
+## 0.15.97 (2027-01-01)
 
-- Manual, sound chapter: NIRUDAW 1.18 can render the tracks nothing live
-  reaches about 200 ms ahead, as REAPER does (off by default until its
-  hardware runs pass; `"anticipative": true` in NIRUDAW's `settings.json`,
-  `rtbench --anticipative`, `perf-gate --anticipative`).
+- Pins nirux-audio 0.68.0 (NIRUDAW 1.18.0): anticipative rendering, off by
+  default. Tracks nothing live reaches are rendered about 200 ms ahead, as
+  REAPER does; turn it on with `"anticipative": true` in NIRUDAW's
+  `settings.json`. On othala in the balanced power profile at 128 frames
+  about 200 dropouts in 20 seconds became none; on studio with a busy
+  desktop NIRUDAW had none where REAPER 7.82 had 4.
+- Manual, sound chapter: rendering ahead, how to turn it on, and the
+  measurements (`rtbench --anticipative`, `perf-gate --anticipative`).
 
-## Unreleased (0.15.96)
+## 0.15.96 (2027-01-01)
 
+- Pins nirux-audio 0.67.0 (NIRUDAW 1.17.0), NIRUWM 0.60.0, NIRUBAR 0.50.0,
+  NIRUSETTINGS 0.27.0, NIRUVAULT 0.3.0 and reaper-suite 1.9.0.
 - `fixaudio` (also `nirux audio fix`): when no program has sound because
   PipeWire's graph is stuck (othala: the Scarlett's driver ran no cycles
   while streams waited), it restarts PipeWire, pipewire-pulse and
