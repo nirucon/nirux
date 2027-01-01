@@ -9,8 +9,9 @@ set -eu
 SOURCE=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
-export HOME=$T/home NIRUX_PREFIX=$T/prefix NIRUX_SYSTEM_ROOT=$T/root NIRUX_LIBRARY=1 TMPDIR=$T/tmp
-mkdir -p "$HOME/.local/bin" "$T/prefix/bin" "$T/tmp"
+export HOME=$T/home NIRUX_PREFIX=$T/prefix NIRUX_SYSTEM_ROOT=$T/root NIRUX_LIBRARY=1 TMPDIR=$T/tmp XDG_RUNTIME_DIR=$T/run
+mkdir -p "$HOME/.local/bin" "$T/prefix/bin" "$T/tmp" "$T/run"
+chmod 700 "$T/run"
 # shellcheck source=/dev/null
 . "$SOURCE/nirux"
 STATE=$T/prefix/share/nirux
@@ -63,7 +64,7 @@ out=$(studio_tune)
 ! grep -q -- --kernel "$T/argv" || fail 'the bootloader is left alone'
 [ "$(cat "$STUDIO_TUNE_MARK")" = 1 ] || fail 'marker 1'
 case "$out" in *"limits.d"*"REAPER tuning 1: done."*) ;; *) fail "output: $out" ;; esac
-[ -z "$(find "$T/tmp" -name '.nirux-askpass.*')" ] || fail 'the askpass helper is removed'
+[ -z "$(find "$T/tmp" "$T/run" -name '.nirux-askpass.*')" ] || fail 'the askpass helper is removed'
 [ -f "$SUDO_SECRET_FILE" ] || fail 'the secret file stays for the rest of the update'
 
 # 4. Once per tuning version.

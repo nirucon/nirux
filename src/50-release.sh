@@ -177,6 +177,14 @@ apply_prepare_backup() {
     APPLY_APPEARANCE_EXISTED=1
   fi
 }
+# The target installer runs as a child of the running one: a failed apply
+# puts the configuration back, and its own password file and askpass helpers
+# go on every exit path too, a failing sudo and a signal included.
+apply_traps() {
+  trap 'apply_restore_config; sudo_secret_forget' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM HUP
+}
 apply_restore_config() {
   if [ "$APPLY_OK" = 1 ]; then
     rm -rf "$WORK/apply-backup"
@@ -261,7 +269,7 @@ apply_target_release() {
   apply_snapshot
   apply_prepare_backup
   APPLY_OK=0
-  trap 'apply_restore_config' EXIT INT TERM HUP
+  apply_traps
   browser_install
   hwvideo_apply
   widevine_apply
@@ -342,7 +350,7 @@ apply_target_release() {
   webapps_apply "${NIRUX_APPLY_WEBAPPS:-}" "${NIRUX_APPLY_NEXTCLOUD:-}"
   start_selected_dm
   APPLY_OK=1
-  trap - EXIT INT TERM HUP
+  secret_traps
   rm -rf "$WORK/apply-backup"
   auto_finished
   apply_to_running_session 'Applied through the target installer.'

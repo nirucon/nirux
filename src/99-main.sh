@@ -1,4 +1,8 @@
 main() {
+  # Until a command arms its own cleanup (lock(), which also forgets the
+  # password), a password file or askpass helper made on the way is removed
+  # on every exit, a failing sudo and a signal included.
+  secret_traps
   # A control host runs the fleet commands only, never an install.
   if [ "$NIRUX_CONTROL_HOST" = 1 ]; then control_main "$@"; return; fi
   # The bootstrap keeps the one sudo password in a private file, never in the

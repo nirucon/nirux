@@ -6,7 +6,7 @@
 # Settings waiting for a host that was offline: "HOST<TAB>KEY<TAB>VALUE<TAB>EPOCH".
 FLEET_PENDING=$STATE/fleet-pending
 FLEET_WORK=
-fleet_cleanup() { [ -z "$FLEET_WORK" ] || rm -rf "$FLEET_WORK"; }
+fleet_cleanup() { [ -z "$FLEET_WORK" ] || rm -rf "$FLEET_WORK"; sudo_secret_forget; }
 fleet_work() {
   [ -z "$FLEET_WORK" ] || return 0
   FLEET_WORK=$(mktemp -d "${TMPDIR:-/tmp}/nirux-fleet.XXXXXX") || die 'could not create a temporary directory'

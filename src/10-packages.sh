@@ -322,12 +322,13 @@ sidplayfp_aur_warn() {
 sidplayfp_aur_helper() {
   aur_tool=$1
   if [ -n "${SUDO_SECRET_FILE:-}" ] && [ -f "$SUDO_SECRET_FILE" ]; then
-    aur_askpass=$(mktemp "${TMPDIR:-/tmp}/.nirux-askpass.XXXXXX") || return 1
-    chmod 700 "$aur_askpass" 2>/dev/null || :
-    printf '#!/bin/sh\ncat %s\n' "$SUDO_SECRET_FILE" > "$aur_askpass" || { rm -f "$aur_askpass"; return 1; }
-    SUDO_ASKPASS=$aur_askpass "$aur_tool" -S --needed --noconfirm --sudoflags -A sidplayfp < /dev/null
-    aur_status=$?
-    rm -f "$aur_askpass"
+    private_tmp .nirux-askpass || return 1
+    aur_askpass=$PRIVATE_TMP
+    printf '#!/bin/sh\ncat %s\n' "$SUDO_SECRET_FILE" > "$aur_askpass" && chmod 700 "$aur_askpass" ||
+      { private_tmp_drop "$aur_askpass"; return 1; }
+    aur_status=0
+    SUDO_ASKPASS=$aur_askpass "$aur_tool" -S --needed --noconfirm --sudoflags -A sidplayfp < /dev/null || aur_status=$?
+    private_tmp_drop "$aur_askpass"
     return "$aur_status"
   fi
   "$aur_tool" -S --needed --noconfirm sidplayfp

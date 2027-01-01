@@ -300,7 +300,7 @@ wallpapers() {
       OS=${OS:-$(distro)}
       wp_work=$(mktemp -d "${TMPDIR:-/tmp}/nirux-wallpapers.XXXXXX") ||
         die 'could not create a temporary directory'
-      trap 'rm -rf "$wp_work"' EXIT HUP INT TERM
+      trap 'rm -rf "$wp_work"; sudo_secret_forget' EXIT HUP INT TERM
       WP_WORK=$wp_work wallpapers_download "$wp_choice"
       ;;
     remove) wallpapers_remove ;;

@@ -120,11 +120,13 @@ EOF
 # The shim for the installers one extras command runs, before the first.
 extras_shim_open() {
   extras_shim_close
-  EXTRAS_SHIM_DIR=$(mktemp -d "${TMPDIR:-/tmp}/nirux-extra.XXXXXX") || { EXTRAS_SHIM_DIR=; return 0; }
+  # The shim's askpass leads to the password file: a private folder.
+  private_tmp -d nirux-extra || { EXTRAS_SHIM_DIR=; return 0; }
+  EXTRAS_SHIM_DIR=$PRIVATE_TMP
   extras_sudo_shim "$EXTRAS_SHIM_DIR"
 }
 extras_shim_close() {
-  [ -z "${EXTRAS_SHIM_DIR:-}" ] || rm -rf "$EXTRAS_SHIM_DIR"
+  [ -z "${EXTRAS_SHIM_DIR:-}" ] || private_tmp_drop "$EXTRAS_SHIM_DIR"
   EXTRAS_SHIM_DIR=
   EXTRAS_SHIM_PATH=
 }

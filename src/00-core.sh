@@ -37,6 +37,62 @@ APPLY_OK=0
 # location can read, which is the case that matters: parts of an install run in
 # a subshell, and a shell variable would be lost there.
 SUDO_SECRET=
+# Files that hold the sudo password or lead to it (the password file, a sudo
+# ticket, askpass helpers) never go to /tmp: they are made in the user's
+# runtime folder ($XDG_RUNTIME_DIR, when it is this user's and mode 0700),
+# else /dev/shm, else a 0700 folder in NIRUX's state, always with umask 077.
+# Each one is recorded, and sudo_secret_forget (run on every exit path)
+# removes every one this process made, so a failing sudo or an interrupted
+# update leaves none behind.
+PRIVATE_DIR=
+PRIVATE_TMP=
+PRIVATE_TMPS=
+private_dir() {
+  [ -z "$PRIVATE_DIR" ] || return 0
+  for pd in "${XDG_RUNTIME_DIR:-}" /dev/shm "$STATE/.private"; do
+    [ -n "$pd" ] || continue
+    case $pd in *[[:space:]]*) continue ;; esac
+    if [ "$pd" = "${XDG_RUNTIME_DIR:-}" ]; then
+      [ -d "$pd" ] && [ -O "$pd" ] || continue
+      [ "$(stat -c %a "$pd" 2>/dev/null)" = 700 ] || continue
+    elif [ "$pd" = "$STATE/.private" ]; then
+      ( umask 077; mkdir -p "$pd" ) 2>/dev/null || continue
+      chmod 700 "$pd" 2>/dev/null || continue
+    fi
+    [ -d "$pd" ] && [ -w "$pd" ] || continue
+    # Askpass helpers run from here, so a noexec mount is skipped.
+    pd_probe=$( umask 077; mktemp "$pd/.nirux-probe.XXXXXX" 2>/dev/null ) || continue
+    if printf '#!/bin/sh\nexit 0\n' > "$pd_probe" && chmod 700 "$pd_probe" && "$pd_probe" 2>/dev/null; then
+      rm -f "$pd_probe"
+      PRIVATE_DIR=$pd
+      return 0
+    fi
+    rm -f "$pd_probe"
+  done
+  return 1
+}
+# A new private file (or folder with -d) named NAME.XXXXXX; its path is in
+# PRIVATE_TMP. Not in a command substitution: the record must stay here.
+private_tmp() {
+  PRIVATE_TMP=
+  pt_kind=
+  if [ "$1" = -d ]; then pt_kind=-d; shift; fi
+  private_dir || return 1
+  PRIVATE_TMP=$( umask 077; mktemp $pt_kind "$PRIVATE_DIR/$1.XXXXXX" ) || { PRIVATE_TMP=; return 1; }
+  PRIVATE_TMPS="$PRIVATE_TMPS $PRIVATE_TMP"
+}
+# Remove one private file now (and forget it).
+private_tmp_drop() {
+  [ -n "${1:-}" ] || return 0
+  rm -rf "$1"
+  ptd_keep=
+  for ptd in $PRIVATE_TMPS; do [ "$ptd" = "$1" ] || ptd_keep="$ptd_keep $ptd"; done
+  PRIVATE_TMPS=$ptd_keep
+}
+private_tmps_clean() {
+  for ptc in $PRIVATE_TMPS; do rm -rf "$ptc"; done
+  PRIVATE_TMPS=
+}
 sudo_secret_file() {
   [ -n "${SUDO_SECRET_FILE:-}" ] && [ -f "$SUDO_SECRET_FILE" ] || return 1
   sudo_secret_read=$(cat "$SUDO_SECRET_FILE" 2>/dev/null) || return 1
@@ -49,7 +105,9 @@ sudo_secret_keep() {
   secret_value=$1
   [ -n "$secret_value" ] || return 1
   if [ -z "${SUDO_SECRET_FILE:-}" ] || [ ! -f "$SUDO_SECRET_FILE" ]; then
-    SUDO_SECRET_FILE=$(mktemp "${TMPDIR:-/tmp}/.nirux-secret.XXXXXX") || return 1
+    private_tmp .nirux-secret || return 1
+    SUDO_SECRET_FILE=$PRIVATE_TMP
+    SUDO_SECRET_BORROWED=0
     chmod 600 "$SUDO_SECRET_FILE" 2>/dev/null || :
   fi
   ( umask 077; printf '%s\n' "$secret_value" > "$SUDO_SECRET_FILE" ) || return 1
@@ -74,8 +132,16 @@ sudo_secret_forget() {
   if [ "${SUDO_SECRET_BORROWED:-0}" != 1 ] && [ -n "${SUDO_SECRET_FILE:-}" ]; then
     rm -f "$SUDO_SECRET_FILE"
   fi
+  private_tmps_clean
   SUDO_SECRET_FILE=
   SUDO_SECRET=
+}
+# The traps of a run that has not armed its own (lock() arms cleanup): the
+# password file and the helpers go on every exit, a signal included.
+secret_traps() {
+  trap 'sudo_secret_forget' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM HUP
 }
 SUDO_ASK_LATER=0
 TRAPS_ARMED=0
@@ -375,25 +441,26 @@ start_sudo_keepalive() {
 # terminal the loop below keeps that timestamp fresh instead.
 sudo_refresh() {
   [ -n "${SUDO_SECRET:-}" ] || return 1
-  ticket=$(mktemp "${TMPDIR:-/tmp}/.nirux-sudo.XXXXXX") || return 1
-  chmod 600 "$ticket" 2>/dev/null || :
-  printf '%s\n' "$SUDO_SECRET" > "$ticket"
-  sudo -S -p '' -v < "$ticket" >/dev/null 2>&1
-  result=$?
-  rm -f "$ticket"
+  private_tmp .nirux-sudo || return 1
+  ticket=$PRIVATE_TMP
+  result=0
+  ( umask 077; printf '%s\n' "$SUDO_SECRET" > "$ticket" ) || result=1
+  [ "$result" != 0 ] || sudo -S -p '' -v < "$ticket" >/dev/null 2>&1 || result=$?
+  private_tmp_drop "$ticket"
   return "$result"
 }
 sudo_with_secret() {
   [ -n "${SUDO_SECRET_FILE:-}" ] && [ -f "$SUDO_SECRET_FILE" ] || return 1
-  helper=$(mktemp "${TMPDIR:-/tmp}/.nirux-askpass.XXXXXX") || return 1
-  chmod 700 "$helper" 2>/dev/null || :
-  printf '#!/bin/sh\ncat %s\n' "$SUDO_SECRET_FILE" > "$helper" || {
-    rm -f "$helper"
+  private_tmp .nirux-askpass || return 1
+  helper=$PRIVATE_TMP
+  printf '#!/bin/sh\ncat %s\n' "$SUDO_SECRET_FILE" > "$helper" && chmod 700 "$helper" || {
+    private_tmp_drop "$helper"
     return 1
   }
-  SUDO_ASKPASS=$helper sudo -A -p '' "$@"
-  status=$?
-  rm -f "$helper"
+  # `|| status=$?`: under set -e a failing sudo must still reach the removal.
+  status=0
+  SUDO_ASKPASS=$helper sudo -A -p '' "$@" || status=$?
+  private_tmp_drop "$helper"
   return "$status"
 }
 as_root() {

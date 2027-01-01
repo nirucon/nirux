@@ -72,11 +72,12 @@ studio_tune() {
   st_log=$(mktemp "${TMPDIR:-/tmp}/nirux-tune.XXXXXX") || { say 'REAPER tuning: no temporary file; skipped'; return 0; }
   st_rc=0
   if [ "$(id -u)" != 0 ] && [ -n "${SUDO_SECRET_FILE:-}" ] && [ -f "$SUDO_SECRET_FILE" ]; then
-    st_helper=$(mktemp "${TMPDIR:-/tmp}/.nirux-askpass.XXXXXX") || { rm -f "$st_log"; return 0; }
-    chmod 700 "$st_helper" 2>/dev/null || :
+    private_tmp .nirux-askpass || { rm -f "$st_log"; return 0; }
+    st_helper=$PRIVATE_TMP
     printf '#!/bin/sh\ncat "%s"\n' "$SUDO_SECRET_FILE" > "$st_helper" || :
+    chmod 700 "$st_helper" 2>/dev/null || :
     SUDO_ASKPASS=$st_helper "$st_bin" --tune --yes < /dev/null > "$st_log" 2>&1 || st_rc=$?
-    rm -f "$st_helper"
+    private_tmp_drop "$st_helper"
   else
     # No held password: reaper-suite uses only a sudo credential that is
     # already there (`sudo -n`) and checks it once.
