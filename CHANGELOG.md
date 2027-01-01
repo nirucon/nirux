@@ -4,6 +4,8 @@ Earlier releases are described in their release notes and commit messages.
 
 ## 0.15.96 (2027-01-01)
 
+- Pins nirux-audio 0.67.0 (NIRUDAW 1.17.0), NIRUWM 0.60.0, NIRUBAR 0.50.0,
+  NIRUSETTINGS 0.27.0, NIRUVAULT 0.3.0 and reaper-suite 1.9.0.
 - `fixaudio` (also `nirux audio fix`): when no program has sound because
   PipeWire's graph is stuck (othala: the Scarlett's driver ran no cycles
   while streams waited), it restarts PipeWire, pipewire-pulse and
