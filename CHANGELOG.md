@@ -2,6 +2,13 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased (NIRUDAW 1.18)
+
+- Manual, sound chapter: NIRUDAW 1.18 can render the tracks nothing live
+  reaches about 200 ms ahead, as REAPER does (off by default until its
+  hardware runs pass; `"anticipative": true` in NIRUDAW's `settings.json`,
+  `rtbench --anticipative`, `perf-gate --anticipative`).
+
 ## Unreleased (0.15.96)
 
 - `fixaudio` (also `nirux audio fix`): when no program has sound because
