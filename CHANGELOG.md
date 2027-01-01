@@ -11,7 +11,9 @@ Earlier releases are described in their release notes and commit messages.
   SESSION line, BAKE ALL DRUMS and UNBAKE ALL, a question before a baked
   track's hidden source is lost, KIT OUTPUTS only for the drums a 1.x
   kit plays (SHOW ALL OUTPUTS for the rest), a shorter track menu, and
-  FIT TO KIT asked instead of run after a kit change. Manual: NIRUDAW in
+  FIT TO KIT asked instead of run after a kit change, and a LOADING card
+  in the middle of the window while a project opens (play waits until it
+  is ready, what failed is listed). Manual: NIRUDAW in
   docs/manual/12-extras.md.
 
 ## 0.15.95 (2027-01-01)
