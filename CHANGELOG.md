@@ -2,7 +2,7 @@
 
 Earlier releases are described in their release notes and commit messages.
 
-## Unreleased (0.15.96, NIRUDAW 1.17 mix, session and drums)
+## Unreleased (0.15.96)
 
 - nirux-audio 0.67, NIRUDAW 1.17: folder channels with their own look
   and whole names in every Mix look, a peak and average meter with a
@@ -15,6 +15,17 @@ Earlier releases are described in their release notes and commit messages.
   in the middle of the window while a project opens (play waits until it
   is ready, what failed is listed). Manual: NIRUDAW in
   docs/manual/12-extras.md.
+- `nirux audio check` reports studio mode's real-time shield (NIRUWM
+  0.60): what it holds while studio mode is on, what it will do here
+  (with systemd: nice, the audio core and the app and background slices;
+  without systemd, on Void: nice and the audio core only), `[studio]
+  shield = false`, and a session that cannot give a raised nice back.
+- `nirux audio check` warns when the audio driver runs at another rate
+  than PipeWire's own (a player switched it to its file's rate), and
+  when the running NIRUDAW's project is at another rate than the sound
+  card (NIRUDAW 1.17 then refuses to play its audio: FIX RATE).
+- Manual: the real-time shield, the sample rate and the perf gate in
+  Studio mode; three new rows in Troubleshooting.
 
 ## 0.15.95 (2027-01-01)
 

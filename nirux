@@ -6316,7 +6316,7 @@ audio_pw_clock() {
 }
 
 # The drivers of PipeWire's graph now, from the last refresh of `pw-top -b`:
-# "NAME QUANTUM ERRORS" lines (followers, "+ NAME", left out; a driver that
+# "NAME QUANTUM ERRORS RATE" lines (followers, "+ NAME", left out; a driver that
 # runs no quantum is idle). NIRUX_AUDIO_PWTOP (a file) replaces pw-top in
 # tests.
 audio_pw_drivers() {
@@ -6334,7 +6334,8 @@ audio_pw_drivers() {
       if ($(NF - 1) == "+") next
       if ($3 + 0 == 0) next
       err = ($9 ~ /^[0-9]+$/) ? $9 : 0
-      row[++n] = $NF " " $3 " " err
+      rate = ($4 ~ /^[0-9]+$/) ? $4 : 0
+      row[++n] = $NF " " $3 " " err " " rate
     }
     END { for (i = 1; i <= n; i++) print row[i] }'
 }
@@ -6351,7 +6352,8 @@ audio_driver_doctor() {
     return 0
   fi
   ad_streams=$(studio_if_usb_streams)
-  printf '%s\n' "$ad_drivers" | while read -r ad_name ad_q ad_err; do
+  ad_want=${ard_rate:-48000}
+  printf '%s\n' "$ad_drivers" | while read -r ad_name ad_q ad_err ad_rate; do
     ad_line="$ard_p $ad_name drives the audio clock ($ad_q frames)"
     ad_kind=
     case "$ad_name" in
@@ -6384,7 +6386,37 @@ audio_driver_doctor() {
       *) say "$ad_line" ;;
     esac
     case "$ad_err" in ''|0) ;; *) say "$ard_p $ad_name: $ad_err errors (xruns) since it started" ;; esac
+    # 0.15.96: a player switched the graph to its file's rate.
+    case "${ad_rate:-0}" in
+      0|"$ad_want") ;;
+      *) say "$ard_p $ad_name: WARNING runs at $ad_rate Hz, not PipeWire's $ad_want Hz: a player with a $ad_rate Hz file switched it (clock.allowed-rates). A DAW project at $ad_want Hz plays out of time at this rate: stop the player, or let studio mode force the project's rate (NIRUDAW asks by itself; REAPER: niructl studio buffer record --rate $ad_want)" ;;
+    esac
   done
+  audio_nirudaw_rate
+}
+
+# 0.15.96: the open NIRUDAW project against the sound card's rate, from
+# the running engine (`nirudaw ctl status`: rate_off is the device's rate
+# when it differs). NIRUX_AUDIO_NIRUDAW_STATUS (a file with that output,
+# or "off") replaces it in tests.
+audio_nirudaw_rate() {
+  if [ -n "${NIRUX_AUDIO_NIRUDAW_STATUS:-}" ]; then
+    anr_out=$(cat "$NIRUX_AUDIO_NIRUDAW_STATUS" 2>/dev/null) || anr_out=
+    [ "$anr_out" != off ] || anr_out=
+  elif command -v nirudaw >/dev/null 2>&1; then
+    anr_t=
+    if command -v timeout >/dev/null 2>&1; then anr_t='timeout 3'; fi
+    anr_out=$($anr_t nirudaw ctl status 2>/dev/null) || anr_out=
+  else
+    anr_out=
+  fi
+  [ -n "$anr_out" ] || return 0
+  anr_off=$(printf '%s\n' "$anr_out" | sed -n 's/.*"rate_off":\([0-9]*\).*/\1/p' | head -n 1)
+  if [ -n "$anr_off" ] && [ "$anr_off" != 0 ]; then
+    say "realtime audio: NIRUDAW: WARNING the sound card runs at $anr_off Hz, not the open project's rate: its audio does not play (it would drift against the MIDI) until FIX RATE (TOOLS) or the player that holds the rate stops"
+  else
+    say "realtime audio: NIRUDAW: the sound card runs at the open project's rate"
+  fi
 }
 
 # The report. Returns 1 when the computer cannot run audio in real time at
@@ -6507,14 +6539,60 @@ audio_rt_doctor() {
   if ard_clock=$(audio_pw_clock); then
     # shellcheck disable=SC2086 # five numbers
     set -- $ard_clock
+    ard_rate=$1
     ard_q=$2
     [ "${3:-0}" = 0 ] || ard_q=$3
     ard_ms=$(awk -v q="$ard_q" -v r="$1" 'BEGIN { if (r > 0) printf "%.1f", q * 1000 / r }')
     say "$ard_p PipeWire runs $1 Hz, $ard_q frames ($ard_ms ms), programs may ask for ${4:-?} to ${5:-?}"
     audio_buffer_model "$ard_p" "${3:-0}"
   fi
+  audio_shield_doctor "$ard_p"
   audio_driver_doctor
   return "$ard_rc"
+}
+
+# 0.15.96: studio mode's real-time shield (NIRUWM 0.60, [studio] shield).
+# $1 the line prefix. While studio mode is on it names what the shield
+# holds (`niructl studio shield status`); otherwise what it will do here.
+# NIRUX_AUDIO_SHIELD (a file with that output, or "off") replaces niructl
+# in tests; NIRUX_AUDIO_SYSTEMD ("yes"/"no") replaces the systemd check.
+audio_shield_doctor() {
+  asd_p=$1
+  if [ -n "${NIRUX_AUDIO_SHIELD:-}" ]; then
+    asd_out=$(cat "$NIRUX_AUDIO_SHIELD" 2>/dev/null)
+  elif command -v niructl >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+    asd_out=$(niructl studio shield status 2>/dev/null) || asd_out=
+  else
+    asd_out=
+  fi
+  asd_cfg=${XDG_CONFIG_HOME:-$HOME/.config}/niruwm/config.toml
+  asd_systemd=${NIRUX_AUDIO_SYSTEMD:-}
+  if [ -z "$asd_systemd" ]; then
+    if [ -d /run/systemd/system ]; then asd_systemd=yes; else asd_systemd=no; fi
+  fi
+  case "$asd_out" in
+    'shield: on'*)
+      printf '%s
+' "$asd_out" | while IFS= read -r asd_l; do say "$asd_p $asd_l"; done
+      return 0 ;;
+  esac
+  if [ -r "$asd_cfg" ] && awk '/^\[/ { s = ($0 ~ /^\[studio\]/) } s && /^[[:space:]]*shield[[:space:]]*=[[:space:]]*false/ { f = 1 } END { exit !f }' "$asd_cfg"; then
+    say "$asd_p shield: off ([studio] shield = false); desktop programs compete with the audio programs while studio mode is on"
+    return 0
+  fi
+  if [ "$asd_systemd" = yes ]; then
+    say "$asd_p shield: while studio mode is on, desktop programs get nice 10 and leave the audio core, systemd's app and background slices CPU weight 20; PipeWire, NIRUDAW, REAPER and every real-time program keep their own ([studio] shield)"
+  else
+    say "$asd_p shield: while studio mode is on, desktop programs get nice 10 and leave the audio core; without systemd there are no cgroup slices to lower ([studio] shield)"
+  fi
+  # This session's limits (the session daemon that sweeps has the same).
+  asd_nice=$(audio_limit "$(audio_proc)/self/limits" 'Max nice priority' | awk '{ print $1 }')
+  case "$asd_nice" in
+    ''|unlimited) ;;
+    *) if [ "$asd_nice" -lt 20 ] 2>/dev/null; then
+         say "$asd_p shield: your session cannot undo a raised nice value (nice limit $asd_nice), so the shield only keeps desktop programs off the audio core; reaper-suite --tune sets nice -19 for the audio group (log out and in after)"
+       fi ;;
+  esac
 }
 
 # 0.15.94: who decides the buffer. $1 the line prefix, $2 PipeWire's
