@@ -1293,6 +1293,8 @@ From nirux-audio 0.33, NIRUDAW (`nirudaw`, NIRUDAW in the launcher) records, edi
 
 With NIRUVAULT installed, NIRUDAW keeps projects in step by itself. When you open a project it first asks NIRUVAULT for the newest version; the window stays usable and the project opens as soon as the answer is there (at most 35 seconds). The status line says what happened: *Fetched the newest version from NIRUVAULT*; *Open on niruxwork in REAPER since 19:10* (a warning: the project is open on another computer, it opens here anyway, save in one place only); *Changed here and elsewhere: both kept, choose in NIRUVAULT*. Every save tells NIRUVAULT, which sends the project after a short quiet time; switching project or quitting releases it. The project NIRUDAW starts with and setlist songs open at once and are checked right after; a newer version is loaded only if nothing was changed, played or recorded yet, otherwise NIRUDAW asks you to open the project again. `NIRUDAW_NIRUVAULT=none` turns this off.
 
+**Your library on every computer** (NIRUDAW 1.17 with NIRUVAULT 0.3, NIRUX 0.15.96): where NIRUVAULT is on, what you build up in NIRUDAW is the same on every computer: strip presets, track and project templates, DRUMMER phrases, quantize presets, saved NIRUDRUMS kits, master presets and other plugin presets, ASSIST recipes, your keys (Settings, KEYS) and the desk settings (time display, snap, the Edit split, follow, the Mix view look for each screen). What belongs to one computer never moves: the audio device, rate, buffer, channel names and I/O, MIDI controllers and clock ports, window places, the setlist, ASSIST models and keys, recent lists. NIRUVAULT never writes these files while NIRUDAW runs; changes from another computer are put in place as NIRUDAW starts (it asks NIRUVAULT first, for at most 3 seconds) or as soon as it is closed. `nirudaw library` shows where each part is on this computer. See [the NIRUDAW library](#the-nirudaw-library-presets-phrases-kits-and-keys-everywhere) for undo and turning it off.
+
 ### NIRU SYNC: the apps play together
 
 From nirux-audio 0.31, the standalone apps NIRUDRONE, NIRUPULSE, NIRU 4T DARKNESS and NIRUDAMB (and NIRUSVARTSYNTH from 0.32) share one tempo, one beat and one PLAY without a DAW. Start two of them and they are in time.
@@ -1407,7 +1409,25 @@ NIRUVAULT keeps your REAPER and NIRUDAW projects and your sample libraries the s
 - **Versions:** every save is a version (time and computer); compare a version with this computer, restore any of them. `niruvault prune` keeps everything of the last 30 days, then one a day to 90 days, then one a week, and frees the space; `niruvault du` shows the vault's size.
 - **The bar:** the `vault` module shows a status icon (in sync, syncing, needs you, offline, paused); click it for each project's state, Sync now, Pause and NIRUVAULT.
 - **Files:** settings in `~/.config/niruvault/config.toml`, the agent's log in `~/.local/state/niruvault/agent.log`. The agent starts from `~/.config/autostart/niruvault-agent.desktop`, which the extra writes.
+- **The NIRUDAW library** (NIRUVAULT 0.3.0): NIRUDAW's presets, templates, phrases, saved kits, keys and desk settings travel too; see the next part.
 - **Folders it does not manage** (NIRUVAULT 0.2.0): the sample packs that [nirux samples](#sample-packs-on-every-daw-machine-nirux-samples) shares are left to it. The collection folders inside a library (`~/Music/Drum-machines/NIRU Drum Samples`, and every collection in `~/.config/nirux/samples.toml`) are neither sent nor fetched, and nothing in them is ever deleted, here, on other computers or in the vault, also not when a folder first stops being managed; what the vault holds of them stays in the history. `nirux_samples = false` in `config.toml` turns that off. A library's own `exclude = ["PATH", ...]` list in its `[[roots]]` entry adds folders of your own. A folder that is managed again is merged once with the vault's copy, so nothing counts as deleted.
+
+### The NIRUDAW library: presets, phrases, kits and keys everywhere
+
+NIRUVAULT 0.3.0 keeps NIRUDAW's user library the same on every computer where NIRUVAULT is on, so NIRUDAW feels the same on niruxwork, void3, othala and studio. It is on by default; nothing to set up.
+
+    niruvault library status           # what syncs, from where, what never does
+    niruvault library off | on         # this computer only (config: nirudaw_library)
+    niruvault log nirudaw-library      # its versions
+    niruvault diff nirudaw-library 3f2a9c
+    niruvault restore nirudaw-library 3f2a9c "phrases/PHRASE 1.json"
+
+- **What travels:** strip presets, track and project templates, ASSIST recipes (`~/.config/nirudaw/strips`, `templates`, `project-templates`, `assist/recipes`), DRUMMER phrases (`drum-phrases.json`), quantize presets, changed keys (`keys.toml`), saved kits, master presets and other plugin presets (`~/.local/share/nirux-audio/presets`), and from `ui.json` and `settings.json` only the desk settings (time display, snap, the Edit split, follow, zero crossings, hints seen, the Mix view look per screen) and the export artist and retro capture length.
+- **What never travels:** `devices.json` (audio device, rate, buffer, channel names, I/O), `controllers.json` (MIDI controllers), the setlist, ASSIST models and API keys, the other keys of `ui.json` and `settings.json` (window places, MIDI and clock ports, pads, threads, CPU wake, the machine profile, recent commands) and `~/.local/share/nirudaw`.
+- **One item at a time:** each preset, template, phrase, key and setting is its own item. If two computers changed the same item, the newer change wins and the other is kept in the history. `niruvault restore nirudaw-library VERSION PATH` brings back one item (the path as `niruvault diff` shows it, such as `strips/LEAD.json`), the rest stays as it is.
+- **Never under a running NIRUDAW:** changes from another computer are written only while NIRUDAW is closed, and NIRUDAW asks for them as it starts. Until then `niruvault status` and the bar's vault panel say "N changes wait until NIRUDAW is closed". What you save in a running NIRUDAW goes out as usual.
+- **Deleting** a preset or template deletes it on the other computers too; their copy goes to the desktop trash (`~/.local/share/Trash`, NIRUFM shows it). A settings folder that is gone altogether (a new disk) deletes nothing: everything comes back from the vault.
+- **The first time** on a computer, NIRUVAULT backs up its library to the server (`/srv/archive/daw-preimport/HOST-nirudaw-library-STAMP.tar`) and merges it with the vault's: everything from both sides, the newer of each item. Nothing is replaced without a copy.
 
 ## Sample packs on every DAW machine: nirux samples
 
