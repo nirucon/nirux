@@ -2,6 +2,32 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.95 (2027-01-01)
+
+- nirux-audio 0.66.2, NIRUDAW 1.16.2: quitting NIRUDAW always ends the
+  engine. On studio (6 cores, 5 worker threads) the engine hung at quit
+  at about 90 % of one core, and the next window attached to it with no
+  project and no audio device. The audio thread could run on a core a
+  worker was pinned to, and waiting for that worker there kept it from
+  ever running. The audio thread now keeps off the workers' cores, every
+  wait on a worker is bounded, the workers stop before the device
+  closes, a quitting engine closes its socket first (a new window starts
+  a fresh engine, which waits for the old one), and a watchdog ends an
+  engine that cannot close its device within 6 seconds.
+- NIRUWM 0.59.1: a studio buffer hold ends when the holding program is
+  gone. NIRUDAW names its process (`NIRUX_BUFFER_PID`); if it is killed
+  before it lets go, studio mode gets its own size back within a few
+  seconds instead of refusing other programs until a release by hand.
+- Security: a failed `nirux update` (a wrong or missing sudo password
+  while the new version applied) left the sudo password in
+  `/tmp/.nirux-secret.*` and an askpass helper in `/tmp/.nirux-askpass.*`.
+  Such files are now made 0600 (helpers 0700) in `$XDG_RUNTIME_DIR` (or
+  `/dev/shm`), never `/tmp`, and removed on every exit: errors, Ctrl+C,
+  TERM and HUP, also in the staged installer of the new version. A
+  refused sudo no longer skips the cleanup. Update to 0.15.95 and check
+  for old leftovers once: `ls /tmp/.nirux-secret.* /tmp/.nirux-askpass.*`
+  (delete any you find). `tests/secret-cleanup.sh` covers it.
+
 ## 0.15.94 (2027-01-01)
 
 - nirux-audio 0.66.1, NIRUDAW 1.16.1: crackles at 128 frames. Under
