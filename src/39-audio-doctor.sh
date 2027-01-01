@@ -396,6 +396,7 @@ audio_rt_doctor() {
   fi
   audio_shield_doctor "$ard_p"
   audio_driver_doctor
+  audio_nic_doctor
   return "$ard_rc"
 }
 

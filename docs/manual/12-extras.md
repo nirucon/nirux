@@ -1460,6 +1460,20 @@ Pedal steps: connect the board's MIDI OUT to a USB MIDI interface, run `reaper-s
 
 Full documentation: [github.com/nirucon/reaper](https://github.com/nirucon/reaper).
 
+### REAPER: the ALSA device is gone
+
+REAPER on ALSA (Options > Preferences > Audio > Device, `linux_audio_mode=1` in `reaper.ini`) opens the card it was set to itself. When that card is gone, because the interface moved to another computer (othala's UMC1820 went to studio) or is unplugged, REAPER used to start with no sound and hardly a word. From reaper-suite 1.9 the REAPER launcher checks it before REAPER starts and switches REAPER to JACK, which PipeWire serves with whatever interface is connected:
+
+- `linux_audio_mode=0` (JACK), and the input and output channel counts of the connected interface when they are known (6 in and 4 out for a Scarlett 4i4, 18 and 20 for a UMC1820);
+- a backup next to it, `reaper.ini.before-jack-YYYYMMDD-HHMMSS`;
+- one line that says so, in the terminal and as a notification: *REAPER: the ALSA device hw:UMC1820 is gone, switched REAPER to JACK (PipeWire) with 6 in / 4 out (Scarlett 4i4 USB); backup reaper.ini.before-jack-20270101-120000*.
+
+It never switches while REAPER runs, while a named card is there, or for names such as `default`, and it keeps the ALSA choice in `reaper.ini`, so Preferences can switch back. The check is a marked block before the last line of `~/.local/bin/reaper-daw` (and of reaper-suite's own `reaper` launcher), put there by the suite's installer with a backup of the launcher; it takes about 0.1 s and never stops REAPER from starting.
+
+    reaper-suite --audio-device           # ALSA or JACK, the device there or gone, the interface
+    reaper-suite --audio-device apply     # the launcher check, and switch now if the card is gone
+    reaper-suite --audio-device off       # never switch (on: switch again)
+
 ### REAPER and NIRUVAULT
 
 reaper-suite 1.8.0 adds a small NIRUVAULT script to REAPER (`reaper-suite --vault`). It is installed by itself when NIRUVAULT is on the computer. While REAPER runs, it tells NIRUVAULT in the background which projects are opened, saved and closed. A newer version from another computer is opened again at once if you have not changed the project yet and REAPER is not playing or recording. Warnings such as *Open on niruxwork in NIRUDAW since 19:10* and conflicts appear as desktop notifications, never dialogs. `reaper-suite --vault off` removes it and keeps it out; `reaper-suite --vault apply` brings it back. Changes count from REAPER's next start.

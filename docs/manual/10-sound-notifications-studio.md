@@ -750,7 +750,7 @@ Record at a small buffer, listen and mix at a larger one when plugins need it. S
 - `pipewire_quantum` is the **record buffer**: studio mode starts with it.
 - `pipewire_quantum_play` is the **play buffer** (0: the same).
 - **NIRUDAW** keeps its own PLAY BUFFER and RECORD per audio device (Settings > Audio; RAISE BUFFER in the CPU popover raises PLAY). RECORD runs while a track is armed or a take records, PLAY otherwise; RECORD AUTO is studio mode's record size. It switches only while the transport stands still: arm during playback and it switches at the stop, and a take never changes size. NIRUDAW asks studio mode for it, so the two never fight, and gives the buffer back when it quits. The CPU popover's BUFFER section and the top bar show what runs.
-- **REAPER** (JACK through PipeWire) records at the record buffer. To mix at the play size run `niructl studio buffer play` (and `record` before recording again), or bind the `studio_buffer` action, which switches between the two. REAPER with ALSA opens the device itself and keeps its own buffer (Options > Preferences > Audio > Device); studio mode's buffer does not reach it.
+- **REAPER** (JACK through PipeWire) records at the record buffer. REAPER on ALSA that finds its card gone switches to JACK by itself (reaper-suite 1.9, see [REAPER: the ALSA device is gone](12-extras.md#reaper-the-alsa-device-is-gone)). To mix at the play size run `niructl studio buffer play` (and `record` before recording again), or bind the `studio_buffer` action, which switches between the two. REAPER with ALSA opens the device itself and keeps its own buffer (Options > Preferences > Audio > Device); studio mode's buffer does not reach it.
 
 ```sh
 niructl studio buffer            # what runs (frames, ms), who chose it, the two sizes
@@ -759,6 +759,8 @@ niructl studio buffer record     # the record size, held for recording
 niructl studio buffer toggle     # one, then the other
 niructl studio buffer 512        # any power of two from 16 to 8192
 ```
+
+**On the bar.** The `buffer` module (in the default list after `xruns`) shows what runs while studio mode forces the buffer: `REC 128` or `PLAY 256`, red while a recording holds it. Its panel says who decides it (NIRUDAW recording, the hold by hand for REAPER, studio mode's own setting), the two sizes and the xrun count, and switches between the two sizes; a middle click switches too. See [the bar's modules](04-bar-and-quick-settings.md).
 
 **Whoever records wins.** A program that holds the buffer for a recording (NIRUDAW with a track armed) keeps it: another program's request is refused with a line that names the holder ("held: the buffer stays at 128 frames: NIRUDAW records"), and NIRUDAW's popover says the same when REAPER or you hold it. What you type by hand always wins; `record` by hand holds it for you until `play` or `release`. With both DAWs open, the one that records decides, and NIRUDAW switches back when it may. `daw_buffer = false` keeps `pipewire_quantum` whatever NIRUDAW asks. When studio mode is off, every program asks PipeWire for its own size and PipeWire runs the smallest; NIRUDAW's request then still changes while it runs.
 
@@ -883,6 +885,16 @@ pipewire_quantum = 128
 ```
 
 Then open NIRUDAW (studio mode forces the buffer), play the heaviest project for a few minutes and look at the CPU popover: the slowest 1 % of blocks should stay under about 80 %, and the bar's xrun sign should stay away. If it does not, go back to 256 (or remove the line).
+
+**The network beside the audio interface** (NIRUX 0.15.96). A USB network adapter shares its USB controller with everything else on it. When the default route goes through an adapter on the same controller (the same xHCI, the same PCI device) as the USB audio interface, every sync, update or backup runs over the audio interface's bus and can give xruns at 128 frames. `nirux audio check` then warns and names the way out: the built-in network port when it has a link, or a port on another USB controller. With NetworkManager the fix is a lower route metric for the built-in port, so it becomes the default route while the adapter stays connected:
+
+```sh
+nmcli connection modify 'Wired connection 1' ipv4.route-metric 50 ipv6.route-metric 50
+nmcli connection modify 'Wired connection 2' ipv4.route-metric 600 ipv6.route-metric 600
+nmcli device reapply eno1; nmcli device reapply enxfc4cea07c859
+```
+
+The check prints these lines with this computer's connection names. `nirux audio check --fix` runs them for you, only when the built-in port has a link and NetworkManager runs both connections; the old metrics are saved first, and `nirux audio check --fix-undo` puts them back. When the built-in port is the default route and the adapter on the audio controller has a higher metric, the check says so and is content (othala: `eno1` at 50, the adapter at 600).
 
 `nirux audio check` also names the node that drives PipeWire's clock while sound runs, for example `alsa_output.usb-Focusrite_Scarlett_4i4_USB_...pro-output-0 drives the audio clock (128 frames): the playback side, packets every 125 us`. It warns when the capture side of a USB interface drives, and gives the packet intervals when its capture endpoint sends coarse packets (1 ms): the graph then wakes up to a packet late. See the next section for the rule that makes the playback side drive. Run it while the DAW plays; with no sound running it says so.
 

@@ -119,7 +119,7 @@ Options of `install` and `update`:
 | `nirux keyboard effects [--json]` | The effects of each keyboard, by name and number |
 | `nirux theme-apps [status] [--json]` | Which programs outside the suite follow the theme (GTK, Qt, Helium, btop), and any file that is yours and left alone (chapter 8) |
 | `nirux theme-apps apply [--theme NAME]` | Write their colours now; the theme hook does this on every theme change |
-| `nirux audio check` | Realtime audio: whether this computer records at 128 frames without dropouts (kernel, limits, rtkit, interrupt threads, power, CPU idle states, USB audio, PipeWire), with advice; read-only. See [Recording at small buffers](10-sound-notifications-studio.md#recording-at-small-buffers-nirux-audio-check) |
+| `nirux audio check [--fix\|--fix-undo]` | Realtime audio: whether this computer records at 128 frames without dropouts (kernel, limits, rtkit, interrupt threads, power, CPU idle states, USB audio, PipeWire, a USB network adapter on the audio interface's USB controller), with advice; read-only. `--fix` makes the built-in network port the default route with NetworkManager (route metrics 50 and 600), `--fix-undo` puts the old metrics back. See [Recording at small buffers](10-sound-notifications-studio.md#recording-at-small-buffers-nirux-audio-check) |
 | `nirux audio studio-interfaces on\|off\|status` | USB studio interfaces (Focusrite, Behringer UMC, MOTU, RME and more) in WirePlumber's pro-audio profile, never suspended; on by default. See [USB studio interfaces](10-sound-notifications-studio.md#usb-studio-interfaces-the-pro-audio-profile) |
 | `nirux sounds [status [--json]]` | Event sounds: on or off, per category and event |
 | `nirux sounds list` | Every event and its category |
