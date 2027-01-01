@@ -362,6 +362,7 @@ audio_rt_doctor() {
     audio_buffer_model "$ard_p" "${3:-0}"
   fi
   audio_driver_doctor
+  audio_nic_doctor
   return "$ard_rc"
 }
 

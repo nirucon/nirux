@@ -403,7 +403,13 @@ studio_if_remove() {
 # `nirux audio studio-interfaces on|off|status`, `nirux audio check`
 audio_command() {
   case "${1:-}" in
-    check) doctor_session_env; audio_rt_doctor ;;
+    check)
+      case "${2:-}" in
+        '') doctor_session_env; audio_rt_doctor ;;
+        --fix) doctor_session_env; ac_rc=0; audio_rt_doctor || ac_rc=$?; say; audio_nic_fix || ac_rc=1; return "$ac_rc" ;;
+        --fix-undo) audio_nic_fix_undo ;;
+        *) die 'usage: nirux audio check [--fix|--fix-undo]' ;;
+      esac ;;
     studio-interfaces)
       shift
       case "${1:-status}" in
@@ -426,9 +432,12 @@ audio_command() {
       say 'usage: nirux audio studio-interfaces on|off|status'
       say '  USB studio interfaces (Focusrite, MOTU, RME, Behringer UMC and more) in'
       say "  WirePlumber's pro-audio profile, their nodes never suspended (on by default)"
-      say 'usage: nirux audio check'
+      say 'usage: nirux audio check [--fix|--fix-undo]'
       say '  whether this computer records at a small buffer without dropouts: kernel,'
-      say '  realtime limits, rtkit, power, CPU idle states, USB audio, PipeWire (read-only)' ;;
+      say '  realtime limits, rtkit, power, CPU idle states, USB audio, PipeWire, the'
+      say '  network beside the audio interface (read-only); --fix makes the built-in'
+      say '  network port the default route when a USB adapter shares the audio'
+      say "  interface's USB controller (NetworkManager), --fix-undo puts it back" ;;
     *) die "audio: unknown command $1 (studio-interfaces, check)" ;;
   esac
 }

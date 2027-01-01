@@ -2,6 +2,24 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## Unreleased
+
+- `nirux audio check` warns when the network's default route goes through
+  a USB network adapter on the same USB controller as the audio interface
+  (othala's adapter shared the xHCI with the Scarlett): the traffic shares
+  the audio interface's bus and can give xruns at 128 frames. It names the
+  built-in port and prints the NetworkManager route metric commands with
+  this computer's connection names. `nirux audio check --fix` runs them
+  (only when the built-in port has a link and NetworkManager runs both),
+  saving the old metrics; `--fix-undo` puts them back. `tests/audio-nic.sh`
+  with fake sysfs and route trees.
+- The bar's default modules gain NIRUBAR's `buffer` after `xruns`: studio
+  mode's buffer (`REC 128`, `PLAY 256`) and who decides it.
+- Manual: the `buffer` module (chapter 4), the bar and the network check in
+  studio mode (chapter 10), REAPER switching to JACK when its ALSA device
+  is gone (chapter 12, reaper-suite), troubleshooting rows (chapter 13),
+  `nirux audio check --fix` (chapter 16), the configuration reference.
+
 ## 0.15.95 (2027-01-01)
 
 - nirux-audio 0.66.2, NIRUDAW 1.16.2: quitting NIRUDAW always ends the
