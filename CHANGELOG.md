@@ -2,6 +2,35 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.98 (2027-01-02)
+
+- Pins nirux-audio 0.69.0 (NIRUDAW 1.19.0) and NIRUVAULT 0.3.1.
+- NIRUDAW 1.19, mixing: a CPU bar on every insert and the five heaviest
+  plugins in the CPU popover (timed only while you look), a MIX knob on
+  every insert, plates for folders, returns, groups and VCAs, the returns
+  right of the master in CONSOLE (or plate only, Settings > TIME), a
+  ROUTING page (`Ctrl+Alt+X`) and picked tracks that move together.
+- NIRUDAW 1.19, editing: NOTES (`Ctrl+Alt+N`), markers (`Shift+M`,
+  `Alt+Left`/`Alt+Right`, the MARKERS panel), RIPPLE (`Alt+P`), razor
+  edits over MIDI and automation, LOCK (`Ctrl+L`), COLOUR RULES, ACTION
+  CHAINS and fuller layouts (`Shift+F5` to `F8`).
+- NIRUDAW 1.19, export: one Export panel (RANGE PROJECT, SELECTION, LOOP,
+  SONGS, PARTS, MARKERS, SIDES; SOURCE MIX, PICKED TRACKS, STEMS, BUS
+  STEMS, EACH CLIP) with a sentence that says what will be written, genre
+  levels and master presets (AMBIENT -14 to BLACK -10 LUFS), the
+  deliverables BANDCAMP, STREAMING, MP3 320, CD (with CUE, CD-TEXT and
+  DDP), VINYL, TAPE and ALL, release info written into the tags, an
+  export queue, and loudness normalize and analysis for clips.
+- NIRUDAW 1.19, sounds: SAMPLE MY INSTRUMENT and MIDI autosampling of
+  hardware into NIRU-INST packs (NIRUSAMPLE's INSTRUMENT page), a media
+  explorer with search, length, tempo, key, stars, SYNC and THRU, and a
+  SPECTRUM view in Edit.
+- NIRUVAULT 0.3.1 keeps NIRUDAW's action chains, the media explorer's
+  stars and the new desk settings (returns, RIPPLE, colour rules) the same
+  on every computer.
+- Manual, extras chapter: one "New in NIRUDAW 1.19" section, and the
+  NIRUDAW library lists what NIRUVAULT 0.3.1 adds.
+
 ## 0.15.97 (2027-01-01)
 
 - Pins nirux-audio 0.68.0 (NIRUDAW 1.18.0): anticipative rendering, off by
