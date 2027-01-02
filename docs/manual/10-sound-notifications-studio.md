@@ -760,7 +760,7 @@ screensaver = false            # a plain blank instead of the animated screensav
 
 ### No screensaver while recording
 
-An animated screensaver costs the audio something: on studio (UMC1820, 128 frames) NIRUSCREENSAVER running during a recording test raised the worst blocks, 2 to 5 missed blocks for NIRUDAW and 14 to 24 xruns for REAPER, against none with it off. From NIRUWM 0.61 the animated screensaver therefore never starts while studio mode or the [real-time shield](#the-real-time-shield) is on (also the shield applied by hand with `niructl studio shield apply`, which `nirudaw perf-gate --shield` uses):
+An animated screensaver costs the audio something: on studio (UMC1820, 128 frames) NIRUSCREENSAVER running during a recording test raised the worst blocks, 2 to 5 missed blocks for NIRUDAW and 14 to 24 xruns for REAPER, against none with it off. From NIRUWM 0.61 the animated screensaver therefore never starts while studio mode or the [real-time shield](#the-real-time-shield) is on (also the session's shield applied by hand with `niructl studio shield apply`; `nirudaw perf-gate --shield` shields only its own test programs, so turn studio mode on before a measurement, and the perf tools warn when NIRUSCREENSAVER runs beside them):
 
 - With `idle = true` (the default) nothing of the idle ladder runs while studio mode is on, as before: no screensaver, no idle lock, no display-off.
 - With `idle = false`, or with the shield alone, the idle ladder runs with your `[idle]` times, but where the screensaver would start the screen is blanked instead (the display goes dark, which costs nothing; any key or mouse movement lights it). The lock and the display-off come on time as usual.
