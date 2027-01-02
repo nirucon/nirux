@@ -140,7 +140,7 @@ Older `idle_minutes`, `lock_after_minutes` and `dpms_off_minutes` in `~/.config/
 | `niructl idle ignore COOKIE\|APP` | Stop counting one program's request until that program ends it (NIRUWM 0.57) |
 | Launcher | `keep awake` / `håll vaken`, or **Toggle idle inhibition** in Quick Settings |
 
-`niructl idle on` means idle *inhibition* is on: no screensaver, no idle lock, no display off. The state is kept in `~/.local/state/niruui/inhibit`. Studio mode (`niructl studio on`, `niructl mode set studio`, or a DAW window opening with `[studio] auto_enable`) also holds the screensaver, the idle lock and the display-off while it is on, on AC and on battery; so do presenting and the meeting, present and game modes. Manual locking always works.
+`niructl idle on` means idle *inhibition* is on: no screensaver, no idle lock, no display off. The state is kept in `~/.local/state/niruui/inhibit`. Studio mode (`niructl studio on`, `niructl mode set studio`, or a DAW window opening with `[studio] auto_enable`) also holds the screensaver, the idle lock and the display-off while it is on, on AC and on battery; so do presenting and the meeting, present and game modes. Manual locking always works. From NIRUWM 0.61 the animated screensaver also never starts while studio mode or the real-time shield is on with `[studio] idle = false`: the screen is blanked instead, and the lock and display-off come on time (`[studio] screensaver = true` brings the screensaver back; see [No screensaver while recording](10-sound-notifications-studio.md#no-screensaver-while-recording)).
 
 ### Programs that keep the screen awake
 
