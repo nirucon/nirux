@@ -2,6 +2,33 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.99 (2027-01-02)
+
+- Pins nirux-audio 0.70.0 (NIRUDAW 1.20.0) and NIRUVAULT 0.3.2.
+- NIRUDAW 1.20, recording: take recovery (a record journal, RECOVER n
+  TAKES at the next open), a second copy of every take on another disk
+  while recording (Settings, the device), and FREE TIME recording without
+  a click, with the tempo map from the guide track offered afterwards.
+- NIRUDAW 1.20, references: four reference slots (`Ctrl+Alt+Shift+R`),
+  a loop region per reference, COMPARE (`Ctrl+Alt+Shift+C`: spectrum,
+  width, crest, loudness range and loudness side by side) and a reference
+  library in `~/.config/nirudaw/references/`.
+- NIRUDAW 1.20, monitor: LISTEN (`Alt+L`, `Alt+Shift+L` off) with SIDE,
+  LEFT, RIGHT, L-R SWAP, band solo LOW, MID and HIGH, EARBUDS, LAPTOP and
+  CAR approximations and headphone CROSSFEED.
+- NIRUDAW 1.20, STRIP KITS: matched strips over several tracks (DRUMS,
+  GUITAR PACK, VOCALS, BASS and seven genre band kits) with routing,
+  returns, whole-kit A/B, BALANCE and SAVE KIT.
+- NIRUSMARTEQ, a new plugin (42 in all): an EQ that listens, with 25
+  roles and genre styles; STRIP KITS put it on every part with the part's
+  role and the kit's genre.
+- NIRUVAULT 0.3.2 keeps the strip kits, NIRUSMARTEQ's own styles and the
+  reference songs (as a library of their own, any size) the same on every
+  computer; a project's record journal never travels.
+- Manual, extras chapter: one "New in NIRUDAW 1.20" section, NIRUSMARTEQ
+  in the extras table, and the NIRUDAW library lists what NIRUVAULT 0.3.2
+  adds.
+
 ## 0.15.98 (2027-01-02)
 
 - Pins nirux-audio 0.69.0 (NIRUDAW 1.19.0) and NIRUVAULT 0.3.1.
