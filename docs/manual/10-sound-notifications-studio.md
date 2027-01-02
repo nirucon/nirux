@@ -693,7 +693,7 @@ How it behaves:
 
 Studio mode makes the desktop ready for recording with a DAW, and only while you need it: it turns on when REAPER, NIRUDAW (from NIRUWM 0.58) or another DAW opens and off when the last DAW window closes, and everything it changed is put back afterwards. While it is on:
 
-- the screen saver, idle lock and display-off wait;
+- the screen saver, idle lock and display-off wait; with `idle = false` the lock and display-off come as usual, but the animated screensaver still stays off (see [No screensaver while recording](#no-screensaver-while-recording));
 - Do Not Disturb is on (no popups, no notification sounds);
 - the compositor (picom) of this display is stopped;
 - the power profile is `performance` on the charger; on battery it is left alone unless you choose otherwise, and one notification asks you to plug in the charger. Plug it in while studio mode is on and `performance` comes at once (NIRUWM 0.57); the profile from before comes back when studio mode ends;
@@ -753,9 +753,25 @@ shield = true                  # desktop programs step aside while on (NIRUWM 0.
 shield_cpus = "auto"           # the CPUs kept free: "auto", "off" or a list ("0,6")
 shield_exempt = []             # more program names the shield leaves alone
 cpu_performance = true         # the CPU at full speed while on, on the charger (NIRUWM 0.60)
+screensaver = false            # a plain blank instead of the animated screensaver (NIRUWM 0.61)
 ```
 
 `pipewire_quantum` is a power of two from 16 to 8192 (or 0). NIRUWM sets PipeWire's `clock.force-quantum` with `pw-metadata` and puts the old value back when studio mode ends, also at logout. PipeWire forgets a forced buffer when it starts again (a restart of its user service, a crash); from NIRUWM 0.58.1 the session daemon sees PipeWire's process change while studio mode is on, forces the buffer and rate again within a few seconds and starts the xrun watch again (`niructl session log` says "PipeWire started again"). A buffer someone else set meanwhile is left alone. From NIRUWM 0.59 studio mode also notes its own value in PipeWire's settings (`nirux.studio.quantum`): a forced buffer that equals the note when studio mode turns on is a leftover of a session that never turned off, and it ends with studio mode instead of staying forever. Without `pw-metadata`, `status` notes that the buffer was skipped.
+
+### No screensaver while recording
+
+An animated screensaver costs the audio something: on studio (UMC1820, 128 frames) NIRUSCREENSAVER running during a recording test raised the worst blocks, 2 to 5 missed blocks for NIRUDAW and 14 to 24 xruns for REAPER, against none with it off. From NIRUWM 0.61 the animated screensaver therefore never starts while studio mode or the [real-time shield](#the-real-time-shield) is on (also the shield applied by hand with `niructl studio shield apply`, which `nirudaw perf-gate --shield` uses):
+
+- With `idle = true` (the default) nothing of the idle ladder runs while studio mode is on, as before: no screensaver, no idle lock, no display-off.
+- With `idle = false`, or with the shield alone, the idle ladder runs with your `[idle]` times, but where the screensaver would start the screen is blanked instead (the display goes dark, which costs nothing; any key or mouse movement lights it). The lock and the display-off come on time as usual.
+- A screensaver already on the screen when studio mode turns on ends at once, and the screen is blanked in its place.
+
+`niructl studio on` says `idle: lock and display-off as usual; a plain blank instead of the screen saver` when `idle = false`, and the session log (`~/.local/state/niruwm/session.log`) has the `niruidle: studio mode on: a plain blank instead of the screensaver` line. To get the old behaviour, the animated screensaver also while studio mode is on (with `idle = false`), set:
+
+```toml
+[studio]
+screensaver = true
+```
 
 ### The CPU at full speed
 
