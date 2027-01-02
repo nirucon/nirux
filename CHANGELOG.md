@@ -2,6 +2,34 @@
 
 Earlier releases are described in their release notes and commit messages.
 
+## 0.15.100 (2027-01-02)
+
+- Pins nirux-audio 0.71.0 (NIRUDAW 1.21.0), NIRUWM 0.61.0 and
+  NIRUVAULT 0.3.3.
+- NIRUDDS, a new instrument (43 plugins): a dungeon synth ROMpler with
+  sixteen parts, 153 dark voices of its own, four machine eras, dark 90s
+  reverbs and a cassette master, your own SFZ, SoundFont, WAV or FLAC per
+  part, and PART OUTPUTS in NIRUDAW (a track per part, named after what it
+  plays).
+- NIRUOMEN DUNGEON mode and the DUNGEON SYNTH and DUNGEON WINTER strip
+  kits. The NIRU CC0 dungeon pack is on the home server as the sample
+  collection "CC0 Instruments"; `nirux samples` puts it in
+  `~/Music/Instruments/CC0 Instruments` when the collection is added to
+  `samples.toml` (the new default place for that collection).
+- NIRUDAW 1.21: MIDI take recovery, gapless MP3 and Ogg Vorbis drops with
+  a LOSSY badge, STEM SPLIT (Spleeter's model, fetched once), a MIDI take
+  from a bar line starts on that bar, and the NIRUSMARTEQ displays (LEARN,
+  roles, styles, bands, curve) take clicks in NIRUDAW's editor again.
+- NIRUWM 0.61: studio mode and the real-time shield keep the animated
+  screensaver off (a plain blank instead; `[studio] screensaver`).
+- Perf tools: `nirudaw rtbench`, `perf-gate` and `reaper-compare.sh` warn
+  loudly without real-time priority and give no verdict (INVALID).
+- NIRUVAULT 0.3.3: a project's MIDI take journal never syncs; NIRUDDS'
+  sample links, its voice cache and STEM SPLIT's models stay on each
+  computer.
+- Manual, extras chapter: one "New in NIRUDAW 1.21" section; studio
+  chapter: no screensaver while recording.
+
 ## 0.15.99 (2027-01-02)
 
 - Pins nirux-audio 0.70.0 (NIRUDAW 1.20.0) and NIRUVAULT 0.3.2.

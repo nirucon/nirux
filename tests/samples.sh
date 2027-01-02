@@ -249,6 +249,11 @@ conf othala 'collections = ["NIRU Drum Samples", "NIRU Instruments", "Field"]'
 conf studio 'collections = ["NIRU Drum Samples", "NIRU Instruments", "Field"]'
 on othala status > "$TEST/out" 2>&1
 grep -q "NIRU Instruments: $(host_home othala)/Music/Instruments/NIRU Instruments <-> " "$TEST/out" || fail "instrument folder: $(cat "$TEST/out")"
+# The NIRU CC0 packs sit beside it, where NIRUDDS finds them.
+conf othala 'collections = ["NIRU Drum Samples", "NIRU Instruments", "CC0 Instruments", "Field"]'
+on othala status > "$TEST/out" 2>&1
+grep -q "CC0 Instruments: $(host_home othala)/Music/Instruments/CC0 Instruments <-> " "$TEST/out" || fail "CC0 folder: $(cat "$TEST/out")"
+conf othala 'collections = ["NIRU Drum Samples", "NIRU Instruments", "Field"]'
 on othala sync > /dev/null 2>&1
 on studio sync > /dev/null 2>&1
 same_tree "$(host_home othala)/Music/Instruments/$I" "$SRV/$I" 'instruments on the server'

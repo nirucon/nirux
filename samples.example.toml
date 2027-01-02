@@ -25,6 +25,8 @@ remote = "/srv/samples"
 # inside. Loose files directly in a collection are not synced. Where each one
 # is on this machine is in [samples.local] below.
 collections = ["NIRU Drum Samples", "NIRU Instruments"]
+# Add "CC0 Instruments" for the NIRU CC0 packs NIRUDDS plays (about 1.2 GB):
+# collections = ["NIRU Drum Samples", "NIRU Instruments", "CC0 Instruments"]
 
 # A pack goes to the server only when nothing in it changed for this long
 # (0 to 1440).
@@ -37,8 +39,9 @@ interval_minutes = 20
 # Packs this machine never sends or fetches: "PACK" or "COLLECTION/PACK".
 exclude = []
 
-# Where each collection is on this machine. These two are the defaults; a
+# Where each collection is on this machine. These three are the defaults; a
 # collection that is not here lives in ~/Music/NAME.
 [samples.local]
 "NIRU Drum Samples" = "~/Music/Drum-machines/NIRU Drum Samples"
 "NIRU Instruments" = "~/Music/Instruments/NIRU Instruments"
+"CC0 Instruments" = "~/Music/Instruments/CC0 Instruments"

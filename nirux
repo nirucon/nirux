@@ -19130,6 +19130,7 @@ control_remove() {
 #                               # the defaults; any other: ~/Music/NAME)
 #   "NIRU Drum Samples" = "~/Music/Drum-machines/NIRU Drum Samples"
 #   "NIRU Instruments" = "~/Music/Instruments/NIRU Instruments"
+#   "CC0 Instruments" = "~/Music/Instruments/CC0 Instruments"
 #
 #   nirux samples [status]      the setting, the last sync, what a sync would do
 #   nirux samples sync [--now] [--dry-run] [--anyway]
@@ -19182,6 +19183,8 @@ samples_local_dir() {
     case "$1" in
       'NIRU Drum Samples') sld_p="$HOME/Music/Drum-machines/NIRU Drum Samples" ;;
       'NIRU Instruments') sld_p="$HOME/Music/Instruments/NIRU Instruments" ;;
+      # The NIRU CC0 packs (NIRUDAW 1.21): where NIRUDDS looks for them.
+      'CC0 Instruments') sld_p="$HOME/Music/Instruments/CC0 Instruments" ;;
       *) sld_p="$HOME/Music/$1" ;;
     esac
   fi
